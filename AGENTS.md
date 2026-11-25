@@ -1,9 +1,37 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# Muchiler Redesign (`muchiler.co.il`) — Agent Context & Architecture
 
-## This is NOT the Next.js you know
+This file is automatically loaded by Antigravity in every new conversation within this workspace. Read `docs/PROJECT_ROADMAP.md` whenever starting a new phase.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+## 1. Project Mission
+Modernizing **Muchiler (`muchiler.co.il`)** — Israel's leading backpacker portal for South & Central America (currently stuck on legacy `Joomla 1.5` + `PHP 5.3.29` from 2011 with zero mobile viewport tag, despite ~63–73% mobile traffic and #1–#3 Google organic rankings).
+We are building a **production-ready POC** whose UI, routing, and `Data Layer` are designed 1:1 to evolve into the full production site without throwing away code.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+## 2. Core Architecture & Stack Rules
+- **Framework**: `Next.js (App Router)` + `TypeScript` + `Tailwind CSS`.
+- **Package Manager**: Always use `pnpm` (via `npx -y pnpm@latest <cmd>` if `pnpm` is not in global `$PATH`). Never install new packages without explicit user approval.
+- **UI & RTL**: Mobile-First (`390x844` primary target, graceful desktop adaptation), `shadcn/ui` patterns + `lucide-react` icons, `Heebo` font, `dir="rtl" lang="he"`, and strict logical CSS properties (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `rtl:rotate-180`).
+- **Design Tokens & Live Theme Switcher**: All colors live in `src/app/globals.css` CSS variables with 3 switchable palettes (`data-theme="ocean-sunset" | "andes-jungle" | "classic-blue"`). Never hardcode arbitrary hex colors across components.
+- **Data Layer Separation (`src/lib/data/index.ts` & `src/types/muchiler.ts`)**:
+  - Pages/components NEVER import raw mock files directly; they call async repository functions in `src/lib/data/index.ts`.
+  - **POC Stage**: Functions read structured real content from `src/data/*.ts`.
+  - **Production Stage**: Functions swap to **Supabase** (`@supabase/supabase-js` & `@supabase/ssr`) with `RLS` enabled on every table, private `Supabase Storage` bucket for MuchiCard selfies, `ISR` (`revalidatePath`), and `Grow (Meshulam)` payment webhooks.
+- **SEO & Legacy URL Preservation**:
+  - Canonical modern routes: `/`, `/countries`, `/countries/[slug]`, `/muchicard`, `/tools`, `/admin`.
+  - Permanent `301` redirects in `next.config.ts` (and later DB-driven redirect map) from legacy Joomla `.html` paths (e.g., `/peru/perumain.html` -> `/countries/peru`, `/muchicard.html` -> `/muchicard`, `/muchicard-sa/:country.html` -> `/muchicard?country=:country`).
 
-<!-- END:nextjs-agent-rules -->
+## 3. Key Domain Knowledge Discovered from Live Site Audit
+- **Affiliate / Revenue Streams (preserve 100%)**:
+  - `MuchiCard` membership (`149 ILS` / year, currently billed via `Grow / Meshulam`).
+  - `MuchiBus` -> `https://muchibus.bookaway.com/?offer_id=34&aff_id=2490` (coupon `MUCHIBUS10`).
+  - `Booking.com` -> `?aid=1902994`.
+  - `Entrada` -> `https://www.entrada.co.il/`.
+  - `FlyOut` (onward flight tickets) -> `https://www.flyout.co.il/`.
+  - `Max Muchiler` (1% FX card), Travel Insurance leads, `Muchiler eSIM` (coupon `MUCHILER`), `Magnus` satellite, and Hostel Doctor (`wa.me/51914348828`).
+- **MuchiCard Killer Upgrades**:
+  - Filter by Country, City, Category, Free Search, AND **"מענה בעברית"** (`whatsappLang === 'he'`), generating pre-encoded Hebrew or English/Spanish `wa.me` messages.
+  - Prominent red **`דיס-המלצה` / Safety Warning** cards per country/city.
+  - Registration flow mirrors their exact fields (Email, Phone, English Passport Name, Insurance Lead Checkbox, Selfie Upload) -> simulated `Grow` checkout -> live **`MUCHI Card — VIP MEMBER CARD`** preview faithful to their royal-blue & gold `CardSample.jpg`.
+
+## 4. Workflow Rules
+- Communicate with the user in natural, concise Hebrew; keep code, identifiers, and commits in English.
+- Plan before multi-file changes (`/plan`) and verify every build with `pnpm build` before concluding.

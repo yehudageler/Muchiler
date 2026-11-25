@@ -1,0 +1,177 @@
+import type {
+  CurrencyRate,
+  HotUpdate,
+  PartnerTool,
+} from "@/types/muchiler";
+
+export const PARTNER_TOOLS_DATA: PartnerTool[] = [
+  {
+    id: "muchibus",
+    name: "MuchiBus — אוטובוסים ומעבורות",
+    shortTitle: "אוטובוסים (MuchiBus)",
+    tagline:
+      "הזמנת נסיעות ביבשת אונליין במיטות 180° עם תמיכה בוואטסאפ (בשיתוף Bookaway).",
+    badge: "10% הנחה • MUCHIBUS10",
+    href: "https://muchibus.bookaway.com/?offer_id=34&aff_id=2490",
+    couponCode: "MUCHIBUS10",
+    iconName: "Bus",
+    featuredOnHome: true,
+    category: "transport",
+  },
+  {
+    id: "entrada",
+    name: "Entrada — אטרקציות וטרקים",
+    shortTitle: "אטרקציות (Entrada)",
+    tagline:
+      "שריון טיולים, טרקים וסיורים בדרום ומרכז אמריקה בעברית מלאה ועם ביטול חינם.",
+    badge: "ביטול חינם בעברית",
+    href: "https://www.entrada.co.il/",
+    iconName: "Compass",
+    featuredOnHome: true,
+    category: "activities",
+  },
+  {
+    id: "flyout",
+    name: "FlyOut — כרטיס יציאה בשניות",
+    shortTitle: "כרטיס יציאה (FlyOut)",
+    tagline:
+      "כרטיס טיסת יציאה תקין למעברי גבול ולצ׳ק-אין תוך דקות ישירות למייל.",
+    badge: "חינם לחברי מוצ׳יקארד!",
+    href: "https://www.flyout.co.il/",
+    iconName: "PlaneTakeoff",
+    featuredOnHome: true,
+    category: "transport",
+  },
+  {
+    id: "max-card",
+    name: "כרטיס אשראי Max Muchiler",
+    shortTitle: "אשראי 1% עמלה (Max)",
+    tagline:
+      "עמלת המרת מט״ח מוזלת של 1% בלבד בגיהוץ ומשיכה ביבשת + הטבות בלעדיות.",
+    badge: "1% עמלת המרה בלבד",
+    href: "/tools#max-card",
+    iconName: "CreditCard",
+    featuredOnHome: true,
+    category: "finance",
+  },
+  {
+    id: "esim",
+    name: "Muchiler eSIM — גלישה בינלאומית",
+    shortTitle: "חבילת eSIM ליבשת",
+    tagline:
+      "נוחתים מחוברים מרגע הנחיתה בלימה, בואנוס איירס או ריו ללא החלפת סים פיזי.",
+    badge: "קוד קופון: MUCHILER",
+    href: "/tools#esim",
+    couponCode: "MUCHILER",
+    iconName: "Smartphone",
+    featuredOnHome: true,
+    category: "connectivity",
+  },
+  {
+    id: "doctor-insurance",
+    name: "רופא עד ההוסטל + ביטוח מטיילים",
+    shortTitle: "רופא להוסטל וביטוח",
+    tagline:
+      "רופא בדוק שמגיע עד החדר בהוסטל (מוכר בביטוח) והצעות משתלמות לביטוח תרמילאים.",
+    badge: "זמינות 24/7 בוואטסאפ",
+    href: "https://wa.me/51914348828",
+    iconName: "Stethoscope",
+    featuredOnHome: true,
+    category: "safety",
+  },
+  {
+    id: "magnus",
+    name: "מכשיר לווייני Magnus לטרקים",
+    shortTitle: "לוויין Magnus",
+    tagline:
+      "תקשורת לוויינית ולחצן מצוקה לטרקים בהווארז, פטגוניה והאמזונס ללא קליטה.",
+    badge: "הטבת מוצ׳יקארד",
+    href: "/tools#magnus",
+    iconName: "Radio",
+    featuredOnHome: false,
+    category: "safety",
+  },
+  {
+    id: "whatsapp-hub",
+    name: "קהילות הוואטסאפ של מוצ׳ילר",
+    shortTitle: "קבוצות וואטסאפ",
+    tagline:
+      "עשרות קבוצות פעילות לפי מדינות, גל עולה/יורד, חיפוש שותפים ועדכוני שטח.",
+    badge: "קהילה חיה 24/7",
+    href: "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
+    iconName: "MessageCircle",
+    featuredOnHome: false,
+    category: "connectivity",
+  },
+];
+
+export const HOT_UPDATES_DATA: HotUpdate[] = [
+  {
+    id: "upd-1",
+    countryNameHe: "ברזיל",
+    dateLabel: "נובמבר 2026",
+    tag: "קרנבל 2027",
+    title: "נפתחה ההיערכות לקרנבל 2027 בריו, סלבדור ופלוריאנופוליס",
+    summary:
+      "המקומות בפוסאדות המבוקשות ובמצעד המנצחות אוזלים מוקדם — מדריכי הקרנבל והנחות הכרטיסים של מוצ׳יקארד באוויר.",
+    href: "/muchicard?country=brazil",
+  },
+  {
+    id: "upd-2",
+    countryNameHe: "פרו",
+    dateLabel: "עדכון שטח",
+    tag: "עדכון שטח",
+    title: "הזמנת כרטיסים למאצ׳ו פיצ׳ו ומסלולי הכניסה החדשים",
+    summary:
+      "משרד התרבות הפרואני אוכף חלוקה למסלולים מוגדרים (Circuits 1–3). מומלץ לשריין כניסה מראש לפני ההגעה לקוסקו.",
+    href: "/countries/peru#routes-cities",
+  },
+  {
+    id: "upd-3",
+    countryNameHe: "פנמה והקריביים",
+    dateLabel: "מבזק יבשת",
+    tag: "חירום ובטיחות",
+    title: "חזרה מלאה לשגרה בפלאיה ונאו ועדכון תשתית החשמל בקובה",
+    summary:
+      "הוסטלי הגלישה בפלאיה ונאו חזרו לפעילות מלאה; למטיילים בקובה מומלץ להצטייד בסוללות גיבוי (Power Bank) חזקות.",
+    href: "/tools",
+  },
+];
+
+export const CURRENCY_RATES_DATA: CurrencyRate[] = [
+  {
+    code: "PEN",
+    nameHe: "סול פרואני (פרו)",
+    symbol: "S/",
+    flag: "🇵🇪",
+    rateFromIls: 1.03,
+  },
+  {
+    code: "USD",
+    nameHe: "דולר אמריקאי",
+    symbol: "$",
+    flag: "🇺🇸",
+    rateFromIls: 0.28,
+  },
+  {
+    code: "BRL",
+    nameHe: "ריאל ברזילאי (ברזיל)",
+    symbol: "R$",
+    flag: "🇧🇷",
+    rateFromIls: 1.62,
+  },
+  {
+    code: "ARS",
+    nameHe: "פזו ארגנטינאי (ארגנטינה)",
+    symbol: "ARS",
+    flag: "🇦🇷",
+    rateFromIls: 315,
+  },
+  {
+    code: "COP",
+    nameHe: "פזו קולומביאני (קולומביה)",
+    symbol: "COP",
+    flag: "🇨🇴",
+    rateFromIls: 1180,
+  },
+];

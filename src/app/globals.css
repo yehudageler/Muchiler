@@ -1,26 +1,168 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ==========================================================================
+   Centralized Design Tokens — 3 Live Switchable Brand Palettes
+   1. ocean-sunset (Default): Modern Muchiler Ocean Blue + Warm Sand + Sunset Amber
+   2. andes-jungle: Deep Forest Green + Terracotta + Warm Cream
+   3. classic-blue: Crisp White + Authentic Muchiler Royal Blue (#1d84c7)
+   ========================================================================== */
+
+:root,
+[data-theme="ocean-sunset"] {
+  --background: #faf8f5;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --primary: #135d94;
+  --primary-hover: #0d4773;
+  --primary-foreground: #ffffff;
+  --accent: #d97706;
+  --accent-hover: #b45309;
+  --accent-foreground: #ffffff;
+  --accent-soft: #fef3c7;
+  --accent-soft-foreground: #78350f;
+  --primary-soft: #e0f2fe;
+  --primary-soft-foreground: #0c4a6e;
+  --muted: #f1ede6;
+  --muted-foreground: #475569;
+  --border: #e5dfd5;
+  --whatsapp: #15803d;
+  --whatsapp-hover: #166534;
+}
+
+[data-theme="andes-jungle"] {
+  --background: #f8f7f3;
+  --foreground: #14241d;
+  --card: #ffffff;
+  --card-foreground: #14241d;
+  --primary: #14532d;
+  --primary-hover: #0f3f22;
+  --primary-foreground: #ffffff;
+  --accent: #c2410c;
+  --accent-hover: #9a3412;
+  --accent-foreground: #ffffff;
+  --accent-soft: #ffedd5;
+  --accent-soft-foreground: #7c2d12;
+  --primary-soft: #dcfce7;
+  --primary-soft-foreground: #14532d;
+  --muted: #efede6;
+  --muted-foreground: #4b5563;
+  --border: #e2dfd5;
+  --whatsapp: #15803d;
+  --whatsapp-hover: #166534;
+}
+
+[data-theme="classic-blue"] {
+  --background: #f4f7fb;
+  --foreground: #111827;
+  --card: #ffffff;
+  --card-foreground: #111827;
+  --primary: #1d84c7;
+  --primary-hover: #004877;
+  --primary-foreground: #ffffff;
+  --accent: #0284c7;
+  --accent-hover: #0369a1;
+  --accent-foreground: #ffffff;
+  --accent-soft: #e0f2fe;
+  --accent-soft-foreground: #075985;
+  --primary-soft: #dbeafe;
+  --primary-soft-foreground: #1e3a8a;
+  --muted: #eaeff7;
+  --muted-foreground: #475569;
+  --border: #dbe3ee;
+  --whatsapp: #15803d;
+  --whatsapp-hover: #166534;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-foreground: var(--accent-soft-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-hover: var(--whatsapp-hover);
+  --font-sans: var(--font-heebo), Arial, Helvetica, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+}
+
+:target {
+  scroll-margin-top: 7.5rem;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+/* Hide horizontal scrollbar on pill bars while preserving touch scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Native <details> + <summary> accessible & searchable accordions */
+details.guide-disclosure > summary {
+  list-style: none;
+}
+details.guide-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.guide-disclosure::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+details.guide-disclosure:not([open])::details-content {
+  block-size: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  details.guide-disclosure::details-content {
+    transition: block-size 0.25s ease-in-out, content-visibility 0.25s ease-in-out, display 0.25s ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+/* Native <dialog> modal scroll containment (no body overflow hacks) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(3px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Native CSS Scrollspy + IntersectionObserver class fallback */
+nav.scrollspy-nav {
+  scroll-target-group: auto;
+}
+nav.scrollspy-nav a:is(:target-current, .target-current) {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
 }
