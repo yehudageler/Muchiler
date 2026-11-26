@@ -34,4 +34,14 @@ We are building a **production-ready POC** whose UI, routing, and `Data Layer` a
 
 ## 4. Workflow Rules
 - Communicate with the user in natural, concise Hebrew; keep code, identifiers, and commits in English.
-- Plan before multi-file changes (`/plan`) and verify every build with `pnpm build` before concluding.
+- Plan before multi-file changes (`/plan`), verify every build with `pnpm build`, and update `docs/PROJECT_ROADMAP.md` after every completed feature or phase.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
