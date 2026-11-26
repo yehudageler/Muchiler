@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
+  ChevronDown,
   CreditCard,
   ExternalLink,
   Languages,
@@ -11,6 +12,7 @@ import {
   Search,
   ShieldAlert,
   Sparkles,
+  Star,
 } from "lucide-react";
 import type {
   BenefitCategory,
@@ -34,6 +36,8 @@ const COUNTRY_FILTERS = [
   { slug: "colombia", label: "קולומביה", flag: "🇨🇴" },
   { slug: "argentina", label: "ארגנטינה", flag: "🇦🇷" },
   { slug: "brazil", label: "ברזיל", flag: "🇧🇷" },
+  { slug: "mexico", label: "מקסיקו", flag: "🇲🇽" },
+  { slug: "nicaragua", label: "ניקרגואה", flag: "🇳🇮" },
 ];
 
 const CATEGORY_FILTERS: { id: "all" | BenefitCategory; label: string }[] = [
@@ -44,38 +48,98 @@ const CATEGORY_FILTERS: { id: "all" | BenefitCategory; label: string }[] = [
   { id: "carnival", label: "קרנבל" },
 ];
 
+const FAQ_ITEMS = [
+  {
+    q: "אמנת המטיילים: 0% עמלה מהעסקים (אובייקטיביות מלאה)",
+    a: "מוצ׳ילר לא גובה עמלה או תשלום מבעלי הוסטלים, טרקים וסוכנויות כדי להיכלל באינדקס. כל עסק נבחר אך ורק על פי המלצות אמיתיות של מטיילים והתחייבות להטבה הוגנת לחברי המועדון.",
+  },
+  {
+    q: "שימוש אופליין בהרים וללא קליטה סלולרית",
+    a: "מיד עם הנפקת הכרטיס הדיגיטלי באשף ההצטרפות תוכלו להוריד אותו כקובץ PNG ברזולוציה מלאה לגלריית התמונות בטלפון — ולהציג בקבלה גם כשאין אינטרנט.",
+  },
+  {
+    q: "כרטיסי יציאה חינם דרך שירות FlyOut",
+    a: "כל חבר מועדון מוצ׳יקארד בתוקף זכאי להפקת כרטיסי יציאה חוקיים לצ׳ק-אין בטיסות ומעברי גבול דרך FlyOut בחינם (במקום 29 ₪ לכרטיס).",
+  },
+  {
+    q: "איך מאריכים את תוקף הכרטיס לשנה נוספת?",
+    a: "הכרטיס תקף ל-12 חודשים מיום ההנפקה. לקראת סיום השנה או לקראת טיול חדש ניתן להאריך את התוקף ישירות אונליין באותה עלות שנתית של 149 ₪.",
+  },
+];
+
 export function MuchicardExplorer({
   benefits,
   warnings,
 }: MuchicardExplorerProps) {
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
-  const initialCountry = searchParams.get("country") || "all";
-  const shouldOpenSignup = searchParams.get("signup") === "1";
 
-  const [selectedCountry, setSelectedCountry] = React.useState<string>(() =>
-    COUNTRY_FILTERS.some((c) => c.slug === initialCountry)
-      ? initialCountry
-      : "all"
+  // Derive filter & modal states directly from URL searchParams (zero setState in useEffect!)
+  const rawCountry = searchParams.get("country") || "all";
+  const selectedCountry = COUNTRY_FILTERS.some((c) => c.slug === rawCountry)
+    ? rawCountry
+    : "all";
+
+  const rawCategory = searchParams.get("category") || "all";
+  const selectedCategory: "all" | BenefitCategory = CATEGORY_FILTERS.some(
+    (cat) => cat.id === rawCategory
+  )
+    ? (rawCategory as "all" | BenefitCategory)
+    : "all";
+
+  const hebrewOnly = searchParams.get("he") === "1";
+  const urlQuery = searchParams.get("q") ?? "";
+
+  const [queryOverride, setQueryOverride] = React.useState<{
+    urlValue: string;
+    text: string;
+  } | null>(null);
+  const searchQuery =
+    queryOverride && queryOverride.urlValue === urlQuery
+      ? queryOverride.text
+      : urlQuery;
+
+  const [manualModalMode, setManualModalMode] = React.useState<
+    "new" | "renew" | null
+  >(null);
+  const [manualWarningsOpen, setManualWarningsOpen] = React.useState(false);
+
+  const urlModalMode: "new" | "renew" | null =
+    searchParams.get("renew") === "1"
+      ? "renew"
+      : searchParams.get("signup") === "1"
+      ? "new"
+      : null;
+  const activeModalMode = manualModalMode ?? urlModalMode;
+
+  const updateSearchParams = React.useCallback(
+    (updates: Record<string, string | null>) => {
+      const params = new URLSearchParams(searchParams.toString());
+      for (const [key, value] of Object.entries(updates)) {
+        if (
+          value === null ||
+          value === "" ||
+          value === "all" ||
+          value === "0"
+        ) {
+          params.delete(key);
+        } else {
+          params.set(key, value);
+        }
+      }
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParams]
   );
-  const [selectedCity, setSelectedCity] = React.useState<string>("all");
-  const [selectedCategory, setSelectedCategory] = React.useState<
-    "all" | BenefitCategory
-  >("all");
-  const [hebrewOnly, setHebrewOnly] = React.useState<boolean>(false);
-  const [searchQuery, setSearchQuery] = React.useState<string>("");
-  const [signupOpen, setSignupOpen] = React.useState<boolean>(shouldOpenSignup);
 
-  // Sync URL param changes (e.g. navigating from /countries/brazil -> /muchicard?country=brazil)
-  React.useEffect(() => {
-    const paramCountry = searchParams.get("country");
-    if (paramCountry && COUNTRY_FILTERS.some((c) => c.slug === paramCountry)) {
-      setSelectedCountry(paramCountry);
-      setSelectedCity("all");
+  const handleCloseModal = React.useCallback(() => {
+    setManualModalMode(null);
+    if (searchParams.has("signup") || searchParams.has("renew")) {
+      updateSearchParams({ signup: null, renew: null });
     }
-    if (searchParams.get("signup") === "1") {
-      setSignupOpen(true);
-    }
-  }, [searchParams]);
+  }, [searchParams, updateSearchParams]);
 
   // Dynamic cities for the chosen country
   const availableCities = React.useMemo(() => {
@@ -85,6 +149,10 @@ export function MuchicardExplorer({
         : benefits.filter((b) => b.countrySlug === selectedCountry);
     return Array.from(new Set(pool.map((b) => b.city)));
   }, [benefits, selectedCountry]);
+
+  const rawCity = searchParams.get("city") || "all";
+  const selectedCity = availableCities.includes(rawCity) ? rawCity : "all";
+  const showCityRow = selectedCountry !== "all" && availableCities.length > 1;
 
   const q = searchQuery.trim().toLowerCase();
 
@@ -99,15 +167,20 @@ export function MuchicardExplorer({
       if (selectedCategory !== "all" && b.category !== selectedCategory) {
         return false;
       }
-      if (hebrewOnly && b.whatsappLang !== "he") {
+      if (
+        hebrewOnly &&
+        b.whatsappLang !== "he" &&
+        b.secondaryWhatsappLang !== "he"
+      ) {
         return false;
       }
       if (
         q &&
-        !b.nameHe.includes(q) &&
+        !b.nameHe.toLowerCase().includes(q) &&
         !b.nameEn.toLowerCase().includes(q) &&
-        !b.city.includes(q) &&
-        !b.description.includes(q)
+        !b.city.toLowerCase().includes(q) &&
+        !b.countryNameHe.toLowerCase().includes(q) &&
+        !b.description.toLowerCase().includes(q)
       ) {
         return false;
       }
@@ -134,10 +207,27 @@ export function MuchicardExplorer({
     });
   }, [warnings, selectedCountry, selectedCity]);
 
+  const warningMatchesQuery = React.useMemo(() => {
+    if (!q) return false;
+    return filteredWarnings.some(
+      (w) =>
+        w.title.toLowerCase().includes(q) ||
+        w.city.toLowerCase().includes(q) ||
+        w.details.toLowerCase().includes(q)
+    );
+  }, [filteredWarnings, q]);
+
+  const hasActiveFilters =
+    selectedCountry !== "all" ||
+    selectedCity !== "all" ||
+    selectedCategory !== "all" ||
+    hebrewOnly ||
+    Boolean(q);
+
   return (
     <div className="space-y-6">
       {/* Top Club Banner */}
-      <div className="rounded-3xl bg-gradient-to-bl from-[#123d6b] via-[#1c5998] to-[#0f2f54] p-5 text-white shadow-md sm:p-7">
+      <div className="rounded-3xl bg-linear-to-bl from-banner-from via-banner-via to-banner-to p-5 text-white shadow-md sm:p-7">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-0.5 text-xs font-extrabold text-slate-950">
@@ -154,16 +244,27 @@ export function MuchicardExplorer({
             </p>
           </div>
 
-          <Button
-            type="button"
-            variant="accent"
-            size="lg"
-            onClick={() => setSignupOpen(true)}
-            className="shrink-0 font-extrabold shadow-lg"
-          >
-            <CreditCard className="h-4 w-4" aria-hidden="true" />
-            <span>הצטרפות והנפקת כרטיס VIP</span>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Button
+              type="button"
+              variant="accent"
+              size="lg"
+              onClick={() => setManualModalMode("new")}
+              className="flex-1 sm:flex-initial font-extrabold shadow-lg"
+            >
+              <CreditCard className="h-4 w-4" aria-hidden="true" />
+              <span>הצטרפות והנפקת כרטיס VIP</span>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              onClick={() => setManualModalMode("renew")}
+              className="border-white/30 bg-white/10 text-white hover:bg-white/20 font-bold"
+            >
+              הארכת תוקף
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -179,7 +280,22 @@ export function MuchicardExplorer({
             <input
               type="search"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                const nextVal = e.target.value;
+                if (nextVal === "" && urlQuery !== "") {
+                  setQueryOverride(null);
+                  updateSearchParams({ q: null });
+                } else {
+                  setQueryOverride({ urlValue: urlQuery, text: nextVal });
+                }
+              }}
+              onBlur={() => {
+                const trimmed = searchQuery.trim();
+                if (trimmed !== urlQuery) {
+                  setQueryOverride(null);
+                  updateSearchParams({ q: trimmed || null });
+                }
+              }}
               placeholder="חיפוש חופשי: שם הוסטל, עיר (קוסקו, ריו, לימה), טרק, כשר..."
               aria-label="חיפוש בהטבות מוצ׳יקארד"
               className="h-11 w-full rounded-xl border border-border bg-background ps-10 pe-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
@@ -190,7 +306,9 @@ export function MuchicardExplorer({
             type="button"
             role="switch"
             aria-checked={hebrewOnly}
-            onClick={() => setHebrewOnly((prev) => !prev)}
+            onClick={() =>
+              updateSearchParams({ he: hebrewOnly ? null : "1" })
+            }
             className={`inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border px-4 text-xs font-extrabold transition cursor-pointer ${
               hebrewOnly
                 ? "border-emerald-600 bg-emerald-600 text-white shadow-xs"
@@ -207,17 +325,20 @@ export function MuchicardExplorer({
           <div className="text-[11px] font-bold text-muted-foreground">
             סינון לפי מדינה:
           </div>
-          <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <div className="scroll-fade-x flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
             {COUNTRY_FILTERS.map((c) => {
               const active = selectedCountry === c.slug;
               return (
                 <button
                   key={c.slug}
                   type="button"
-                  onClick={() => {
-                    setSelectedCountry(c.slug);
-                    setSelectedCity("all");
-                  }}
+                  aria-pressed={active}
+                  onClick={() =>
+                    updateSearchParams({
+                      country: c.slug === "all" ? null : c.slug,
+                      city: null,
+                    })
+                  }
                   className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                     active
                       ? "border-primary bg-primary text-primary-foreground"
@@ -232,130 +353,159 @@ export function MuchicardExplorer({
           </div>
         </div>
 
-        {/* Dynamic City Pills + Category Pills */}
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <div className="space-y-1.5">
-            <div className="text-[11px] font-bold text-muted-foreground">
-              עיר:
-            </div>
-            <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-              <button
-                type="button"
-                onClick={() => setSelectedCity("all")}
-                className={`shrink-0 rounded-xl border px-3 py-1 text-xs font-bold transition cursor-pointer ${
-                  selectedCity === "all"
-                    ? "border-primary bg-primary-soft text-primary-soft-foreground"
-                    : "border-border bg-background text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                כל הערים
-              </button>
-              {availableCities.map((city) => (
+        {/* Dynamic City Pills (only when country selected & >1 cities) + Category Pills */}
+        <div
+          className={`grid grid-cols-1 gap-3 ${
+            showCityRow ? "md:grid-cols-2" : ""
+          }`}
+        >
+          {showCityRow && (
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-bold text-muted-foreground">
+                עיר:
+              </div>
+              <div className="scroll-fade-x flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
                 <button
-                  key={city}
                   type="button"
-                  onClick={() => setSelectedCity(city)}
+                  aria-pressed={selectedCity === "all"}
+                  onClick={() => updateSearchParams({ city: null })}
                   className={`shrink-0 rounded-xl border px-3 py-1 text-xs font-bold transition cursor-pointer ${
-                    selectedCity === city
+                    selectedCity === "all"
                       ? "border-primary bg-primary-soft text-primary-soft-foreground"
                       : "border-border bg-background text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  {city}
+                  כל הערים
                 </button>
-              ))}
+                {availableCities.map((city) => {
+                  const active = selectedCity === city;
+                  return (
+                    <button
+                      key={city}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => updateSearchParams({ city })}
+                      className={`shrink-0 rounded-xl border px-3 py-1 text-xs font-bold transition cursor-pointer ${
+                        active
+                          ? "border-primary bg-primary-soft text-primary-soft-foreground"
+                          : "border-border bg-background text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {city}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="space-y-1.5">
             <div className="text-[11px] font-bold text-muted-foreground">
               קטגוריה:
             </div>
-            <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-              {CATEGORY_FILTERS.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat.id)}
-                  className={`shrink-0 rounded-xl border px-3 py-1 text-xs font-bold transition cursor-pointer ${
-                    selectedCategory === cat.id
-                      ? "border-primary bg-primary-soft text-primary-soft-foreground"
-                      : "border-border bg-background text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              ))}
+            <div className="scroll-fade-x flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              {CATEGORY_FILTERS.map((cat) => {
+                const active = selectedCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() =>
+                      updateSearchParams({
+                        category: cat.id === "all" ? null : cat.id,
+                      })
+                    }
+                    className={`shrink-0 rounded-xl border px-3 py-1 text-xs font-bold transition cursor-pointer ${
+                      active
+                        ? "border-primary bg-primary-soft text-primary-soft-foreground"
+                        : "border-border bg-background text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
       </Card>
 
-      {/* Contextual Safety & Blacklist Warnings (דיס-המלצות) */}
+      {/* Contextual Safety & Blacklist Warnings (דיס-המלצות) — Collapsed 1-line banner by default */}
       {filteredWarnings.length > 0 && (
-        <section
-          aria-labelledby="warnings-heading"
-          className="rounded-2xl border border-rose-300 bg-rose-50/90 p-4 space-y-3"
+        <details
+          open={warningMatchesQuery || manualWarningsOpen}
+          onToggle={(e) => {
+            if (!warningMatchesQuery) {
+              setManualWarningsOpen(e.currentTarget.open);
+            }
+          }}
+          className="guide-disclosure group rounded-2xl border border-rose-300 bg-rose-50/90"
         >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-rose-950">
+          <summary className="flex cursor-pointer items-center justify-between gap-2 px-4 py-3 text-rose-950 select-none">
+            <span className="flex items-center gap-2 text-xs sm:text-sm font-extrabold">
               <ShieldAlert
-                className="h-5 w-5 shrink-0 text-rose-700"
+                className="h-4 w-4 shrink-0 text-rose-700"
                 aria-hidden="true"
               />
-              <h2 id="warnings-heading" className="text-sm font-extrabold">
-                אזהרות בטיחות ודיס-המלצות קהילה באזור שנבחר (
-                {filteredWarnings.length})
-              </h2>
-            </div>
-            <Badge variant="danger">מידע מציל כסף וחיים</Badge>
-          </div>
+              <span>
+                ⚠️ {filteredWarnings.length} אזהרות בטיחות ודיס-המלצות באזור זה —
+                לחץ לפתיחה
+              </span>
+            </span>
+            <ChevronDown
+              className="h-4 w-4 shrink-0 text-rose-700 transition-transform duration-200 group-open:rotate-180"
+              aria-hidden="true"
+            />
+          </summary>
 
-          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
-            {filteredWarnings.map((warn) => (
-              <div
-                key={warn.id}
-                className="rounded-xl border border-rose-200 bg-white p-3 space-y-1"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-extrabold text-rose-900 flex items-center gap-1">
-                    <AlertTriangle
-                      className="h-3.5 w-3.5 shrink-0 text-rose-600"
-                      aria-hidden="true"
-                    />
-                    <span>{warn.title}</span>
-                  </span>
-                  <span className="text-[10px] font-bold text-rose-700 shrink-0">
-                    {warn.countryNameHe} • {warn.city}
-                  </span>
+          <div className="border-t border-rose-200/80 p-3.5 sm:p-4">
+            <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+              {filteredWarnings.map((warn) => (
+                <div
+                  key={warn.id}
+                  className="rounded-xl border border-rose-200 bg-white p-3 space-y-1"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-extrabold text-rose-900 flex items-center gap-1">
+                      <AlertTriangle
+                        className="h-3.5 w-3.5 shrink-0 text-rose-600"
+                        aria-hidden="true"
+                      />
+                      <span>{warn.title}</span>
+                    </span>
+                    <span className="text-[10px] font-bold text-rose-700 shrink-0">
+                      {warn.countryNameHe} • {warn.city}
+                    </span>
+                  </div>
+                  <p className="text-xs text-rose-950/85 leading-relaxed">
+                    {warn.details}
+                  </p>
                 </div>
-                <p className="text-xs text-rose-950/85 leading-relaxed">
-                  {warn.details}
-                </p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </section>
+        </details>
       )}
 
       {/* Results Count */}
       <div className="flex items-center justify-between px-1">
         <div className="text-xs sm:text-sm font-bold text-foreground">
-          מציג {filteredBenefits.length} עסקים מומלצים בדמו (מתוך 800+ במועדון המלא)
+          מציג {filteredBenefits.length} עסקים מומלצים בדמו (מתוך 800+ במועדון
+          המלא)
         </div>
-        {(selectedCountry !== "all" ||
-          selectedCity !== "all" ||
-          selectedCategory !== "all" ||
-          hebrewOnly ||
-          q) && (
+        {hasActiveFilters && (
           <button
             type="button"
             onClick={() => {
-              setSelectedCountry("all");
-              setSelectedCity("all");
-              setSelectedCategory("all");
-              setHebrewOnly(false);
-              setSearchQuery("");
+              setQueryOverride(null);
+              updateSearchParams({
+                country: null,
+                city: null,
+                category: null,
+                he: null,
+                q: null,
+              });
             }}
             className="text-xs font-bold text-primary hover:underline cursor-pointer"
           >
@@ -381,15 +531,20 @@ export function MuchicardExplorer({
               b.whatsappPhone,
               b.whatsappLang === "he" ? b.nameHe : b.nameEn,
               b.discountBadge,
+              b.discountBadgeEn,
               b.whatsappLang
             );
 
-            const langLabel =
-              b.whatsappLang === "he"
-                ? "מענה בעברית 🇮🇱"
-                : b.whatsappLang === "es"
-                ? "וואטסאפ בספרדית"
-                : "וואטסאפ באנגלית";
+            const secondaryLang = b.secondaryWhatsappLang ?? "en";
+            const secondaryWaUrl = b.secondaryWhatsappPhone
+              ? buildWhatsAppUrl(
+                  b.secondaryWhatsappPhone,
+                  secondaryLang === "he" ? b.nameHe : b.nameEn,
+                  b.discountBadge,
+                  b.discountBadgeEn,
+                  secondaryLang
+                )
+              : null;
 
             return (
               <Card
@@ -405,6 +560,9 @@ export function MuchicardExplorer({
                       <Badge variant="outline">{b.categoryLabel}</Badge>
                       {b.whatsappLang === "he" && (
                         <Badge variant="hebrew">מענה בעברית 🇮🇱</Badge>
+                      )}
+                      {b.isIsraeliFriendly && b.whatsappLang !== "he" && (
+                        <Badge variant="secondary">אהוב על ישראלים</Badge>
                       )}
                       {b.isKosherFriendly && (
                         <Badge variant="outline">כשר / שבת</Badge>
@@ -435,11 +593,41 @@ export function MuchicardExplorer({
                     href={waUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-whatsapp px-3.5 text-xs font-extrabold text-white hover:bg-whatsapp-hover transition"
+                    className="flex-1 min-w-[160px] inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-whatsapp px-3.5 text-xs font-extrabold text-white hover:bg-whatsapp-hover transition whitespace-nowrap"
                   >
-                    <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>מימוש בוואטסאפ ({langLabel})</span>
+                    <MessageCircle
+                      className="h-4 w-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>מימוש הטבה בוואטסאפ</span>
                   </a>
+
+                  {secondaryWaUrl && (
+                    <a
+                      href={secondaryWaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 text-xs font-bold text-emerald-900 hover:bg-emerald-100 transition"
+                    >
+                      <MessageCircle
+                        className="h-3.5 w-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>{b.secondaryLabelHe || "וואטסאפ נוסף"}</span>
+                    </a>
+                  )}
+
+                  {b.reviewsUrl && (
+                    <a
+                      href={b.reviewsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-10 items-center gap-1 rounded-xl border border-border bg-muted/60 px-3 text-xs font-bold text-foreground hover:bg-muted transition"
+                    >
+                      <Star className="h-3 w-3 text-amber-600" aria-hidden="true" />
+                      <span>המלצות מטיילים</span>
+                    </a>
+                  )}
 
                   {b.entradaUrl && (
                     <a
@@ -482,19 +670,58 @@ export function MuchicardExplorer({
             הדגמת הנפקת הכרטיס החי עם הסלפי שלך!
           </p>
         </div>
-        <Button
-          type="button"
-          variant="default"
-          onClick={() => setSignupOpen(true)}
-          className="shrink-0 font-extrabold"
-        >
-          פתיחת אשף הצטרפות וכרטיס VIP
-        </Button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Button
+            type="button"
+            variant="default"
+            onClick={() => setManualModalMode("new")}
+            className="font-extrabold"
+          >
+            פתיחת אשף הצטרפות וכרטיס VIP
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setManualModalMode("renew")}
+            className="font-bold"
+          >
+            הארכת תוקף כרטיס
+          </Button>
+        </div>
       </Card>
 
+      {/* Traveler Charter & FAQ */}
+      <section aria-labelledby="muchicard-faq-heading" className="space-y-3 pt-2">
+        <h2
+          id="muchicard-faq-heading"
+          className="text-lg font-extrabold text-foreground"
+        >
+          אמנת המטיילים ושאלות נפוצות
+        </h2>
+        <div className="space-y-2">
+          {FAQ_ITEMS.map((item) => (
+            <Card key={item.q} className="overflow-hidden">
+              <details className="guide-disclosure group">
+                <summary className="flex cursor-pointer items-center justify-between gap-2 p-4 text-sm font-extrabold text-foreground hover:bg-muted/50 transition select-none">
+                  <span>{item.q}</span>
+                  <ChevronDown
+                    className="h-4 w-4 shrink-0 text-primary transition-transform duration-200 group-open:rotate-180"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <div className="border-t border-border bg-background/50 p-4 text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                  {item.a}
+                </div>
+              </details>
+            </Card>
+          ))}
+        </div>
+      </section>
+
       <MuchicardSignupModal
-        open={signupOpen}
-        onClose={() => setSignupOpen(false)}
+        open={activeModalMode !== null}
+        mode={activeModalMode ?? "new"}
+        onClose={handleCloseModal}
       />
     </div>
   );

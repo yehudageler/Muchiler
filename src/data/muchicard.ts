@@ -16,11 +16,13 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     nameHe: "הוסטל ריוונדל",
     nameEn: "Rivendell Hostel",
     discountBadge: "10% הנחה על הלינה",
+    discountBadgeEn: "10% accommodation discount",
     description:
       "הוסטל אהוב במיוחד על מטיילים ישראלים באזור פארק קנדי (מיראפלורס), רחוב Coronel Inclan 399. אווירה ביתית ובטוחה לנחיתה בפרו.",
     whatsappPhone: "51962813928",
     whatsappLang: "en",
     isIsraeliFriendly: true,
+    reviewsUrl: "https://www.facebook.com/groups/359722214216952/",
   },
   {
     id: "pe-2",
@@ -32,11 +34,13 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     nameHe: "דה פוינט לימה",
     nameEn: "The Point Hostel",
     discountBadge: "10% הנחה על הלינה",
+    discountBadgeEn: "10% accommodation discount",
     description:
       "הוסטל חברתי מעולה ליד פארק קנדי במיראפלורס, עם מענה ישיר בעברית לבירורים בוואטסאפ והזמנה מהירה.",
     whatsappPhone: "51983278155",
     whatsappLang: "he",
     isIsraeliFriendly: true,
+    reviewsUrl: "https://www.facebook.com/groups/359722214216952/",
   },
   {
     id: "pe-3",
@@ -48,6 +52,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     nameHe: "הוסטל סיקרט גארדן",
     nameEn: "The Secret Garden Hostel",
     discountBadge: "10% הנחה + השוואת מחיר",
+    discountBadgeEn: "10% discount + Booking price match",
     description:
       "הוסטל שקט ונקי במיראפלורס. משווה למחיר ב-Booking בתוספת הנחת מוצ׳יקארד בהצגת הכרטיס בקבלה.",
     whatsappPhone: "51970232610",
@@ -61,13 +66,17 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     city: "לימה",
     category: "transport",
     categoryLabel: "תחבורה והסעות",
-    nameHe: "קוויק יאמה — שאטל משדה התעופה",
+    nameHe: "קוויק יאמה — שאטל ונהג פרטי פרננדו",
     nameEn: "Quick Llama Airport Shuttle",
-    discountBadge: "25% הנחה בהסעה",
+    discountBadge: "25% הנחה בשאטל | 5 סול במונית",
+    discountBadgeEn: "25% off shared shuttle / 5 PEN off private ride",
     description:
-      "שאטל ישיר, בטוח ונוח משדה התעופה של לימה ישר למיראפלורס (אפשרות גם לנהג פרטי פרננדו בהנחה).",
+      "שאטל ישיר, בטוח ונוח משדה התעופה של לימה ישר למיראפלורס (25% הנחה) או נסיעה פרטית עם הנהג פרננדו (5 סול הנחה).",
     whatsappPhone: "51960165148",
     whatsappLang: "en",
+    secondaryWhatsappPhone: "51945764722",
+    secondaryWhatsappLang: "es",
+    secondaryLabelHe: "נהג פרטי פרננדו (ספרדית)",
   },
   {
     id: "pe-5",
@@ -79,6 +88,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     nameHe: "מוצ׳ילרוס — שחייה עם אריות ים",
     nameEn: "Muchileros Palomino Islands",
     discountBadge: "20 סול הנחה",
+    discountBadgeEn: "20 PEN discount",
     description:
       "שייט חווייתי לאיי פאלומינו ושחייה בטבע עם מאות אריות ים מול חופי לימה.",
     whatsappPhone: "51931430105",
@@ -94,12 +104,14 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     nameHe: "תכל׳ס פרו — סוכנות טיולים וטרקים",
     nameEn: "Tachles Peru",
     discountBadge: "30 סול לטרקים | 10 סול לטיולי יום",
+    discountBadgeEn: "30 PEN off treks / 10 PEN off day tours",
     description:
       "סוכנות בבעלות ישראלית במרכז קוסקו (Nueva Baja 441): הר הצבעים, לגונת הומנטאי, סלקנטאי, אינקה ג׳אנגל ומאצ׳ו פיצ׳ו.",
     whatsappPhone: "51949333910",
     whatsappLang: "he",
     isIsraeliFriendly: true,
     entradaUrl: "https://www.entrada.co.il/s/0kWIli",
+    reviewsUrl: "https://www.facebook.com/groups/359722214216952/",
   },
   {
     id: "pe-7",
@@ -111,13 +123,16 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     nameHe: "איווט טורס — מאצ׳ו פיצ׳ו ומאנו",
     nameEn: "Ivi Tours Cusco",
     discountBadge: "10$ לטרקים ומאנו | 10 סול ליומי",
+    discountBadgeEn: "10 USD off treks & Manu / 10 PEN off day tours",
     description:
-      "סוכנות ותיקה ומומלצת בקוסקו (Educandas 343) עם תמיכה מלאה בעברית בוואטסאפ לטרקים ושמורת מאנו.",
+      "סוכנות ותיקה ומומלצת בקוסקו (Educandas 343) עם תמיכה מלאה בעברית או באנגלית לטרקים ושמורת מאנו.",
     whatsappPhone: "972502435033",
     whatsappLang: "he",
     secondaryWhatsappPhone: "51972480264",
     secondaryWhatsappLang: "en",
+    secondaryLabelHe: "סניף קוסקו (אנגלית)",
     isIsraeliFriendly: true,
+    reviewsUrl: "https://www.facebook.com/groups/359722214216952/",
   },
   {
     id: "pe-8",
@@ -129,6 +144,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     nameHe: "ורטיגו טרוול קוסקו",
     nameEn: "Vertigo Travel Cusco",
     discountBadge: "40$ למאנו | 15$ לטרקים",
+    discountBadgeEn: "40 USD off Manu / 15 USD off treks",
     description:
       "הנחות משמעותיות על יציאות לפארק הלאומי מאנו באמזונס, טרק סלקנטאי וטיולי יום מעמק האינקה.",
     whatsappPhone: "51990757584",
@@ -146,6 +162,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     nameHe: "הוסטל טריפ מאנקי (Zona G / צ׳פינרו)",
     nameEn: "Trip Monkey Bogota",
     discountBadge: "15% הנחה על הלינה",
+    discountBadgeEn: "15% accommodation discount",
     description:
       "רשת הוסטלים פופולרית במיקומים הבטוחים והטובים ביותר של בוגוטה. הזמנה ישירה והצגת כרטיס בקבלה.",
     whatsappPhone: "573102258018",
@@ -161,6 +178,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     nameHe: "טריפ מאנקי סן חיל — בירת האקסטרים",
     nameEn: "Trip Monkey San Gil",
     discountBadge: "15% הנחה + לילה חינם באקסטרים",
+    discountBadgeEn: "15% accommodation discount + free night with extreme tours",
     description:
       "15% הנחה קבועה על הלינה, או לילה חינם בסגירת אטרקציות ראפטינג ומצנחי רחיפה דרך ההוסטל.",
     whatsappPhone: "573167533280",
@@ -176,6 +194,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     nameHe: "מלון גן עדן — בקתות על האגם",
     nameEn: "Jardín del Edén Guatapé",
     discountBadge: "15,000 פסו הנחה ללילה",
+    discountBadgeEn: "15,000 COP discount per night",
     description:
       "בקתות פסטורליות על שפת האגם בגואטפה בבעלות ישראלית חמה ומפנקת (קישור הוואטסאפ נוקה ותוקן!).",
     whatsappPhone: "573205479874",
@@ -192,6 +211,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     nameHe: "הוסטל הילטופ סלנטו",
     nameEn: "Hilltop Salento Hostel",
     discountBadge: "10% הנחה על הלינה",
+    discountBadgeEn: "10% accommodation discount",
     description:
       "מיקום מעולה מול נופי חוות הקפה ועמק הקוקורה בסלנטו, עם מענה בעברית בוואטסאפ.",
     whatsappPhone: "573146886698",
@@ -208,6 +228,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     nameHe: "אלחנדרו — הר געש וחוות קפה בעברית",
     nameEn: "Nevado del Ruiz & Coffee Tour",
     discountBadge: "10% הנחה לסיורים",
+    discountBadgeEn: "10% tour discount",
     description:
       "סיורי יום מודרכים בעברית להר הגעש נבאדו דל רואיס ולחוות הקפה האותנטיות של אזור הקפה.",
     whatsappPhone: "573004303004",
@@ -226,12 +247,14 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     nameHe: "איידיאל סושיאל הוסטל",
     nameEn: "Ideal Social Hostel",
     discountBadge: "10% הנחה ללילה",
+    discountBadgeEn: "10% accommodation discount",
     description:
       "הוסטל ישראלי מרכזי בסנטרו (Suipacha 362) עם כלים כשרים, אווירה חברתית ועזרה בהתארגנות לתחילת/סוף הטיול.",
     whatsappPhone: "5491156554449",
     whatsappLang: "he",
     isIsraeliFriendly: true,
     isKosherFriendly: true,
+    reviewsUrl: "https://www.facebook.com/groups/359722214216952/",
   },
   {
     id: "ar-2",
@@ -243,6 +266,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     nameHe: "הבית של יעקוב (בלגראנו)",
     nameEn: "Iaacob House",
     discountBadge: "10% הנחה על הלינה",
+    discountBadgeEn: "10% accommodation discount",
     description:
       "בית הארחה חם בשכונת בלגראנו היוקרתית והבטוחה, כולל מטבח כשר וארוחות שבת למטיילים.",
     whatsappPhone: "5491132069763",
@@ -260,6 +284,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     nameHe: "אינוורנליה — השכרת רכב לקארטרה אוסטרל",
     nameEn: "Invernalia Car Rental Patagonia",
     discountBadge: "5% עד 15% הנחה מדורגת!",
+    discountBadgeEn: "5%–15% tiered car rental discount",
     description:
       "הטבה ייחודית לקבוצות: 5% הנחה לכרטיס אחד, 10% לשני מחזיקי מוצ׳יקארד ברכב, ועד 15% לשלושה כרטיסים (כולל אישור מעבר לצ׳ילה).",
     whatsappPhone: "5492944960517",
@@ -275,11 +300,28 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     nameHe: "צניחה חופשית מעל בואנוס איירס",
     nameEn: "Skydiving Buenos Aires",
     discountBadge: "10% הנחה לצניחה",
+    discountBadgeEn: "10% skydiving discount",
     description:
       "צניחת טנדם מרהיבה עם מדריכים מוסמכים וצילום מלא באחת הנקודות הפופולריות ביבשת.",
     whatsappPhone: "5491159556060",
     whatsappLang: "en",
     entradaUrl: "https://www.entrada.co.il/",
+  },
+  {
+    id: "ar-5",
+    countrySlug: "argentina",
+    countryNameHe: "ארגנטינה",
+    city: "אל בולסון",
+    category: "hostels",
+    categoryLabel: "לינה והוסטלים",
+    nameHe: "הוסטל בוסקדור",
+    nameEn: "Buscador Hostel El Bolsón",
+    discountBadge: "15% הנחה על הלינה",
+    discountBadgeEn: "15% accommodation discount",
+    description:
+      "הוסטל מטיילים חמים בלב עמק אל בולסון בפטגוניה, נקודת יציאה מושלמת לטרק הקרחון הכחול ולרפוחיוס.",
+    whatsappPhone: "5492945908745",
+    whatsappLang: "en",
   },
 
   // === BRAZIL ===
@@ -293,6 +335,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     nameHe: "הוסטל סושיאל קופקבנה",
     nameEn: "The Social Hostel Rio",
     discountBadge: "15% הנחה על הלינה",
+    discountBadgeEn: "15% accommodation discount",
     description:
       "הוסטל בבעלות יהודית בלב קופקבנה עם מסעדה ישראלית במקום וגישה מהירה לחוף.",
     whatsappPhone: "5521987541796",
@@ -309,11 +352,13 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     nameHe: "ברזילאו — סיור 'ריו אהובתי' וטיסת מסוק",
     nameEn: "Brasilao Rio Tours",
     discountBadge: "30–40 ריאל הנחה לאדם",
+    discountBadgeEn: "30–40 BRL discount per person",
     description:
       "סיור הדגל המודרך בעברית בכל אתרי החובה של ריו דה ז׳נרו או טיסת מסוק עוצרת נשימה מעל פסל ישו.",
     whatsappPhone: "5521997696097",
     whatsappLang: "he",
     isIsraeliFriendly: true,
+    reviewsUrl: "https://www.facebook.com/groups/359722214216952/",
   },
   {
     id: "br-3",
@@ -325,6 +370,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     nameHe: "כרטיסים לקרנבל ומצעד המנצחות — איתמר",
     nameEn: "Rio Carnival Winners Parade",
     discountBadge: "60 ₪ הנחה לכרטיס",
+    discountBadgeEn: "60 ILS discount per ticket",
     description:
       "רכישת כרטיסים רשמיים ובטוחים לסמבודרום ולמצעד המנצחות בריו דרך המרכז הישראלי עם ליווי בעברית.",
     whatsappPhone: "5521969039581",
@@ -342,6 +388,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     nameHe: "פוסאדה מרכוס (בארה)",
     nameEn: "Pousada Marcos Salvador",
     discountBadge: "10% הנחה על הלינה",
+    discountBadgeEn: "10% accommodation discount",
     description:
       "המוסד הישראלי הוותיק והאהוב בשכונת בארה בסלבדור (תקף לאורך כל השנה למעט חבילות קרנבל סגורות).",
     whatsappPhone: "557199748402",
@@ -358,11 +405,48 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     nameHe: "פוסאדה גוטה מורו (חוף 3)",
     nameEn: "Pousada Gute Morro",
     discountBadge: "10% הנחה על הלינה",
+    discountBadgeEn: "10% accommodation discount",
     description:
       "אירוח ישראלי מפנק בחוף השלישי של האי מורו דה סאו פאולו, דקות הליכה מהמסיבות והשקיעות.",
     whatsappPhone: "557599476840",
     whatsappLang: "he",
     isIsraeliFriendly: true,
+  },
+
+  // === MEXICO & NICARAGUA (Central America Demo Samples) ===
+  {
+    id: "mx-1",
+    countrySlug: "mexico",
+    countryNameHe: "מקסיקו",
+    city: "איסלה מוחרס",
+    category: "hostels",
+    categoryLabel: "לינה והוסטלים",
+    nameHe: "הוסטל המטיילים איסלה מוחרס (דוגמה)",
+    nameEn: "Isla Mujeres Backpackers Partner",
+    discountBadge: "10% הנחה על הלינה",
+    discountBadgeEn: "10% accommodation discount",
+    description:
+      "דוגמת הטבת מרכז אמריקה (בגרסה המלאה ייטענו כל 65+ ההטבות בקנקון, טולום, סן קריסטובל ופוארטו אסקונדידו).",
+    whatsappPhone: "529981234567",
+    whatsappLang: "en",
+    isIsraeliFriendly: true,
+    bookingUrl: "https://www.booking.com/?aid=1902994",
+  },
+  {
+    id: "ni-1",
+    countrySlug: "nicaragua",
+    countryNameHe: "ניקרגואה",
+    city: "ליאון",
+    category: "attractions",
+    categoryLabel: "אטרקציות וטרקים",
+    nameHe: "גלישת הר הגעש סרו נגרו — ליאון (דוגמה)",
+    nameEn: "Volcano Boarding León Partner",
+    discountBadge: "10% הנחה לסיור הר געש",
+    discountBadgeEn: "10% volcano boarding discount",
+    description:
+      "דוגמת הטבת מרכז אמריקה (בגרסה המלאה ייטענו כל 45+ ההטבות בליאון, אומטפה וסן חואן דל סור).",
+    whatsappPhone: "50588123456",
+    whatsappLang: "en",
   },
 ];
 
@@ -429,8 +513,10 @@ export const DEMO_ADMIN_APPLICATIONS: MuchicardApplication[] = [
     growPaymentStatus: "paid",
     growTransactionId: "GROW-774912",
     submittedAt: "לפני 6 דקות",
+    createdAtIso: "2026-11-25T12:00:00Z",
     status: "pending_review",
     avatarInitials: "OC",
+    selfieStoragePath: "muchicard-selfies/private/mc-2026-8941.jpg",
   },
   {
     id: "MC-2026-8940",
@@ -441,8 +527,10 @@ export const DEMO_ADMIN_APPLICATIONS: MuchicardApplication[] = [
     growPaymentStatus: "paid",
     growTransactionId: "GROW-774885",
     submittedAt: "לפני 22 דקות",
+    createdAtIso: "2026-11-25T11:44:00Z",
     status: "pending_review",
     avatarInitials: "NL",
+    selfieStoragePath: "muchicard-selfies/private/mc-2026-8940.jpg",
   },
   {
     id: "MC-2026-8939",
@@ -453,7 +541,10 @@ export const DEMO_ADMIN_APPLICATIONS: MuchicardApplication[] = [
     growPaymentStatus: "paid",
     growTransactionId: "GROW-774810",
     submittedAt: "לפני שעה",
+    createdAtIso: "2026-11-25T11:05:00Z",
     status: "approved",
     avatarInitials: "MS",
+    selfieStoragePath: "muchicard-selfies/private/mc-2026-8939.jpg",
+    cardImageStoragePath: "muchicard-issued/mc-2026-8939.png",
   },
 ];

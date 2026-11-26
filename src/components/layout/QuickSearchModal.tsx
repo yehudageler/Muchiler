@@ -2,45 +2,93 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, Search } from "lucide-react";
+import { ArrowRight, Compass, CreditCard, Globe2, Search, Wrench, X } from "lucide-react";
 import { NativeDialog } from "@/components/ui/native-dialog";
 import { Badge } from "@/components/ui/badge";
-import { COUNTRIES_DATA } from "@/data/countries";
-import { MUCHICARD_BENEFITS_DATA } from "@/data/muchicard";
+import type { QuickSearchItem } from "@/types/muchiler";
 
 interface QuickSearchModalProps {
   open: boolean;
   onClose: () => void;
+  items: QuickSearchItem[];
 }
 
-export function QuickSearchModal({ open, onClose }: QuickSearchModalProps) {
+export function QuickSearchModal({
+  open,
+  onClose,
+  items,
+}: QuickSearchModalProps) {
   const [query, setQuery] = React.useState("");
+
+  const handleClose = React.useCallback(() => {
+    setQuery("");
+    onClose();
+  }, [onClose]);
 
   const q = query.trim().toLowerCase();
 
-  const matchedCountries = COUNTRIES_DATA.filter(
-    (c) =>
-      !q ||
-      c.nameHe.includes(q) ||
-      c.nameEn.toLowerCase().includes(q) ||
-      c.highlights.some((h) => h.includes(q))
-  ).slice(0, 4);
+  const countryItems = React.useMemo(() => {
+    const pool = items.filter((i) => i.kind === "country");
+    if (!q) return pool.slice(0, 6);
+    return pool
+      .filter(
+        (i) =>
+          i.title.toLowerCase().includes(q) ||
+          i.keywords.toLowerCase().includes(q)
+      )
+      .slice(0, 6);
+  }, [items, q]);
 
-  const matchedBenefits = MUCHICARD_BENEFITS_DATA.filter(
-    (b) =>
-      !q ||
-      b.nameHe.includes(q) ||
-      b.nameEn.toLowerCase().includes(q) ||
-      b.city.includes(q) ||
-      b.countryNameHe.includes(q)
-  ).slice(0, 5);
+  const guideAndToolItems = React.useMemo(() => {
+    if (!q) return [];
+    return items
+      .filter(
+        (i) =>
+          (i.kind === "guide" || i.kind === "tool") &&
+          (i.title.toLowerCase().includes(q) ||
+            i.subtitle.toLowerCase().includes(q) ||
+            i.keywords.toLowerCase().includes(q))
+      )
+      .slice(0, 4);
+  }, [items, q]);
+
+  const benefitItems = React.useMemo(() => {
+    const pool = items.filter((i) => i.kind === "benefit");
+    if (!q) {
+      // Show diverse countries by default instead of 5 items from one city
+      const seenCountries = new Set<string>();
+      const diverse: QuickSearchItem[] = [];
+      for (const item of pool) {
+        const key = item.subtitle.split("•")[0]?.trim() ?? item.id;
+        if (!seenCountries.has(key)) {
+          seenCountries.add(key);
+          diverse.push(item);
+        }
+        if (diverse.length >= 4) break;
+      }
+      return diverse;
+    }
+    return pool
+      .filter(
+        (i) =>
+          i.title.toLowerCase().includes(q) ||
+          i.subtitle.toLowerCase().includes(q) ||
+          i.keywords.toLowerCase().includes(q)
+      )
+      .slice(0, 6);
+  }, [items, q]);
+
+  const hasResults =
+    countryItems.length > 0 ||
+    guideAndToolItems.length > 0 ||
+    benefitItems.length > 0;
 
   return (
     <NativeDialog
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       title="חיפוש מהיר במוצ׳ילר"
-      subtitle="חפש מדינה, עיר (קוסקו, ריו, בואנוס איירס) או הוסטל/הטבה"
+      subtitle="חפש יעד, נושא ממדריך פרו (ויזה, כספומט, מאצ׳ו פיצ׳ו) או הטבת מוצ׳יקארד"
     >
       <div className="space-y-4">
         <div className="relative">
@@ -49,78 +97,136 @@ export function QuickSearchModal({ open, onClose }: QuickSearchModalProps) {
             aria-hidden="true"
           />
           <input
-            type="search"
+            type="text"
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="למשל: פרו, קוסקו, ריוונדל, סלנטו, קרנבל..."
-            className="h-11 w-full rounded-xl border border-border bg-background ps-10 pe-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+            aria-label="חיפוש יעד, מדריך או הטבה"
+            placeholder="למשל: פרו, מאצ׳ו פיצ׳ו, ריו, בואנוס איירס, MuchiBus..."
+            className="h-11 w-full rounded-xl border border-border bg-background ps-10 pe-10 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
           />
+          {query.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label="נקה חיפוש"
+              className="absolute end-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
-        <div className="space-y-2">
-          <div className="text-xs font-bold text-muted-foreground">
-            יעדים ומדריכי מדינות
+        {!hasResults ? (
+          <div className="rounded-2xl border border-border bg-muted/40 p-5 text-center space-y-1">
+            <div className="text-sm font-extrabold text-foreground">
+              לא נמצאו תוצאות עבור &quot;{query}&quot;
+            </div>
+            <p className="text-xs text-muted-foreground">
+              נסה לחפש &quot;פרו&quot;, &quot;קוסקו&quot;, &quot;ריו&quot;, &quot;אוטובוס&quot; או &quot;כשר&quot;.
+            </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {matchedCountries.map((country) => (
-              <Link
-                key={country.slug}
-                href={`/countries/${country.slug}`}
-                onClick={onClose}
-                className="flex items-center justify-between rounded-xl border border-border bg-background p-2.5 hover:border-primary transition"
-              >
-                <div className="flex items-center gap-2">
-                  <span className="text-xl" aria-hidden="true">
-                    {country.flag}
-                  </span>
-                  <div>
-                    <div className="text-sm font-bold text-foreground">
-                      {country.nameHe}
-                    </div>
-                    <div className="text-[11px] text-muted-foreground">
-                      {country.isFullGuideReady
-                        ? "מדריך מלא חי"
-                        : `${country.benefitsCount}+ הטבות`}
-                    </div>
-                  </div>
+        ) : (
+          <div className="space-y-4">
+            {countryItems.length > 0 && (
+              <div className="space-y-2">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
+                  <Globe2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>יעדים ומדריכי מדינות</span>
                 </div>
-                <ArrowLeft
-                  className="h-4 w-4 text-muted-foreground"
-                  aria-hidden="true"
-                />
-              </Link>
-            ))}
-          </div>
-        </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {countryItems.map((item) => (
+                    <Link
+                      key={item.id}
+                      href={item.href}
+                      onClick={handleClose}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background p-2.5 hover:border-primary transition"
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-bold text-foreground">
+                          {item.title}
+                        </div>
+                        <div className="truncate text-[11px] text-muted-foreground">
+                          {item.subtitle}
+                        </div>
+                      </div>
+                      <ArrowRight
+                        className="h-4 w-4 shrink-0 text-muted-foreground rtl:rotate-180"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
 
-        <div className="space-y-2">
-          <div className="text-xs font-bold text-muted-foreground">
-            הטבות מוצ׳יקארד בולטות
-          </div>
-          <div className="space-y-1.5">
-            {matchedBenefits.map((benefit) => (
-              <Link
-                key={benefit.id}
-                href={`/muchicard?country=${benefit.countrySlug}`}
-                onClick={onClose}
-                className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2 hover:border-primary transition"
-              >
-                <div className="min-w-0">
-                  <div className="truncate text-xs font-bold text-foreground">
-                    {benefit.nameHe} • {benefit.city}
-                  </div>
-                  <div className="text-[11px] text-muted-foreground">
-                    {benefit.countryNameHe} • {benefit.categoryLabel}
-                  </div>
+            {guideAndToolItems.length > 0 && (
+              <div className="space-y-2">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
+                  <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>פרקי מדריכים וכלים למטייל</span>
                 </div>
-                <Badge variant="accent" className="shrink-0">
-                  {benefit.discountBadge}
-                </Badge>
-              </Link>
-            ))}
+                <div className="space-y-1.5">
+                  {guideAndToolItems.map((item) => (
+                    <Link
+                      key={item.id}
+                      href={item.href}
+                      onClick={handleClose}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2 hover:border-primary transition"
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate text-xs font-bold text-foreground">
+                          {item.title}
+                        </div>
+                        <div className="truncate text-[11px] text-muted-foreground">
+                          {item.subtitle}
+                        </div>
+                      </div>
+                      {item.kind === "tool" ? (
+                        <Wrench className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                      ) : (
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground rtl:rotate-180" aria-hidden="true" />
+                      )}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {benefitItems.length > 0 && (
+              <div className="space-y-2">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
+                  <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>הטבות מוצ׳יקארד נבחרות</span>
+                </div>
+                <div className="space-y-1.5">
+                  {benefitItems.map((item) => (
+                    <Link
+                      key={item.id}
+                      href={item.href}
+                      onClick={handleClose}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2 hover:border-primary transition"
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate text-xs font-bold text-foreground">
+                          {item.title}
+                        </div>
+                        <div className="truncate text-[11px] text-muted-foreground">
+                          {item.subtitle}
+                        </div>
+                      </div>
+                      {item.badge && (
+                        <Badge variant="accent" className="shrink-0">
+                          {item.badge}
+                        </Badge>
+                      )}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-        </div>
+        )}
       </div>
     </NativeDialog>
   );

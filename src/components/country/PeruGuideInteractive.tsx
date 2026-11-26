@@ -11,6 +11,7 @@ import {
   ChevronsUpDown,
   ExternalLink,
   Map,
+  MessageCircle,
   ShieldAlert,
   Sun,
   Users,
@@ -37,8 +38,27 @@ interface PeruGuideInteractiveProps {
   chapters: GuideChapter[];
 }
 
+function renderFormattedBullet(text: string): React.ReactNode {
+  const colonIdx = text.indexOf(":");
+  if (
+    colonIdx > 0 &&
+    colonIdx <= 36 &&
+    !text.slice(0, colonIdx).toLowerCase().startsWith("http")
+  ) {
+    const lead = text.slice(0, colonIdx + 1);
+    const rest = text.slice(colonIdx + 1);
+    return (
+      <>
+        <strong className="font-extrabold text-foreground">{lead}</strong>
+        {rest}
+      </>
+    );
+  }
+  return text;
+}
+
 export function PeruGuideInteractive({ chapters }: PeruGuideInteractiveProps) {
-  // Track open state of every subSection ID so Sticky Bar clicks auto-open target chapter!
+  // Track open state of every subSection ID so Sticky Bar clicks auto-open target chapter
   const [openMap, setOpenMap] = React.useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
     for (const ch of chapters) {
@@ -53,7 +73,62 @@ export function PeruGuideInteractive({ chapters }: PeruGuideInteractiveProps) {
     chapters[0]?.id ?? ""
   );
 
-  // IntersectionObserver fallback + aria-current sync for Scrollspy
+  const navRef = React.useRef<HTMLElement>(null);
+  const pillRefs = React.useRef<Record<string, HTMLAnchorElement | null>>({});
+
+  // Horizontally center the active pill inside navRef without touching vertical scroll
+  React.useEffect(() => {
+    const nav = navRef.current;
+    const pill = pillRefs.current[activeChapterId];
+    if (!nav || !pill) return;
+
+    const navRect = nav.getBoundingClientRect();
+    const pillRect = pill.getBoundingClientRect();
+    const pillCenter = pillRect.left + pillRect.width / 2;
+    const navCenter = navRect.left + navRect.width / 2;
+    const delta = pillCenter - navCenter;
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    nav.scrollTo({
+      left: nav.scrollLeft + delta,
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
+  }, [activeChapterId]);
+
+  // Expand matching chapter subSections & highlight pill on mount and hashchange
+  React.useEffect(() => {
+    const syncFromHash = () => {
+      const hashId = decodeURIComponent(window.location.hash.slice(1));
+      if (!hashId) return;
+      const matched = chapters.find((ch) => ch.id === hashId);
+      if (!matched) return;
+
+      setOpenMap((prev) => {
+        let changed = false;
+        const next = { ...prev };
+        for (const sub of matched.subSections) {
+          if (!next[sub.id]) {
+            next[sub.id] = true;
+            changed = true;
+          }
+        }
+        return changed ? next : prev;
+      });
+      setActiveChapterId(matched.id);
+    };
+
+    const rafId = requestAnimationFrame(syncFromHash);
+    window.addEventListener("hashchange", syncFromHash);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("hashchange", syncFromHash);
+    };
+  }, [chapters]);
+
+  // IntersectionObserver for Scrollspy activeChapterId
   React.useEffect(() => {
     const sections = chapters
       .map((ch) => document.getElementById(ch.id))
@@ -100,7 +175,7 @@ export function PeruGuideInteractive({ chapters }: PeruGuideInteractiveProps) {
     chapter: GuideChapter
   ) => {
     e.preventDefault();
-    // 1. Automatically open all sub-accordions inside the target chapter (prevents Trap #2!)
+    // 1. Automatically open all sub-accordions inside the target chapter
     setOpenMap((prev) => {
       const next = { ...prev };
       for (const sub of chapter.subSections) {
@@ -110,11 +185,18 @@ export function PeruGuideInteractive({ chapters }: PeruGuideInteractiveProps) {
     });
     setActiveChapterId(chapter.id);
 
-    // 2. Smooth scroll to the chapter section (scroll-mt-32 guarantees header clearance)
+    // 2. Respect prefers-reduced-motion when scrolling to chapter section
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
     requestAnimationFrame(() => {
       const targetEl = document.getElementById(chapter.id);
       if (targetEl) {
-        targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        targetEl.scrollIntoView({
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+          block: "start",
+        });
         targetEl.focus({ preventScroll: true });
         window.history.replaceState(null, "", `#${chapter.id}`);
       }
@@ -127,20 +209,24 @@ export function PeruGuideInteractive({ chapters }: PeruGuideInteractiveProps) {
       <div className="sticky top-14 sm:top-16 z-30 -mx-4 border-b border-border bg-background/95 px-4 py-2.5 backdrop-blur sm:mx-0 sm:rounded-2xl sm:border">
         <div className="flex items-center justify-between gap-2">
           <nav
+            ref={navRef}
             aria-label="ניווט מהיר בפרקי מדריך פרו"
-            className="scrollspy-nav flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"
+            className="scroll-fade-x flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"
           >
             {chapters.map((ch) => {
               const isCurrent = activeChapterId === ch.id;
               return (
                 <a
                   key={ch.id}
+                  ref={(el) => {
+                    pillRefs.current[ch.id] = el;
+                  }}
                   href={`#${ch.id}`}
                   aria-current={isCurrent ? "true" : undefined}
                   onClick={(e) => handleAnchorJump(e, ch)}
                   className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs transition ${
                     isCurrent
-                      ? "target-current border-primary bg-primary font-bold text-primary-foreground shadow-xs"
+                      ? "border-primary bg-primary font-bold text-primary-foreground shadow-xs"
                       : "border-border bg-card font-semibold text-foreground hover:bg-muted"
                   }`}
                 >
@@ -231,7 +317,6 @@ export function PeruGuideInteractive({ chapters }: PeruGuideInteractiveProps) {
                         }}
                         className="guide-disclosure group"
                       >
-                        {/* Note per modern-web-guidance: no heading element inside <summary> */}
                         <summary className="flex cursor-pointer items-center gap-2.5 p-4 hover:bg-muted/50 transition select-none">
                           <ChevronDown
                             className={`h-4 w-4 shrink-0 text-primary transition-transform duration-200 ${
@@ -260,10 +345,40 @@ export function PeruGuideInteractive({ chapters }: PeruGuideInteractiveProps) {
                                   className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
                                   aria-hidden="true"
                                 />
-                                <span>{bullet}</span>
+                                <span>{renderFormattedBullet(bullet)}</span>
                               </li>
                             ))}
                           </ul>
+
+                          {sub.quickLinks && sub.quickLinks.length > 0 && (
+                            <div className="flex flex-wrap gap-2">
+                              {sub.quickLinks.map((ql) => (
+                                <a
+                                  key={ql.href + ql.label}
+                                  href={ql.href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className={
+                                    ql.isWhatsApp
+                                      ? "inline-flex items-center gap-1.5 rounded-full bg-whatsapp px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-whatsapp-hover transition shadow-xs"
+                                      : "inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-bold text-foreground hover:bg-muted transition"
+                                  }
+                                >
+                                  {ql.isWhatsApp && (
+                                    <MessageCircle
+                                      className="h-3.5 w-3.5 shrink-0"
+                                      aria-hidden="true"
+                                    />
+                                  )}
+                                  <span>{ql.label}</span>
+                                  <ExternalLink
+                                    className="h-3 w-3 shrink-0 opacity-80"
+                                    aria-hidden="true"
+                                  />
+                                </a>
+                              ))}
+                            </div>
+                          )}
 
                           {sub.actionCard && (
                             <div

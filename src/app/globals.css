@@ -21,8 +21,14 @@
   --accent-foreground: #ffffff;
   --accent-soft: #fef3c7;
   --accent-soft-foreground: #78350f;
+  --accent-soft-border: #fcd34d;
   --primary-soft: #e0f2fe;
   --primary-soft-foreground: #0c4a6e;
+  --banner-from: #123d6b;
+  --banner-via: #1b5694;
+  --banner-to: #0f2f54;
+  --banner-cta: #fbbf24;
+  --banner-cta-foreground: #0f172a;
   --muted: #f1ede6;
   --muted-foreground: #475569;
   --border: #e5dfd5;
@@ -43,8 +49,14 @@
   --accent-foreground: #ffffff;
   --accent-soft: #ffedd5;
   --accent-soft-foreground: #7c2d12;
+  --accent-soft-border: #fdba74;
   --primary-soft: #dcfce7;
   --primary-soft-foreground: #14532d;
+  --banner-from: #0f3f22;
+  --banner-via: #166534;
+  --banner-to: #0a2916;
+  --banner-cta: #ea580c;
+  --banner-cta-foreground: #ffffff;
   --muted: #efede6;
   --muted-foreground: #4b5563;
   --border: #e2dfd5;
@@ -65,8 +77,14 @@
   --accent-foreground: #ffffff;
   --accent-soft: #e0f2fe;
   --accent-soft-foreground: #075985;
+  --accent-soft-border: #7dd3fc;
   --primary-soft: #dbeafe;
   --primary-soft-foreground: #1e3a8a;
+  --banner-from: #004877;
+  --banner-via: #1d84c7;
+  --banner-to: #0c3254;
+  --banner-cta: #ffffff;
+  --banner-cta-foreground: #004877;
   --muted: #eaeff7;
   --muted-foreground: #475569;
   --border: #dbe3ee;
@@ -87,8 +105,14 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-soft: var(--accent-soft);
   --color-accent-soft-foreground: var(--accent-soft-foreground);
+  --color-accent-soft-border: var(--accent-soft-border);
   --color-primary-soft: var(--primary-soft);
   --color-primary-soft-foreground: var(--primary-soft-foreground);
+  --color-banner-from: var(--banner-from);
+  --color-banner-via: var(--banner-via);
+  --color-banner-to: var(--banner-to);
+  --color-banner-cta: var(--banner-cta);
+  --color-banner-cta-foreground: var(--banner-cta-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
@@ -97,8 +121,10 @@
   --font-sans: var(--font-heebo), Arial, Helvetica, sans-serif;
 }
 
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 :target {
@@ -119,6 +145,24 @@ body {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Subtle horizontal fade hint for scrollable pill bars */
+.scroll-fade-x {
+  mask-image: linear-gradient(
+    to left,
+    transparent,
+    black 16px,
+    black calc(100% - 16px),
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to left,
+    transparent,
+    black 16px,
+    black calc(100% - 16px),
+    transparent
+  );
 }
 
 /* Native <details> + <summary> accessible & searchable accordions */
@@ -153,16 +197,4 @@ dialog::backdrop {
   backdrop-filter: blur(3px);
   overflow: hidden;
   overscroll-behavior: contain;
-}
-
-/* Native CSS Scrollspy + IntersectionObserver class fallback */
-nav.scrollspy-nav {
-  scroll-target-group: auto;
-}
-nav.scrollspy-nav a:is(:target-current, .target-current) {
-  background-color: var(--primary);
-  color: var(--primary-foreground);
-  border-color: var(--primary);
-  font-weight: 700;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
 }

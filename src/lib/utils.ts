@@ -13,18 +13,19 @@ export function cn(...inputs: ClassValue[]) {
 export function buildWhatsAppUrl(
   rawPhone: string,
   businessName: string,
-  discountBadge: string,
+  discountBadgeHe: string,
+  discountBadgeEn: string,
   lang: WhatsAppLanguage
 ): string {
   const cleanDigits = rawPhone.replace(/\D/g, "");
 
   let message = "";
   if (lang === "he") {
-    message = `היי ${businessName}, הגעתי דרך מועדון מוצ׳יקארד (Muchiler) ואשמח לממש את ההטבה שלכם (${discountBadge}) ולבדוק זמינות!`;
+    message = `היי ${businessName}, הגעתי דרך מועדון מוצ׳יקארד (Muchiler) ואשמח לממש את ההטבה שלכם (${discountBadgeHe}) ולבדוק זמינות!`;
   } else if (lang === "es") {
-    message = `Hola ${businessName}, vengo del club MuchiCard (Muchiler Israel) y me gustaría consultar disponibilidad con el beneficio (${discountBadge}). ¡Gracias!`;
+    message = `Hola ${businessName}, vengo del club MuchiCard (Muchiler) y me gustaría consultar disponibilidad con el beneficio (${discountBadgeEn}). ¡Gracias!`;
   } else {
-    message = `Hi ${businessName}, I arrived via the MuchiCard club (Muchiler) and would love to check availability with the member benefit (${discountBadge}). Thanks!`;
+    message = `Hi ${businessName}, I arrived via the MuchiCard club (Muchiler) and would love to check availability with the member benefit (${discountBadgeEn}). Thanks!`;
   }
 
   return `https://wa.me/${cleanDigits}?text=${encodeURIComponent(message)}`;

@@ -4,38 +4,74 @@ import * as React from "react";
 import { Palette } from "lucide-react";
 import type { ThemePalette } from "@/types/muchiler";
 
-const THEMES: { id: ThemePalette; label: string; dotClass: string }[] = [
+const THEMES: {
+  id: ThemePalette;
+  label: string;
+  dotClass: string;
+  metaColor: string;
+}[] = [
   {
     id: "ocean-sunset",
     label: "אבולוציית מוצ׳ילר (כחול ושקיעה)",
     dotClass: "bg-[#135d94] ring-2 ring-[#d97706]",
+    metaColor: "#135d94",
   },
   {
     id: "andes-jungle",
     label: "אנדים וג׳ונגל (ירוק וטרקוטה)",
     dotClass: "bg-[#14532d] ring-2 ring-[#c2410c]",
+    metaColor: "#14532d",
   },
   {
     id: "classic-blue",
     label: "כחול מוצ׳ילר קלאסי ונקי",
     dotClass: "bg-[#1d84c7] ring-2 ring-sky-300",
+    metaColor: "#1d84c7",
   },
 ];
 
+const THEME_EVENT = "muchiler-theme-change";
+
+function subscribeTheme(callback: () => void) {
+  window.addEventListener(THEME_EVENT, callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener(THEME_EVENT, callback);
+    window.removeEventListener("storage", callback);
+  };
+}
+
+function getThemeSnapshot(): ThemePalette {
+  try {
+    const attr = document.documentElement.getAttribute("data-theme");
+    if (attr && THEMES.some((t) => t.id === attr)) {
+      return attr as ThemePalette;
+    }
+    const saved = localStorage.getItem("muchiler_theme");
+    if (saved && THEMES.some((t) => t.id === saved)) {
+      return saved as ThemePalette;
+    }
+  } catch {
+    // Ignore storage access errors in private browsing or strict WebViews
+  }
+  return "ocean-sunset";
+}
+
+function getServerThemeSnapshot(): ThemePalette {
+  return "ocean-sunset";
+}
+
 export function ThemeSwitcher() {
-  const [theme, setTheme] = React.useState<ThemePalette>("ocean-sunset");
+  const theme = React.useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot
+  );
   const [menuOpen, setMenuOpen] = React.useState(false);
   const wrapperRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
-    const saved = localStorage.getItem("muchiler_theme") as ThemePalette | null;
-    if (saved && THEMES.some((t) => t.id === saved)) {
-      setTheme(saved);
-      document.documentElement.setAttribute("data-theme", saved);
-    }
-  }, []);
-
-  React.useEffect(() => {
+    if (!menuOpen) return;
     const onOutside = (e: MouseEvent) => {
       if (
         wrapperRef.current &&
@@ -44,16 +80,32 @@ export function ThemeSwitcher() {
         setMenuOpen(false);
       }
     };
-    if (menuOpen) {
-      document.addEventListener("mousedown", onOutside);
-    }
-    return () => document.removeEventListener("mousedown", onOutside);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onOutside);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onOutside);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [menuOpen]);
 
   const selectTheme = (next: ThemePalette) => {
-    setTheme(next);
     document.documentElement.setAttribute("data-theme", next);
-    localStorage.setItem("muchiler_theme", next);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const match = THEMES.find((t) => t.id === next);
+    if (meta && match) {
+      meta.setAttribute("content", match.metaColor);
+    }
+    try {
+      localStorage.setItem("muchiler_theme", next);
+    } catch {
+      // Ignore storage access errors in private browsing or strict WebViews
+    }
+    window.dispatchEvent(new Event(THEME_EVENT));
     setMenuOpen(false);
   };
 

@@ -17,7 +17,7 @@ interface NativeDialogProps {
  * Accessible native HTML <dialog> modal following modern-web-guidance:
  * - Uses dialog.showModal() (top-layer, native focus containment, Esc & mobile back-gesture)
  * - Uses closedby="any" with bounding-rect pointer fallback where unsupported (e.g. Safari)
- * - Uses <h1> for the modal's main heading and omits redundant role="dialog" / aria-modal
+ * - Uses <h2> for the modal heading so the page keeps a single canonical SEO <h1>
  */
 export function NativeDialog({
   open,
@@ -28,11 +28,13 @@ export function NativeDialog({
   className,
 }: NativeDialogProps) {
   const dialogRef = React.useRef<HTMLDialogElement>(null);
+  const openRef = React.useRef(false);
   const titleId = React.useId();
 
   React.useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
+    openRef.current = open;
 
     if (open && !dialog.open) {
       dialog.showModal();
@@ -47,7 +49,10 @@ export function NativeDialog({
 
     const handleClose = () => {
       dialog.returnValue = "";
-      onClose();
+      if (openRef.current) {
+        openRef.current = false;
+        onClose();
+      }
     };
     dialog.addEventListener("close", handleClose);
 
@@ -98,9 +103,9 @@ export function NativeDialog({
     >
       <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
         <div className="space-y-0.5 text-start">
-          <h1 id={titleId} className="text-lg font-extrabold text-foreground">
+          <h2 id={titleId} className="text-lg font-extrabold text-foreground text-balance">
             {title}
-          </h1>
+          </h2>
           {subtitle && (
             <p className="text-xs text-muted-foreground">{subtitle}</p>
           )}

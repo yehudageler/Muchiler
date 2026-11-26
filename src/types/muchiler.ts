@@ -1,5 +1,13 @@
 export type ThemePalette = "ocean-sunset" | "andes-jungle" | "classic-blue";
 
+export type HeroPalette =
+  | "andes"
+  | "amazon"
+  | "patagonia"
+  | "caribbean"
+  | "pacific"
+  | "volcano";
+
 export type WhatsAppLanguage = "he" | "en" | "es";
 
 export type BenefitCategory =
@@ -18,12 +26,19 @@ export interface EmbeddedActionCard {
   variant: "partner" | "muchicard" | "warning";
 }
 
+export interface GuideQuickLink {
+  label: string;
+  href: string;
+  isWhatsApp?: boolean;
+}
+
 export interface GuideSubSection {
   id: string;
   originalHeading: string;
   summary: string;
   bullets: string[];
   defaultOpen?: boolean;
+  quickLinks?: GuideQuickLink[];
   actionCard?: EmbeddedActionCard;
 }
 
@@ -45,7 +60,7 @@ export interface Country {
   region: "south-america" | "central-america";
   regionLabel: string;
   tagline: string;
-  heroGradient: string;
+  heroPalette: HeroPalette;
   bestSeason: string;
   currencyName: string;
   currencyCode: string;
@@ -58,6 +73,18 @@ export interface Country {
   chapters: GuideChapter[];
 }
 
+export type CountrySummary = Omit<Country, "chapters">;
+
+export interface UnseededCountryMeta {
+  slug: string;
+  nameHe: string;
+  nameEn: string;
+  flag: string;
+  regionLabel: string;
+  legacyUrl: string;
+  heroPalette: HeroPalette;
+}
+
 export interface MuchicardBenefit {
   id: string;
   countrySlug: string;
@@ -68,15 +95,18 @@ export interface MuchicardBenefit {
   nameHe: string;
   nameEn: string;
   discountBadge: string;
+  discountBadgeEn: string;
   description: string;
   whatsappPhone: string;
   whatsappLang: WhatsAppLanguage;
   secondaryWhatsappPhone?: string;
   secondaryWhatsappLang?: WhatsAppLanguage;
+  secondaryLabelHe?: string;
   isIsraeliFriendly?: boolean;
   isKosherFriendly?: boolean;
   bookingUrl?: string;
   entradaUrl?: string;
+  reviewsUrl?: string;
 }
 
 export interface SafetyWarning {
@@ -129,6 +159,19 @@ export interface MuchicardApplication {
   growPaymentStatus: "paid" | "pending";
   growTransactionId: string;
   submittedAt: string;
-  status: "pending_review" | "approved";
+  createdAtIso?: string;
+  status: "pending_review" | "approved" | "rejected" | "pending_payment";
   avatarInitials: string;
+  selfieStoragePath?: string;
+  cardImageStoragePath?: string;
+}
+
+export interface QuickSearchItem {
+  id: string;
+  kind: "country" | "benefit" | "guide" | "tool";
+  title: string;
+  subtitle: string;
+  badge?: string;
+  href: string;
+  keywords: string;
 }

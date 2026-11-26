@@ -19,6 +19,10 @@ export function CurrencyCalculator({ rates }: CurrencyCalculatorProps) {
   const selectedCurrency =
     rates.find((r) => r.code === selectedCode) ?? rates[0];
 
+  if (!selectedCurrency || !selectedCurrency.rateFromIls) {
+    return null;
+  }
+
   const numericAmount = Number.parseFloat(amountStr) || 0;
 
   const convertedValue =
@@ -45,7 +49,9 @@ export function CurrencyCalculator({ rates }: CurrencyCalculatorProps) {
               מחשבון מט״ח מהיר ליבשת
             </h2>
             <p className="text-xs text-muted-foreground">
-              המרה מיידית משקל (₪) למטבעות דרום אמריקה ודולר
+              {direction === "foreignToIls"
+                ? "המרה מיידית ממטבעות דרום אמריקה ודולר לשקל (₪)"
+                : "המרה מיידית משקל (₪) למטבעות דרום אמריקה ודולר"}
             </p>
           </div>
         </div>
@@ -72,6 +78,7 @@ export function CurrencyCalculator({ rates }: CurrencyCalculatorProps) {
               key={rate.code}
               type="button"
               onClick={() => setSelectedCode(rate.code)}
+              aria-pressed={active}
               className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                 active
                   ? "border-primary bg-primary text-primary-foreground shadow-xs"
@@ -89,54 +96,56 @@ export function CurrencyCalculator({ rates }: CurrencyCalculatorProps) {
         <div className="space-y-1.5">
           <label
             htmlFor="fx-amount-input"
-            className="block text-xs font-bold text-muted-foreground"
+            className="block text-xs font-extrabold text-foreground"
           >
             {direction === "ilsToForeign"
-              ? "סכום בשקלים (₪ ILS)"
-              : `סכום ב${selectedCurrency.nameHe} (${selectedCurrency.code})`}
+              ? `סכום בשקלים (₪)`
+              : `סכום ב${selectedCurrency.nameHe} (${selectedCurrency.symbol})`}
           </label>
-          <input
-            id="fx-amount-input"
-            type="number"
-            inputMode="decimal"
-            min="0"
-            value={amountStr}
-            onChange={(e) => setAmountStr(e.target.value)}
-            dir="ltr"
-            className="h-11 w-full rounded-xl border border-border bg-background px-3.5 text-base font-extrabold text-foreground focus:border-primary focus:outline-none"
-          />
-          <div className="flex flex-wrap gap-1.5 pt-0.5">
-            {quickPresets.map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => setAmountStr(String(preset))}
-                className="rounded-lg border border-border bg-muted/50 px-2 py-0.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground cursor-pointer"
-              >
-                {preset}
-              </button>
-            ))}
+          <div className="relative">
+            <input
+              id="fx-amount-input"
+              type="number"
+              value={amountStr}
+              onChange={(e) => setAmountStr(e.target.value)}
+              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm font-extrabold tabular-nums text-start text-foreground shadow-xs focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            />
+            <span className="absolute start-3.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">
+              {direction === "ilsToForeign" ? "₪" : selectedCurrency.symbol}
+            </span>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-primary/20 bg-primary-soft/60 p-3.5 text-start">
-          <div className="text-xs font-semibold text-primary-soft-foreground/80">
+        <div className="rounded-xl border border-primary/30 bg-primary-soft/40 p-3.5 flex flex-col justify-center space-y-1">
+          <div className="text-[11px] font-bold text-primary">
             {direction === "ilsToForeign"
-              ? `שווה בערך ב${selectedCurrency.nameHe}:`
-              : "שווה בערך בשקלים (₪):"}
+              ? `שווי מוערך ב${selectedCurrency.nameHe}`
+              : `שווי מוערך בשקלים`}
           </div>
-          <div
-            dir="ltr"
-            className="mt-1 text-2xl font-extrabold text-primary-soft-foreground text-end"
-          >
-            {direction === "ilsToForeign"
-              ? `${formattedResult} ${selectedCurrency.symbol}`
-              : `₪ ${formattedResult}`}
+          <div className="text-xl sm:text-2xl font-black text-foreground tabular-nums tracking-tight">
+            {formattedResult}{" "}
+            <span className="text-sm font-bold text-muted-foreground">
+              {direction === "ilsToForeign" ? selectedCurrency.symbol : "₪"}
+            </span>
           </div>
-          <div className="mt-1 text-[11px] text-primary-soft-foreground/75">
-            טיפ: בגיהוץ בכרטיס Max Muchiler עמלת ההמרה היא 1% בלבד.
+          <div className="text-[10px] text-muted-foreground">
+            1 ₪ ≈ {selectedCurrency.rateFromIls} {selectedCurrency.code} • שער יציג להמחשה
           </div>
         </div>
+      </div>
+
+      <div className="flex items-center gap-1.5 pt-1">
+        <span className="text-[11px] font-bold text-muted-foreground">סכומים מהירים:</span>
+        {quickPresets.map((preset) => (
+          <button
+            key={preset}
+            type="button"
+            onClick={() => setAmountStr(preset.toString())}
+            className="rounded-lg border border-border bg-muted/50 px-2.5 py-1 text-[11px] font-bold text-foreground hover:bg-muted transition cursor-pointer"
+          >
+            {preset} {direction === "ilsToForeign" ? "₪" : selectedCurrency.symbol}
+          </button>
+        ))}
       </div>
     </Card>
   );

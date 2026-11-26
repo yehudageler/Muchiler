@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   Search,
 } from "lucide-react";
+import type { QuickSearchItem } from "@/types/muchiler";
 import { ThemeSwitcher } from "@/components/layout/ThemeSwitcher";
 import { QuickSearchModal } from "@/components/layout/QuickSearchModal";
 
@@ -19,9 +20,24 @@ const DESKTOP_LINKS = [
   { href: "/tools", label: "כלים וקהילות" },
 ];
 
-export function SiteHeader() {
+interface SiteHeaderProps {
+  searchItems: QuickSearchItem[];
+}
+
+export function SiteHeader({ searchItems }: SiteHeaderProps) {
   const pathname = usePathname();
   const [searchOpen, setSearchOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   return (
     <>
@@ -29,7 +45,7 @@ export function SiteHeader() {
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3.5 sm:h-16 sm:px-6">
           <Link
             href="/"
-            className="flex items-center gap-2 rounded-xl py-1 focus-visible:outline-2 focus-visible:outline-primary"
+            className="flex shrink-0 items-center gap-2 rounded-xl py-1 focus-visible:outline-2 focus-visible:outline-primary"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
               <Compass className="h-5 w-5" aria-hidden="true" />
@@ -79,6 +95,12 @@ export function SiteHeader() {
             >
               <Search className="h-4 w-4 text-primary" aria-hidden="true" />
               <span className="hidden sm:inline">חיפוש יעד או הטבה...</span>
+              <kbd
+                dir="ltr"
+                className="hidden lg:inline-flex rounded border border-border bg-card px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground"
+              >
+                ⌘K
+              </kbd>
             </button>
 
             <ThemeSwitcher />
@@ -86,6 +108,7 @@ export function SiteHeader() {
             <Link
               href="/admin"
               title="תצוגת לוח ניהול לבעלי האתר"
+              aria-label="תצוגת לוח ניהול לבעלי האתר"
               aria-current={pathname === "/admin" ? "page" : undefined}
               className={`inline-flex h-9 items-center gap-1 rounded-xl border px-2.5 text-xs font-bold transition ${
                 pathname === "/admin"
@@ -97,9 +120,10 @@ export function SiteHeader() {
               <span className="hidden lg:inline">ניהול</span>
             </Link>
 
+            {/* Shown on sm+ only so 390px mobile header stays spacious (mobile has center BottomNav MuchiCard tab) */}
             <Link
               href="/muchicard"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-accent px-3 text-xs font-extrabold text-accent-foreground shadow-xs hover:bg-accent-hover transition"
+              className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-xl bg-accent px-3 text-xs font-extrabold text-accent-foreground shadow-xs hover:bg-accent-hover transition"
             >
               <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
               <span>מוצ׳יקארד</span>
@@ -111,6 +135,7 @@ export function SiteHeader() {
       <QuickSearchModal
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
+        items={searchItems}
       />
     </>
   );

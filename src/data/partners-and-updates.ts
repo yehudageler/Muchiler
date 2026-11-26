@@ -47,9 +47,9 @@ export const PARTNER_TOOLS_DATA: PartnerTool[] = [
     name: "כרטיס אשראי Max Muchiler",
     shortTitle: "אשראי 1% עמלה (Max)",
     tagline:
-      "עמלת המרת מט״ח מוזלת של 1% בלבד בגיהוץ ומשיכה ביבשת + הטבות בלעדיות.",
+      "עמלת המרת מט״ח מוזלת של 1% בלבד בגיהוץ ומשיכה ביבשת + הטבות בלעדיות למטיילים.",
     badge: "1% עמלת המרה בלבד",
-    href: "/tools#max-card",
+    href: "https://www.muchiler.co.il/max.html",
     iconName: "CreditCard",
     featuredOnHome: true,
     category: "finance",
@@ -61,7 +61,7 @@ export const PARTNER_TOOLS_DATA: PartnerTool[] = [
     tagline:
       "נוחתים מחוברים מרגע הנחיתה בלימה, בואנוס איירס או ריו ללא החלפת סים פיזי.",
     badge: "קוד קופון: MUCHILER",
-    href: "/tools#esim",
+    href: "https://www.muchiler.co.il/muchicard-il/satellite.html#esim",
     couponCode: "MUCHILER",
     iconName: "Smartphone",
     featuredOnHome: true,
@@ -80,13 +80,25 @@ export const PARTNER_TOOLS_DATA: PartnerTool[] = [
     category: "safety",
   },
   {
+    id: "booking",
+    name: "Booking.com — מלונות והוסטלים",
+    shortTitle: "לינה (Booking.com)",
+    tagline:
+      "השוואת מחירים והזמנת לינה גמישה בכל דרום ומרכז אמריקה עם אפשרות ביטול חינם.",
+    badge: "ביטול גמיש • הזמנה מיידית",
+    href: "https://www.booking.com/?aid=1902994",
+    iconName: "Building2",
+    featuredOnHome: false,
+    category: "activities",
+  },
+  {
     id: "magnus",
     name: "מכשיר לווייני Magnus לטרקים",
     shortTitle: "לוויין Magnus",
     tagline:
       "תקשורת לוויינית ולחצן מצוקה לטרקים בהווארז, פטגוניה והאמזונס ללא קליטה.",
     badge: "הטבת מוצ׳יקארד",
-    href: "/tools#magnus",
+    href: "https://www.muchiler.co.il/muchicard-il/satellite.html",
     iconName: "Radio",
     featuredOnHome: false,
     category: "safety",
@@ -114,12 +126,12 @@ export const HOT_UPDATES_DATA: HotUpdate[] = [
     title: "נפתחה ההיערכות לקרנבל 2027 בריו, סלבדור ופלוריאנופוליס",
     summary:
       "המקומות בפוסאדות המבוקשות ובמצעד המנצחות אוזלים מוקדם — מדריכי הקרנבל והנחות הכרטיסים של מוצ׳יקארד באוויר.",
-    href: "/muchicard?country=brazil",
+    href: "/muchicard?country=brazil&category=carnival",
   },
   {
     id: "upd-2",
     countryNameHe: "פרו",
-    dateLabel: "עדכון שטח",
+    dateLabel: "נובמבר 2026",
     tag: "עדכון שטח",
     title: "הזמנת כרטיסים למאצ׳ו פיצ׳ו ומסלולי הכניסה החדשים",
     summary:

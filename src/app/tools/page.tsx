@@ -1,57 +1,76 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  Bus,
   Compass,
+  Bus,
   CreditCard,
+  ShieldCheck,
+  PlaneTakeoff,
+  Smartphone,
   ExternalLink,
   MessageCircle,
-  PlaneTakeoff,
-  Radio,
-  Smartphone,
-  Stethoscope,
+  Building2,
+  PhoneCall,
 } from "lucide-react";
-import { getCountries, getPartnerTools } from "@/lib/data";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  getPartnerTools,
+  getCountries,
+  getCurrencyRates,
+} from "@/lib/data";
 import { CouponCopyButton } from "@/components/home/CouponCopyButton";
+import { CurrencyCalculator } from "@/components/home/CurrencyCalculator";
 
 export const metadata: Metadata = {
-  title: "כלים למטייל, תחבורה וקהילות וואטסאפ",
+  title: "כלים וקודי הנחה למטיילים בדרום אמריקה | מוצ׳ילר",
   description:
-    "כל הכלים הרשמיים של מוצ׳ילר: הזמנת אוטובוסים ב-MuchiBus, אטרקציות ב-Entrada, כרטיס יציאה FlyOut, eSIM, כרטיס Max 1% וקבוצות וואטסאפ.",
+    "כל השירותים הרשמיים, כרטיסי אשראי, ביטוח נסיעות, כרטיסי אוטובוס MuchiBus, eSIM וקודי הנחה בלעדיים למטיילים בדרום ומרכז אמריקה.",
+  alternates: {
+    canonical: "/tools",
+  },
 };
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Bus,
-  Compass,
-  PlaneTakeoff,
   CreditCard,
+  ShieldCheck,
+  PlaneTakeoff,
   Smartphone,
-  Stethoscope,
-  Radio,
-  MessageCircle,
+  Building2,
+  PhoneCall,
+  Compass,
 };
 
-export default async function ToolsAndCommunitiesPage() {
-  const [tools, countries] = await Promise.all([
-    getPartnerTools(),
-    getCountries(),
-  ]);
+export default async function ToolsPage() {
+  const tools = await getPartnerTools();
+  const countries = await getCountries();
+  const currencyRates = await getCurrencyRates();
 
   return (
-    <div className="mx-auto max-w-6xl space-y-10 px-4 py-6 sm:px-6 sm:py-10">
+    <div
+      dir="rtl"
+      lang="he"
+      className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8"
+    >
+      {/* Page Header */}
       <div className="space-y-2">
-        <Badge variant="secondary">ארגז הכלים המלא של מוצ׳ילר</Badge>
-        <h1 className="text-2xl font-extrabold text-foreground sm:text-3xl">
-          כלים למטייל, תחבורה וקהילות וואטסאפ
+        <div className="flex items-center gap-2">
+          <Badge variant="accent">ארגז הכלים השלם</Badge>
+          <Badge variant="outline">מעודכן ל-2026–2027</Badge>
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
+          כלים, שירותים וקודי הנחה בלעדיים למטיילים
         </h1>
-        <p className="max-w-3xl text-sm text-muted-foreground leading-relaxed">
-          כל השירותים החיצוניים, ההנחות והקהילות הפעילות של מוצ׳ילר במקום אחד
-          נקי ומהיר — עם שמירה מלאה על כל מזהי השותפים (Affiliates) וקודי הקופון
-          הקיימים.
+        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-3xl">
+          חסכו אלפי שקלים בכל טיול עם שיתופי הפעולה הרשמיים של מוצ׳ילר: MuchiBus, טיסות המשך, eSIM, ביטוח רפואי וכרטיסי אשראי ייעודיים לחו״ל.
         </p>
       </div>
+
+      {/* Currency Calculator */}
+      <section aria-label="מחשבון מט״ח">
+        <CurrencyCalculator rates={currencyRates} />
+      </section>
 
       {/* Partner Tools Grid */}
       <section aria-labelledby="all-tools-heading" className="space-y-4">
@@ -84,7 +103,7 @@ export default async function ToolsAndCommunitiesPage() {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 border-t border-border pt-3">
                   {tool.couponCode && (
                     <CouponCopyButton code={tool.couponCode} />
                   )}
@@ -94,7 +113,7 @@ export default async function ToolsAndCommunitiesPage() {
                       href={tool.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="ms-auto inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-extrabold text-primary-foreground hover:bg-primary-hover transition"
+                      className="w-full sm:w-auto ms-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-extrabold text-primary-foreground hover:bg-primary-hover transition"
                     >
                       <span>פתיחת השירות</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -102,7 +121,7 @@ export default async function ToolsAndCommunitiesPage() {
                   ) : (
                     <Link
                       href="/muchicard"
-                      className="ms-auto inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-extrabold text-primary-foreground hover:bg-primary-hover transition"
+                      className="w-full sm:w-auto ms-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-extrabold text-primary-foreground hover:bg-primary-hover transition"
                     >
                       <span>למועדון ההטבות</span>
                     </Link>

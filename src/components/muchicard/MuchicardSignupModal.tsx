@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import {
+  ArrowLeft,
   Camera,
   CheckCircle2,
   CreditCard,
@@ -11,6 +12,7 @@ import {
   Sparkles,
   UserCheck,
 } from "lucide-react";
+import { downloadVipCardPng } from "@/lib/vip-card-canvas";
 import { NativeDialog } from "@/components/ui/native-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,17 +20,19 @@ import { Button } from "@/components/ui/button";
 interface MuchicardSignupModalProps {
   open: boolean;
   onClose: () => void;
+  mode?: "new" | "renew";
 }
 
 export function MuchicardSignupModal({
   open,
   onClose,
+  mode = "new",
 }: MuchicardSignupModalProps) {
   const [step, setStep] = React.useState<1 | 2 | 3>(1);
   const [email, setEmail] = React.useState("");
   const [phone, setPhone] = React.useState("");
   const [fullNameEn, setFullNameEn] = React.useState("DAVE HUCKER");
-  const [wantsInsurance, setWantsInsurance] = React.useState(true);
+  const [wantsInsurance, setWantsInsurance] = React.useState(false);
   const [selfiePreviewUrl, setSelfiePreviewUrl] = React.useState<string | null>(
     null
   );
@@ -36,7 +40,21 @@ export function MuchicardSignupModal({
   const [paymentMethod, setPaymentMethod] = React.useState<
     "bit" | "apple" | "card"
   >("bit");
+  const [downloading, setDownloading] = React.useState(false);
   const [savedNotice, setSavedNotice] = React.useState(false);
+  const [validThru, setValidThru] = React.useState("11/27");
+
+  // Compute validThru safely after mount without calling new Date() during render
+  React.useEffect(() => {
+    const frameId = requestAnimationFrame(() => {
+      const now = new Date();
+      const exp = new Date(now.getFullYear() + 1, now.getMonth(), 1);
+      const mm = String(exp.getMonth() + 1).padStart(2, "0");
+      const yy = String(exp.getFullYear()).slice(-2);
+      setValidThru(`${mm}/${yy}`);
+    });
+    return () => cancelAnimationFrame(frameId);
+  }, []);
 
   // Clean up object URL when changed/unmounted
   React.useEffect(() => {
@@ -57,25 +75,41 @@ export function MuchicardSignupModal({
     setUseDemoAvatar(false);
   };
 
-  const validThru = React.useMemo(() => {
-    const nextYear = new Date();
-    nextYear.setFullYear(nextYear.getFullYear() + 1);
-    const mm = String(nextYear.getMonth() + 1).padStart(2, "0");
-    const yy = String(nextYear.getFullYear()).slice(-2);
-    return `${mm}/${yy}`;
-  }, []);
+  const handleClose = React.useCallback(() => {
+    onClose();
+    setTimeout(() => {
+      setStep(1);
+      setSavedNotice(false);
+    }, 200);
+  }, [onClose]);
 
   const displayCardName =
     fullNameEn.trim().toUpperCase() || "ISRAELI TRAVELER";
 
+  const handleDownloadCard = async () => {
+    setDownloading(true);
+    try {
+      await downloadVipCardPng({
+        fullNameEn: displayCardName,
+        validThru,
+        selfieUrl: selfiePreviewUrl,
+      });
+      setSavedNotice(true);
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  const modalTitle =
+    mode === "renew"
+      ? "הארכת תוקף מוצ׳יקארד (149 ₪ לשנה)"
+      : "הצטרפות למועדון מוצ׳יקארד (149 ₪ לשנה)";
+
   return (
     <NativeDialog
       open={open}
-      onClose={() => {
-        onClose();
-        setTimeout(() => setStep(1), 200);
-      }}
-      title="הצטרפות למועדון מוצ׳יקארד (149 ₪ לשנה)"
+      onClose={handleClose}
+      title={modalTitle}
       subtitle="חיסכון של אלפי שקלים ב-800+ הוסטלים, טרקים, השכרת רכב וכרטיסי יציאה"
     >
       <div className="space-y-5">
@@ -121,6 +155,7 @@ export function MuchicardSignupModal({
                 id="mc-name-en"
                 type="text"
                 required
+                autoComplete="name"
                 dir="ltr"
                 value={fullNameEn}
                 onChange={(e) => setFullNameEn(e.target.value)}
@@ -140,6 +175,8 @@ export function MuchicardSignupModal({
                 <input
                   id="mc-phone"
                   type="tel"
+                  required
+                  autoComplete="tel"
                   dir="ltr"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
@@ -158,6 +195,8 @@ export function MuchicardSignupModal({
                 <input
                   id="mc-email"
                   type="email"
+                  required
+                  autoComplete="email"
                   dir="ltr"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -186,7 +225,7 @@ export function MuchicardSignupModal({
                       className="h-full w-full object-cover"
                     />
                   ) : useDemoAvatar ? (
-                    <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-sky-100 to-sky-200 text-sky-900">
+                    <div className="flex h-full w-full flex-col items-center justify-center bg-linear-to-b from-sky-100 to-sky-200 text-sky-900">
                       <UserCheck className="h-6 w-6" aria-hidden="true" />
                       <span className="text-[9px] font-bold">סלפי דמו</span>
                     </div>
@@ -232,8 +271,14 @@ export function MuchicardSignupModal({
               </span>
             </label>
 
-            <Button type="submit" variant="accent" size="lg" className="w-full font-extrabold">
-              המשך לתשלום מאובטח (149 ₪) ←
+            <Button
+              type="submit"
+              variant="accent"
+              size="lg"
+              className="w-full font-extrabold"
+            >
+              <span>המשך לתשלום מאובטח (149 ₪)</span>
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </Button>
           </form>
         )}
@@ -246,7 +291,10 @@ export function MuchicardSignupModal({
                 <span className="text-xs font-bold text-muted-foreground">
                   חבר מועדון (שם בדרכון):
                 </span>
-                <span dir="ltr" className="text-sm font-extrabold text-foreground">
+                <span
+                  dir="ltr"
+                  className="text-sm font-extrabold text-foreground"
+                >
                   {displayCardName}
                 </span>
               </div>
@@ -281,6 +329,7 @@ export function MuchicardSignupModal({
                   <button
                     key={m.id}
                     type="button"
+                    aria-pressed={paymentMethod === m.id}
                     onClick={() => setPaymentMethod(m.id)}
                     className={`rounded-xl border py-2.5 px-2 text-xs font-extrabold transition cursor-pointer ${
                       paymentMethod === m.id
@@ -297,7 +346,8 @@ export function MuchicardSignupModal({
             <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-950 leading-relaxed">
               <strong>איך זה משדרג את העבודה שלכם באתר האמיתי?</strong> במקום
               שהמטייל ישלח טופס לחוד וישלם ב-Grow לחוד, התשלום מחובר אוטומטית
-              לטופס באמצעות <code>Webhook</code> — ללא הצלבת מיילים ידנית!
+              לטופס באמצעות <code dir="ltr">Webhook</code> — ללא הצלבת מיילים
+              ידנית!
             </div>
 
             <div className="flex gap-2">
@@ -334,26 +384,26 @@ export function MuchicardSignupModal({
             {/* Visual Replica of Muchiler's Royal-Blue & Gold VIP Card */}
             <div
               dir="ltr"
-              className="relative mx-auto aspect-[522/327] w-full max-w-[420px] overflow-hidden rounded-2xl border-2 border-[#1e4b8f] bg-gradient-to-br from-[#2962b8] via-[#1b468c] to-[#0e2956] p-3.5 sm:p-4 text-white shadow-xl select-none"
+              className="relative mx-auto aspect-[522/327] w-full max-w-[420px] overflow-hidden rounded-2xl border-2 border-[#1e4b8f] bg-linear-to-br from-[#2962b8] via-[#1b468c] to-[#0e2956] p-3 sm:p-4 text-white shadow-xl select-none"
             >
               {/* Decorative wave circles */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-white/10 blur-md"
+                className="pointer-events-none absolute -end-12 -top-12 h-44 w-44 rounded-full bg-white/10 blur-md"
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-16 left-10 h-44 w-44 rounded-full bg-sky-400/15 blur-md"
+                className="pointer-events-none absolute -bottom-16 start-10 h-44 w-44 rounded-full bg-sky-400/15 blur-md"
               />
 
-              <div className="relative z-10 grid h-full grid-cols-12 gap-3 items-center">
+              <div className="relative z-10 grid h-full grid-cols-12 gap-2.5 sm:gap-3 items-center">
                 {/* Left Column: Traveler Selfie + Security Seal + ORIGINAL Stamp */}
                 <div className="col-span-4 flex flex-col items-center justify-between h-full py-0.5">
-                  <div className="text-[7px] font-bold tracking-wider text-sky-200 uppercase">
+                  <div className="text-[7px] font-bold tracking-wider text-sky-200 uppercase whitespace-nowrap">
                     INTL MEMBERSHIP ID
                   </div>
 
-                  <div className="relative h-28 sm:h-32 w-full overflow-hidden rounded-xl border-2 border-white/80 bg-slate-800 shadow-md">
+                  <div className="relative h-24 sm:h-32 w-full overflow-hidden rounded-xl border-2 border-white/80 bg-slate-800 shadow-md">
                     {selfiePreviewUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -362,16 +412,16 @@ export function MuchicardSignupModal({
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-sky-200 to-sky-400 text-slate-900">
-                        <UserCheck className="h-10 w-10" aria-hidden="true" />
-                        <span className="text-[9px] font-extrabold mt-1">
-                          VERIFIED PHOTO
+                      <div className="flex h-full w-full flex-col items-center justify-center bg-linear-to-b from-sky-200 to-sky-400 text-slate-900">
+                        <UserCheck className="h-9 w-9 sm:h-10 sm:w-10" aria-hidden="true" />
+                        <span className="mt-1 px-1.5 text-[9px] font-extrabold whitespace-nowrap">
+                          VERIFIED
                         </span>
                       </div>
                     )}
 
                     {/* Holographic security starburst badge */}
-                    <span className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-tr from-amber-300 via-emerald-300 to-sky-300 text-[7px] font-black text-slate-950 shadow">
+                    <span className="absolute end-1 top-1 flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full bg-linear-to-tr from-amber-300 via-emerald-300 to-sky-300 text-[7px] font-black text-slate-950 shadow">
                       ✓
                     </span>
 
@@ -381,49 +431,50 @@ export function MuchicardSignupModal({
                     </span>
                   </div>
 
-                  <div className="text-left w-full pt-1">
+                  <div className="text-start w-full pt-0.5">
                     <div className="text-[7px] text-sky-200">VALID THRU</div>
-                    <div className="text-xs font-black tracking-wider text-amber-300">
+                    <div className="text-xs font-black tracking-wider text-amber-300 whitespace-nowrap">
                       ► {validThru}
                     </div>
                   </div>
                 </div>
 
                 {/* Right Column: MUCHI Card Gold Ribbon + Member Name + MUCHILER Mark */}
-                <div className="col-span-8 flex h-full flex-col justify-between text-left py-0.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="inline-block rounded-md bg-white/15 px-2 py-0.5 text-base sm:text-lg font-black tracking-wider text-white">
+                <div className="col-span-8 min-w-0 flex h-full flex-col justify-between text-start py-0.5">
+                  <div className="flex items-start justify-between gap-1.5">
+                    <div className="inline-flex items-center gap-1 whitespace-nowrap">
+                      <span className="inline-block rounded-md bg-white/15 px-2 py-0.5 text-sm sm:text-lg font-black tracking-wider text-white">
                         MUCHI
-                      </div>
-                      <div className="-mt-1 inline-block rounded bg-[#f6c915] px-2.5 py-0.5 text-xs font-black uppercase tracking-wide text-slate-950 shadow-xs">
-                        Card
-                      </div>
+                      </span>
+                      <span className="inline-block rounded bg-[#f6c915] px-2 py-0.5 text-[11px] sm:text-xs font-black uppercase tracking-wide text-slate-950 shadow-xs">
+                        CARD
+                      </span>
                     </div>
 
-                    <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[9px] font-bold text-amber-300">
-                      <Globe className="h-3 w-3" aria-hidden="true" />
+                    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-white/15 px-2 py-0.5 text-[8px] sm:text-[9px] font-bold text-amber-300">
+                      <Globe className="h-2.5 w-2.5 sm:h-3 sm:w-3" aria-hidden="true" />
                       <span>LATAM CLUB</span>
                     </span>
                   </div>
 
                   <div className="my-auto space-y-1 pt-1">
-                    <div className="truncate text-lg sm:text-xl font-black tracking-wide text-white drop-shadow">
+                    <div className="truncate text-[clamp(0.95rem,4.2vw,1.25rem)] font-black tracking-wide text-white drop-shadow">
                       {displayCardName}
                     </div>
-                    <div className="text-[11px] font-extrabold tracking-widest text-sky-200">
+                    <div className="text-[10px] sm:text-[11px] font-extrabold tracking-widest text-sky-200">
                       VIP MEMBER CARD
                     </div>
-                    <div className="inline-block rounded bg-white px-2 py-0.5 text-[10px] font-extrabold text-slate-950">
-                      Official Muchiler Member • 10%–25% OFF
+                    <div className="inline-flex max-w-full flex-wrap items-center gap-x-1 rounded bg-white px-2 py-0.5 text-[9px] sm:text-[10px] font-extrabold text-slate-950">
+                      <span>Official Muchiler Member •</span>
+                      <span className="whitespace-nowrap">10%–25% OFF</span>
                     </div>
                   </div>
 
-                  <div className="flex items-end justify-between border-t border-white/15 pt-1.5">
-                    <span className="text-[9px] text-sky-200/90">
-                      Show at hostel / tour reception
+                  <div className="flex items-center justify-between gap-2 border-t border-white/15 pt-1.5 text-[9px] sm:text-[10px]">
+                    <span className="whitespace-nowrap text-sky-200/90">
+                      Show at reception
                     </span>
-                    <span className="text-xs font-black tracking-widest text-white/90">
+                    <span className="whitespace-nowrap font-black tracking-wider text-white/90">
                       MUCHILER.CO.IL
                     </span>
                   </div>
@@ -437,34 +488,37 @@ export function MuchicardSignupModal({
                 aria-hidden="true"
               />
               <strong>חיסכון אדיר לצוות מוצ׳ילר:</strong> לאחר אישור הסלפי בלחיצה
-              אחת בלוח הניהול (<code>/admin</code>), המערכת מייצרת אוטומטית את קובץ
-              התמונה הזה ושולחת אותו למייל ולוואטסאפ של המטייל — זמין בגלריה גם
-              ללא קליטה בהרים!
+              אחת בלוח הניהול (<code dir="ltr">/admin</code>), המערכת מייצרת
+              אוטומטית את קובץ התמונה הזה ושולחת אותו למייל ולוואטסאפ של המטייל —
+              זמין בגלריה גם ללא קליטה בהרים!
             </div>
 
             <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
                 variant="default"
-                onClick={() => setSavedNotice(true)}
+                disabled={downloading}
+                onClick={handleDownloadCard}
                 className="flex-1"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 <span>
-                  {savedNotice
+                  {downloading
+                    ? "מייצר תמונת PNG..."
+                    : savedNotice
                     ? "נשמר בגלריה לשימוש אופליין! ✓"
                     : "שמור כרטיס לגלריה בנייד"}
                 </span>
               </Button>
-              <Button type="button" variant="outline" onClick={onClose}>
+              <Button type="button" variant="outline" onClick={handleClose}>
                 סיום וחזרה להטבות
               </Button>
             </div>
 
             {savedNotice && (
               <p className="flex items-center justify-center gap-1 text-xs font-bold text-emerald-700">
-                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                <span>בגרסת הייצור יורד קובץ PNG חד בגודל מלא ישירות למכשיר.</span>
+                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>קובץ PNG ברזולוציית Retina ירד למכשיר לשימוש אופליין!</span>
               </p>
             )}
           </div>
