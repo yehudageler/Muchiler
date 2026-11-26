@@ -412,9 +412,9 @@ export function MuchicardSignupModal({
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center bg-linear-to-b from-sky-200 to-sky-400 text-slate-900">
-                        <UserCheck className="h-9 w-9 sm:h-10 sm:w-10" aria-hidden="true" />
-                        <span className="mt-1 px-1.5 text-[9px] font-extrabold whitespace-nowrap">
+                      <div className="flex h-full w-full flex-col items-center justify-center pb-4 bg-linear-to-b from-sky-200 to-sky-400 text-slate-900">
+                        <UserCheck className="h-8 w-8 sm:h-9 sm:w-9" aria-hidden="true" />
+                        <span className="mt-0.5 px-1.5 text-[8px] sm:text-[9px] font-extrabold whitespace-nowrap">
                           VERIFIED
                         </span>
                       </div>
@@ -441,18 +441,18 @@ export function MuchicardSignupModal({
 
                 {/* Right Column: MUCHI Card Gold Ribbon + Member Name + MUCHILER Mark */}
                 <div className="col-span-8 min-w-0 flex h-full flex-col justify-between text-start py-0.5">
-                  <div className="flex items-start justify-between gap-1.5">
+                  <div className="flex items-center justify-between gap-1">
                     <div className="inline-flex items-center gap-1 whitespace-nowrap">
-                      <span className="inline-block rounded-md bg-white/15 px-2 py-0.5 text-sm sm:text-lg font-black tracking-wider text-white">
+                      <span className="inline-block rounded-md bg-white/15 px-1.5 py-0.5 text-xs sm:text-base font-black tracking-wider text-white">
                         MUCHI
                       </span>
-                      <span className="inline-block rounded bg-[#f6c915] px-2 py-0.5 text-[11px] sm:text-xs font-black uppercase tracking-wide text-slate-950 shadow-xs">
+                      <span className="inline-block rounded bg-[#f6c915] px-1.5 py-0.5 text-[10px] sm:text-xs font-black uppercase tracking-wide text-slate-950 shadow-xs">
                         CARD
                       </span>
                     </div>
 
-                    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-white/15 px-2 py-0.5 text-[8px] sm:text-[9px] font-bold text-amber-300">
-                      <Globe className="h-2.5 w-2.5 sm:h-3 sm:w-3" aria-hidden="true" />
+                    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-white/15 px-1.5 py-0.5 text-[7.5px] sm:text-[9px] font-bold text-amber-300">
+                      <Globe className="h-2.5 w-2.5 sm:h-3 sm:w-3 shrink-0" aria-hidden="true" />
                       <span>LATAM CLUB</span>
                     </span>
                   </div>

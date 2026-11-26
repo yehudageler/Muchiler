@@ -244,15 +244,15 @@ export function MuchicardExplorer({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
             <Button
               type="button"
               variant="accent"
               size="lg"
               onClick={() => setManualModalMode("new")}
-              className="flex-1 sm:flex-initial font-extrabold shadow-lg"
+              className="h-auto min-h-11 py-2.5 px-4 whitespace-nowrap font-extrabold shadow-lg"
             >
-              <CreditCard className="h-4 w-4" aria-hidden="true" />
+              <CreditCard className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>הצטרפות והנפקת כרטיס VIP</span>
             </Button>
             <Button
@@ -260,7 +260,7 @@ export function MuchicardExplorer({
               variant="outline"
               size="lg"
               onClick={() => setManualModalMode("renew")}
-              className="border-white/30 bg-white/10 text-white hover:bg-white/20 font-bold"
+              className="h-auto min-h-11 py-2.5 px-4 whitespace-nowrap border-white/30 bg-white/10 text-white hover:bg-white/20 font-bold"
             >
               הארכת תוקף
             </Button>
