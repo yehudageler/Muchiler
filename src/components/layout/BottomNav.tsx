@@ -3,7 +3,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "motion/react";
 import { CreditCard, Globe2, Home, Menu } from "lucide-react";
+import { SPRING_SNAPPY } from "@/components/motion/MotionPrimitives";
 import { MobileMenuDrawer } from "@/components/layout/MobileMenuDrawer";
 
 const NAV_TABS = [
@@ -47,6 +49,10 @@ export function BottomNav() {
   }, [drawerOpen]);
 
   const isVisible = drawerOpen || !hidden;
+  const isMenuActive =
+    drawerOpen ||
+    pathname.startsWith("/tools") ||
+    pathname.startsWith("/admin");
 
   return (
     <>
@@ -62,29 +68,32 @@ export function BottomNav() {
           {NAV_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive =
-              tab.href === "/"
+              !drawerOpen &&
+              (tab.href === "/"
                 ? pathname === "/"
-                : pathname === tab.href || pathname.startsWith(`${tab.href}/`);
+                : pathname === tab.href || pathname.startsWith(`${tab.href}/`));
 
             return (
               <li key={tab.href} className="flex justify-center">
                 <Link
                   href={tab.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`relative flex w-full flex-col items-center justify-center gap-0.5 py-2 text-[11px] transition-colors ${
+                  className={`relative flex min-h-[54px] w-full flex-col items-center justify-center gap-1 py-2.5 text-xs transition-colors ${
                     isActive
                       ? "font-bold text-primary"
                       : "font-medium text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {isActive && (
-                    <span
+                    <motion.span
+                      layoutId="bottom-nav-active-bar"
+                      transition={SPRING_SNAPPY}
                       aria-hidden="true"
-                      className="absolute inset-x-5 top-0 h-0.5 bg-primary"
+                      className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-primary"
                     />
                   )}
                   <Icon
-                    className="h-4 w-4"
+                    className="h-5 w-5"
                     strokeWidth={isActive ? 2.25 : 1.75}
                     aria-hidden="true"
                   />
@@ -100,21 +109,23 @@ export function BottomNav() {
               onClick={() => setDrawerOpen(true)}
               aria-expanded={drawerOpen}
               aria-haspopup="dialog"
-              className={`relative flex w-full flex-col items-center justify-center gap-0.5 py-2 text-[11px] transition-colors cursor-pointer ${
-                drawerOpen
+              className={`relative flex min-h-[54px] w-full flex-col items-center justify-center gap-1 py-2.5 text-xs transition-colors cursor-pointer ${
+                isMenuActive
                   ? "font-bold text-primary"
                   : "font-medium text-muted-foreground hover:text-foreground"
               }`}
             >
-              {drawerOpen && (
-                <span
+              {isMenuActive && (
+                <motion.span
+                  layoutId="bottom-nav-active-bar"
+                  transition={SPRING_SNAPPY}
                   aria-hidden="true"
-                  className="absolute inset-x-5 top-0 h-0.5 bg-primary"
+                  className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-primary"
                 />
               )}
               <Menu
-                className="h-4 w-4"
-                strokeWidth={drawerOpen ? 2.25 : 1.75}
+                className="h-5 w-5"
+                strokeWidth={isMenuActive ? 2.25 : 1.75}
                 aria-hidden="true"
               />
               <span>תפריט</span>

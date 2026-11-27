@@ -97,7 +97,7 @@ export function NativeDialog({
       aria-labelledby={titleId}
       {...({ closedby: "any" } as React.DialogHTMLAttributes<HTMLDialogElement>)}
       className={cn(
-        "m-auto w-[calc(100dvw-1.5rem)] max-w-lg rounded-3xl border border-border bg-card p-0 text-card-foreground shadow-2xl open:flex open:flex-col max-h-[88dvh]",
+        "m-auto w-[calc(100dvw-1.5rem)] max-w-lg rounded-xl border border-border bg-card p-0 text-card-foreground shadow-2xl open:flex open:flex-col max-h-[88dvh]",
         className
       )}
     >
@@ -114,7 +114,7 @@ export function NativeDialog({
           type="button"
           onClick={() => dialogRef.current?.close()}
           aria-label="סגור חלונית"
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground hover:text-foreground transition cursor-pointer"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground hover:text-foreground transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

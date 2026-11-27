@@ -3,6 +3,7 @@ import { Heebo, Rubik } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import { getQuickSearchIndex } from "@/lib/data";
+import { MotionProvider } from "@/components/motion/MotionPrimitives";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { BottomNav } from "@/components/layout/BottomNav";
 
@@ -74,20 +75,20 @@ const FOOTER_PILLARS = [
   {
     title: "לפני הטיסה",
     links: [
-      { href: "/tools#before-flight", label: "ביטוח נסיעות" },
-      { href: "/tools#before-flight", label: "Max 1%" },
-      { href: "/tools#before-flight", label: "FlyOut" },
-      { href: "/tools#before-flight", label: "eSIM" },
-      { href: "/tools#before-flight", label: "Magnus" },
+      { href: "/tools#travel-insurance", label: "ביטוח נסיעות" },
+      { href: "/tools#max-card", label: "Max 1%" },
+      { href: "/tools#flyout", label: "FlyOut" },
+      { href: "/tools#esim", label: "eSIM" },
+      { href: "/tools#magnus", label: "Magnus" },
     ],
   },
   {
     title: "בשטח",
     links: [
-      { href: "/tools#on-the-road", label: "MuchiBus" },
-      { href: "/tools#on-the-road", label: "Booking & Entrada" },
-      { href: "/tools#on-the-road", label: "רופא עד ההוסטל" },
-      { href: "/tools#on-the-road", label: "מחשבון מט״ח" },
+      { href: "/tools#muchibus", label: "MuchiBus" },
+      { href: "/tools#booking", label: "Booking & Entrada" },
+      { href: "/tools#doctor-insurance", label: "רופא עד ההוסטל" },
+      { href: "/tools#currency-calculator", label: "מחשבון מט״ח" },
     ],
   },
   {
@@ -108,71 +109,78 @@ export default async function RootLayout({
   const searchItems = await getQuickSearchIndex();
 
   return (
-    <html lang="he" dir="rtl" className={`${heebo.variable} ${rubik.variable}`}>
+    <html
+      lang="he"
+      dir="rtl"
+      data-scroll-behavior="smooth"
+      className={`${heebo.variable} ${rubik.variable}`}
+    >
       <body className="font-sans antialiased min-h-dvh flex flex-col bg-background text-foreground">
-        <SiteHeader searchItems={searchItems} />
-        <main className="flex-1 pb-6">{children}</main>
-        <footer className="border-t border-border bg-muted pt-10 pb-20 md:pb-10">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="mb-8 flex flex-col gap-2.5 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
-              <Link
-                href="/"
-                className="inline-flex w-fit items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/muchiler-logo.png"
-                  alt="מוצ׳ילר — דרום ומרכז אמריקה"
-                  className="h-9 w-auto"
-                />
-              </Link>
-              <p className="text-xs text-muted-foreground">
-                פורטל התרמילאים המוביל לדרום ומרכז אמריקה מאז 2011
-              </p>
-            </div>
-
-            <nav
-              aria-label="מפת אתר"
-              className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-5"
-            >
-              {FOOTER_PILLARS.map((pillar) => (
-                <div key={pillar.title}>
-                  <h2 className="mb-2.5 text-xs font-bold text-foreground">
-                    {pillar.title}
-                  </h2>
-                  <ul className="space-y-1.5 text-xs text-muted-foreground">
-                    {pillar.links.map((link) => (
-                      <li key={`${link.href}-${link.label}`}>
-                        <Link
-                          href={link.href}
-                          className="hover:text-primary transition-colors"
-                        >
-                          {link.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </nav>
-
-            <div className="mt-8 flex flex-col sm:flex-row flex-wrap items-center justify-between gap-4 border-t border-border pt-5 text-xs text-muted-foreground text-center sm:text-start">
-              <div>
-                <strong className="font-semibold text-foreground">
-                  מוצ׳ילר (Muchiler)
-                </strong>{" "}
-                • כל הזכויות שמורות 2011–2026 • דרום ומרכז אמריקה
+        <MotionProvider>
+          <SiteHeader searchItems={searchItems} />
+          <main className="flex-1 pb-6">{children}</main>
+          <footer className="border-t border-border bg-muted pt-10 pb-20 md:pb-10">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+              <div className="mb-8 flex flex-col gap-2.5 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
+                <Link
+                  href="/"
+                  className="inline-flex w-fit items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/muchiler-logo.png"
+                    alt="מוצ׳ילר — דרום ומרכז אמריקה"
+                    className="h-9 w-auto"
+                  />
+                </Link>
+                <p className="text-xs text-muted-foreground">
+                  פורטל התרמילאים המוביל לדרום ומרכז אמריקה מאז 2011
+                </p>
               </div>
-              <Link
-                href="/admin"
-                className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground transition-colors"
+
+              <nav
+                aria-label="מפת אתר"
+                className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-5"
               >
-                תצוגת ניהול
-              </Link>
+                {FOOTER_PILLARS.map((pillar) => (
+                  <div key={pillar.title}>
+                    <h2 className="mb-2.5 text-xs font-bold text-foreground">
+                      {pillar.title}
+                    </h2>
+                    <ul className="space-y-1.5 text-xs text-muted-foreground">
+                      {pillar.links.map((link) => (
+                        <li key={`${link.href}-${link.label}`}>
+                          <Link
+                            href={link.href}
+                            className="hover:text-primary transition-colors"
+                          >
+                            {link.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </nav>
+
+              <div className="mt-8 flex flex-col sm:flex-row flex-wrap items-center justify-between gap-4 border-t border-border pt-5 text-xs text-muted-foreground text-center sm:text-start">
+                <div>
+                  <strong className="font-semibold text-foreground">
+                    מוצ׳ילר (Muchiler)
+                  </strong>{" "}
+                  • כל הזכויות שמורות <bdi dir="ltr">2011–2026</bdi> • דרום ומרכז אמריקה
+                </div>
+                <Link
+                  href="/admin"
+                  className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground transition-colors"
+                >
+                  תצוגת ניהול
+                </Link>
+              </div>
             </div>
-          </div>
-        </footer>
-        <BottomNav />
+          </footer>
+          <BottomNav />
+        </MotionProvider>
       </body>
     </html>
   );

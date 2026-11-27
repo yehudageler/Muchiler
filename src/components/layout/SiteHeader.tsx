@@ -3,8 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, CreditCard, Search } from "lucide-react";
 import type { QuickSearchItem } from "@/types/muchiler";
+import { EASE_OUT } from "@/components/motion/MotionPrimitives";
 import { QuickSearchModal } from "@/components/layout/QuickSearchModal";
 
 type DropdownId =
@@ -76,11 +78,11 @@ const PILLARS: PillarConfig[] = [
     groups: [
       {
         links: [
-          { href: "/tools#before-flight", label: "ביטוח נסיעות" },
-          { href: "/tools#before-flight", label: "Max 1%" },
-          { href: "/tools#before-flight", label: "FlyOut" },
-          { href: "/tools#before-flight", label: "eSIM" },
-          { href: "/tools#before-flight", label: "Magnus" },
+          { href: "/tools#travel-insurance", label: "ביטוח נסיעות" },
+          { href: "/tools#max-card", label: "Max 1%" },
+          { href: "/tools#flyout", label: "FlyOut" },
+          { href: "/tools#esim", label: "eSIM" },
+          { href: "/tools#magnus", label: "Magnus" },
         ],
       },
     ],
@@ -92,10 +94,10 @@ const PILLARS: PillarConfig[] = [
     groups: [
       {
         links: [
-          { href: "/tools#on-the-road", label: "MuchiBus" },
-          { href: "/tools#on-the-road", label: "Booking & Entrada" },
-          { href: "/tools#on-the-road", label: "רופא עד ההוסטל" },
-          { href: "/tools#on-the-road", label: "מחשבון מט״ח" },
+          { href: "/tools#muchibus", label: "MuchiBus" },
+          { href: "/tools#booking", label: "Booking & Entrada" },
+          { href: "/tools#doctor-insurance", label: "רופא עד ההוסטל" },
+          { href: "/tools#currency-calculator", label: "מחשבון מט״ח" },
         ],
       },
     ],
@@ -116,12 +118,85 @@ const PILLARS: PillarConfig[] = [
   },
 ];
 
+const ON_THE_ROAD_HASHES = new Set([
+  "#on-the-road",
+  "#muchibus",
+  "#booking",
+  "#entrada",
+  "#doctor-insurance",
+  "#currency-calculator",
+]);
+
+function resolveToolsPillar(
+  hash: string
+): "before-flight" | "on-the-road" | "community" {
+  const normalized = hash.toLowerCase();
+  if (normalized === "#community") return "community";
+  if (ON_THE_ROAD_HASHES.has(normalized)) return "on-the-road";
+  return "before-flight";
+}
+
+let hashListeners: Array<() => void> = [];
+let pendingHashOverride: string | null = null;
+let overrideResetTimer: ReturnType<typeof setTimeout> | null = null;
+
+function emitHashChange() {
+  for (const listener of hashListeners) {
+    listener();
+  }
+}
+
+function setOptimisticHash(nextHash: string | null) {
+  pendingHashOverride = nextHash;
+  if (overrideResetTimer) {
+    clearTimeout(overrideResetTimer);
+    overrideResetTimer = null;
+  }
+  emitHashChange();
+  if (nextHash !== null) {
+    overrideResetTimer = setTimeout(() => {
+      pendingHashOverride = null;
+      overrideResetTimer = null;
+      emitHashChange();
+    }, 200);
+  }
+}
+
+function subscribeHash(callback: () => void) {
+  hashListeners.push(callback);
+  const onNativeHashChange = () => {
+    pendingHashOverride = null;
+    callback();
+  };
+  window.addEventListener("hashchange", onNativeHashChange);
+  window.addEventListener("popstate", onNativeHashChange);
+  return () => {
+    hashListeners = hashListeners.filter((listener) => listener !== callback);
+    window.removeEventListener("hashchange", onNativeHashChange);
+    window.removeEventListener("popstate", onNativeHashChange);
+  };
+}
+
+function getHashSnapshot() {
+  if (pendingHashOverride !== null) return pendingHashOverride;
+  return typeof window !== "undefined" ? window.location.hash : "";
+}
+
+function getHashServerSnapshot() {
+  return "";
+}
+
 interface SiteHeaderProps {
   searchItems: QuickSearchItem[];
 }
 
 export function SiteHeader({ searchItems }: SiteHeaderProps) {
   const pathname = usePathname();
+  const currentHash = React.useSyncExternalStore(
+    subscribeHash,
+    getHashSnapshot,
+    getHashServerSnapshot
+  );
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [openState, setOpenState] = React.useState<{
     menu: DropdownId;
@@ -152,6 +227,14 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
   const triggerRefs = React.useRef<
     Partial<Record<DropdownId, HTMLButtonElement | null>>
   >({});
+
+  React.useEffect(() => {
+    return () => {
+      if (closeTimeoutRef.current) {
+        clearTimeout(closeTimeoutRef.current);
+      }
+    };
+  }, []);
 
   React.useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -208,6 +291,16 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
     }, 120);
   };
 
+  const handleDropdownLinkClick = (href: string) => {
+    setOpenMenu(null);
+    const hashIndex = href.indexOf("#");
+    setOptimisticHash(hashIndex !== -1 ? href.slice(hashIndex) : null);
+  };
+
+  const activeToolsPillar = pathname.startsWith("/tools")
+    ? resolveToolsPillar(currentHash)
+    : null;
+
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur">
@@ -220,7 +313,7 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
             <img
               src="/images/muchiler-logo.png"
               alt="מוצ׳ילר"
-              className="h-9 sm:h-10 w-auto"
+              className="h-9 sm:h-10.5 w-auto"
             />
           </Link>
 
@@ -231,10 +324,9 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
           >
             {PILLARS.map((pillar) => {
               const isOpen = openMenu === pillar.id;
-              const isActive =
-                pillar.matchPrefix.startsWith("/tools")
-                  ? pathname.startsWith("/tools")
-                  : pathname.startsWith(pillar.matchPrefix);
+              const isActive = pillar.matchPrefix.startsWith("/tools")
+                ? activeToolsPillar === pillar.id
+                : pathname.startsWith(pillar.matchPrefix);
 
               return (
                 <div
@@ -270,46 +362,58 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
                     />
                   </button>
 
-                  {isOpen && (
-                    <div className="absolute start-0 top-full z-50 mt-1.5 min-w-56 rounded-xl border border-border bg-card p-2 shadow-lg">
-                      <div className="space-y-2.5">
-                        {pillar.groups.map((group, idx) => (
-                          <div key={group.heading ?? idx}>
-                            {group.heading && (
-                              <div className="px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
-                                {group.heading}
-                              </div>
-                            )}
-                            <ul className="space-y-0.5">
-                              {group.links.map((link) => (
-                                <li key={`${link.href}-${link.label}`}>
-                                  <Link
-                                    href={link.href}
-                                    onClick={() => setOpenMenu(null)}
-                                    className="block rounded-lg px-2.5 py-1.5 text-sm font-medium text-foreground hover:bg-muted hover:text-primary transition-colors"
-                                  >
-                                    {link.label}
-                                  </Link>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        ))}
-                      </div>
-
-                      {pillar.footerLink && (
-                        <div className="mt-2 border-t border-border pt-2">
-                          <Link
-                            href={pillar.footerLink.href}
-                            onClick={() => setOpenMenu(null)}
-                            className="block rounded-lg bg-primary-soft px-2.5 py-1.5 text-center text-xs font-semibold text-primary-soft-foreground hover:opacity-90 transition-opacity"
-                          >
-                            {pillar.footerLink.label}
-                          </Link>
+                  <AnimatePresence>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: -6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.15, ease: EASE_OUT }}
+                        className="absolute start-0 top-full z-50 mt-1.5 min-w-56 rounded-xl border border-border bg-card p-2 shadow-lg"
+                      >
+                        <div className="space-y-2.5">
+                          {pillar.groups.map((group, idx) => (
+                            <div key={group.heading ?? idx}>
+                              {group.heading && (
+                                <div className="px-2.5 py-1 text-xs font-semibold text-muted-foreground">
+                                  {group.heading}
+                                </div>
+                              )}
+                              <ul className="space-y-0.5">
+                                {group.links.map((link) => (
+                                  <li key={`${link.href}-${link.label}`}>
+                                    <Link
+                                      href={link.href}
+                                      onClick={() =>
+                                        handleDropdownLinkClick(link.href)
+                                      }
+                                      className="block rounded-lg px-2.5 py-1.5 text-sm font-medium text-foreground hover:bg-muted hover:text-primary transition-colors"
+                                    >
+                                      {link.label}
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          ))}
                         </div>
-                      )}
-                    </div>
-                  )}
+
+                        {pillar.footerLink && (
+                          <div className="mt-2 border-t border-border pt-2">
+                            <Link
+                              href={pillar.footerLink.href}
+                              onClick={() =>
+                                handleDropdownLinkClick(pillar.footerLink!.href)
+                              }
+                              className="block rounded-lg bg-primary-soft px-2.5 py-1.5 text-center text-xs font-semibold text-primary-soft-foreground hover:opacity-90 transition-opacity"
+                            >
+                              {pillar.footerLink.label}
+                            </Link>
+                          </div>
+                        )}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               );
             })}
@@ -336,11 +440,11 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
             </button>
 
             <Link
-              href="/muchicard"
+              href="/muchicard?join=1"
               className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-lg bg-vip-surface px-3.5 text-xs font-bold text-vip-gold hover:opacity-95 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>מוצ׳יקארד</span>
+              <span>הצטרפות למועדון</span>
             </Link>
           </div>
         </div>
