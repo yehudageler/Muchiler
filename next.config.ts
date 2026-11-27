@@ -151,7 +151,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/general/:slug",
-        destination: "/tools#communities-heading",
+        destination: "/tools#community",
         permanent: true,
       },
     ];

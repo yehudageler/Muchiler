@@ -41,6 +41,7 @@ export async function getCountries(): Promise<CountrySummary[]> {
     tagline: c.tagline,
     heroPalette: c.heroPalette,
     bestSeason: c.bestSeason,
+    shortSeason: c.shortSeason,
     currencyName: c.currencyName,
     currencyCode: c.currencyCode,
     visaSummary: c.visaSummary,
@@ -104,7 +105,7 @@ export async function getQuickSearchIndex(): Promise<QuickSearchItem[]> {
     items.push({
       id: `country-${country.slug}`,
       kind: "country",
-      title: `${country.flag} מדריך ${country.nameHe}`,
+      title: `מדריך ${country.nameHe}`,
       subtitle: country.isFullGuideReady
         ? "מדריך מלא חי • 6 פרקים"
         : `${country.benefitsCount}+ הטבות • ${country.regionLabel}`,
@@ -117,7 +118,7 @@ export async function getQuickSearchIndex(): Promise<QuickSearchItem[]> {
       items.push({
         id: `guide-${country.slug}-${chapter.id}`,
         kind: "guide",
-        title: `${country.flag} ${chapter.title}`,
+        title: chapter.title,
         subtitle: `מדריך ${country.nameHe} • ${chapter.shortLabel}`,
         href: `/countries/${country.slug}#${chapter.id}`,
         keywords: `${chapter.title} ${chapter.shortLabel} ${chapter.intro} ${chapter.subSections
@@ -131,10 +132,12 @@ export async function getQuickSearchIndex(): Promise<QuickSearchItem[]> {
     items.push({
       id: `extra-${extra.slug}`,
       kind: "country",
-      title: `${extra.flag} מדריך ${extra.nameHe}`,
-      subtitle: `${extra.regionLabel} • תצוגת יעד`,
+      title: `מדריך ${extra.nameHe}`,
+      subtitle: extra.tagline ?? extra.regionLabel,
       href: `/countries/${extra.slug}`,
-      keywords: `${extra.nameHe} ${extra.nameEn} ${extra.regionLabel}`,
+      keywords: `${extra.nameHe} ${extra.nameEn} ${extra.regionLabel} ${
+        extra.highlights?.join(" ") ?? ""
+      }`.trim(),
     });
   }
 
@@ -145,7 +148,7 @@ export async function getQuickSearchIndex(): Promise<QuickSearchItem[]> {
       title: `${b.nameHe} • ${b.city}`,
       subtitle: `מוצ׳יקארד ${b.countryNameHe} • ${b.categoryLabel}`,
       badge: b.discountBadge,
-      href: `/muchicard?country=${b.countrySlug}&q=${encodeURIComponent(b.nameHe)}`,
+      href: `/muchicard/${b.countrySlug}?q=${encodeURIComponent(b.nameHe)}`,
       keywords: `${b.nameHe} ${b.nameEn} ${b.city} ${b.countryNameHe} ${b.description} ${
         b.isKosherFriendly ? "כשר חבד שבת" : ""
       }`,

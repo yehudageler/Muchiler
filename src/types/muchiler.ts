@@ -62,6 +62,7 @@ export interface Country {
   tagline: string;
   heroPalette: HeroPalette;
   bestSeason: string;
+  shortSeason?: string;
   currencyName: string;
   currencyCode: string;
   visaSummary: string;
@@ -80,9 +81,12 @@ export interface UnseededCountryMeta {
   nameHe: string;
   nameEn: string;
   flag: string;
+  region: "south-america" | "central-america";
   regionLabel: string;
   legacyUrl: string;
   heroPalette: HeroPalette;
+  tagline?: string;
+  highlights?: string[];
 }
 
 export interface MuchicardBenefit {

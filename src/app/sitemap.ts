@@ -1,5 +1,9 @@
 import type { MetadataRoute } from "next";
-import { getCountries, getMuchicardBenefits } from "@/lib/data";
+import {
+  getAllLatamDestinations,
+  getCountries,
+  getMuchicardBenefits,
+} from "@/lib/data";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://muchiler-poc.vercel.app";
@@ -7,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getCountries(),
     getMuchicardBenefits(),
   ]);
+  const extraDestinations = getAllLatamDestinations();
   const muchicardCountries = Array.from(
     new Set(benefits.map((b) => b.countrySlug))
   );
@@ -44,6 +49,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
+    });
+  }
+
+  for (const dest of extraDestinations) {
+    routes.push({
+      url: `${baseUrl}/countries/${dest.slug}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.75,
     });
   }
 
