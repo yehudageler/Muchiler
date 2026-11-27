@@ -126,7 +126,7 @@ export const HOT_UPDATES_DATA: HotUpdate[] = [
     title: "נפתחה ההיערכות לקרנבל 2027 בריו, סלבדור ופלוריאנופוליס",
     summary:
       "המקומות בפוסאדות המבוקשות ובמצעד המנצחות אוזלים מוקדם — מדריכי הקרנבל והנחות הכרטיסים של מוצ׳יקארד באוויר.",
-    href: "/muchicard?country=brazil&category=carnival",
+    href: "/muchicard/brazil?cat=carnival",
   },
   {
     id: "upd-2",
@@ -146,7 +146,7 @@ export const HOT_UPDATES_DATA: HotUpdate[] = [
     title: "חזרה מלאה לשגרה בפלאיה ונאו ועדכון תשתית החשמל בקובה",
     summary:
       "הוסטלי הגלישה בפלאיה ונאו חזרו לפעילות מלאה; למטיילים בקובה מומלץ להצטייד בסוללות גיבוי (Power Bank) חזקות.",
-    href: "/tools",
+    href: "/tools#community",
   },
 ];
 

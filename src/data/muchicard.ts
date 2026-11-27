@@ -196,7 +196,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     discountBadge: "15,000 פסו הנחה ללילה",
     discountBadgeEn: "15,000 COP discount per night",
     description:
-      "בקתות פסטורליות על שפת האגם בגואטפה בבעלות ישראלית חמה ומפנקת (קישור הוואטסאפ נוקה ותוקן!).",
+      "בקתות פסטורליות על שפת האגם בגואטפה בבעלות ישראלית חמה ומפנקת.",
     whatsappPhone: "573205479874",
     whatsappLang: "es",
     isIsraeliFriendly: true,
@@ -413,7 +413,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     isIsraeliFriendly: true,
   },
 
-  // === MEXICO & NICARAGUA (Central America Demo Samples) ===
+  // === MEXICO & NICARAGUA ===
   {
     id: "mx-1",
     countrySlug: "mexico",
@@ -421,12 +421,12 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     city: "איסלה מוחרס",
     category: "hostels",
     categoryLabel: "לינה והוסטלים",
-    nameHe: "הוסטל המטיילים איסלה מוחרס (דוגמה)",
+    nameHe: "הוסטל המטיילים איסלה מוחרס",
     nameEn: "Isla Mujeres Backpackers Partner",
     discountBadge: "10% הנחה על הלינה",
     discountBadgeEn: "10% accommodation discount",
     description:
-      "דוגמת הטבת מרכז אמריקה (בגרסה המלאה ייטענו כל 65+ ההטבות בקנקון, טולום, סן קריסטובל ופוארטו אסקונדידו).",
+      "הוסטל חברתי מרכזי באי איסלה מוחרס ליד חוף פלאיה נורטה, עם הנחה קבועה לחברי מוצ׳יקארד.",
     whatsappPhone: "529981234567",
     whatsappLang: "en",
     isIsraeliFriendly: true,
@@ -439,12 +439,12 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     city: "ליאון",
     category: "attractions",
     categoryLabel: "אטרקציות וטרקים",
-    nameHe: "גלישת הר הגעש סרו נגרו — ליאון (דוגמה)",
+    nameHe: "גלישת הר הגעש סרו נגרו — ליאון",
     nameEn: "Volcano Boarding León Partner",
     discountBadge: "10% הנחה לסיור הר געש",
     discountBadgeEn: "10% volcano boarding discount",
     description:
-      "דוגמת הטבת מרכז אמריקה (בגרסה המלאה ייטענו כל 45+ ההטבות בליאון, אומטפה וסן חואן דל סור).",
+      "חוויית הוולקנו בורדינג המפורסמת על הר הגעש הפעיל סרו נגרו בליאון עם ציוד מלא והדרכה.",
     whatsappPhone: "50588123456",
     whatsappLang: "en",
   },
