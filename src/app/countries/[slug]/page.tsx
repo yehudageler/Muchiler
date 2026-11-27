@@ -4,12 +4,12 @@ import { notFound } from "next/navigation";
 import {
   ArrowRight,
   Calendar,
-  ChevronLeft,
+  ChevronRight,
   Coins,
   CreditCard,
   FileCheck2,
+  MapPin,
   MessageCircle,
-  Sparkles,
 } from "lucide-react";
 import {
   getAllLatamDestinations,
@@ -19,6 +19,7 @@ import {
   getUnseededCountryMeta,
 } from "@/lib/data";
 import { PeruGuideInteractive } from "@/components/country/PeruGuideInteractive";
+import { Bdi } from "@/components/motion/MotionPrimitives";
 
 interface CountryPageProps {
   params: Promise<{ slug: string }>;
@@ -35,6 +36,18 @@ const COUNTRY_PHOTO_MAP: Record<string, string> = {
 
 function getCountryPhoto(slug: string): string {
   return COUNTRY_PHOTO_MAP[slug] ?? "/images/hero-andes.jpg";
+}
+
+function splitFactDetail(text: string): { primary: string; secondary?: string } {
+  if (text.includes("•")) {
+    const [first, ...rest] = text.split("•");
+    return { primary: first.trim(), secondary: rest.join(" • ").trim() };
+  }
+  if (text.includes("+")) {
+    const [first, ...rest] = text.split("+");
+    return { primary: first.trim(), secondary: rest.join(" + ").trim() };
+  }
+  return { primary: text };
 }
 
 export async function generateStaticParams() {
@@ -64,6 +77,7 @@ export async function generateMetadata({
   const nameHe = country?.nameHe ?? unseeded!.nameHe;
   const description =
     country?.tagline ??
+    unseeded?.tagline ??
     `מדריך מוצ׳ילר ל${nameHe}: מסלולים, מזג אוויר, הוסטלים מומלצים, קהילות וואטסאפ והנחות מוצ׳יקארד.`;
 
   return {
@@ -88,7 +102,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
   const siteUrl =
     process.env.NEXT_PUBLIC_SITE_URL || "https://muchiler-poc.vercel.app";
 
-  // Tailored preview for valid unseeded LATAM destinations (e.g. Bolivia, Chile, Ecuador)
+  // Traveler-first preview for additional LATAM & Caribbean destinations (e.g. Bolivia, Chile, Ecuador)
   if (!country && unseeded) {
     const breadcrumbLd = {
       "@context": "https://schema.org",
@@ -110,8 +124,10 @@ export default async function CountryPage({ params }: CountryPageProps) {
       ],
     };
 
+    const highlights = unseeded.highlights ?? [];
+
     return (
-      <div className="mx-auto max-w-5xl space-y-6 px-4 py-5 sm:px-6 sm:py-8">
+      <div className="mx-auto max-w-6xl space-y-6 px-4 py-5 sm:px-6 sm:py-8">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
@@ -124,19 +140,27 @@ export default async function CountryPage({ params }: CountryPageProps) {
           <Link href="/" className="hover:text-foreground">
             ראשי
           </Link>
-          <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <ChevronRight
+            className="h-3.5 w-3.5 rtl:rotate-180"
+            aria-hidden="true"
+          />
           <Link href="/countries" className="hover:text-foreground">
             מדינות
           </Link>
-          <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="font-semibold text-foreground">{unseeded.nameHe}</span>
+          <ChevronRight
+            className="h-3.5 w-3.5 rtl:rotate-180"
+            aria-hidden="true"
+          />
+          <span className="font-semibold text-foreground">
+            {unseeded.nameHe}
+          </span>
         </nav>
 
         <section className="relative h-52 overflow-hidden rounded-xl bg-muted sm:h-72">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={getCountryPhoto(unseeded.slug)}
-            alt={`${unseeded.nameHe} (${unseeded.nameEn})`}
+            alt={`${unseeded.nameHe} — ${unseeded.nameEn}`}
             className="h-full w-full object-cover"
           />
           <div
@@ -144,58 +168,77 @@ export default async function CountryPage({ params }: CountryPageProps) {
             aria-hidden="true"
           />
           <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-7">
-            <h1 className="text-2xl font-extrabold leading-tight sm:text-4xl">
-              מדריך {unseeded.nameHe} ({unseeded.nameEn})
+            <span className="mb-2 inline-block rounded-md bg-white/15 px-2.5 py-0.5 text-xs font-semibold text-white backdrop-blur-xs">
+              {unseeded.regionLabel}
+            </span>
+            <h1 className="text-balance text-2xl font-extrabold leading-tight sm:text-4xl">
+              {unseeded.nameHe}
             </h1>
-            <p className="mt-1 text-xs text-white/90 sm:text-sm">
-              {unseeded.regionLabel} · תבנית מדריך המדינה מוכנה לייבוא אוטומטי מ-Joomla
-            </p>
+            {unseeded.tagline && (
+              <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-white/90 sm:text-sm">
+                {unseeded.tagline}
+              </p>
+            )}
           </div>
         </section>
 
-        <div className="rounded-xl border border-border bg-card p-6 space-y-4 sm:p-8">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-soft-foreground">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>תצוגת יעד מקדימה</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-              <span>נתיב היסטורי ממופה:</span>
-              <code dir="ltr" className="font-mono text-[11px] text-foreground">
-                {unseeded.legacyUrl}
-              </code>
-            </span>
+        <section className="space-y-6 rounded-xl border border-border bg-card p-6 sm:p-8">
+          <div className="space-y-2">
+            <h2 className="text-xl font-bold leading-snug text-foreground sm:text-2xl">
+              מוקדי העניין המרכזיים ב{unseeded.nameHe}
+            </h2>
+            <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+              {unseeded.tagline ??
+                `תכנון טיול ל${unseeded.nameHe} (${unseeded.regionLabel}) — התייעצו עם מטיילים שכבר בשטח בקבוצות הוואטסאפ של מוצ׳ילר וגלו הנחות חברים ביבשת.`}
+            </p>
           </div>
 
-          <h2 className="text-xl font-bold text-foreground">
-            תבנית המובייל של {unseeded.nameHe} מוכנה לקליטת התכנים מהאתר הקיים
-          </h2>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            הכתובת ההיסטורית של {unseeded.nameHe} הופנתה לכאן אוטומטית בהפניית{" "}
-            <code dir="ltr">301</code>. בשלב ההסבה המלא, סקריפט ההמרה מזרים את כל
-            פרקי מדריך {unseeded.nameHe} ישירות לתוך התבנית המודרנית שכבר בנויה
-            ופעילה בדמו עבור פרו.
-          </p>
+          {highlights.length > 0 && (
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {highlights.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-2.5 rounded-lg border border-border bg-muted px-4 py-3 text-sm font-medium text-foreground"
+                >
+                  <MapPin
+                    className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          )}
 
-          <div className="flex flex-wrap gap-3 pt-2">
+          <div className="flex flex-wrap items-center gap-3 border-t border-border pt-5">
+            <Link
+              href="/tools#community"
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-nature px-4 text-xs font-bold text-nature-foreground transition hover:bg-nature-hover"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              <span>קבוצות הוואטסאפ של היבשת</span>
+            </Link>
+
+            <Link
+              href="/muchicard"
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-vip-surface px-4 text-xs font-bold text-vip-gold transition hover:opacity-95"
+            >
+              <CreditCard className="h-4 w-4" aria-hidden="true" />
+              <span>לאינדקס הטבות מוצ׳יקארד</span>
+            </Link>
+
             <Link
               href="/countries/peru"
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover"
+              className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-4 text-xs font-bold text-foreground transition hover:bg-muted"
             >
-              <span>לצפייה במדריך המלא של פרו</span>
+              <span>למדריך המלא של פרו</span>
               <ArrowRight
-                className="h-4 w-4 rtl:rotate-180"
+                className="h-3.5 w-3.5 text-primary rtl:rotate-180"
                 aria-hidden="true"
               />
             </Link>
-            <Link
-              href="/muchicard"
-              className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition hover:bg-muted"
-            >
-              לאינדקס הטבות מוצ׳יקארד
-            </Link>
           </div>
-        </div>
+        </section>
       </div>
     );
   }
@@ -207,6 +250,9 @@ export default async function CountryPage({ params }: CountryPageProps) {
   const muchicardHref = hasMuchicardBenefits
     ? `/muchicard/${c.slug}`
     : "/muchicard";
+
+  const shortSeason = c.shortSeason ?? c.bestSeason.split("•")[0].trim();
+  const visaParts = splitFactDetail(c.visaSummary);
 
   const jsonLdGraph: Record<string, unknown>[] = [
     {
@@ -268,7 +314,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-4 py-5 sm:px-6 sm:py-8">
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-5 sm:px-6 sm:py-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -287,11 +333,17 @@ export default async function CountryPage({ params }: CountryPageProps) {
         <Link href="/" className="hover:text-foreground">
           ראשי
         </Link>
-        <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+        <ChevronRight
+          className="h-3.5 w-3.5 rtl:rotate-180"
+          aria-hidden="true"
+        />
         <Link href="/countries" className="hover:text-foreground">
           מדינות
         </Link>
-        <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+        <ChevronRight
+          className="h-3.5 w-3.5 rtl:rotate-180"
+          aria-hidden="true"
+        />
         <span className="font-semibold text-foreground">{c.nameHe}</span>
       </nav>
 
@@ -308,7 +360,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
           aria-hidden="true"
         />
         <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-7">
-          <h1 className="text-2xl font-extrabold leading-tight sm:text-4xl text-balance">
+          <h1 className="text-balance text-2xl font-extrabold leading-tight sm:text-4xl">
             המדריך המלא ל{c.nameHe}
           </h1>
           <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-white/90 sm:text-sm">
@@ -317,45 +369,94 @@ export default async function CountryPage({ params }: CountryPageProps) {
         </div>
       </section>
 
-      {/* Clean Quick-Facts Strip & Primary Field Actions Below Photo */}
-      <section className="space-y-4 rounded-xl border border-border bg-muted p-4 sm:p-5">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 rounded-md bg-nature-soft px-2 py-0.5 text-[11px] font-semibold text-nature-soft-foreground">
-              <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>עונה מומלצת</span>
-            </div>
-            <div className="text-xs font-semibold text-foreground sm:text-sm">
-              {c.bestSeason}
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
-              <Coins className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              <span>מטבע וכספומטים</span>
-            </div>
-            <div className="text-xs font-semibold text-foreground sm:text-sm">
-              {c.currencyName} ({c.currencyCode})
-              {c.zeroFeeAtms && ` · ללא עמלה: ${c.zeroFeeAtms.join(", ")}`}
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
-              <FileCheck2
-                className="h-3.5 w-3.5 text-primary"
+      {/* Lonely Planet 4-Column Quick-Facts Strip + Clean Field Actions */}
+      <section
+        aria-label={`נתוני מפתח ל${c.nameHe}`}
+        className="overflow-hidden rounded-xl border border-border bg-card"
+      >
+        <div className="grid grid-cols-1 divide-y divide-border sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x lg:divide-border">
+          {/* 1. Best Season */}
+          <div className="space-y-1.5 p-4 sm:border-b sm:border-e sm:border-border lg:border-b-0 lg:border-e-0">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+              <Calendar
+                className="h-3.5 w-3.5 shrink-0 text-nature"
                 aria-hidden="true"
               />
-              <span>אשרות וכניסה</span>
+              <span>עונה מומלצת</span>
             </div>
-            <div className="text-xs font-semibold text-foreground sm:text-sm">
-              {c.visaSummary}
+            <div className="text-sm font-bold text-foreground">
+              {shortSeason}
             </div>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {c.bestSeason}
+            </p>
+          </div>
+
+          {/* 2. Currency & Zero-Fee ATMs */}
+          <div className="space-y-1.5 p-4 sm:border-b sm:border-border lg:border-b-0">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+              <Coins
+                className="h-3.5 w-3.5 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <span>מטבע וכספומטים</span>
+            </div>
+            <div className="text-sm font-bold text-foreground">
+              {c.currencyName} (<Bdi>{c.currencyCode}</Bdi>)
+            </div>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {c.zeroFeeAtms && c.zeroFeeAtms.length > 0
+                ? `ללא עמלה: ${c.zeroFeeAtms.join(", ")}`
+                : "מומלץ להשתמש בכרטיס עם עמלת מט״ח נמוכה"}
+            </p>
+          </div>
+
+          {/* 3. Visa & Entry */}
+          <div className="space-y-1.5 p-4 sm:border-e sm:border-border lg:border-e-0">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+              <FileCheck2
+                className="h-3.5 w-3.5 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <span>ויזה וכניסה</span>
+            </div>
+            <div className="text-sm font-bold text-foreground">
+              {visaParts.primary}
+            </div>
+            {visaParts.secondary && (
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {visaParts.secondary}
+              </p>
+            )}
+          </div>
+
+          {/* 4. MuchiCard Benefits */}
+          <div className="space-y-1.5 p-4">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+              <CreditCard
+                className="h-3.5 w-3.5 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <span>הטבות מוצ׳יקארד</span>
+            </div>
+            <div className="text-sm font-bold text-foreground">
+              <Bdi>{c.benefitsCount}+</Bdi> עסקים
+            </div>
+            <Link
+              href={muchicardHref}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+            >
+              <span>לכל ההנחות ב{c.nameHe}</span>
+              <ArrowRight
+                className="h-3.5 w-3.5 rtl:rotate-180"
+                aria-hidden="true"
+              />
+            </Link>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 border-t border-border pt-3">
+        {/* Paired Field Actions Bar */}
+        <div className="flex flex-wrap items-center gap-2.5 border-t border-border bg-muted px-4 py-3 sm:px-5">
           <a
             href={c.whatsappGroupUrl}
             target="_blank"
@@ -370,8 +471,13 @@ export default async function CountryPage({ params }: CountryPageProps) {
             href={muchicardHref}
             className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-4 text-xs font-bold text-foreground transition hover:bg-background"
           >
-            <CreditCard className="h-4 w-4 text-primary" aria-hidden="true" />
-            <span>{c.benefitsCount}+ הנחות מוצ׳יקארד ב{c.nameHe}</span>
+            <CreditCard
+              className="h-4 w-4 text-primary"
+              aria-hidden="true"
+            />
+            <span>
+              <Bdi>{c.benefitsCount}+</Bdi> הנחות מוצ׳יקארד ב{c.nameHe}
+            </span>
             <ArrowRight
               className="h-3.5 w-3.5 text-primary rtl:rotate-180"
               aria-hidden="true"
@@ -402,7 +508,8 @@ export default async function CountryPage({ params }: CountryPageProps) {
             <p className="text-xs leading-relaxed text-foreground/90 sm:text-sm">
               ההכנות לקרנבל 2027 כבר בעיצומן: החדרים בפוסאדות הישראליות
               וכרטיסי הסמבודרום למצעד המנצחות בריו נחטפים חודשים מראש. חברי
-              מוצ׳יקארד נהנים מ-60 ₪ הנחה לכרטיסי הקרנבל והנחות לינה מובילות.
+              מוצ׳יקארד נהנים מ-<Bdi>60 ₪</Bdi> הנחה לכרטיסי הקרנבל והנחות
+              לינה מובילות.
             </p>
             <div className="flex flex-wrap gap-2.5 pt-1">
               <Link
@@ -426,69 +533,73 @@ export default async function CountryPage({ params }: CountryPageProps) {
         )}
 
         {c.isFullGuideReady ? (
-          <PeruGuideInteractive chapters={c.chapters} />
+          <PeruGuideInteractive
+            chapters={c.chapters}
+            benefitsCount={c.benefitsCount}
+            whatsappGroupUrl={c.whatsappGroupUrl}
+          />
         ) : (
-          <div className="space-y-5 rounded-xl border border-border bg-card p-6 sm:p-8">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-soft-foreground">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>תצוגה מקדימה ליעד</span>
+          <section className="space-y-6 rounded-xl border border-border bg-card p-6 sm:p-8">
+            <div className="space-y-2">
+              <span className="inline-block rounded-md bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary-soft-foreground">
+                {c.regionLabel} · תכנון מסלול
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                <span>נתיב היסטורי ממופה:</span>
-                <code dir="ltr" className="font-mono text-[11px] text-foreground">
-                  {c.legacyUrl}
-                </code>
-              </span>
+              <h2 className="text-xl font-bold leading-snug text-foreground sm:text-2xl">
+                מוקדי העניין המרכזיים ב{c.nameHe}
+              </h2>
+              <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+                {c.tagline} לפני שסוגרים טיסות ולינה, שווה לעבור על ההנחות
+                הפעילות של מוצ׳יקארד ב{c.nameHe} ולהתעדכן בזמן אמת בקבוצות
+                הוואטסאפ של המטיילים בשטח.
+              </p>
             </div>
 
-            <h2 className="text-xl font-bold text-foreground sm:text-2xl">
-              תבנית המדינה מוכנה — כך ייטען אוטומטית המדריך המלא של {c.nameHe}
-            </h2>
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {c.highlights.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-2.5 rounded-lg border border-border bg-muted px-4 py-3 text-sm font-medium text-foreground"
+                >
+                  <MapPin
+                    className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
 
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              כל מדריכי המדינות בנויים על תבנית אחת אחידה ומהירה למובייל: בגרסה
-              המלאה כל מאמרי {c.nameHe} מיובאים ישירות לתוך התבנית שכבר פעילה בדמו
-              בעמוד פרו (עם סרגל העוגנים הצף ומבנה מאמר רציף ונוח לקריאה).
-            </p>
+            <div className="flex flex-wrap items-center gap-3 border-t border-border pt-5">
+              <Link
+                href={muchicardHref}
+                className="inline-flex h-10 items-center gap-2 rounded-lg bg-vip-surface px-5 text-xs font-bold text-vip-gold transition hover:opacity-95"
+              >
+                <CreditCard className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  <Bdi>{c.benefitsCount}+</Bdi> הטבות מוצ׳יקארד ב{c.nameHe}
+                </span>
+              </Link>
 
-            <div className="space-y-2 rounded-xl bg-muted p-4">
-              <div className="text-xs font-bold text-foreground">
-                מוקדי העניין המרכזיים במדריך {c.nameHe}:
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {c.highlights.map((item) => (
-                  <span
-                    key={item}
-                    className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground"
-                  >
-                    {item}
-                  </span>
-                ))}
-              </div>
-            </div>
+              <Link
+                href="/tools#community"
+                className="inline-flex h-10 items-center gap-2 rounded-lg bg-nature px-4 text-xs font-bold text-nature-foreground transition hover:bg-nature-hover"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                <span>קהילות הוואטסאפ של היבשת</span>
+              </Link>
 
-            <div className="flex flex-wrap gap-3 pt-2">
               <Link
                 href="/countries/peru"
-                className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover"
+                className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-4 text-xs font-bold text-foreground transition hover:bg-muted"
               >
-                <span>צפה בהדגמה המלאה של מדריך פרו</span>
+                <span>מתכננים גם את פרו? למדריך המלא</span>
                 <ArrowRight
-                  className="h-4 w-4 rtl:rotate-180"
+                  className="h-3.5 w-3.5 text-primary rtl:rotate-180"
                   aria-hidden="true"
                 />
               </Link>
-
-              <Link
-                href={muchicardHref}
-                className="inline-flex h-10 items-center gap-2 rounded-lg bg-vip-surface px-5 text-sm font-bold text-vip-gold transition hover:opacity-95"
-              >
-                <CreditCard className="h-4 w-4" aria-hidden="true" />
-                <span>צפה בהטבות האמיתיות של {c.nameHe} במוצ׳יקארד</span>
-              </Link>
             </div>
-          </div>
+          </section>
         )}
       </div>
     </div>
