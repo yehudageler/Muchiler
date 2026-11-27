@@ -151,22 +151,26 @@
   scrollbar-width: none;
 }
 
-/* Subtle horizontal fade hint for scrollable pill bars */
+/* RTL-aware trailing-edge scroll hint — never blurs inline-start active tab */
+.scroll-fade-end,
 .scroll-fade-x {
   mask-image: linear-gradient(
     to left,
-    transparent,
-    black 16px,
-    black calc(100% - 16px),
-    transparent
+    black calc(100% - 24px),
+    transparent 100%
   );
   -webkit-mask-image: linear-gradient(
     to left,
-    transparent,
-    black 16px,
-    black calc(100% - 16px),
-    transparent
+    black calc(100% - 24px),
+    transparent 100%
   );
+}
+@media (min-width: 1024px) {
+  .scroll-fade-end-mobile-only,
+  .scroll-fade-x {
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
 }
 
 /* Native <details> + <summary> accessible & searchable accordions */
