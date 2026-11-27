@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Heebo } from "next/font/google";
+import { Heebo, Rubik } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import { getQuickSearchIndex } from "@/lib/data";
@@ -8,6 +8,14 @@ import { BottomNav } from "@/components/layout/BottomNav";
 
 const heebo = Heebo({
   variable: "--font-heebo",
+  weight: ["400", "500", "600", "700"],
+  subsets: ["hebrew", "latin"],
+  display: "swap",
+});
+
+const rubik = Rubik({
+  variable: "--font-rubik",
+  weight: ["600", "700", "800"],
   subsets: ["hebrew", "latin"],
   display: "swap",
 });
@@ -18,7 +26,7 @@ const SITE_URL =
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#135d94",
+  themeColor: "#0e5a8a",
 };
 
 export const metadata: Metadata = {
@@ -39,7 +47,58 @@ export const metadata: Metadata = {
   },
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("muchiler_theme");if(t==="ocean-sunset"||t==="andes-jungle"||t==="classic-blue"){document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m){m.setAttribute("content",t==="andes-jungle"?"#14532d":t==="classic-blue"?"#1d84c7":"#135d94");}}}catch(e){}})();`;
+const FOOTER_PILLARS = [
+  {
+    title: "מדינות",
+    links: [
+      { href: "/countries/peru", label: "פרו" },
+      { href: "/countries/brazil", label: "ברזיל" },
+      { href: "/countries/argentina", label: "ארגנטינה" },
+      { href: "/countries/colombia", label: "קולומביה" },
+      { href: "/countries/mexico", label: "מקסיקו" },
+      { href: "/countries/nicaragua", label: "ניקרגואה" },
+      { href: "/countries", label: "לכל 27 המדינות" },
+    ],
+  },
+  {
+    title: "מוצ׳יקארד",
+    links: [
+      { href: "/muchicard", label: "כל ההנחות" },
+      { href: "/muchicard/peru", label: "פרו" },
+      { href: "/muchicard/brazil", label: "ברזיל" },
+      { href: "/muchicard/argentina", label: "ארגנטינה" },
+      { href: "/muchicard/colombia", label: "קולומביה" },
+      { href: "/muchicard?renew=1", label: "הארכת תוקף" },
+    ],
+  },
+  {
+    title: "לפני הטיסה",
+    links: [
+      { href: "/tools#before-flight", label: "ביטוח נסיעות" },
+      { href: "/tools#before-flight", label: "Max 1%" },
+      { href: "/tools#before-flight", label: "FlyOut" },
+      { href: "/tools#before-flight", label: "eSIM" },
+      { href: "/tools#before-flight", label: "Magnus" },
+    ],
+  },
+  {
+    title: "בשטח",
+    links: [
+      { href: "/tools#on-the-road", label: "MuchiBus" },
+      { href: "/tools#on-the-road", label: "Booking & Entrada" },
+      { href: "/tools#on-the-road", label: "רופא עד ההוסטל" },
+      { href: "/tools#on-the-road", label: "מחשבון מט״ח" },
+    ],
+  },
+  {
+    title: "קהילה",
+    links: [
+      { href: "/tools#community", label: "קבוצות וואטסאפ ופייסבוק" },
+      { href: "/tools#community", label: "מבזקי שטח" },
+      { href: "/tools#community", label: "אודות וצור קשר" },
+    ],
+  },
+];
 
 export default async function RootLayout({
   children,
@@ -49,31 +108,66 @@ export default async function RootLayout({
   const searchItems = await getQuickSearchIndex();
 
   return (
-    <html lang="he" dir="rtl" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-      </head>
-      <body className={`${heebo.variable} antialiased min-h-dvh flex flex-col`}>
+    <html lang="he" dir="rtl" className={`${heebo.variable} ${rubik.variable}`}>
+      <body className="font-sans antialiased min-h-dvh flex flex-col bg-background text-foreground">
         <SiteHeader searchItems={searchItems} />
         <main className="flex-1 pb-6">{children}</main>
-        <footer className="border-t border-border bg-card pt-6 pb-24 md:py-8">
-          <div className="mx-auto flex max-w-6xl flex-col sm:flex-row flex-wrap items-center justify-between gap-4 px-4 sm:px-6 text-xs text-muted-foreground text-center sm:text-start">
-            <div>
-              <strong className="text-foreground">מוצ׳ילר (Muchiler)</strong> •
-              כל הזכויות שמורות 2011–2026 • פורטל המטיילים לדרום ומרכז אמריקה
+        <footer className="border-t border-border bg-muted pt-10 pb-20 md:pb-10">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="mb-8 flex flex-col gap-2.5 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
+              <Link
+                href="/"
+                className="inline-flex w-fit items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/muchiler-logo.png"
+                  alt="מוצ׳ילר — דרום ומרכז אמריקה"
+                  className="h-9 w-auto"
+                />
+              </Link>
+              <p className="text-xs text-muted-foreground">
+                פורטל התרמילאים המוביל לדרום ומרכז אמריקה מאז 2011
+              </p>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-4 font-semibold">
-              <Link href="/countries/peru" className="hover:text-primary">
-                מדריך פרו
-              </Link>
-              <Link href="/muchicard" className="hover:text-primary">
-                מועדון מוצ׳יקארד
-              </Link>
-              <Link href="/tools" className="hover:text-primary">
-                MuchiBus וכלים
-              </Link>
-              <Link href="/admin" className="hover:text-primary">
-                לוח ניהול (הדגמה)
+
+            <nav
+              aria-label="מפת אתר"
+              className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-5"
+            >
+              {FOOTER_PILLARS.map((pillar) => (
+                <div key={pillar.title}>
+                  <h2 className="mb-2.5 text-xs font-bold text-foreground">
+                    {pillar.title}
+                  </h2>
+                  <ul className="space-y-1.5 text-xs text-muted-foreground">
+                    {pillar.links.map((link) => (
+                      <li key={`${link.href}-${link.label}`}>
+                        <Link
+                          href={link.href}
+                          className="hover:text-primary transition-colors"
+                        >
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </nav>
+
+            <div className="mt-8 flex flex-col sm:flex-row flex-wrap items-center justify-between gap-4 border-t border-border pt-5 text-xs text-muted-foreground text-center sm:text-start">
+              <div>
+                <strong className="font-semibold text-foreground">
+                  מוצ׳ילר (Muchiler)
+                </strong>{" "}
+                • כל הזכויות שמורות 2011–2026 • דרום ומרכז אמריקה
+              </div>
+              <Link
+                href="/admin"
+                className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground transition-colors"
+              >
+                תצוגת ניהול
               </Link>
             </div>
           </div>

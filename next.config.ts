@@ -116,12 +116,12 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/muchicard-sa/:country.html",
-        destination: "/muchicard?country=:country",
+        destination: "/muchicard/:country",
         permanent: true,
       },
       {
         source: "/muchicard-ca/:country.html",
-        destination: "/muchicard",
+        destination: "/muchicard/:country",
         permanent: true,
       },
       {

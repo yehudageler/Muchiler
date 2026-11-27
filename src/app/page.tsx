@@ -6,26 +6,22 @@ import {
   Compass,
   CreditCard,
   ExternalLink,
-  Flame,
+  MessageCircle,
   PlaneTakeoff,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   Stethoscope,
 } from "lucide-react";
 import {
   getCountries,
-  getCurrencyRates,
   getHotUpdates,
   getMuchicardBenefits,
   getPartnerTools,
 } from "@/lib/data";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
+import { getLiveCurrencyRates } from "@/lib/rates";
 import { HomeSearchTrigger } from "@/components/home/HomeSearchTrigger";
 import { CurrencyCalculator } from "@/components/home/CurrencyCalculator";
 import { CouponCopyButton } from "@/components/home/CouponCopyButton";
-import { DestinationCoverSvg } from "@/components/home/DestinationCoverSvg";
 
 export const metadata: Metadata = {
   alternates: {
@@ -33,26 +29,55 @@ export const metadata: Metadata = {
   },
 };
 
-const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
-  Bus,
-  Compass,
-  PlaneTakeoff,
-  CreditCard,
-  Smartphone,
-  Stethoscope,
+const QUICK_DESTINATION_LINKS = [
+  { label: "פרו", href: "/countries/peru" },
+  { label: "ברזיל", href: "/countries/brazil" },
+  { label: "ארגנטינה", href: "/countries/argentina" },
+  { label: "קולומביה", href: "/countries/colombia" },
+  { label: "מקסיקו", href: "/countries/mexico" },
+  { label: "מוצ׳יקארד", href: "/muchicard" },
+];
+
+const COUNTRY_IMAGES: Record<string, { src: string; alt: string }> = {
+  peru: {
+    src: "/images/country-peru.jpg",
+    alt: "נוף הרי האנדים ומאצ׳ו פיצ׳ו בפרו",
+  },
+  brazil: {
+    src: "/images/country-brazil.jpg",
+    alt: "קו החוף והנוף הטרופי של ריו דה ז׳ניירו בברזיל",
+  },
+  argentina: {
+    src: "/images/country-argentina.jpg",
+    alt: "פסגות פטגוניה והקרחונים בארגנטינה",
+  },
+  colombia: {
+    src: "/images/country-colombia.jpg",
+    alt: "נופי ההרים והרחובות הצבעוניים בקולומביה",
+  },
+  mexico: {
+    src: "/images/country-mexico.jpg",
+    alt: "חופי הטורקיז והאתרים העתיקים במקסיקו",
+  },
+  nicaragua: {
+    src: "/images/country-nicaragua.jpg",
+    alt: "הרי געש ונופי טבע בניקרגואה",
+  },
 };
 
 export default async function HomePage() {
-  const [countries, benefits, partnerTools, hotUpdates, currencyRates] =
+  const [countries, benefits, partnerTools, hotUpdates, liveRates] =
     await Promise.all([
       getCountries(),
       getMuchicardBenefits(),
       getPartnerTools(),
       getHotUpdates(),
-      getCurrencyRates(),
+      getLiveCurrencyRates(),
     ]);
 
-  const featuredTools = partnerTools.filter((t) => t.featuredOnHome);
+  const peru = countries.find((c) => c.slug === "peru") ?? countries[0];
+  const otherCountries = countries.filter((c) => c.slug !== peru?.slug);
+  const toolsById = Object.fromEntries(partnerTools.map((t) => [t.id, t]));
 
   const siteUrl =
     process.env.NEXT_PUBLIC_SITE_URL || "https://muchiler-poc.vercel.app";
@@ -74,317 +99,582 @@ export default async function HomePage() {
     ],
   };
 
+  const maxCard = toolsById["max-card"];
+  const esim = toolsById["esim"];
+  const flyout = toolsById["flyout"];
+  const muchibus = toolsById["muchibus"];
+  const booking = toolsById["booking"];
+  const entrada = toolsById["entrada"];
+  const doctorInsurance = toolsById["doctor-insurance"];
+
   return (
-    <div className="space-y-8 sm:space-y-12">
+    <div className="bg-background">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd) }}
       />
 
-      {/* Hero Section */}
-      <section className="relative bg-linear-to-bl from-primary via-primary-hover to-[var(--banner-to)] px-4 py-8 text-white sm:px-6 sm:py-12">
-        <div className="mx-auto max-w-5xl space-y-5 text-center">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold backdrop-blur text-balance">
-            <Sparkles
-              className="h-3.5 w-3.5 shrink-0 text-amber-300"
-              aria-hidden="true"
-            />
-            <span>פורטל המטיילים המוביל בישראל • מעודכן ל-2026–2027</span>
+      {/* Band 1 — Full-Photo Hero (AllTrails / Airbnb style) */}
+      <section className="relative flex min-h-[340px] sm:min-h-[420px] items-end overflow-hidden bg-vip-surface">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/hero-andes.jpg"
+          alt="נוף הרי האנדים בדרום אמריקה"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-black/10"
+          aria-hidden="true"
+        />
+
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-6 pt-16 sm:px-6 sm:pb-9 sm:pt-24">
+          <div className="max-w-2xl space-y-3 text-start sm:space-y-4">
+            <h1 className="font-heading text-3xl font-extrabold leading-[1.12] text-white sm:text-5xl text-balance">
+              המדריך המלא לדרום ומרכז אמריקה
+            </h1>
+
+            <p className="text-sm font-medium text-white/90 sm:text-base">
+              מדריכי עומק, 800+ הנחות מוצ׳יקארד, אוטובוסים ואזהרות שטח — מהיר
+              ונקי לנייד.
+            </p>
+
+            <div className="pt-1 sm:pt-2">
+              <HomeSearchTrigger countries={countries} benefits={benefits} />
+            </div>
           </div>
+        </div>
+      </section>
 
-          <h1 className="text-2xl font-extrabold leading-tight sm:text-4xl text-balance">
-            מוצ׳ילר: כל הטיול בדרום ומרכז אמריקה —{" "}
-            <span className="text-amber-300">מהיר, מסודר וללא רעש</span>
-          </h1>
+      {/* Quick Destination Links Strip directly below Hero on clean white */}
+      <div className="border-b border-border bg-background">
+        <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
+          <nav
+            aria-label="גישה מהירה ליעדים"
+            className="flex items-center gap-2 overflow-x-auto no-scrollbar"
+          >
+            {QUICK_DESTINATION_LINKS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="inline-flex shrink-0 items-center rounded-lg border border-border bg-white px-3.5 py-1.5 text-xs font-semibold text-foreground hover:border-primary/50 hover:text-primary transition sm:text-sm"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </div>
 
-          <p className="mx-auto max-w-2xl text-sm text-white/90 sm:text-base leading-relaxed">
-            מדריכי עומק ל-27 מדינות, אינדקס חכם ל-800+ הטבות ואזהרות בטיחות של{" "}
-            <strong>מוצ׳יקארד</strong>, אוטובוסים ב-MuchiBus ואטרקציות בעברית.
-          </p>
-
-          <HomeSearchTrigger countries={countries} benefits={benefits} />
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+      {/* Band 2 — Destinations in Borderless Airbnb / AllTrails Style */}
+      <section
+        aria-labelledby="destinations-heading"
+        className="bg-background py-10 sm:py-14"
+      >
+        <div className="mx-auto max-w-6xl space-y-8 px-4 sm:px-6">
+          <div className="flex items-end justify-between gap-4">
+            <div className="space-y-1">
+              <h2
+                id="destinations-heading"
+                className="font-heading text-xl font-bold leading-snug text-foreground sm:text-2xl"
+              >
+                יעדים מובילים ביבשת
+              </h2>
+              <p className="text-xs text-muted-foreground sm:text-sm">
+                מדריך פרו פעיל במלואו · שאר היעדים מחוברים לאינדקס ההטבות
+              </p>
+            </div>
             <Link
-              href="/countries/peru"
-              className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-extrabold text-accent-foreground shadow-md hover:bg-accent-hover transition"
+              href="/countries"
+              className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-primary hover:underline sm:text-sm"
             >
-              <span>🇵🇪 כניסה למדריך פרו המלא</span>
+              <span>לכל 27 המדינות</span>
               <ArrowRight
                 className="h-4 w-4 rtl:rotate-180"
                 aria-hidden="true"
               />
             </Link>
+          </div>
+
+          {/* Flagship Spotlight: Peru (Borderless photo + bare sharp typography) */}
+          {peru && (
             <Link
-              href="/muchicard"
-              className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 text-sm font-bold text-white hover:bg-white/20 transition"
+              href={`/countries/${peru.slug}`}
+              className="group grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-center lg:gap-8"
             >
-              <CreditCard className="h-4 w-4" aria-hidden="true" />
-              <span>אינדקס 800+ הטבות מוצ׳יקארד</span>
+              <div className="lg:col-span-7 overflow-hidden rounded-xl bg-muted aspect-[16/9] sm:aspect-[21/10] lg:aspect-[16/10]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={
+                    COUNTRY_IMAGES[peru.slug]?.src ?? "/images/country-peru.jpg"
+                  }
+                  alt={
+                    COUNTRY_IMAGES[peru.slug]?.alt ?? `נופי ${peru.nameHe}`
+                  }
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+              </div>
+
+              <div className="lg:col-span-5 space-y-2.5 text-start">
+                <div>
+                  <span className="inline-flex items-center rounded-md bg-nature-soft px-2.5 py-0.5 text-xs font-semibold text-nature-soft-foreground">
+                    מדריך מלא · 16 נושאים
+                  </span>
+                </div>
+
+                <h3 className="font-heading text-2xl font-bold leading-tight text-foreground group-hover:text-primary transition sm:text-3xl">
+                  {peru.nameHe}
+                </h3>
+
+                <p className="text-sm leading-relaxed text-muted-foreground line-clamp-2 sm:text-base">
+                  {peru.tagline}
+                </p>
+
+                <p className="text-xs font-medium text-muted-foreground">
+                  עונה מומלצת: {peru.bestSeason.split("•")[0].trim()} · מטבע:{" "}
+                  <span dir="ltr" className="inline-block">
+                    {peru.currencyCode}
+                  </span>
+                </p>
+
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-sm font-bold text-primary">
+                  <span>{peru.benefitsCount}+ הטבות מוצ׳יקארד</span>
+                  <span className="inline-flex items-center gap-1 group-hover:underline">
+                    <span>למדריך המלא</span>
+                    <ArrowRight
+                      className="h-4 w-4 rtl:rotate-180"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </div>
+              </div>
             </Link>
+          )}
+
+          {/* Other Top Countries: Borderless photo + 2-3 tight bare typography lines */}
+          <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto no-scrollbar px-4 pb-1 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-5 lg:gap-5 lg:overflow-visible lg:pb-0">
+            {otherCountries.map((country) => {
+              const img = COUNTRY_IMAGES[country.slug] ?? {
+                src: "/images/hero-andes.jpg",
+                alt: `נופי ${country.nameHe}`,
+              };
+              return (
+                <Link
+                  key={country.slug}
+                  href={`/countries/${country.slug}`}
+                  className="group w-[42vw] min-w-[155px] max-w-[190px] shrink-0 snap-start lg:w-auto lg:min-w-0 lg:max-w-none"
+                >
+                  <div className="overflow-hidden rounded-xl bg-muted aspect-[4/3]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={img.src}
+                      alt={img.alt}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div className="pt-2.5 space-y-0.5 text-start">
+                    <h3 className="font-heading text-base font-bold leading-snug text-foreground group-hover:text-primary transition">
+                      {country.nameHe}
+                    </h3>
+                    <p className="text-xs text-muted-foreground line-clamp-1">
+                      {country.highlights[0]}
+                    </p>
+                    <p className="text-xs font-semibold text-primary">
+                      {country.benefitsCount}+ הטבות
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-6">
-        {/* Top Destinations Showcase (3x2 airy scenic bento grid) */}
-        <section aria-labelledby="destinations-heading" className="space-y-4">
-          <div className="flex items-end justify-between gap-2">
-            <div>
-              <h2
-                id="destinations-heading"
-                className="text-lg font-extrabold text-foreground sm:text-xl"
-              >
-                יעדים מובילים ביבשת
-              </h2>
-              <p className="text-xs text-muted-foreground sm:text-sm">
-                מדריך פרו פעיל במלואו • שאר המדינות מחוברות לתצוגת היעד ולאינדקס ההטבות
-              </p>
-            </div>
-            <Link
-              href="/countries"
-              className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-primary hover:underline"
-            >
-              <span>כל 27 המדינות</span>
-              <ArrowRight
-                className="h-3.5 w-3.5 rtl:rotate-180"
-                aria-hidden="true"
-              />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {countries.map((country) => (
-              <Link
-                key={country.slug}
-                href={`/countries/${country.slug}`}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs hover:border-primary hover:shadow-md transition"
-              >
-                <DestinationCoverSvg
-                  palette={country.heroPalette}
-                  flag={country.flag}
-                  badgeText={
-                    country.isFullGuideReady
-                      ? "מדריך מלא"
-                      : `${country.benefitsCount}+ הטבות`
-                  }
-                  badgeVariant={country.isFullGuideReady ? "primary" : "outline"}
-                />
-
-                <div className="flex flex-1 flex-col justify-between p-4 space-y-2">
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-base font-extrabold text-foreground group-hover:text-primary transition">
-                        {country.nameHe}
-                      </h3>
-                      <span className="text-[11px] font-semibold text-muted-foreground">
-                        {country.regionLabel}
-                      </span>
-                    </div>
-                    <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-                      {country.highlights.slice(0, 3).join(" • ")}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-1 text-xs font-bold text-primary pt-1">
-                    <span>
-                      {country.isFullGuideReady
-                        ? "לפתיחת המדריך המלא"
-                        : `להמלצות והטבות ב${country.nameHe}`}
-                    </span>
-                    <ArrowRight
-                      className="h-3.5 w-3.5 rtl:rotate-180"
-                      aria-hidden="true"
-                    />
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* Silent Conversion Partner Ecosystem */}
-        <section aria-labelledby="services-heading" className="space-y-4">
-          <div className="flex items-end justify-between gap-2">
-            <div className="space-y-1">
-              <h2
-                id="services-heading"
-                className="text-lg font-extrabold text-foreground sm:text-xl"
-              >
-                שירותי החובה של מוצ׳ילר לדרך
-              </h2>
-              <p className="text-xs text-muted-foreground sm:text-sm">
-                כל כלי הטיול וההנחות הרשמיות של מוצ׳ילר במקום אחד מסודר ונגיש מהנייד
-              </p>
-            </div>
-            <Link
-              href="/tools"
-              className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-primary hover:underline"
-            >
-              <span>לכל הכלים והקהילות</span>
-              <ArrowRight
-                className="h-3.5 w-3.5 rtl:rotate-180"
-                aria-hidden="true"
-              />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {featuredTools.map((tool) => {
-              const Icon = ICON_MAP[tool.iconName] ?? Compass;
-              const isExternal = tool.href.startsWith("http");
-
-              return (
-                <Card
-                  key={tool.id}
-                  className="flex flex-col justify-between p-4 space-y-3 hover:border-primary/60 transition"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                      <Badge variant="accent">{tool.badge}</Badge>
-                    </div>
-
-                    <h3 className="text-sm font-extrabold text-foreground sm:text-base">
-                      {tool.name}
-                    </h3>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      {tool.tagline}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
-                    {tool.couponCode && (
-                      <CouponCopyButton
-                        code={tool.couponCode}
-                        className="justify-center"
-                      />
-                    )}
-
-                    {isExternal ? (
-                      <a
-                        href={tool.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="sm:ms-auto inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-bold text-primary-foreground hover:bg-primary-hover transition"
-                      >
-                        <span>מעבר לשירות</span>
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                      </a>
-                    ) : (
-                      <Link
-                        href={tool.href}
-                        className="sm:ms-auto inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-bold text-primary-foreground hover:bg-primary-hover transition"
-                      >
-                        <span>לפרטים ומימוש</span>
-                        <ArrowRight
-                          className="h-3.5 w-3.5 rtl:rotate-180"
-                          aria-hidden="true"
-                        />
-                      </Link>
-                    )}
-                  </div>
-                </Card>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* MuchiCard Spotlight Banner — Theme-Aware Tokens */}
-        <section aria-labelledby="muchicard-promo-heading">
-          <div className="rounded-3xl bg-[linear-gradient(to_bottom_left,var(--banner-from),var(--banner-via),var(--banner-to))] p-5 text-white shadow-md sm:p-7">
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-12 md:items-center">
-              <div className="md:col-span-8 space-y-2.5">
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-0.5 text-xs font-extrabold text-white backdrop-blur">
-                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>מועדון ההנחות הרשמי • 0% עמלה מהעסקים</span>
+      {/* Band 3 — MuchiCard VIP Band (Solid Calm Deep Navy + Refined Gold) */}
+      <section
+        aria-labelledby="muchicard-promo-heading"
+        className="bg-background pb-10 sm:pb-14"
+      >
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="rounded-xl bg-vip-surface p-6 text-vip-foreground sm:p-8">
+            <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+              <div className="space-y-1.5 text-start">
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-vip-gold">
+                  <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>MUCHICARD VIP · 0% עמלה מהעסקים</span>
                 </div>
                 <h2
                   id="muchicard-promo-heading"
-                  className="text-xl font-extrabold sm:text-2xl text-balance"
+                  className="font-heading text-xl font-extrabold leading-snug text-vip-foreground sm:text-2xl text-balance"
                 >
-                  מוצ׳יקארד: חוסכים אלפי שקלים בהוסטלים, טרקים, השכרת רכב וכרטיסי יציאה
+                  800+ הנחות ביבשת · 149 ₪ לשנה
                 </h2>
-                <p className="text-xs sm:text-sm text-white/90 leading-relaxed">
-                  מעל 800 בתי עסק שנבחרו מהמלצות מטיילים בלבד — עכשיו באינדקס מובייל חדש עם{" "}
-                  <strong>סינון לפי עיר, מתג &quot;מענה בעברית&quot; ואזהרות דיס-המלצה מהשטח</strong>.
-                </p>
               </div>
-              <div className="md:col-span-4 flex flex-col sm:flex-row md:flex-col gap-2.5">
+
+              <div className="flex flex-col items-stretch gap-2.5 shrink-0 sm:flex-row sm:items-center">
                 <Link
                   href="/muchicard"
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--banner-cta)] px-4 text-sm font-extrabold text-[var(--banner-cta-foreground)] shadow-xs hover:opacity-95 transition"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-vip-gold px-5 text-sm font-bold text-vip-gold-foreground hover:bg-vip-gold-hover transition"
                 >
-                  <span>סינון הטבות והצטרפות (149 ₪)</span>
+                  <span>חיפוש הנחות לפי עיר</span>
                   <ArrowRight
                     className="h-4 w-4 rtl:rotate-180"
                     aria-hidden="true"
                   />
                 </Link>
                 <Link
-                  href="/muchicard?signup=1"
-                  className="inline-flex h-10 items-center justify-center rounded-xl border border-white/30 bg-white/10 px-4 text-xs font-bold text-white hover:bg-white/20 transition"
+                  href="/muchicard?join=1"
+                  className="inline-flex h-11 items-center justify-center rounded-lg border border-white/25 bg-transparent px-5 text-sm font-semibold text-vip-foreground hover:bg-white/10 transition"
                 >
-                  הנפקת כרטיס VIP דיגיטלי עם סלפי
+                  להצטרפות
                 </Link>
               </div>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Currency Calculator + Hot Field Updates */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-          <div className="lg:col-span-7">
-            <CurrencyCalculator rates={currencyRates} />
+      {/* Band 4 — Partners & Tools (Clean 6-Row Divided List on Warm Stone Band) */}
+      <section
+        aria-labelledby="services-heading"
+        className="border-y border-border bg-muted py-10 sm:py-14"
+      >
+        <div className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6">
+          <div className="flex items-end justify-between gap-4">
+            <div className="space-y-1">
+              <h2
+                id="services-heading"
+                className="font-heading text-xl font-bold leading-snug text-foreground sm:text-2xl"
+              >
+                כלי דרך ושותפים של מוצ׳ילר
+              </h2>
+              <p className="text-xs text-muted-foreground sm:text-sm">
+                כל ההטבות, ההסעות והשירותים הרשמיים — ללא עמלות תיווך
+              </p>
+            </div>
+            <Link
+              href="/tools"
+              className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-primary hover:underline sm:text-sm"
+            >
+              <span>לכל הכלים</span>
+              <ArrowRight
+                className="h-4 w-4 rtl:rotate-180"
+                aria-hidden="true"
+              />
+            </Link>
           </div>
 
-          <section
-            aria-labelledby="updates-heading"
-            className="lg:col-span-5 space-y-3"
-          >
-            <div className="flex items-center gap-2">
-              <Flame className="h-5 w-5 text-accent" aria-hidden="true" />
-              <h2
-                id="updates-heading"
-                className="text-base font-extrabold text-foreground"
-              >
-                עדכונים חמים מהשטח
-              </h2>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-10">
+            {/* Group 1: לפני הטיסה */}
+            <div>
+              <h3 className="pb-2.5 text-xs font-bold tracking-wide text-muted-foreground">
+                לפני הטיסה
+              </h3>
+              <div className="divide-y divide-border border-y border-border">
+                {/* Row 1: ביטוח נסיעות */}
+                <div className="flex min-h-14 items-center justify-between gap-3 py-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <ShieldCheck
+                      className="h-4 w-4 shrink-0 text-primary"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-foreground truncate">
+                        ביטוח נסיעות לתרמילאים
+                      </div>
+                      <div className="text-xs text-muted-foreground truncate">
+                        כיסוי טרקים, ספורט אתגרי וחילוץ מותאם ליבשת
+                      </div>
+                    </div>
+                  </div>
+                  <Link
+                    href="/muchicard?join=1"
+                    className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-primary hover:underline"
+                  >
+                    <span>להצעה</span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 rtl:rotate-180"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </div>
+
+                {/* Row 2: כרטיס Max Muchiler */}
+                {maxCard && (
+                  <div className="flex min-h-14 items-center justify-between gap-3 py-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <CreditCard
+                        className="h-4 w-4 shrink-0 text-primary"
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-foreground truncate">
+                          {maxCard.shortTitle}
+                        </div>
+                        <div className="text-xs text-muted-foreground truncate">
+                          {maxCard.badge} · גיהוץ ומשיכה בחו״ל
+                        </div>
+                      </div>
+                    </div>
+                    <a
+                      href={maxCard.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-primary hover:underline"
+                    >
+                      <span>לפרטים</span>
+                      <ExternalLink
+                        className="h-3.5 w-3.5"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  </div>
+                )}
+
+                {/* Row 3: eSIM & FlyOut */}
+                {esim && (
+                  <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 py-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Smartphone
+                        className="h-4 w-4 shrink-0 text-primary"
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-foreground truncate">
+                          eSIM ליבשת וכרטיס יציאה FlyOut
+                        </div>
+                        <div className="text-xs text-muted-foreground truncate">
+                          גלישה מהנחיתה + כרטיס יציאה תוך שניות
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 ms-auto">
+                      {esim.couponCode && (
+                        <CouponCopyButton
+                          code={esim.couponCode}
+                          className="rounded-lg px-2.5 py-1 text-[11px]"
+                        />
+                      )}
+                      {flyout && (
+                        <a
+                          href={flyout.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-primary hover:underline"
+                        >
+                          <PlaneTakeoff
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
+                          <span>FlyOut</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
 
-            <div className="space-y-2.5">
-              {hotUpdates.map((upd) => (
+            {/* Group 2: כבר בשטח */}
+            <div>
+              <h3 className="pb-2.5 text-xs font-bold tracking-wide text-muted-foreground">
+                כבר בשטח
+              </h3>
+              <div className="divide-y divide-border border-y border-border">
+                {/* Row 1: MuchiBus */}
+                {muchibus && (
+                  <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 py-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Bus
+                        className="h-4 w-4 shrink-0 text-primary"
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-foreground truncate">
+                          {muchibus.shortTitle}
+                        </div>
+                        <div className="text-xs text-muted-foreground truncate">
+                          10% הנחה בהזמנת אוטובוסים ומעבורות
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 ms-auto">
+                      {muchibus.couponCode && (
+                        <CouponCopyButton
+                          code={muchibus.couponCode}
+                          className="rounded-lg px-2.5 py-1 text-[11px]"
+                        />
+                      )}
+                      <a
+                        href={muchibus.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-primary hover:underline"
+                      >
+                        <span>להזמנה</span>
+                        <ExternalLink
+                          className="h-3.5 w-3.5"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    </div>
+                  </div>
+                )}
+
+                {/* Row 2: Booking & Entrada */}
+                {(booking || entrada) && (
+                  <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 py-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Compass
+                        className="h-4 w-4 shrink-0 text-primary"
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-foreground truncate">
+                          לינה וטרקים (Booking &amp; Entrada)
+                        </div>
+                        <div className="text-xs text-muted-foreground truncate">
+                          הזמנת לינה גמישה וסיורים בעברית עם ביטול חינם
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 ms-auto">
+                      {booking && (
+                        <a
+                          href={booking.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                        >
+                          <span>Booking</span>
+                          <ExternalLink
+                            className="h-3 w-3"
+                            aria-hidden="true"
+                          />
+                        </a>
+                      )}
+                      {entrada && (
+                        <a
+                          href={entrada.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                        >
+                          <span>Entrada</span>
+                          <ExternalLink
+                            className="h-3 w-3"
+                            aria-hidden="true"
+                          />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Row 3: רופא עד ההוסטל 24/7 */}
+                {doctorInsurance && (
+                  <div className="flex min-h-14 items-center justify-between gap-3 py-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Stethoscope
+                        className="h-4 w-4 shrink-0 text-nature"
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-foreground truncate">
+                          רופא עד ההוסטל 24/7
+                        </div>
+                        <div className="text-xs text-muted-foreground truncate">
+                          מוכר בביטוח · מענה מיידי בוואטסאפ
+                        </div>
+                      </div>
+                    </div>
+                    <a
+                      href={doctorInsurance.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-nature hover:underline"
+                    >
+                      <span>וואטסאפ</span>
+                      <ExternalLink
+                        className="h-3.5 w-3.5"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Band 5 — Field Pulse + WhatsApp Community + Compact Currency Converter */}
+      <section
+        aria-labelledby="pulse-heading"
+        className="bg-background py-10 sm:py-14"
+      >
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-8 px-4 sm:px-6 lg:grid-cols-12">
+          <div className="lg:col-span-6 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2
+                id="pulse-heading"
+                className="font-heading text-xl font-bold leading-snug text-foreground"
+              >
+                דופק מהשטח וקהילות
+              </h2>
+              <Link
+                href="/tools#community"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-nature px-3.5 py-1.5 text-xs font-bold text-nature-foreground hover:bg-nature-hover transition"
+              >
+                <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>קבוצות הוואטסאפ</span>
+              </Link>
+            </div>
+
+            <div className="divide-y divide-border border-y border-border">
+              {hotUpdates.slice(0, 3).map((upd) => (
                 <Link
                   key={upd.id}
                   href={upd.href}
-                  className="block rounded-2xl border border-border bg-card p-3.5 hover:border-primary transition space-y-1.5"
+                  className="group flex items-start justify-between gap-3 py-3 hover:bg-muted/50 transition px-1"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge
-                      variant={
-                        upd.tag === "חירום ובטיחות" ? "danger" : "secondary"
-                      }
-                    >
-                      {upd.countryNameHe} • {upd.tag}
-                    </Badge>
-                    <span className="text-[11px] text-muted-foreground">
-                      {upd.dateLabel}
-                    </span>
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                          upd.tag === "חירום ובטיחות"
+                            ? "bg-danger-soft text-danger-foreground"
+                            : "bg-muted text-foreground"
+                        }`}
+                      >
+                        {upd.countryNameHe}
+                      </span>
+                      <span className="text-[11px] font-medium text-muted-foreground">
+                        {upd.dateLabel}
+                      </span>
+                    </div>
+                    <div className="text-sm font-bold text-foreground group-hover:text-primary transition line-clamp-1">
+                      {upd.title}
+                    </div>
                   </div>
-                  <h3 className="text-xs sm:text-sm font-extrabold text-foreground">
-                    {upd.title}
-                  </h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    {upd.summary}
-                  </p>
+                  <ArrowRight
+                    className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary mt-1 rtl:rotate-180"
+                    aria-hidden="true"
+                  />
                 </Link>
               ))}
             </div>
-          </section>
+          </div>
+
+          <div className="lg:col-span-6">
+            <CurrencyCalculator
+              rates={liveRates.rates}
+              isLive={liveRates.isLive}
+              updatedLabel={liveRates.updatedLabel}
+            />
+          </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

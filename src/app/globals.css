@@ -1,95 +1,65 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   Centralized Design Tokens — 3 Live Switchable Brand Palettes
-   1. ocean-sunset (Default): Modern Muchiler Ocean Blue + Warm Sand + Sunset Amber
-   2. andes-jungle: Deep Forest Green + Terracotta + Warm Cream
-   3. classic-blue: Crisp White + Authentic Muchiler Royal Blue (#1d84c7)
+   Muchiler Design System — Stage 2 Refined Brand Palette
+   75% AllTrails / Airbnb clean editorial restraint + 25% authentic Muchiler DNA
    ========================================================================== */
 
-:root,
-[data-theme="ocean-sunset"] {
-  --background: #faf8f5;
-  --foreground: #0f172a;
+:root {
+  /* Surfaces & Ink */
+  --background: #ffffff;
+  --foreground: #14191f;
   --card: #ffffff;
-  --card-foreground: #0f172a;
-  --primary: #135d94;
-  --primary-hover: #0d4773;
-  --primary-foreground: #ffffff;
-  --accent: #d97706;
-  --accent-hover: #b45309;
-  --accent-foreground: #ffffff;
-  --accent-soft: #fef3c7;
-  --accent-soft-foreground: #78350f;
-  --accent-soft-border: #fcd34d;
-  --primary-soft: #e0f2fe;
-  --primary-soft-foreground: #0c4a6e;
-  --banner-from: #123d6b;
-  --banner-via: #1b5694;
-  --banner-to: #0f2f54;
-  --banner-cta: #fbbf24;
-  --banner-cta-foreground: #0f172a;
-  --muted: #f1ede6;
-  --muted-foreground: #475569;
-  --border: #e5dfd5;
-  --whatsapp: #15803d;
-  --whatsapp-hover: #166534;
-}
+  --card-foreground: #14191f;
+  --muted: #f6f5f2;
+  --muted-foreground: #525e6b;
+  --border: #e6e3dc;
 
-[data-theme="andes-jungle"] {
-  --background: #f8f7f3;
-  --foreground: #14241d;
-  --card: #ffffff;
-  --card-foreground: #14241d;
-  --primary: #14532d;
-  --primary-hover: #0f3f22;
+  /* Brand Primary — Muchiler Blue */
+  --primary: #0e5a8a;
+  --primary-hover: #0a466d;
   --primary-foreground: #ffffff;
-  --accent: #c2410c;
-  --accent-hover: #9a3412;
-  --accent-foreground: #ffffff;
-  --accent-soft: #ffedd5;
-  --accent-soft-foreground: #7c2d12;
-  --accent-soft-border: #fdba74;
-  --primary-soft: #dcfce7;
-  --primary-soft-foreground: #14532d;
-  --banner-from: #0f3f22;
-  --banner-via: #166534;
-  --banner-to: #0a2916;
-  --banner-cta: #ea580c;
-  --banner-cta-foreground: #ffffff;
-  --muted: #efede6;
-  --muted-foreground: #4b5563;
-  --border: #e2dfd5;
-  --whatsapp: #15803d;
-  --whatsapp-hover: #166534;
-}
+  --primary-soft: #eef5fa;
+  --primary-soft-foreground: #0b4a73;
 
-[data-theme="classic-blue"] {
-  --background: #f4f7fb;
-  --foreground: #111827;
-  --card: #ffffff;
-  --card-foreground: #111827;
-  --primary: #1d84c7;
-  --primary-hover: #004877;
-  --primary-foreground: #ffffff;
-  --accent: #0284c7;
-  --accent-hover: #0369a1;
-  --accent-foreground: #ffffff;
-  --accent-soft: #e0f2fe;
-  --accent-soft-foreground: #075985;
-  --accent-soft-border: #7dd3fc;
-  --primary-soft: #dbeafe;
-  --primary-soft-foreground: #1e3a8a;
-  --banner-from: #004877;
-  --banner-via: #1d84c7;
-  --banner-to: #0c3254;
-  --banner-cta: #ffffff;
-  --banner-cta-foreground: #004877;
-  --muted: #eaeff7;
-  --muted-foreground: #475569;
-  --border: #dbe3ee;
-  --whatsapp: #15803d;
-  --whatsapp-hover: #166534;
+  /* Field & Nature Accent — Andes Green (seasons, active guides, Hebrew support, WhatsApp) */
+  --nature: #1b5e3f;
+  --nature-hover: #144930;
+  --nature-foreground: #ffffff;
+  --nature-soft: #ecf5f0;
+  --nature-soft-foreground: #154b32;
+
+  /* MuchiCard VIP Surface — Calm Deep Navy + Refined Gold */
+  --vip-surface: #0e2436;
+  --vip-foreground: #ffffff;
+  --vip-gold: #e8bc4a;
+  --vip-gold-hover: #d8ac3b;
+  --vip-gold-foreground: #0e2436;
+
+  /* Accent & Semantic Status */
+  --accent: #e8bc4a;
+  --accent-hover: #d8ac3b;
+  --accent-foreground: #0e2436;
+  --accent-soft: #fdf7e6;
+  --accent-soft-foreground: #7a5607;
+  --accent-soft-border: #edd79b;
+
+  --success: #1b5e3f;
+  --success-soft: #ecf5f0;
+  --danger: #c42b2b;
+  --danger-soft: #fdf2f2;
+  --danger-foreground: #961d1d;
+
+  /* WhatsApp & Field CTA */
+  --whatsapp: #1b5e3f;
+  --whatsapp-hover: #144930;
+
+  /* Legacy Banner Aliases — mapped to solid calm VIP navy + gold */
+  --banner-from: #0e2436;
+  --banner-via: #0e2436;
+  --banner-to: #0e2436;
+  --banner-cta: #e8bc4a;
+  --banner-cta-foreground: #0e2436;
 }
 
 @theme inline {
@@ -97,27 +67,51 @@
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
+
+  --color-nature: var(--nature);
+  --color-nature-hover: var(--nature-hover);
+  --color-nature-foreground: var(--nature-foreground);
+  --color-nature-soft: var(--nature-soft);
+  --color-nature-soft-foreground: var(--nature-soft-foreground);
+
+  --color-vip-surface: var(--vip-surface);
+  --color-vip-foreground: var(--vip-foreground);
+  --color-vip-gold: var(--vip-gold);
+  --color-vip-gold-hover: var(--vip-gold-hover);
+  --color-vip-gold-foreground: var(--vip-gold-foreground);
+
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-soft: var(--accent-soft);
   --color-accent-soft-foreground: var(--accent-soft-foreground);
   --color-accent-soft-border: var(--accent-soft-border);
-  --color-primary-soft: var(--primary-soft);
-  --color-primary-soft-foreground: var(--primary-soft-foreground);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-foreground: var(--danger-foreground);
+
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-hover: var(--whatsapp-hover);
+
   --color-banner-from: var(--banner-from);
   --color-banner-via: var(--banner-via);
   --color-banner-to: var(--banner-to);
   --color-banner-cta: var(--banner-cta);
   --color-banner-cta-foreground: var(--banner-cta-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-border: var(--border);
-  --color-whatsapp: var(--whatsapp);
-  --color-whatsapp-hover: var(--whatsapp-hover);
+
+  --font-heading: var(--font-rubik), var(--font-heebo), Arial, Helvetica, sans-serif;
   --font-sans: var(--font-heebo), Arial, Helvetica, sans-serif;
 }
 
@@ -131,11 +125,21 @@
   scroll-margin-top: 7.5rem;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  overflow-x: clip;
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-heebo), Arial, Helvetica, sans-serif;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-heading {
+    font-family: var(--font-rubik), var(--font-heebo), Arial, sans-serif;
+    letter-spacing: -0.015em;
+  }
 }
 
 /* Hide horizontal scrollbar on pill bars while preserving touch scroll */
@@ -193,7 +197,7 @@ dialog:modal {
   overscroll-behavior: contain;
 }
 dialog::backdrop {
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(20, 25, 31, 0.55);
   backdrop-filter: blur(3px);
   overflow: hidden;
   overscroll-behavior: contain;

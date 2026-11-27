@@ -61,7 +61,15 @@ function getServerThemeSnapshot(): ThemePalette {
   return "ocean-sunset";
 }
 
-export function ThemeSwitcher() {
+interface ThemeSwitcherProps {
+  direction?: "up" | "down";
+  align?: "start" | "end" | "responsive";
+}
+
+export function ThemeSwitcher({
+  direction = "up",
+  align = "start",
+}: ThemeSwitcherProps) {
   const theme = React.useSyncExternalStore(
     subscribeTheme,
     getThemeSnapshot,
@@ -109,22 +117,35 @@ export function ThemeSwitcher() {
     setMenuOpen(false);
   };
 
+  const verticalClass =
+    direction === "up" ? "bottom-full mb-2" : "top-full mt-2";
+  const horizontalClass =
+    align === "responsive"
+      ? "start-0 sm:start-auto sm:end-0"
+      : align === "end"
+        ? "end-0"
+        : "start-0";
+
   return (
     <div ref={wrapperRef} className="relative">
       <button
         type="button"
         onClick={() => setMenuOpen((prev) => !prev)}
         aria-expanded={menuOpen}
+        aria-haspopup="menu"
         aria-label="החלפת ערכת צבעים חיה"
         title="החלפת ערכת צבעים"
-        className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border bg-card px-2.5 text-xs font-semibold text-foreground hover:bg-muted transition cursor-pointer"
+        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer"
       >
-        <Palette className="h-4 w-4 text-primary" aria-hidden="true" />
-        <span className="hidden sm:inline">צבעים</span>
+        <Palette className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+        <span>ערכת צבעים</span>
       </button>
 
       {menuOpen && (
-        <div className="absolute end-0 top-full z-50 mt-2 w-64 rounded-2xl border border-border bg-card p-2 shadow-xl">
+        <div
+          role="menu"
+          className={`absolute ${horizontalClass} ${verticalClass} z-50 w-64 rounded-2xl border border-border bg-card p-2 shadow-xl`}
+        >
           <div className="px-2.5 py-1.5 text-[11px] font-bold text-muted-foreground">
             בחר ערכת צבעים חיה להשוואה:
           </div>
@@ -135,6 +156,8 @@ export function ThemeSwitcher() {
                 <button
                   key={item.id}
                   type="button"
+                  role="menuitemradio"
+                  aria-checked={active}
                   onClick={() => selectTheme(item.id)}
                   className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-start text-xs transition cursor-pointer ${
                     active

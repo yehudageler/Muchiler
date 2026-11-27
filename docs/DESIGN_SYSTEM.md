@@ -1,0 +1,106 @@
+# Muchiler Design System (Stage 2 — Locked Visual DNA)
+
+**Core Aesthetic:** 75% AllTrails / Airbnb clean real-product restraint + 25% authentic Muchiler backpacker DNA.
+Zero AI-generic blue gradients, zero bubbly card-soup, zero emoji badges stamped over photography.
+
+---
+
+## 1. Color Tokens & Tailwind v4 Classes
+
+All design tokens live in `src/app/globals.css` (`:root` + `@theme inline`). **Never hardcode hex colors inside components.**
+
+### Surfaces & Ink
+| Role | CSS Variable | Hex | Tailwind Utility |
+| :--- | :--- | :--- | :--- |
+| Page Canvas | `--background` | `#ffffff` | `bg-background` |
+| Card / Elevated | `--card` | `#ffffff` | `bg-card`, `text-card-foreground` |
+| Warm Stone Band | `--muted` | `#f6f5f2` | `bg-muted` |
+| Hairline Border | `--border` | `#e6e3dc` | `border-border` |
+| Primary Ink | `--foreground` | `#14191f` | `text-foreground` |
+| Secondary Ink | `--muted-foreground` | `#525e6b` | `text-muted-foreground` |
+
+### Brand Primary (Muchiler Blue)
+Use for primary CTAs, active navigation indicators, links, and section accents.
+| Role | CSS Variable | Hex | Tailwind Utility |
+| :--- | :--- | :--- | :--- |
+| Primary | `--primary` | `#0e5a8a` | `bg-primary`, `text-primary` |
+| Primary Hover | `--primary-hover` | `#0a466d` | `hover:bg-primary-hover` |
+| Primary Ink | `--primary-foreground` | `#ffffff` | `text-primary-foreground` |
+| Soft Tint | `--primary-soft` | `#eef5fa` | `bg-primary-soft` |
+| Soft Ink | `--primary-soft-foreground` | `#0b4a73` | `text-primary-soft-foreground` |
+
+### Field & Nature Accent (Andes Green)
+Use exclusively for field-verified signals: **recommended travel season**, **active guide status**, **'מענה בעברית'**, and **WhatsApp / field contact CTAs**.
+| Role | CSS Variable | Hex | Tailwind Utility |
+| :--- | :--- | :--- | :--- |
+| Nature | `--nature` | `#1b5e3f` | `bg-nature`, `text-nature` |
+| Nature Hover | `--nature-hover` | `#144930` | `hover:bg-nature-hover` |
+| Nature Ink | `--nature-foreground` | `#ffffff` | `text-nature-foreground` |
+| Nature Soft | `--nature-soft` | `#ecf5f0` | `bg-nature-soft` |
+| Nature Soft Ink | `--nature-soft-foreground` | `#154b32` | `text-nature-soft-foreground` |
+| WhatsApp CTA | `--whatsapp` / `--whatsapp-hover` | `#1b5e3f` / `#144930` | `bg-whatsapp`, `hover:bg-whatsapp-hover` |
+
+### MuchiCard VIP Surface (Calm Deep Navy + Refined Gold)
+Reserve for **MuchiCard membership**, VIP card previews, and club CTAs. Solid calm navy — **never** a multi-stop bright blue gradient.
+| Role | CSS Variable | Hex | Tailwind Utility |
+| :--- | :--- | :--- | :--- |
+| VIP Surface | `--vip-surface` | `#0e2436` | `bg-vip-surface` |
+| VIP Ink | `--vip-foreground` | `#ffffff` | `text-vip-foreground` |
+| VIP Gold | `--vip-gold` | `#e8bc4a` | `bg-vip-gold`, `text-vip-gold` |
+| VIP Gold Hover | `--vip-gold-hover` | `#d8ac3b` | `hover:bg-vip-gold-hover` |
+| VIP Gold Ink | `--vip-gold-foreground` | `#0e2436` | `text-vip-gold-foreground` |
+
+### Semantic Status & Legacy Aliases
+- **Accent / Highlight:** `bg-accent` (`#e8bc4a`), `bg-accent-soft` (`#fdf7e6`), `text-accent-soft-foreground` (`#7a5607`), `border-accent-soft-border` (`#edd79b`).
+- **Success:** `bg-success` (`#1b5e3f`), `bg-success-soft` (`#ecf5f0`).
+- **Safety Warning / דיס-המלצה:** `bg-danger` (`#c42b2b`), `bg-danger-soft` (`#fdf2f2`), `text-danger-foreground` (`#961d1d`).
+- **Legacy Banner Tokens:** `--banner-from`, `--banner-via`, `--banner-to` all map to solid `#0e2436` (`--vip-surface`), and `--banner-cta` / `--banner-cta-foreground` map to `#e8bc4a` / `#0e2436`. Prefer `bg-vip-surface` directly on new code.
+
+---
+
+## 2. Typography Scale
+
+Loaded in `src/app/layout.tsx` via `next/font/google`:
+- **Headings (`--font-heading` -> `Rubik`, weights `600`, `700`, `800`):** Applied automatically to `h1`, `h2`, `h3`, and `.font-heading` with `letter-spacing: -0.015em`.
+- **Body & UI (`--font-sans` -> `Heebo`, weights `400`, `500`, `600`, `700`):** Default on `body`.
+
+### Scale Guidelines
+| Element | Classes | Notes |
+| :--- | :--- | :--- |
+| Hero H1 | `text-3xl sm:text-5xl font-extrabold leading-[1.12]` | Clean editorial scale; never exceeds 2 lines on desktop |
+| Page H1 | `text-2xl sm:text-4xl font-extrabold leading-tight` | Country / MuchiCard / Tools page headers |
+| Section H2 | `text-xl sm:text-2xl font-bold leading-snug` | Pair with a short muted subtitle or inline action link |
+| Card / Subhead H3 | `text-base sm:text-lg font-bold leading-snug` | Clean bare typography below photos |
+| Body Copy | `text-sm sm:text-base leading-relaxed text-foreground` | Comfortable Hebrew reading rhythm |
+| Metadata / Captions | `text-xs font-medium text-muted-foreground` | Seasons, regions, business counts |
+
+> **Production Font Upgrade Note:** For the full commercial production launch, swap `--font-heading` from Google `Rubik` to a licensed **AlefAlefAlef** Hebrew display typeface (e.g., `Ploni` or `Almoni Neue`) via `next/font/local` — zero component CSS changes required.
+
+---
+
+## 3. Component & Layout Rules (Anti-AI Standards)
+
+1. **Borderless Photography Cards (Airbnb / AllTrails pattern):**
+   - Destination and guide cards use a clean `rounded-xl overflow-hidden aspect-[4/3]` (or `aspect-[3/2]`) image with **bare typography directly underneath** (title, 1-line region/season metadata).
+   - Do **not** wrap photo cards in thick bordered white boxes with drop shadows and 4 nested badges.
+2. **Clean Photography — Zero Clutter:**
+   - **ZERO emoji flags** (`🇵🇪`, `🇧🇷`) or floating sticker badges on top of photos.
+   - When placing text over a hero image, use a single subtle dark scrim (`bg-gradient-to-t from-black/65 via-black/25 to-black/15`) purely for WCAG legibility — never blue/purple AI gradient washes.
+3. **Restrained Geometry (`8px` / `12px`):**
+   - `rounded-lg` (`8px`): Buttons, inputs, search bars, dropdown triggers, filter chips, menu items, inline tags.
+   - `rounded-xl` (`12px`): Photography frames, content cards, dropdown panels, dialogs/modals.
+   - Avoid bubbly `rounded-2xl` / `rounded-3xl` boxes and `rounded-full` pill buttons (reserve `rounded-full` strictly for tiny status dots or circular avatars).
+4. **Section Rhythm & Hairlines:**
+   - Alternate crisp white bands (`bg-background`) with warm stone bands (`bg-muted` `#f6f5f2`) separated by `1px` `border-border` hairlines instead of boxing every element in cards.
+   - Use generous whitespace (`py-10 sm:py-14`, `gap-5 sm:gap-6`) and keep mobile `390x844` scannable with zero horizontal overflow.
+5. **Brand Logo Usage:**
+   - Always render the real transparent PNG logo `<img src="/images/muchiler-logo.png" alt="מוצ׳ילר" />` directly on clean white (`bg-white`) or warm stone (`bg-muted`) surfaces — never inside a colored box or border.
+
+---
+
+## 4. Hebrew RTL Discipline
+
+- Root element is `<html lang="he" dir="rtl">`.
+- Use **logical CSS properties exclusively**: `ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`, `text-end`. Never use `ml-*`, `mr-*`, `pl-*`, `pr-*`, `left-*`, `right-*`, `text-left`, `text-right`.
+- Flip directional icons (`ArrowLeft`, `ArrowRight`, `ChevronLeft`, `ChevronRight`) with `rtl:rotate-180` where appropriate.
+- Wrap inherently LTR strings (phone numbers, `₪149`, coupon codes like `MUCHIBUS10`, keyboard shortcuts `⌘K`, English passport names) in `dir="ltr"`.

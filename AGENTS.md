@@ -1,6 +1,6 @@
 # Muchiler Redesign (`muchiler.co.il`) — Agent Context & Architecture
 
-This file is automatically loaded by Antigravity in every new conversation within this workspace. Read `docs/PROJECT_ROADMAP.md` whenever starting a new phase.
+This file is automatically loaded by Antigravity in every new conversation within this workspace. Read BOTH `docs/PROJECT_ROADMAP.md` and `docs/DESIGN_SYSTEM.md` whenever starting a new phase.
 
 ## 1. Project Mission
 Modernizing **Muchiler (`muchiler.co.il`)** — Israel's leading backpacker portal for South & Central America (currently stuck on legacy `Joomla 1.5` + `PHP 5.3.29` from 2011 with zero mobile viewport tag, despite ~63–73% mobile traffic and #1–#3 Google organic rankings).
@@ -9,15 +9,15 @@ We are building a **production-ready POC** whose UI, routing, and `Data Layer` a
 ## 2. Core Architecture & Stack Rules
 - **Framework**: `Next.js (App Router)` + `TypeScript` + `Tailwind CSS`.
 - **Package Manager**: Always use `pnpm` (via `npx -y pnpm@latest <cmd>` if `pnpm` is not in global `$PATH`). Never install new packages without explicit user approval.
-- **UI & RTL**: Mobile-First (`390x844` primary target, graceful desktop adaptation), `shadcn/ui` patterns + `lucide-react` icons, `Heebo` font, `dir="rtl" lang="he"`, and strict logical CSS properties (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `rtl:rotate-180`).
-- **Design Tokens & Live Theme Switcher**: All colors live in `src/app/globals.css` CSS variables with 3 switchable palettes (`data-theme="ocean-sunset" | "andes-jungle" | "classic-blue"`). Never hardcode arbitrary hex colors across components.
+- **UI, Navigation & RTL**: Mobile-First (`390x844` primary target, graceful desktop adaptation), `shadcn/ui` patterns + `lucide-react` icons, `Rubik` headings + `Heebo` body, `dir="rtl" lang="he"`, and strict logical CSS properties (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `rtl:rotate-180`). 5-pillar navigation (`מדינות | מוצ׳יקארד | לפני הטיסה | בשטח | קהילה`), ultra-clean mobile header (logo + search only), 4-tab auto-hide `BottomNav` with accessible `תפריט` drawer, and open continuous country guide articles (zero accordions).
+- **Design Tokens & Visual Assets (`docs/DESIGN_SYSTEM.md`)**: Single locked brand palette in `src/app/globals.css` — white `#ffffff`, warm stone `#f6f5f2`, Muchiler Blue `#0e5a8a`, Andes Green `#1b5e3f`, and MuchiCard VIP Navy `#0e2436` / Gold `#e8bc4a` (the 3-theme switcher is retired). Never hardcode arbitrary hex colors across components. Original transparent logo at `public/images/muchiler-logo.png` and real local Pexels/Wikimedia travel photos in `public/images/`.
 - **Data Layer Separation (`src/lib/data/index.ts` & `src/types/muchiler.ts`)**:
   - Pages/components NEVER import raw mock files directly; they call async repository functions in `src/lib/data/index.ts`.
   - **POC Stage**: Functions read structured real content from `src/data/*.ts`.
   - **Production Stage**: Functions swap to **Supabase** (`@supabase/supabase-js` & `@supabase/ssr`) with `RLS` enabled on every table, private `Supabase Storage` bucket for MuchiCard selfies, `ISR` (`revalidatePath`), and `Grow (Meshulam)` payment webhooks.
 - **SEO & Legacy URL Preservation**:
-  - Canonical modern routes: `/`, `/countries`, `/countries/[slug]`, `/muchicard`, `/tools`, `/admin`.
-  - Permanent `301` redirects in `next.config.ts` (and later DB-driven redirect map) from legacy Joomla `.html` paths (e.g., `/peru/perumain.html` -> `/countries/peru`, `/muchicard.html` -> `/muchicard`, `/muchicard-sa/:country.html` -> `/muchicard?country=:country`).
+  - Canonical modern routes: `/`, `/countries`, `/countries/[slug]`, `/muchicard`, `/muchicard/[country]`, `/tools`, `/admin`.
+  - Permanent `301` redirects in `next.config.ts` (and later DB-driven redirect map) from legacy Joomla `.html` paths (e.g., `/peru/perumain.html` -> `/countries/peru`, `/muchicard.html` -> `/muchicard`, `/muchicard-sa/:country.html` & `/muchicard-ca/:country.html` -> `/muchicard/:country`).
 
 ## 3. Key Domain Knowledge Discovered from Live Site Audit
 - **Affiliate / Revenue Streams (preserve 100%)**:

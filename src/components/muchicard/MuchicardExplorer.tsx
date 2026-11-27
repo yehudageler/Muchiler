@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
@@ -11,7 +12,6 @@ import {
   MessageCircle,
   Search,
   ShieldAlert,
-  Sparkles,
   Star,
 } from "lucide-react";
 import type {
@@ -20,24 +20,23 @@ import type {
   SafetyWarning,
 } from "@/types/muchiler";
 import { buildWhatsAppUrl } from "@/lib/utils";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { MuchicardSignupModal } from "@/components/muchicard/MuchicardSignupModal";
 
 interface MuchicardExplorerProps {
   benefits: MuchicardBenefit[];
   warnings: SafetyWarning[];
+  initialCountry?: string;
+  routeMode?: "query" | "path";
 }
 
 const COUNTRY_FILTERS = [
-  { slug: "all", label: "כל המדינות", flag: "🌎" },
-  { slug: "peru", label: "פרו", flag: "🇵🇪" },
-  { slug: "colombia", label: "קולומביה", flag: "🇨🇴" },
-  { slug: "argentina", label: "ארגנטינה", flag: "🇦🇷" },
-  { slug: "brazil", label: "ברזיל", flag: "🇧🇷" },
-  { slug: "mexico", label: "מקסיקו", flag: "🇲🇽" },
-  { slug: "nicaragua", label: "ניקרגואה", flag: "🇳🇮" },
+  { slug: "all", label: "כל המדינות" },
+  { slug: "peru", label: "פרו" },
+  { slug: "colombia", label: "קולומביה" },
+  { slug: "argentina", label: "ארגנטינה" },
+  { slug: "brazil", label: "ברזיל" },
+  { slug: "mexico", label: "מקסיקו" },
+  { slug: "nicaragua", label: "ניקרגואה" },
 ];
 
 const CATEGORY_FILTERS: { id: "all" | BenefitCategory; label: string }[] = [
@@ -70,18 +69,27 @@ const FAQ_ITEMS = [
 export function MuchicardExplorer({
   benefits,
   warnings,
+  initialCountry = "all",
+  routeMode = "query",
 }: MuchicardExplorerProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  // Derive filter & modal states directly from URL searchParams (zero setState in useEffect!)
-  const rawCountry = searchParams.get("country") || "all";
+  // Derive filter & modal states directly from props + URL searchParams (zero setState in useEffect!)
+  const rawCountry =
+    routeMode === "path"
+      ? initialCountry
+      : searchParams.get("country") || initialCountry;
   const selectedCountry = COUNTRY_FILTERS.some((c) => c.slug === rawCountry)
     ? rawCountry
     : "all";
+  const selectedCountryObj = COUNTRY_FILTERS.find(
+    (c) => c.slug === selectedCountry
+  );
 
-  const rawCategory = searchParams.get("category") || "all";
+  const rawCategory =
+    searchParams.get("cat") || searchParams.get("category") || "all";
   const selectedCategory: "all" | BenefitCategory = CATEGORY_FILTERS.some(
     (cat) => cat.id === rawCategory
   )
@@ -108,7 +116,7 @@ export function MuchicardExplorer({
   const urlModalMode: "new" | "renew" | null =
     searchParams.get("renew") === "1"
       ? "renew"
-      : searchParams.get("signup") === "1"
+      : searchParams.get("join") === "1" || searchParams.get("signup") === "1"
       ? "new"
       : null;
   const activeModalMode = manualModalMode ?? urlModalMode;
@@ -136,8 +144,12 @@ export function MuchicardExplorer({
 
   const handleCloseModal = React.useCallback(() => {
     setManualModalMode(null);
-    if (searchParams.has("signup") || searchParams.has("renew")) {
-      updateSearchParams({ signup: null, renew: null });
+    if (
+      searchParams.has("signup") ||
+      searchParams.has("join") ||
+      searchParams.has("renew")
+    ) {
+      updateSearchParams({ signup: null, join: null, renew: null });
     }
   }, [searchParams, updateSearchParams]);
 
@@ -218,58 +230,68 @@ export function MuchicardExplorer({
   }, [filteredWarnings, q]);
 
   const hasActiveFilters =
-    selectedCountry !== "all" ||
+    (routeMode === "query" && selectedCountry !== "all") ||
     selectedCity !== "all" ||
     selectedCategory !== "all" ||
     hebrewOnly ||
     Boolean(q);
 
+  const headingTitle =
+    selectedCountry !== "all" && selectedCountryObj
+      ? `מוצ׳יקארד ${selectedCountryObj.label}`
+      : "מוצ׳יקארד";
+
   return (
     <div className="space-y-6">
-      {/* Top Club Banner */}
-      <div className="rounded-3xl bg-linear-to-bl from-banner-from via-banner-via to-banner-to p-5 text-white shadow-md sm:p-7">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-0.5 text-xs font-extrabold text-slate-950">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>800+ הנחות אמיתיות • 149 ₪ חד-פעמי לשנה</span>
+      {/* Calm Solid Navy VIP Conversion Strip */}
+      <header className="rounded-xl bg-vip-surface px-5 py-5 text-vip-foreground sm:px-7 sm:py-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <div className="text-xs font-semibold text-vip-gold">
+              0% עמלה מהעסקים · 149 ₪ לשנה
             </div>
-            <h1 className="text-2xl font-extrabold sm:text-3xl">
-              אינדקס ההטבות החכם של מוצ׳יקארד
+            <h1 className="text-2xl font-extrabold leading-tight sm:text-3xl">
+              {headingTitle}
             </h1>
-            <p className="max-w-2xl text-xs sm:text-sm text-white/85 leading-relaxed">
-              במקום לגלול רשימות טקסט אינסופיות — סננו בשנייה לפי מדינה, עיר,
-              קטגוריה או <strong>מענה בעברית</strong>, ושלחו הודעת וואטסאפ מוכנה
-              לעסק.
+            <p className="text-xs text-vip-foreground/80 sm:text-sm">
+              800+ הנחות מאומתות בהוסטלים, אטרקציות, טרקים וטיסות ביבשת
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
-            <Button
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <button
               type="button"
-              variant="accent"
-              size="lg"
               onClick={() => setManualModalMode("new")}
-              className="h-auto min-h-11 py-2.5 px-4 whitespace-nowrap font-extrabold shadow-lg"
+              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-vip-gold px-4 text-sm font-bold text-vip-gold-foreground transition hover:bg-vip-gold-hover whitespace-nowrap"
             >
               <CreditCard className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>הצטרפות והנפקת כרטיס VIP</span>
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              onClick={() => setManualModalMode("renew")}
-              className="h-auto min-h-11 py-2.5 px-4 whitespace-nowrap border-white/30 bg-white/10 text-white hover:bg-white/20 font-bold"
-            >
-              הארכת תוקף
-            </Button>
+              <span>להצטרפות</span>
+            </button>
+
+            <div className="flex items-center gap-3 text-xs font-medium text-vip-foreground/80">
+              <a
+                href="#muchicard-faq-heading"
+                className="transition hover:text-vip-foreground whitespace-nowrap"
+              >
+                איך זה עובד?
+              </a>
+              <span aria-hidden="true" className="text-vip-foreground/30">
+                ·
+              </span>
+              <button
+                type="button"
+                onClick={() => setManualModalMode("renew")}
+                className="cursor-pointer transition hover:text-vip-foreground whitespace-nowrap"
+              >
+                הארכת תוקף
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </header>
 
       {/* Interactive Filter Console */}
-      <Card className="p-4 sm:p-5 space-y-4">
+      <div className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5">
         {/* Search + Hebrew Toggle Row */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">
@@ -298,7 +320,7 @@ export function MuchicardExplorer({
               }}
               placeholder="חיפוש חופשי: שם הוסטל, עיר (קוסקו, ריו, לימה), טרק, כשר..."
               aria-label="חיפוש בהטבות מוצ׳יקארד"
-              className="h-11 w-full rounded-xl border border-border bg-background ps-10 pe-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+              className="h-11 w-full rounded-lg border border-border bg-background ps-10 pe-3.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
             />
           </div>
 
@@ -309,51 +331,46 @@ export function MuchicardExplorer({
             onClick={() =>
               updateSearchParams({ he: hebrewOnly ? null : "1" })
             }
-            className={`inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border px-4 text-xs font-extrabold transition cursor-pointer ${
+            className={`inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 text-xs font-bold transition ${
               hebrewOnly
-                ? "border-emerald-600 bg-emerald-600 text-white shadow-xs"
-                : "border-border bg-background text-foreground hover:bg-muted"
+                ? "border-nature bg-nature text-nature-foreground"
+                : "border-nature/25 bg-nature-soft text-nature-soft-foreground hover:border-nature/50"
             }`}
           >
             <Languages className="h-4 w-4" aria-hidden="true" />
-            <span>מענה בעברית בוואטסאפ 🇮🇱</span>
+            <span>מענה בעברית בוואטסאפ</span>
           </button>
         </div>
 
-        {/* Country Pills */}
+        {/* Country Filters — 1:1 SEO Route Navigation */}
         <div className="space-y-1.5">
-          <div className="text-[11px] font-bold text-muted-foreground">
+          <div className="text-[11px] font-semibold text-muted-foreground">
             סינון לפי מדינה:
           </div>
           <div className="scroll-fade-x flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
             {COUNTRY_FILTERS.map((c) => {
               const active = selectedCountry === c.slug;
+              const href =
+                c.slug === "all" ? "/muchicard" : `/muchicard/${c.slug}`;
               return (
-                <button
+                <Link
                   key={c.slug}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() =>
-                    updateSearchParams({
-                      country: c.slug === "all" ? null : c.slug,
-                      city: null,
-                    })
-                  }
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={`inline-flex shrink-0 items-center rounded-lg px-3.5 py-1.5 text-xs transition ${
                     active
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-background text-foreground hover:bg-muted"
+                      ? "bg-primary font-bold text-primary-foreground"
+                      : "bg-muted font-medium text-foreground hover:bg-border/60"
                   }`}
                 >
-                  <span aria-hidden="true">{c.flag}</span>
-                  <span>{c.label}</span>
-                </button>
+                  {c.label}
+                </Link>
               );
             })}
           </div>
         </div>
 
-        {/* Dynamic City Pills (only when country selected & >1 cities) + Category Pills */}
+        {/* Dynamic City Chips (only when country selected & >1 cities) + Category Chips */}
         <div
           className={`grid grid-cols-1 gap-3 ${
             showCityRow ? "md:grid-cols-2" : ""
@@ -361,7 +378,7 @@ export function MuchicardExplorer({
         >
           {showCityRow && (
             <div className="space-y-1.5">
-              <div className="text-[11px] font-bold text-muted-foreground">
+              <div className="text-[11px] font-semibold text-muted-foreground">
                 עיר:
               </div>
               <div className="scroll-fade-x flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
@@ -369,10 +386,10 @@ export function MuchicardExplorer({
                   type="button"
                   aria-pressed={selectedCity === "all"}
                   onClick={() => updateSearchParams({ city: null })}
-                  className={`shrink-0 rounded-xl border px-3 py-1 text-xs font-bold transition cursor-pointer ${
+                  className={`shrink-0 cursor-pointer rounded-lg px-3 py-1.5 text-xs transition ${
                     selectedCity === "all"
-                      ? "border-primary bg-primary-soft text-primary-soft-foreground"
-                      : "border-border bg-background text-muted-foreground hover:text-foreground"
+                      ? "bg-primary font-bold text-primary-foreground"
+                      : "bg-muted font-medium text-foreground hover:bg-border/60"
                   }`}
                 >
                   כל הערים
@@ -385,10 +402,10 @@ export function MuchicardExplorer({
                       type="button"
                       aria-pressed={active}
                       onClick={() => updateSearchParams({ city })}
-                      className={`shrink-0 rounded-xl border px-3 py-1 text-xs font-bold transition cursor-pointer ${
+                      className={`shrink-0 cursor-pointer rounded-lg px-3 py-1.5 text-xs transition ${
                         active
-                          ? "border-primary bg-primary-soft text-primary-soft-foreground"
-                          : "border-border bg-background text-muted-foreground hover:text-foreground"
+                          ? "bg-primary font-bold text-primary-foreground"
+                          : "bg-muted font-medium text-foreground hover:bg-border/60"
                       }`}
                     >
                       {city}
@@ -400,7 +417,7 @@ export function MuchicardExplorer({
           )}
 
           <div className="space-y-1.5">
-            <div className="text-[11px] font-bold text-muted-foreground">
+            <div className="text-[11px] font-semibold text-muted-foreground">
               קטגוריה:
             </div>
             <div className="scroll-fade-x flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
@@ -413,13 +430,14 @@ export function MuchicardExplorer({
                     aria-pressed={active}
                     onClick={() =>
                       updateSearchParams({
-                        category: cat.id === "all" ? null : cat.id,
+                        cat: cat.id === "all" ? null : cat.id,
+                        category: null,
                       })
                     }
-                    className={`shrink-0 rounded-xl border px-3 py-1 text-xs font-bold transition cursor-pointer ${
+                    className={`shrink-0 cursor-pointer rounded-lg px-3 py-1.5 text-xs transition ${
                       active
-                        ? "border-primary bg-primary-soft text-primary-soft-foreground"
-                        : "border-border bg-background text-muted-foreground hover:text-foreground"
+                        ? "bg-primary font-bold text-primary-foreground"
+                        : "bg-muted font-medium text-foreground hover:bg-border/60"
                     }`}
                   >
                     {cat.label}
@@ -429,7 +447,7 @@ export function MuchicardExplorer({
             </div>
           </div>
         </div>
-      </Card>
+      </div>
 
       {/* Contextual Safety & Blacklist Warnings (דיס-המלצות) — Collapsed 1-line banner by default */}
       {filteredWarnings.length > 0 && (
@@ -440,45 +458,45 @@ export function MuchicardExplorer({
               setManualWarningsOpen(e.currentTarget.open);
             }
           }}
-          className="guide-disclosure group rounded-2xl border border-rose-300 bg-rose-50/90"
+          className="guide-disclosure group rounded-xl border border-danger/30 bg-danger-soft"
         >
-          <summary className="flex cursor-pointer items-center justify-between gap-2 px-4 py-3 text-rose-950 select-none">
-            <span className="flex items-center gap-2 text-xs sm:text-sm font-extrabold">
+          <summary className="flex cursor-pointer items-center justify-between gap-2 px-4 py-3 text-danger-foreground select-none">
+            <span className="flex items-center gap-2 text-xs font-bold sm:text-sm">
               <ShieldAlert
-                className="h-4 w-4 shrink-0 text-rose-700"
+                className="h-4 w-4 shrink-0 text-danger"
                 aria-hidden="true"
               />
               <span>
-                ⚠️ {filteredWarnings.length} אזהרות בטיחות ודיס-המלצות באזור זה —
+                {filteredWarnings.length} אזהרות בטיחות ודיס-המלצות באזור זה —
                 לחץ לפתיחה
               </span>
             </span>
             <ChevronDown
-              className="h-4 w-4 shrink-0 text-rose-700 transition-transform duration-200 group-open:rotate-180"
+              className="h-4 w-4 shrink-0 text-danger transition-transform duration-200 group-open:rotate-180"
               aria-hidden="true"
             />
           </summary>
 
-          <div className="border-t border-rose-200/80 p-3.5 sm:p-4">
+          <div className="border-t border-danger/20 p-3.5 sm:p-4">
             <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
               {filteredWarnings.map((warn) => (
                 <div
                   key={warn.id}
-                  className="rounded-xl border border-rose-200 bg-white p-3 space-y-1"
+                  className="space-y-1 rounded-lg border border-danger/20 bg-card p-3"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-extrabold text-rose-900 flex items-center gap-1">
+                    <span className="flex items-center gap-1 text-xs font-bold text-danger-foreground">
                       <AlertTriangle
-                        className="h-3.5 w-3.5 shrink-0 text-rose-600"
+                        className="h-3.5 w-3.5 shrink-0 text-danger"
                         aria-hidden="true"
                       />
                       <span>{warn.title}</span>
                     </span>
-                    <span className="text-[10px] font-bold text-rose-700 shrink-0">
-                      {warn.countryNameHe} • {warn.city}
+                    <span className="shrink-0 text-[11px] font-medium text-danger">
+                      {warn.countryNameHe} · {warn.city}
                     </span>
                   </div>
-                  <p className="text-xs text-rose-950/85 leading-relaxed">
+                  <p className="text-xs leading-relaxed text-foreground/85">
                     {warn.details}
                   </p>
                 </div>
@@ -490,7 +508,7 @@ export function MuchicardExplorer({
 
       {/* Results Count */}
       <div className="flex items-center justify-between px-1">
-        <div className="text-xs sm:text-sm font-bold text-foreground">
+        <div className="text-xs font-semibold text-foreground sm:text-sm">
           מציג {filteredBenefits.length} עסקים מומלצים בדמו (מתוך 800+ במועדון
           המלא)
         </div>
@@ -500,30 +518,32 @@ export function MuchicardExplorer({
             onClick={() => {
               setQueryOverride(null);
               updateSearchParams({
-                country: null,
+                country:
+                  routeMode === "query" ? null : searchParams.get("country"),
                 city: null,
+                cat: null,
                 category: null,
                 he: null,
                 q: null,
               });
             }}
-            className="text-xs font-bold text-primary hover:underline cursor-pointer"
+            className="cursor-pointer text-xs font-bold text-primary hover:underline"
           >
             נקה סינונים
           </button>
         )}
       </div>
 
-      {/* Benefits Cards Grid */}
+      {/* Benefits Clean Panels */}
       {filteredBenefits.length === 0 ? (
-        <Card className="p-8 text-center space-y-3">
-          <div className="text-base font-extrabold text-foreground">
+        <div className="space-y-3 rounded-xl border border-border bg-card p-8 text-center">
+          <div className="text-base font-bold text-foreground">
             לא נמצאו עסקים התואמים לסינון הנוכחי
           </div>
           <p className="text-xs text-muted-foreground">
             נסה לכבות את מתג &quot;מענה בעברית&quot; או לבחור &quot;כל הערים&quot;.
           </p>
-        </Card>
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {filteredBenefits.map((b) => {
@@ -547,35 +567,22 @@ export function MuchicardExplorer({
               : null;
 
             return (
-              <Card
+              <article
                 key={b.id}
-                className="flex flex-col justify-between p-4 sm:p-5 space-y-4 hover:border-primary/60 transition"
+                className="flex flex-col justify-between space-y-4 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/50 sm:p-5"
               >
                 <div className="space-y-2.5">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Badge variant="secondary">
-                        {b.countryNameHe} • {b.city}
-                      </Badge>
-                      <Badge variant="outline">{b.categoryLabel}</Badge>
-                      {b.whatsappLang === "he" && (
-                        <Badge variant="hebrew">מענה בעברית 🇮🇱</Badge>
-                      )}
-                      {b.isIsraeliFriendly && b.whatsappLang !== "he" && (
-                        <Badge variant="secondary">אהוב על ישראלים</Badge>
-                      )}
-                      {b.isKosherFriendly && (
-                        <Badge variant="outline">כשר / שבת</Badge>
-                      )}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="text-xs font-medium text-muted-foreground">
+                      {b.countryNameHe} · {b.city} · {b.categoryLabel}
                     </div>
-
-                    <Badge variant="accent" className="text-xs">
+                    <span className="shrink-0 rounded-md bg-accent-soft px-2.5 py-0.5 text-xs font-bold text-accent-soft-foreground">
                       {b.discountBadge}
-                    </Badge>
+                    </span>
                   </div>
 
                   <div>
-                    <h3 className="text-base font-extrabold text-foreground">
+                    <h3 className="text-base font-bold leading-snug text-foreground sm:text-lg">
                       {b.nameHe}
                     </h3>
                     <div className="text-xs font-medium text-muted-foreground">
@@ -583,7 +590,29 @@ export function MuchicardExplorer({
                     </div>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-foreground/90 leading-relaxed">
+                  {(b.whatsappLang === "he" ||
+                    b.isKosherFriendly ||
+                    b.isIsraeliFriendly) && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {b.whatsappLang === "he" && (
+                        <span className="rounded-md bg-nature-soft px-2 py-0.5 text-xs font-semibold text-nature-soft-foreground">
+                          מענה בעברית
+                        </span>
+                      )}
+                      {b.isIsraeliFriendly && b.whatsappLang !== "he" && (
+                        <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                          אהוב על ישראלים
+                        </span>
+                      )}
+                      {b.isKosherFriendly && (
+                        <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                          כשר / שבת
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  <p className="text-sm leading-relaxed text-foreground/90">
                     {b.description}
                   </p>
                 </div>
@@ -593,7 +622,7 @@ export function MuchicardExplorer({
                     href={waUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 min-w-[160px] inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-whatsapp px-3.5 text-xs font-extrabold text-white hover:bg-whatsapp-hover transition whitespace-nowrap"
+                    className="inline-flex h-10 flex-1 min-w-[160px] items-center justify-center gap-2 rounded-lg bg-nature px-3.5 text-xs font-bold text-nature-foreground transition hover:bg-nature-hover whitespace-nowrap"
                   >
                     <MessageCircle
                       className="h-4 w-4 shrink-0"
@@ -607,7 +636,7 @@ export function MuchicardExplorer({
                       href={secondaryWaUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 text-xs font-bold text-emerald-900 hover:bg-emerald-100 transition"
+                      className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-nature-soft px-3 text-xs font-semibold text-nature-soft-foreground transition hover:opacity-90"
                     >
                       <MessageCircle
                         className="h-3.5 w-3.5 shrink-0"
@@ -622,9 +651,12 @@ export function MuchicardExplorer({
                       href={b.reviewsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-10 items-center gap-1 rounded-xl border border-border bg-muted/60 px-3 text-xs font-bold text-foreground hover:bg-muted transition"
+                      className="inline-flex h-10 items-center gap-1 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground transition hover:bg-muted"
                     >
-                      <Star className="h-3 w-3 text-amber-600" aria-hidden="true" />
+                      <Star
+                        className="h-3 w-3 text-vip-gold"
+                        aria-hidden="true"
+                      />
                       <span>המלצות מטיילים</span>
                     </a>
                   )}
@@ -634,7 +666,7 @@ export function MuchicardExplorer({
                       href={b.entradaUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-10 items-center gap-1 rounded-xl border border-border bg-muted/60 px-3 text-xs font-bold text-foreground hover:bg-muted transition"
+                      className="inline-flex h-10 items-center gap-1 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground transition hover:bg-muted"
                     >
                       <span>Entrada</span>
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -646,74 +678,70 @@ export function MuchicardExplorer({
                       href={b.bookingUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-10 items-center gap-1 rounded-xl border border-border bg-muted/60 px-3 text-xs font-bold text-foreground hover:bg-muted transition"
+                      className="inline-flex h-10 items-center gap-1 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground transition hover:bg-muted"
                     >
                       <span>Booking</span>
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </a>
                   )}
                 </div>
-              </Card>
+              </article>
             );
           })}
         </div>
       )}
 
       {/* Persistent Join Card CTA */}
-      <Card className="border-amber-300 bg-accent-soft/60 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="flex flex-col items-center justify-between gap-4 rounded-xl border border-border bg-muted p-5 sm:flex-row">
         <div className="space-y-0.5 text-center sm:text-start">
-          <div className="text-sm font-extrabold text-accent-soft-foreground">
+          <div className="text-sm font-bold text-foreground">
             עדיין אין לך כרטיס מוצ׳יקארד בתוקף?
           </div>
-          <p className="text-xs text-accent-soft-foreground/85">
+          <p className="text-xs text-muted-foreground">
             הצטרף עכשיו ב-149 ₪ לשנה (כולל כרטיסי יציאה חינם ב-FlyOut) ונסה את
-            הדגמת הנפקת הכרטיס החי עם הסלפי שלך!
+            הדגמת הנפקת הכרטיס החי עם הסלפי שלך.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <Button
+          <button
             type="button"
-            variant="default"
             onClick={() => setManualModalMode("new")}
-            className="font-extrabold"
+            className="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg bg-vip-surface px-4 text-xs font-bold text-vip-gold transition hover:opacity-95"
           >
             פתיחת אשף הצטרפות וכרטיס VIP
-          </Button>
-          <Button
+          </button>
+          <button
             type="button"
-            variant="outline"
             onClick={() => setManualModalMode("renew")}
-            className="font-bold"
+            className="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg border border-border bg-card px-4 text-xs font-semibold text-foreground transition hover:bg-background"
           >
             הארכת תוקף כרטיס
-          </Button>
+          </button>
         </div>
-      </Card>
+      </div>
 
       {/* Traveler Charter & FAQ */}
       <section aria-labelledby="muchicard-faq-heading" className="space-y-3 pt-2">
         <h2
           id="muchicard-faq-heading"
-          className="text-lg font-extrabold text-foreground"
+          className="text-xl font-bold text-foreground"
         >
           אמנת המטיילים ושאלות נפוצות
         </h2>
-        <div className="space-y-2">
+        <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
           {FAQ_ITEMS.map((item) => (
-            <Card key={item.q} className="overflow-hidden">
-              <details className="guide-disclosure group">
-                <summary className="flex cursor-pointer items-center justify-between gap-2 p-4 text-sm font-extrabold text-foreground hover:bg-muted/50 transition select-none">
-                  <span>{item.q}</span>
-                  <ChevronDown
-                    className="h-4 w-4 shrink-0 text-primary transition-transform duration-200 group-open:rotate-180"
-                    aria-hidden="true"
-                  />
-                </summary>
-                <div className="border-t border-border bg-background/50 p-4 text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                  {item.a}
-                </div>
-              </details>
-            </Card>
+            <details key={item.q} className="guide-disclosure group">
+              <summary className="flex cursor-pointer items-center justify-between gap-2 p-4 text-sm font-bold text-foreground transition hover:bg-muted/60 select-none">
+                <span>{item.q}</span>
+                <ChevronDown
+                  className="h-4 w-4 shrink-0 text-primary transition-transform duration-200 group-open:rotate-180"
+                  aria-hidden="true"
+                />
+              </summary>
+              <div className="border-t border-border bg-muted/40 p-4 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                {item.a}
+              </div>
+            </details>
           ))}
         </div>
       </section>
