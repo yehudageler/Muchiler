@@ -2,13 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { getMuchicardBenefits, getSafetyWarnings } from "@/lib/data";
 import { MuchicardExplorer } from "@/components/muchicard/MuchicardExplorer";
 
 interface MuchicardCountryPageProps {
   params: Promise<{ country: string }>;
 }
+
+const COUNTRY_HERO_IMAGES: Record<string, string> = {
+  peru: "/images/country-peru.jpg",
+  colombia: "/images/country-colombia.jpg",
+  argentina: "/images/country-argentina.jpg",
+  brazil: "/images/country-brazil.jpg",
+  mexico: "/images/country-mexico.jpg",
+  nicaragua: "/images/country-nicaragua.jpg",
+};
 
 const FAQ_JSON_LD = {
   "@context": "https://schema.org",
@@ -132,8 +141,11 @@ export default async function MuchicardCountryPage({
     ],
   };
 
+  const heroImageSrc =
+    COUNTRY_HERO_IMAGES[meta.slug] ?? "/images/hero-andes.jpg";
+
   return (
-    <div className="mx-auto max-w-6xl space-y-4 px-4 py-6 sm:px-6 sm:py-10">
+    <div className="mx-auto max-w-6xl space-y-3 px-4 py-4 sm:px-6 sm:py-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -155,11 +167,17 @@ export default async function MuchicardCountryPage({
         <Link href="/" className="hover:text-foreground transition">
           ראשי
         </Link>
-        <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <ChevronRight
+          className="h-3.5 w-3.5 shrink-0 rtl:rotate-180"
+          aria-hidden="true"
+        />
         <Link href="/muchicard" className="hover:text-foreground transition">
           מוצ׳יקארד
         </Link>
-        <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <ChevronRight
+          className="h-3.5 w-3.5 shrink-0 rtl:rotate-180"
+          aria-hidden="true"
+        />
         <span className="font-bold text-foreground" aria-current="page">
           {meta.nameHe}
         </span>
@@ -167,7 +185,7 @@ export default async function MuchicardCountryPage({
 
       <Suspense
         fallback={
-          <div className="rounded-2xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
+          <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
             טוען את אינדקס ההטבות של מוצ׳יקארד ב{meta.nameHe}...
           </div>
         }
@@ -177,6 +195,8 @@ export default async function MuchicardCountryPage({
           warnings={warnings}
           initialCountry={meta.slug}
           routeMode="path"
+          heroImageSrc={heroImageSrc}
+          countryGuideHref={`/countries/${meta.slug}`}
         />
       </Suspense>
     </div>

@@ -58,7 +58,7 @@ export default async function MuchicardPage() {
   ]);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+    <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -67,7 +67,7 @@ export default async function MuchicardPage() {
       />
       <Suspense
         fallback={
-          <div className="rounded-2xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
+          <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
             טוען את אינדקס ההטבות של מוצ׳יקארד...
           </div>
         }
