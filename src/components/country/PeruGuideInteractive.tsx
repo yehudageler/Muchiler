@@ -2,35 +2,22 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { motion, useScroll, useSpring } from "motion/react";
 import {
   AlertTriangle,
-  ArrowLeft,
-  Bus,
+  ArrowRight,
+  CreditCard,
   ExternalLink,
-  Map,
   MessageCircle,
-  ShieldAlert,
-  Sun,
-  Users,
-  Wallet,
 } from "lucide-react";
 import type { GuideChapter } from "@/types/muchiler";
 import { CouponCopyButton } from "@/components/home/CouponCopyButton";
-
-const CHAPTER_ICONS: Record<
-  string,
-  React.ComponentType<{ className?: string }>
-> = {
-  Sun,
-  Map,
-  Wallet,
-  Bus,
-  ShieldAlert,
-  Users,
-};
+import { Bdi, SPRING_SNAPPY } from "@/components/motion/MotionPrimitives";
 
 interface PeruGuideInteractiveProps {
   chapters: GuideChapter[];
+  benefitsCount?: number;
+  whatsappGroupUrl?: string;
 }
 
 function renderFormattedBullet(text: string): React.ReactNode {
@@ -60,19 +47,35 @@ function normalizeInternalHref(href: string): string {
   return href;
 }
 
-export function PeruGuideInteractive({ chapters }: PeruGuideInteractiveProps) {
-  const [activeChapterId, setActiveChapterId] = React.useState<string>(
-    chapters[0]?.id ?? ""
-  );
+function formatChapterNum(idx: number): string {
+  return String(idx + 1).padStart(2, "0");
+}
+
+export function PeruGuideInteractive({
+  chapters,
+  benefitsCount = 85,
+  whatsappGroupUrl = "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
+}: PeruGuideInteractiveProps) {
+  const firstChapterId = chapters[0]?.id ?? "";
+  const [activeChapterId, setActiveChapterId] =
+    React.useState<string>(firstChapterId);
 
   const navRef = React.useRef<HTMLElement>(null);
   const pillRefs = React.useRef<Record<string, HTMLAnchorElement | null>>({});
 
-  // Horizontally center the active pill inside navRef without touching vertical scroll
+  // Smooth 2px reading progress bar (RTL right-to-left)
+  const { scrollYProgress } = useScroll();
+  const progressScaleX = useSpring(scrollYProgress, {
+    stiffness: 240,
+    damping: 32,
+    restDelta: 0.001,
+  });
+
+  // Horizontally center the active pill inside mobile navRef without touching vertical scroll
   React.useEffect(() => {
     const nav = navRef.current;
     const pill = pillRefs.current[activeChapterId];
-    if (!nav || !pill) return;
+    if (!nav || !pill || nav.offsetParent === null) return;
 
     const navRect = nav.getBoundingClientRect();
     const pillRect = pill.getBoundingClientRect();
@@ -94,7 +97,12 @@ export function PeruGuideInteractive({ chapters }: PeruGuideInteractiveProps) {
   React.useEffect(() => {
     const syncFromHash = () => {
       const hashId = decodeURIComponent(window.location.hash.slice(1));
-      if (!hashId) return;
+      if (!hashId) {
+        if (window.scrollY < 100 && firstChapterId) {
+          setActiveChapterId(firstChapterId);
+        }
+        return;
+      }
       const matched = chapters.find((ch) => ch.id === hashId);
       if (matched) {
         setActiveChapterId(matched.id);
@@ -107,9 +115,9 @@ export function PeruGuideInteractive({ chapters }: PeruGuideInteractiveProps) {
       cancelAnimationFrame(rafId);
       window.removeEventListener("hashchange", syncFromHash);
     };
-  }, [chapters]);
+  }, [chapters, firstChapterId]);
 
-  // IntersectionObserver for Scrollspy activeChapterId
+  // Initial scrollspy lock at top of page + IntersectionObserver for chapters
   React.useEffect(() => {
     const sections = chapters
       .map((ch) => document.getElementById(ch.id))
@@ -117,8 +125,18 @@ export function PeruGuideInteractive({ chapters }: PeruGuideInteractiveProps) {
 
     if (sections.length === 0) return;
 
+    const onScrollTopGuard = () => {
+      if (window.scrollY < 100 && firstChapterId) {
+        setActiveChapterId(firstChapterId);
+      }
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
+        if (window.scrollY < 100 && firstChapterId) {
+          setActiveChapterId(firstChapterId);
+          return;
+        }
         for (const entry of entries) {
           if (entry.isIntersecting) {
             setActiveChapterId(entry.target.id);
@@ -132,8 +150,12 @@ export function PeruGuideInteractive({ chapters }: PeruGuideInteractiveProps) {
       observer.observe(sec);
     }
 
-    return () => observer.disconnect();
-  }, [chapters]);
+    window.addEventListener("scroll", onScrollTopGuard, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScrollTopGuard);
+    };
+  }, [chapters, firstChapterId]);
 
   const handleAnchorJump = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -160,13 +182,20 @@ export function PeruGuideInteractive({ chapters }: PeruGuideInteractiveProps) {
   };
 
   return (
-    <div className="space-y-8">
-      {/* Clean White Sticky Horizontal Anchor Bar */}
-      <div className="sticky top-14 z-30 -mx-4 border-b border-border bg-white/95 px-4 py-2.5 backdrop-blur sm:top-16 sm:mx-0 sm:rounded-xl sm:border">
+    <div className="space-y-6 lg:space-y-0">
+      {/* Desktop 2px Reading Progress Bar pinned cleanly under the sticky SiteHeader */}
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX: progressScaleX }}
+        className="pointer-events-none fixed inset-x-0 top-16 z-30 hidden h-0.5 origin-right bg-primary lg:block"
+      />
+
+      {/* Mobile Sticky Horizontal Anchor Bar (<lg) with Trailing-Edge RTL Fade & 2px Progress Bar */}
+      <div className="sticky top-14 z-30 -mx-4 border-b border-border bg-background/95 px-4 py-2.5 backdrop-blur sm:top-16 sm:mx-0 sm:rounded-xl sm:border lg:hidden">
         <nav
           ref={navRef}
           aria-label="ניווט מהיר בפרקי מדריך פרו"
-          className="scroll-fade-x flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"
+          className="scroll-fade-end flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"
         >
           {chapters.map((ch) => {
             const isCurrent = activeChapterId === ch.id;
@@ -179,50 +208,68 @@ export function PeruGuideInteractive({ chapters }: PeruGuideInteractiveProps) {
                 href={`#${ch.id}`}
                 aria-current={isCurrent ? "true" : undefined}
                 onClick={(e) => handleAnchorJump(e, ch)}
-                className={`shrink-0 rounded-lg px-3.5 py-1.5 text-xs transition ${
+                className={`relative shrink-0 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs transition-colors ${
                   isCurrent
-                    ? "bg-primary font-bold text-primary-foreground"
+                    ? "font-bold text-primary-foreground"
                     : "bg-muted font-medium text-foreground hover:bg-border/60"
                 }`}
               >
-                {ch.shortLabel}
+                {isCurrent && (
+                  <motion.span
+                    layoutId="peru-active-pill"
+                    transition={SPRING_SNAPPY}
+                    className="absolute inset-0 rounded-lg bg-primary"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10">{ch.shortLabel}</span>
               </a>
             );
           })}
         </nav>
+
+        {/* Mobile 2px Reading Progress Bar along bottom edge of sticky anchor bar */}
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX: progressScaleX }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-right bg-primary"
+        />
       </div>
 
-      {/* Open Editorial Article — All 6 Chapters Rendered Continuously */}
-      <article className="mx-auto max-w-4xl space-y-12">
-        {chapters.map((chapter, chapterIdx) => {
-          const ChapterIcon = CHAPTER_ICONS[chapter.iconName] ?? Map;
-
-          return (
+      {/* 2-Column Editorial Desktop Layout: 8-col Reading Article + 4-col Sticky TOC & Field Actions */}
+      <div className="lg:grid lg:grid-cols-12 lg:items-start lg:gap-10">
+        {/* Main Continuous Editorial Article */}
+        <article className="max-w-[68ch] space-y-12 lg:col-span-8">
+          {chapters.map((chapter, chapterIdx) => (
             <section
               key={chapter.id}
               id={chapter.id}
               tabIndex={-1}
-              className={`scroll-mt-32 space-y-6 focus:outline-none ${
+              className={`scroll-mt-32 space-y-6 focus:outline-none lg:scroll-mt-24 ${
                 chapterIdx > 0 ? "border-t border-border pt-10" : ""
               }`}
             >
-              {/* Chapter Header */}
-              <header className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-                  <ChapterIcon className="h-5 w-5" aria-hidden="true" />
+              {/* Editorial 01–06 Chapter Header */}
+              <header className="flex items-start gap-3.5">
+                <span
+                  dir="ltr"
+                  aria-hidden="true"
+                  className="shrink-0 select-none pt-0.5 font-heading text-2xl font-extrabold leading-none text-primary/35 tabular-nums sm:text-3xl"
+                >
+                  {formatChapterNum(chapterIdx)}
                 </span>
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <h2 className="text-xl font-bold leading-snug text-foreground sm:text-2xl">
                     {chapter.title}
                   </h2>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
+                  <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
                     {chapter.intro}
                   </p>
                 </div>
               </header>
 
-              {/* Open Editorial Sub-sections */}
-              <div className="space-y-8 ps-0 sm:ps-13">
+              {/* Open Editorial Sub-sections (ps-0 clean alignment) */}
+              <div className="space-y-8 ps-0">
                 {chapter.subSections.map((sub) => {
                   const actionHref = sub.actionCard
                     ? normalizeInternalHref(sub.actionCard.href)
@@ -232,13 +279,13 @@ export function PeruGuideInteractive({ chapters }: PeruGuideInteractiveProps) {
                     <div
                       key={sub.id}
                       id={sub.id}
-                      className="scroll-mt-32 space-y-3"
+                      className="scroll-mt-32 space-y-3 lg:scroll-mt-24"
                     >
                       <div className="space-y-1">
                         <h3 className="text-base font-bold leading-snug text-foreground sm:text-lg">
                           {sub.originalHeading}
                         </h3>
-                        <p className="text-xs text-muted-foreground sm:text-sm">
+                        <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
                           {sub.summary}
                         </p>
                       </div>
@@ -280,7 +327,7 @@ export function PeruGuideInteractive({ chapters }: PeruGuideInteractiveProps) {
                               )}
                               <span>{ql.label}</span>
                               <ExternalLink
-                                className="h-3 w-3 shrink-0 opacity-80"
+                                className="h-3 w-3 shrink-0 opacity-80 rtl:-scale-x-100"
                                 aria-hidden="true"
                               />
                             </a>
@@ -312,7 +359,7 @@ export function PeruGuideInteractive({ chapters }: PeruGuideInteractiveProps) {
                               className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
                                 sub.actionCard.variant === "warning"
                                   ? "bg-danger/10 text-danger-foreground"
-                                  : "bg-card text-muted-foreground border border-border"
+                                  : "border border-border bg-card text-muted-foreground"
                               }`}
                             >
                               {sub.actionCard.badge}
@@ -349,7 +396,7 @@ export function PeruGuideInteractive({ chapters }: PeruGuideInteractiveProps) {
                               >
                                 <span>{sub.actionCard.ctaLabel}</span>
                                 <ExternalLink
-                                  className="h-3.5 w-3.5"
+                                  className="h-3.5 w-3.5 rtl:-scale-x-100"
                                   aria-hidden="true"
                                 />
                               </a>
@@ -359,8 +406,8 @@ export function PeruGuideInteractive({ chapters }: PeruGuideInteractiveProps) {
                                 className="inline-flex items-center gap-1.5 rounded-lg bg-vip-surface px-3.5 py-2 text-xs font-bold text-vip-gold transition hover:opacity-95"
                               >
                                 <span>{sub.actionCard.ctaLabel}</span>
-                                <ArrowLeft
-                                  className="h-3.5 w-3.5"
+                                <ArrowRight
+                                  className="h-3.5 w-3.5 rtl:rotate-180"
                                   aria-hidden="true"
                                 />
                               </Link>
@@ -373,9 +420,121 @@ export function PeruGuideInteractive({ chapters }: PeruGuideInteractiveProps) {
                 })}
               </div>
             </section>
-          );
-        })}
-      </article>
+          ))}
+        </article>
+
+        {/* Desktop Sticky TOC & Field-Action Sidebar */}
+        <aside
+          aria-label="תוכן עניינים ופעולות מהירות למדריך פרו"
+          className="hidden lg:col-span-4 lg:block"
+        >
+          <div className="sticky top-24 space-y-5">
+            {/* Numbered Table of Contents (01–06) */}
+            <nav
+              aria-label="פרקי המדריך"
+              className="space-y-3 rounded-xl border border-border bg-card p-5"
+            >
+              <div className="flex items-center justify-between border-b border-border pb-3">
+                <h2 className="text-sm font-bold text-foreground">
+                  תוכן המדריך
+                </h2>
+                <span className="text-xs font-medium text-muted-foreground">
+                  <Bdi>{chapters.length}</Bdi> פרקים
+                </span>
+              </div>
+
+              <ol className="space-y-1">
+                {chapters.map((ch, idx) => {
+                  const isCurrent = activeChapterId === ch.id;
+                  return (
+                    <li key={ch.id}>
+                      <a
+                        href={`#${ch.id}`}
+                        aria-current={isCurrent ? "true" : undefined}
+                        onClick={(e) => handleAnchorJump(e, ch)}
+                        className={`relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
+                          isCurrent
+                            ? "font-bold text-primary-soft-foreground"
+                            : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                        }`}
+                      >
+                        {isCurrent && (
+                          <motion.span
+                            layoutId="peru-desktop-toc"
+                            transition={SPRING_SNAPPY}
+                            className="absolute inset-0 rounded-lg border-s-2 border-primary bg-primary-soft"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span
+                          dir="ltr"
+                          className={`relative z-10 font-heading text-xs font-extrabold tabular-nums ${
+                            isCurrent
+                              ? "text-primary"
+                              : "text-muted-foreground/70"
+                          }`}
+                        >
+                          {formatChapterNum(idx)}
+                        </span>
+                        <span className="relative z-10 truncate">
+                          {ch.shortLabel}
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ol>
+            </nav>
+
+            {/* Compact Field-Action Card */}
+            <div className="space-y-3 rounded-xl border border-border bg-muted p-5">
+              <div className="space-y-1">
+                <h3 className="text-sm font-bold text-foreground">
+                  כלים חיוניים לשטח בפרו
+                </h3>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  עדכונים חיים ממטיילים בקוסקו והווארז והנחות בלעדיות לחברי
+                  המועדון.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <a
+                  href={whatsappGroupUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-10 w-full items-center justify-between gap-2 rounded-lg bg-nature px-3.5 text-xs font-bold text-nature-foreground transition hover:bg-nature-hover"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>קבוצות וואטסאפ פרו</span>
+                  </span>
+                  <ExternalLink
+                    className="h-3.5 w-3.5 shrink-0 opacity-90 rtl:-scale-x-100"
+                    aria-hidden="true"
+                  />
+                </a>
+
+                <Link
+                  href="/muchicard/peru"
+                  className="flex h-10 w-full items-center justify-between gap-2 rounded-lg bg-vip-surface px-3.5 text-xs font-bold text-vip-gold transition hover:opacity-95"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <CreditCard className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>
+                      <Bdi>{benefitsCount}+</Bdi> הנחות מוצ׳יקארד בפרו
+                    </span>
+                  </span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 shrink-0 rtl:rotate-180"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
