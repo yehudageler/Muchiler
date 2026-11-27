@@ -1,13 +1,16 @@
 "use client";
 
 import * as React from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   CheckCircle2,
+  CreditCard,
   Database,
   ExternalLink,
   FileEdit,
   Globe,
   PlusCircle,
+  RotateCcw,
   Send,
   ShieldAlert,
   ShieldCheck,
@@ -20,6 +23,11 @@ import { buildWhatsAppUrl } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import {
+  Bdi,
+  EASE_OUT,
+  SPRING_SNAPPY,
+} from "@/components/motion/MotionPrimitives";
 
 interface AdminDashboardClientProps {
   initialApplications: MuchicardApplication[];
@@ -44,7 +52,7 @@ const SEO_VERIFICATION_LINKS = [
   },
   {
     from: "/muchicard-sa/brazil.html",
-    to: "/muchicard?country=brazil",
+    to: "/muchicard/brazil",
     note: "הפניית 301 לאינדקס הטבות ברזיל",
   },
   {
@@ -80,7 +88,7 @@ export function AdminDashboardClient({
   const [newBizName, setNewBizName] = React.useState("");
   const [newBizCity, setNewBizCity] = React.useState("קוסקו");
   const [newBizDiscount, setNewBizDiscount] = React.useState("15% הנחה ללילה");
-  const [newBizLang, setNewBizLang] = React.useState("מענה בעברית 🇮🇱");
+  const [newBizLang, setNewBizLang] = React.useState("מענה בעברית");
 
   const [guideSavedToast, setGuideSavedToast] = React.useState(false);
 
@@ -115,6 +123,16 @@ export function AdminDashboardClient({
     );
   };
 
+  const resetDemoState = () => {
+    setApplications(
+      initialApplications.map((app) => ({
+        ...app,
+        status: "pending_review",
+      }))
+    );
+    setDemoBenefitsAdded([]);
+  };
+
   const handleAddDemoBenefit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newBizName.trim()) return;
@@ -133,6 +151,12 @@ export function AdminDashboardClient({
   const pendingCount = applications.filter(
     (a) => a.status === "pending_review"
   ).length;
+  const approvedCount = applications.filter(
+    (a) => a.status === "approved"
+  ).length;
+  const insuranceLeadsCount = applications.filter(
+    (a) => a.wantsInsuranceQuote
+  ).length;
 
   const tabs: {
     id: AdminTabId;
@@ -141,17 +165,17 @@ export function AdminDashboardClient({
   }[] = [
     {
       id: "muchicard-queue",
-      label: `תור אישור מוצ׳יקארד (${pendingCount} ממתינים)`,
+      label: `תור אישור מוצ׳יקארד (${pendingCount})`,
       icon: UserCheck,
     },
     {
       id: "benefits-cms",
-      label: "ניהול 800+ הטבות ודיס-המלצות",
+      label: "ניהול הטבות ודיס-המלצות",
       icon: PlusCircle,
     },
     {
       id: "guides-cms",
-      label: "עורך מדריכי מדינות ובאנרים",
+      label: "עורך מדריכי מדינות",
       icon: FileEdit,
     },
     {
@@ -164,8 +188,8 @@ export function AdminDashboardClient({
   return (
     <div className="space-y-6">
       {/* Admin Header Banner */}
-      <div className="rounded-3xl border border-border bg-card p-5 sm:p-7 shadow-xs space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <Card className="p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="default">
               <Sparkles className="h-3 w-3" aria-hidden="true" />
@@ -173,59 +197,150 @@ export function AdminDashboardClient({
             </Badge>
             <Badge variant="secondary">
               <Database className="h-3 w-3" aria-hidden="true" />
-              <span>תשתית: Supabase + RLS + Grow Webhook</span>
+              <span>
+                <Bdi>Next.js SSG/ISR + Supabase RLS + Grow Webhook</Bdi>
+              </span>
             </Badge>
           </div>
-          <span className="text-xs font-bold text-muted-foreground">
-            ממשק ניהול מותאם אישית בעברית (מחליף את Joomla 1.5 הישנה)
-          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={resetDemoState}
+            className="gap-1.5 text-xs font-bold"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>איפוס הדגמה</span>
+          </Button>
         </div>
 
-        <h1 className="flex flex-wrap items-center gap-2 text-2xl font-extrabold text-foreground sm:text-3xl">
-          <span>מרכז השליטה של צוות מוצ׳ילר</span>
-          <code
-            dir="ltr"
-            className="rounded-xl border border-border bg-muted px-2.5 py-0.5 font-mono text-base font-bold text-primary sm:text-lg"
-          >
-            /admin
-          </code>
-        </h1>
-        <p className="max-w-3xl text-xs sm:text-sm text-muted-foreground leading-relaxed">
-          כך ייראו החיים של צוות מוצ׳ילר ביום שאחרי השדרוג: בלי קוד, בלי להצליב
-          ידנית מיילים מ-Grow ובלי לעצב כרטיסי JPG ידנית. כל שינוי כאן מתעדכן
-          מיידית באתר המטיילים תוך שמירה אוטומטית על כתובות ה-SEO בגוגל.
-        </p>
+        <div className="space-y-1.5">
+          <h1 className="flex flex-wrap items-center gap-2 text-2xl font-extrabold text-foreground sm:text-3xl">
+            <span>מרכז השליטה של צוות מוצ׳ילר</span>
+            <code
+              dir="ltr"
+              className="rounded-lg border border-border bg-muted px-2.5 py-0.5 font-mono text-base font-bold text-primary sm:text-lg"
+            >
+              /admin
+            </code>
+          </h1>
+          <p className="max-w-3xl text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            מחליף את מערכת <Bdi>Joomla 1.5 + PHP 5.3.29</Bdi> הישנה בממשק
+            ניהול מודרני בעברית: בלי קוד, בלי להצליב ידנית מיילים מ-
+            <Bdi>Grow</Bdi> ובלי לעצב כרטיסי <Bdi>JPG</Bdi> ידנית. כל שינוי
+            מתעדכן מיידית באתר המטיילים תוך שמירה מלאה על כתובות ה-
+            <Bdi>SEO</Bdi> בגוגל.
+          </p>
+        </div>
+      </Card>
 
-        {/* Accessible Tabs (2x2 clean grid on 390px, horizontal flex on sm+) */}
+      {/* Top 4-Card KPI Strip */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div
-          role="tablist"
-          aria-label="אזורי הניהול בלוח הבקרה"
-          className="grid grid-cols-2 gap-2 pt-2 sm:flex sm:flex-wrap"
+          className={`rounded-xl border p-4 space-y-1.5 transition-colors ${
+            pendingCount > 0
+              ? "border-accent-soft-border bg-accent-soft text-accent-soft-foreground"
+              : "border-nature/25 bg-nature-soft text-nature-soft-foreground"
+          }`}
         >
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const isSelected = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                id={`tab-${tab.id}`}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                aria-controls={`panel-${tab.id}`}
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center justify-center sm:justify-start gap-2 rounded-xl px-3 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer ${
-                  isSelected
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "bg-muted text-foreground hover:bg-muted/80"
-                }`}
-              >
+          <div className="flex items-center justify-between gap-2 text-xs font-bold">
+            <span>ממתינים לאישור סלפי</span>
+            <UserCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </div>
+          <div className="font-heading text-2xl font-extrabold tabular-nums">
+            <Bdi>{pendingCount}</Bdi>
+          </div>
+          <div className="text-xs opacity-90">
+            {pendingCount > 0
+              ? "מוכנים להנפקה בלחיצה אחת"
+              : "כל הבקשות בסבב אושרו"}
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-vip-surface bg-vip-surface p-4 text-vip-foreground space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-xs font-bold text-vip-gold">
+            <span>כרטיסים שהונפקו בסבב</span>
+            <CreditCard className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </div>
+          <div className="font-heading text-2xl font-extrabold tabular-nums">
+            <Bdi>{approvedCount}</Bdi>
+          </div>
+          <div className="text-xs text-vip-foreground/80">
+            מתוך <Bdi>800+</Bdi> חברי מועדון פעילים
+          </div>
+        </div>
+
+        <Card className="p-4 space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-xs font-bold text-muted-foreground">
+            <span>לידים לביטוח נסיעות</span>
+            <ShieldCheck
+              className="h-4 w-4 shrink-0 text-primary"
+              aria-hidden="true"
+            />
+          </div>
+          <div className="font-heading text-2xl font-extrabold text-foreground tabular-nums">
+            <Bdi>{insuranceLeadsCount}</Bdi>
+          </div>
+          <div className="text-xs text-muted-foreground">
+            סימנו בקשה להצעת ביטוח בהרשמה
+          </div>
+        </Card>
+
+        <Card className="p-4 space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-xs font-bold text-muted-foreground">
+            <span>הפניות 301 פעילות</span>
+            <Globe
+              className="h-4 w-4 shrink-0 text-nature"
+              aria-hidden="true"
+            />
+          </div>
+          <div className="font-heading text-2xl font-extrabold text-foreground tabular-nums">
+            <Bdi>28</Bdi>
+          </div>
+          <div className="text-xs text-muted-foreground">
+            כתובות <Bdi>Joomla</Bdi> ישנות מוגנות
+          </div>
+        </Card>
+      </div>
+
+      {/* Animated Tab Bar */}
+      <div
+        role="tablist"
+        aria-label="אזורי הניהול בלוח הבקרה"
+        className="flex flex-wrap gap-1.5 rounded-xl border border-border bg-muted p-1.5"
+      >
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const isSelected = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              id={`tab-${tab.id}`}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              aria-controls={`panel-${tab.id}`}
+              onClick={() => setActiveTab(tab.id)}
+              className={`relative inline-flex flex-1 min-w-[150px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                isSelected
+                  ? "text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {isSelected && (
+                <motion.div
+                  layoutId="admin-active-tab"
+                  transition={SPRING_SNAPPY}
+                  className="absolute inset-0 rounded-lg bg-primary"
+                />
+              )}
+              <span className="relative z-10 inline-flex items-center gap-2">
                 <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="text-start">{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* TAB 1: 1-Click MuchiCard Selfie Approval & Auto-Card Issuance */}
@@ -236,92 +351,141 @@ export function AdminDashboardClient({
           aria-labelledby="tab-muchicard-queue"
           className="space-y-4"
         >
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 text-xs sm:text-sm text-emerald-950">
-            <ShieldCheck
-              className="inline h-4 w-4 text-emerald-700 me-1.5"
-              aria-hidden="true"
-            />
-            <strong>אוטומציה מלאה מול Grow (משולם):</strong> ברגע שמטייל משלם
-            149 ₪, מתקבלת הודעת <code dir="ltr">Webhook</code> אוטומטית שמצמידה
-            את אישור התשלום לתמונת הסלפי שלו (השמורה בתיקייה פרטית מוגנת). לחיצה
-            אחת על <strong>&quot;אשר ושלח כרטיס&quot;</strong> מייצרת ושולחת לו
-            את כרטיס ה-VIP לוואטסאפ ולמייל בשנייה!
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-nature/25 bg-nature-soft p-4 text-xs sm:text-sm text-nature-soft-foreground">
+            <div className="flex-1 min-w-[240px] leading-relaxed">
+              <ShieldCheck
+                className="inline h-4 w-4 text-nature me-1.5"
+                aria-hidden="true"
+              />
+              <strong>אוטומציה מלאה מול Grow (משולם):</strong> ברגע שמטייל משלם{" "}
+              <Bdi>₪149</Bdi>, מתקבלת הודעת <code dir="ltr">Webhook</code>{" "}
+              אוטומטית שמצמידה את אישור התשלום לתמונת הסלפי שלו (בדלי פרטי
+              מוגן ב-<Bdi>Supabase Storage</Bdi>). לחיצה אחת על{" "}
+              <strong>&quot;אשר ושלח כרטיס&quot;</strong> מייצרת ושולחת את
+              כרטיס ה-<Bdi>VIP</Bdi> לוואטסאפ ולמייל בשנייה.
+            </div>
+            {approvedCount > 0 && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={resetDemoState}
+                className="shrink-0 bg-card text-xs font-bold"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>איפוס תור להדגמה</span>
+              </Button>
+            )}
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {applications.map((app) => (
-              <Card
+              <motion.div
                 key={app.id}
-                className="flex flex-col justify-between p-4 space-y-4"
+                layout
+                transition={{ duration: 0.22, ease: EASE_OUT }}
               >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-bold text-muted-foreground">
-                      {app.id}
-                    </span>
-                    <Badge
-                      variant={
-                        app.status === "approved" ? "hebrew" : "accent"
-                      }
-                    >
-                      {app.status === "approved"
-                        ? "הונפק ונשלח אוטומטית ✓"
-                        : "ממתין לאישור סלפי"}
-                    </Badge>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-sm font-black text-primary">
-                      {app.avatarInitials}
-                    </div>
-                    <div className="min-w-0">
-                      <div
-                        dir="ltr"
-                        className="truncate text-sm font-extrabold text-foreground text-end"
+                <Card
+                  className={`flex h-full flex-col justify-between p-4 space-y-4 transition-colors ${
+                    app.status === "approved"
+                      ? "border-nature/30 bg-nature-soft/30"
+                      : ""
+                  }`}
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-bold text-muted-foreground">
+                        <Bdi>{app.id}</Bdi>
+                      </span>
+                      <Badge
+                        variant={
+                          app.status === "approved" ? "hebrew" : "accent"
+                        }
                       >
-                        {app.fullNameEn}
+                        {app.status === "approved"
+                          ? "הונפק ונשלח אוטומטית"
+                          : "ממתין לאישור סלפי"}
+                      </Badge>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-sm font-black text-primary-soft-foreground">
+                        {app.avatarInitials}
                       </div>
-                      <div className="text-xs text-muted-foreground">
-                        <bdi dir="ltr">{app.phone}</bdi> • {app.submittedAt}
+                      <div className="min-w-0">
+                        <div
+                          dir="ltr"
+                          className="truncate text-sm font-extrabold text-foreground text-end"
+                        >
+                          {app.fullNameEn}
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                          <Bdi>{app.phone}</Bdi> · {app.submittedAt}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="rounded-lg border border-border bg-muted/60 p-3 text-xs space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-muted-foreground">
+                          סטטוס <Bdi>Grow</Bdi>:
+                        </span>
+                        <span className="font-bold text-nature">
+                          שולם <Bdi>₪149</Bdi> (
+                          <Bdi>{app.growTransactionId}</Bdi>)
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-muted-foreground">
+                          ליד לביטוח:
+                        </span>
+                        <span className="font-bold text-foreground">
+                          {app.wantsInsuranceQuote
+                            ? "מעוניין בהצעה לביטוח"
+                            : "ללא בקשה"}
+                        </span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="rounded-xl bg-muted/60 p-2.5 text-xs space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">סטטוס Grow:</span>
-                      <span className="font-extrabold text-emerald-700">
-                        שולם 149 ₪ (<bdi dir="ltr">{app.growTransactionId}</bdi>)
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">ליד לביטוח:</span>
-                      <span className="font-bold text-foreground">
-                        {app.wantsInsuranceQuote
-                          ? "מעוניין בהצעה לביטוח ✓"
-                          : "ללא בקשה"}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {app.status === "pending_review" ? (
-                  <Button
-                    type="button"
-                    variant="whatsapp"
-                    onClick={() => approveAndSendCard(app.id)}
-                    className="w-full font-extrabold"
-                  >
-                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>אשר סלפי ושלח כרטיס אוטומטית</span>
-                  </Button>
-                ) : (
-                  <div className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-emerald-50 text-xs font-extrabold text-emerald-800">
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                    <span>הכרטיס נשלח למייל ולוואטסאפ!</span>
-                  </div>
-                )}
-              </Card>
+                  <AnimatePresence mode="wait" initial={false}>
+                    {app.status === "pending_review" ? (
+                      <motion.div
+                        key="approve-btn"
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.16, ease: EASE_OUT }}
+                      >
+                        <Button
+                          type="button"
+                          variant="whatsapp"
+                          onClick={() => approveAndSendCard(app.id)}
+                          className="w-full font-extrabold"
+                        >
+                          <Send
+                            className="h-3.5 w-3.5 rtl:rotate-180"
+                            aria-hidden="true"
+                          />
+                          <span>אשר סלפי ושלח כרטיס אוטומטית</span>
+                        </Button>
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key="approved-state"
+                        initial={{ opacity: 0, scale: 0.96 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={SPRING_SNAPPY}
+                        className="flex h-10 items-center justify-center gap-1.5 rounded-lg border border-nature/25 bg-nature-soft text-xs font-extrabold text-nature-soft-foreground"
+                      >
+                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                        <span>הכרטיס נשלח למייל ולוואטסאפ!</span>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </Card>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -354,7 +518,7 @@ export function AdminDashboardClient({
                   value={newBizName}
                   onChange={(e) => setNewBizName(e.target.value)}
                   placeholder="למשל: הוסטל קאסה ישראל"
-                  className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm"
+                  className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
                 />
               </div>
 
@@ -370,7 +534,7 @@ export function AdminDashboardClient({
                     id="admin-biz-city"
                     value={newBizCity}
                     onChange={(e) => setNewBizCity(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-border bg-background px-2.5 text-sm"
+                    className="h-10 w-full rounded-lg border border-border bg-background px-2.5 text-sm"
                   >
                     <option value="קוסקו">קוסקו (פרו)</option>
                     <option value="לימה">לימה (פרו)</option>
@@ -392,9 +556,9 @@ export function AdminDashboardClient({
                     id="admin-biz-lang"
                     value={newBizLang}
                     onChange={(e) => setNewBizLang(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-border bg-background px-2.5 text-sm"
+                    className="h-10 w-full rounded-lg border border-border bg-background px-2.5 text-sm"
                   >
-                    <option value="מענה בעברית 🇮🇱">מענה בעברית 🇮🇱</option>
+                    <option value="מענה בעברית">מענה בעברית</option>
                     <option value="אנגלית">אנגלית</option>
                     <option value="ספרדית">ספרדית</option>
                   </select>
@@ -413,7 +577,7 @@ export function AdminDashboardClient({
                   type="text"
                   value={newBizDiscount}
                   onChange={(e) => setNewBizDiscount(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm"
+                  className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
                 />
               </div>
 
@@ -429,25 +593,26 @@ export function AdminDashboardClient({
 
           <Card className="lg:col-span-7 p-5 space-y-3">
             <h2 className="text-base font-extrabold text-foreground">
-              תצוגת הטבלה המובנית ב-Supabase (מחליפה את דפי הטקסט בג׳ומלה)
+              תצוגת הטבלה המובנית ב-<Bdi>Supabase</Bdi> (מחליפה את דפי הטקסט
+              בג׳ומלה)
             </h2>
             <p className="text-xs text-muted-foreground">
-              כל 800+ העסקים מיובאים אוטומטית מהאתר הקיים לטבלה נקייה שניתנת
-              לחיפוש, עריכה או כיבוי בלחיצת כפתור:
+              כל <Bdi>800+</Bdi> העסקים מיובאים אוטומטית מהאתר הקיים לטבלה
+              נקייה שניתנת לחיפוש, עריכה או כיבוי בלחיצת כפתור:
             </p>
 
             <div className="space-y-2 pt-1">
               {demoBenefitsAdded.map((item, idx) => (
                 <div
                   key={idx}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2.5 text-xs"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-nature/25 bg-nature-soft px-3.5 py-2.5 text-xs"
                 >
                   <div>
-                    <span className="font-extrabold text-emerald-950">
+                    <span className="font-extrabold text-nature-soft-foreground">
                       חדש! {item.name}
                     </span>{" "}
-                    <span className="text-emerald-800">
-                      • {item.city} • {item.lang}
+                    <span className="text-nature-soft-foreground/85">
+                      · {item.city} · {item.lang}
                     </span>
                   </div>
                   <Badge variant="accent">{item.discount}</Badge>
@@ -459,7 +624,7 @@ export function AdminDashboardClient({
                   name: "תכל׳ס פרו — סוכנות טיולים וטרקים",
                   city: "קוסקו (פרו)",
                   discount: "30 סול לטרקים",
-                  lang: "מענה בעברית 🇮🇱",
+                  lang: "מענה בעברית",
                 },
                 {
                   name: "הוסטל טריפ מאנקי Zona G",
@@ -471,19 +636,19 @@ export function AdminDashboardClient({
                   name: "איידיאל סושיאל הוסטל",
                   city: "בואנוס איירס (ארגנטינה)",
                   discount: "10% הנחה",
-                  lang: "מענה בעברית 🇮🇱",
+                  lang: "מענה בעברית",
                 },
               ].map((row) => (
                 <div
                   key={row.name}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background px-3.5 py-2.5 text-xs"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background px-3.5 py-2.5 text-xs"
                 >
                   <div>
                     <span className="font-bold text-foreground">
                       {row.name}
                     </span>{" "}
                     <span className="text-muted-foreground">
-                      • {row.city} • {row.lang}
+                      · {row.city} · {row.lang}
                     </span>
                   </div>
                   <Badge variant="outline">{row.discount}</Badge>
@@ -505,11 +670,12 @@ export function AdminDashboardClient({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-base font-extrabold text-foreground">
-                  עורך מדריך מדינה בעברית (כמו מסמך וורד נקי — ללא HTML מסובך)
+                  עורך מדריך מדינה בעברית (כמו מסמך וורד נקי — ללא{" "}
+                  <Bdi>HTML</Bdi> מסובך)
                 </h2>
                 <p className="text-xs text-muted-foreground">
-                  שמירת שינוי מרעננת את העמוד הסטטי בשרתי ה-CDN תוך שבריר שנייה
-                  (ISR) ושומרת אוטומטית על ההפניה מ-
+                  שמירת שינוי מרעננת את העמוד הסטטי בשרתי ה-<Bdi>CDN</Bdi> תוך
+                  שבריר שנייה (<Bdi>ISR</Bdi>) ושומרת אוטומטית על ההפניה מ-
                   <code dir="ltr">/peru/perumain.html</code>
                 </p>
               </div>
@@ -522,13 +688,13 @@ export function AdminDashboardClient({
                   htmlFor="admin-seo-title"
                   className="block text-xs font-bold text-muted-foreground"
                 >
-                  כותרת SEO לגוגל (Title)
+                  כותרת <Bdi>SEO</Bdi> לגוגל (<Bdi>Title</Bdi>)
                 </label>
                 <input
                   id="admin-seo-title"
                   type="text"
                   defaultValue="פרו — מפה, מסלולים, מזג אוויר, פירוט ערים ואטרקציות | מוצ׳ילר"
-                  className="h-10 w-full rounded-xl border border-border bg-background px-3 text-xs font-semibold"
+                  className="h-10 w-full rounded-lg border border-border bg-background px-3 text-xs font-semibold"
                 />
               </div>
               <div className="space-y-1">
@@ -536,14 +702,14 @@ export function AdminDashboardClient({
                   htmlFor="admin-affiliate-url"
                   className="block text-xs font-bold text-muted-foreground"
                 >
-                  קישור שותף משויך לפרק התחבורה (MuchiBus Affiliate)
+                  קישור שותף משויך לפרק התחבורה (<Bdi>MuchiBus Affiliate</Bdi>)
                 </label>
                 <input
                   id="admin-affiliate-url"
                   type="text"
                   dir="ltr"
                   defaultValue="https://muchibus.bookaway.com/?offer_id=34&aff_id=2490"
-                  className="h-10 w-full rounded-xl border border-border bg-background px-3 font-mono text-xs"
+                  className="h-10 w-full rounded-lg border border-border bg-background px-3 font-mono text-xs"
                 />
               </div>
             </div>
@@ -553,13 +719,13 @@ export function AdminDashboardClient({
                 htmlFor="admin-guide-body"
                 className="block text-xs font-bold text-muted-foreground"
               >
-                תוכן פרק: כללי בטיחות ורופא עד ההוסטל (עורך עשיר RTL)
+                תוכן פרק: כללי בטיחות ורופא עד ההוסטל (עורך עשיר <Bdi>RTL</Bdi>)
               </label>
               <textarea
                 id="admin-guide-body"
                 rows={4}
                 defaultValue="חוק ברזל למטיילים בפרו: לעולם לא יוצאים לטרק עצמאי לבד בהווארז או בקוסקו! יוצאים בקבוצה של לפחות 3 מטיילים ומצטיידים במכשיר לווייני Magnus. להזמנת רופא מוכר בביטוח ישירות לחדר בהוסטל לחצו על כפתור הוואטסאפ."
-                className="w-full rounded-xl border border-border bg-background p-3 text-xs sm:text-sm leading-relaxed"
+                className="w-full rounded-lg border border-border bg-background p-3 text-xs sm:text-sm leading-relaxed"
               />
             </div>
 
@@ -572,11 +738,11 @@ export function AdminDashboardClient({
                 }}
                 className="font-extrabold"
               >
-                שמור ועדכן עמוד חי ב-CDN
+                שמור ועדכן עמוד חי ב-<Bdi>CDN</Bdi>
               </Button>
 
               {guideSavedToast && (
-                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700">
+                <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-nature">
                   <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   <span>נשמר! העמוד התעדכן מיד ללא פגיעה בדירוג בגוגל.</span>
                 </span>
@@ -596,57 +762,62 @@ export function AdminDashboardClient({
         >
           {/* Live Server Diagnostic Comparison Card */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <Card className="border-rose-300 bg-rose-50/70 p-4 sm:p-5 space-y-2.5">
+            <Card className="border-danger/25 bg-danger-soft p-4 sm:p-5 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-rose-950 font-extrabold text-sm">
+                <div className="flex items-center gap-2 text-danger-foreground font-extrabold text-sm">
                   <ShieldAlert
-                    className="h-4 w-4 shrink-0 text-rose-700"
+                    className="h-4 w-4 shrink-0 text-danger"
                     aria-hidden="true"
                   />
-                  <span>השרת הישן: Joomla 1.5 + PHP 5.3.29</span>
+                  <span>
+                    השרת הישן: <Bdi>Joomla 1.5 + PHP 5.3.29</Bdi>
+                  </span>
                 </div>
                 <Badge variant="danger">דורש החלפה דחופה</Badge>
               </div>
-              <ul className="space-y-1.5 text-xs text-rose-950/90 leading-relaxed">
+              <ul className="space-y-1.5 text-xs text-danger-foreground/90 leading-relaxed">
                 <li>
                   • <strong>ללא תגית viewport:</strong> דחיסת דסקטופ על מסכי
                   מובייל בניגוד להעדפת המובייל של גוגל (63%–73% מהגולשים בנייד).
                 </li>
                 <li>
                   • <strong>מערכת סוף-חיים (EOL מ-2012):</strong> סיכוני אבטחה
-                  ועדכוני תוכן ידניים בקוד HTML חשוף.
+                  ועדכוני תוכן ידניים בקוד <Bdi>HTML</Bdi> חשוף.
                 </li>
                 <li>
-                  • <strong>דאטה לא מובנה:</strong> קישורי וואטסאפ שבורים ורשימות
-                  טקסט ללא סינון עיר/שפה.
+                  • <strong>דאטה לא מובנה:</strong> קישורי וואטסאפ שבורים
+                  ורשימות טקסט ללא סינון עיר/שפה.
                 </li>
               </ul>
             </Card>
 
-            <Card className="border-emerald-300 bg-emerald-50/70 p-4 sm:p-5 space-y-2.5">
+            <Card className="border-nature/25 bg-nature-soft p-4 sm:p-5 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-emerald-950 font-extrabold text-sm">
+                <div className="flex items-center gap-2 text-nature-soft-foreground font-extrabold text-sm">
                   <ShieldCheck
-                    className="h-4 w-4 shrink-0 text-emerald-700"
+                    className="h-4 w-4 shrink-0 text-nature"
                     aria-hidden="true"
                   />
-                  <span>התשתית החדשה: Next.js SSG/ISR + Supabase + RLS</span>
+                  <span>
+                    התשתית החדשה: <Bdi>Next.js SSG/ISR + Supabase + RLS</Bdi>
+                  </span>
                 </div>
                 <Badge variant="hebrew">פעיל ומוגן</Badge>
               </div>
-              <ul className="space-y-1.5 text-xs text-emerald-950/90 leading-relaxed">
+              <ul className="space-y-1.5 text-xs text-nature-soft-foreground/90 leading-relaxed">
                 <li>
                   • <strong>Mobile-First אמיתי + Edge CDN:</strong> טעינה
-                  מיידית ב-<bdi dir="ltr">390x844</bdi>, נגישות RTL מלאה ותאימות
-                  Core Web Vitals.
+                  מיידית ב-<Bdi>390x844</Bdi>, נגישות <Bdi>RTL</Bdi> מלאה
+                  ותאימות <Bdi>Core Web Vitals</Bdi>.
                 </li>
                 <li>
                   • <strong>אבטחת מסד נתונים (RLS):</strong> הפרדה מלאה בין
-                  הטבות ציבוריות לנתוני מטיילים וסלפי פרטיים ב-Supabase Storage.
+                  הטבות ציבוריות לנתוני מטיילים וסלפי פרטיים ב-
+                  <Bdi>Supabase Storage</Bdi>.
                 </li>
                 <li>
                   • <strong>הפניות 301 אוטומטיות:</strong> שימור 100% מסמכות
-                  הדומיין ודירוגי #1–#3 בגוגל.
+                  הדומיין ודירוגי <Bdi>#1–#3</Bdi> בגוגל.
                 </li>
               </ul>
             </Card>
@@ -674,20 +845,20 @@ export function AdminDashboardClient({
                       dir="ltr"
                       className="text-xs font-extrabold text-primary truncate"
                     >
-                      <bdi dir="ltr">{item.from}</bdi>
+                      <Bdi>{item.from}</Bdi>
                     </code>
                     <ExternalLink
-                      className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                      className="h-3.5 w-3.5 shrink-0 text-muted-foreground rtl:rotate-180"
                       aria-hidden="true"
                     />
                   </div>
-                  <div className="text-[11px] text-muted-foreground">
+                  <div className="text-xs text-muted-foreground">
                     <span>יעד: </span>
                     <code dir="ltr" className="font-semibold text-foreground">
-                      <bdi dir="ltr">{item.to}</bdi>
+                      <Bdi>{item.to}</Bdi>
                     </code>
                   </div>
-                  <div className="text-[11px] font-medium text-muted-foreground">
+                  <div className="text-xs font-medium text-muted-foreground">
                     {item.note}
                   </div>
                 </a>
@@ -704,7 +875,7 @@ export function AdminDashboardClient({
                   aria-hidden="true"
                 />
                 <h2 className="text-base font-extrabold text-foreground">
-                  ניקוי אוטומטי של קישורי וואטסאפ שבורים מ-Joomla
+                  ניקוי אוטומטי של קישורי וואטסאפ שבורים מ-<Bdi>Joomla</Bdi>
                 </h2>
               </div>
               <Badge variant="accent">תיקון %20 ו-%E2%81%A9</Badge>
@@ -718,10 +889,10 @@ export function AdminDashboardClient({
             </p>
 
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              <div className="space-y-1.5 rounded-xl border border-rose-200 bg-rose-50/70 p-3">
+              <div className="space-y-1.5 rounded-xl border border-danger/25 bg-danger-soft p-3">
                 <label
                   htmlFor="admin-dirty-wa"
-                  className="block text-xs font-extrabold text-rose-900"
+                  className="block text-xs font-extrabold text-danger-foreground"
                 >
                   לפני הניקוי (קישור מזוהם מג׳ומלה):
                 </label>
@@ -731,30 +902,31 @@ export function AdminDashboardClient({
                   dir="ltr"
                   value={dirtyWaInput}
                   onChange={(e) => setDirtyWaInput(e.target.value)}
-                  className="h-9 w-full rounded-lg border border-rose-300 bg-white px-2.5 font-mono text-xs text-rose-950"
+                  className="h-9 w-full rounded-lg border border-danger/25 bg-card px-2.5 font-mono text-xs text-danger-foreground"
                 />
-                <div className="text-[11px] text-rose-800">
-                  מכיל <code dir="ltr">%20</code> / <code dir="ltr">%E2%81%A9</code>{" "}
-                  שמונעים מפתיחת אפליקציית WhatsApp.
+                <div className="text-xs text-danger-foreground/85">
+                  מכיל <code dir="ltr">%20</code> /{" "}
+                  <code dir="ltr">%E2%81%A9</code> שמונעים מפתיחת אפליקציית{" "}
+                  <Bdi>WhatsApp</Bdi>.
                 </div>
               </div>
 
-              <div className="space-y-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
-                <div className="text-xs font-extrabold text-emerald-900">
+              <div className="space-y-1.5 rounded-xl border border-nature/25 bg-nature-soft p-3">
+                <div className="text-xs font-extrabold text-nature-soft-foreground">
                   אחרי ניקוי אוטומטי (תקין לחלוטין):
                 </div>
                 <div
                   dir="ltr"
-                  className="rounded-lg border border-emerald-300 bg-white p-2 font-mono text-[11px] text-emerald-950 break-all"
+                  className="rounded-lg border border-nature/25 bg-card p-2 font-mono text-xs text-nature-soft-foreground break-all"
                 >
                   {cleanedWaPreview.url || "הזן ספרות כדי ליצור קישור תקין"}
                 </div>
-                <div className="text-[11px] text-emerald-800">
+                <div className="text-xs text-nature-soft-foreground/85">
                   מספר נקי:{" "}
                   <code dir="ltr" className="font-bold">
                     {cleanedWaPreview.digits || "—"}
                   </code>{" "}
-                  • כולל הודעת הטבה מקודדת בשפת העסק.
+                  · כולל הודעת הטבה מקודדת בשפת העסק.
                 </div>
               </div>
             </div>

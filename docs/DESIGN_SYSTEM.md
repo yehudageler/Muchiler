@@ -104,3 +104,15 @@ Loaded in `src/app/layout.tsx` via `next/font/google`:
 - Use **logical CSS properties exclusively**: `ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`, `text-end`. Never use `ml-*`, `mr-*`, `pl-*`, `pr-*`, `left-*`, `right-*`, `text-left`, `text-right`.
 - Flip directional icons (`ArrowLeft`, `ArrowRight`, `ChevronLeft`, `ChevronRight`) with `rtl:rotate-180` where appropriate.
 - Wrap inherently LTR strings (phone numbers, `₪149`, coupon codes like `MUCHIBUS10`, keyboard shortcuts `⌘K`, English passport names) in `dir="ltr"`.
+
+---
+
+## 5. Stage 3 Motion, Bidi & Layout Craft
+
+- **Global Motion Wrapper (`src/components/motion/MotionPrimitives.tsx`):** Wrap the app root in `<MotionProvider>` (`<MotionConfig reducedMotion="user">`) so every transition automatically honors `prefers-reduced-motion`.
+- **Shared Motion Constants:**
+  - `SPRING_SNAPPY` (`{ type: "spring", stiffness: 420, damping: 32 }`) for shared `layoutId` tab indicators, filter transitions, and tactile confirmations.
+  - `EASE_OUT` (`[0.22, 1, 0.36, 1]`) for subtle scroll reveals (`FadeInSection`), dropdown panels, and state swaps.
+- **Bidi Isolation (`<Bdi>`):** Always wrap `+` counts (`800+`, `85+`), prices (`₪149`), phone numbers, transaction IDs, and coupon codes in `<Bdi>` (`<bdi dir="ltr" className="tabular-nums">`) so trailing symbols never flip to the wrong side in Hebrew RTL sentences.
+- **Trailing-Edge Scroll Fade in RTL (`.scroll-fade-end`):** Horizontal scroll strips fade strictly on the trailing edge (`inline-end` / left edge in RTL) and never blur the active `inline-start` tab on the right; disable fade on `lg+` viewports via `.scroll-fade-end-mobile-only`.
+- **Hebrew UI Text Floor (`12px` / `text-xs`):** Never use sub-`12px` (`text-[11px]` or smaller) for Hebrew labels, metadata, or captions — `text-xs` is the strict minimum floor for outdoor mobile legibility in `Heebo`.

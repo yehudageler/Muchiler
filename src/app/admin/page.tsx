@@ -3,7 +3,7 @@ import { getDemoAdminApplications } from "@/lib/data";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 
 export const metadata: Metadata = {
-  title: "לוח ניהול לצוות מוצ׳ילר (הדגמה)",
+  title: "לוח ניהול לצוות מוצ׳ילר",
   description:
     "מרכז השליטה של צוות מוצ׳ילר: אישור סלפי בלחיצה, ניהול הטבות מוצ׳יקארד, עריכת מדריכי מדינות ומגן SEO להסבת Joomla.",
   robots: { index: false, follow: false },
