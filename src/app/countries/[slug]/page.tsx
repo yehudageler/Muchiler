@@ -38,6 +38,146 @@ function getCountryPhoto(slug: string): string {
   return COUNTRY_PHOTO_MAP[slug] ?? "/images/hero-andes.jpg";
 }
 
+const NEIGHBORING_SLUGS: Record<string, string[]> = {
+  peru: ["bolivia", "ecuador", "chile", "colombia"],
+  brazil: ["argentina", "uruguay", "colombia", "peru"],
+  argentina: ["chile", "brazil", "uruguay", "bolivia"],
+  colombia: ["ecuador", "peru", "panama", "brazil"],
+  mexico: ["guatemala", "belize", "cuba", "nicaragua"],
+  nicaragua: ["costa-rica", "guatemala", "honduras", "mexico"],
+  bolivia: ["peru", "chile", "argentina", "brazil"],
+  chile: ["argentina", "peru", "bolivia", "antarctica"],
+  ecuador: ["peru", "colombia", "galapagos", "bolivia"],
+  uruguay: ["argentina", "brazil", "chile", "paraguay"],
+  guatemala: ["mexico", "belize", "nicaragua", "el-salvador"],
+  "costa-rica": ["nicaragua", "panama", "guatemala", "mexico"],
+  panama: ["costa-rica", "colombia", "nicaragua", "cuba"],
+};
+
+interface RelatedDestItem {
+  slug: string;
+  nameHe: string;
+  regionLabel: string;
+  isFullGuideReady?: boolean;
+}
+
+function getRelatedDestinations(
+  currentSlug: string,
+  currentRegion: "south-america" | "central-america",
+  seeded: { slug: string; nameHe: string; region: "south-america" | "central-america"; regionLabel: string; isFullGuideReady: boolean }[],
+  unseededList: { slug: string; nameHe: string; region: "south-america" | "central-america"; regionLabel: string }[]
+): RelatedDestItem[] {
+  const bySlug = new Map<string, RelatedDestItem>();
+  for (const s of seeded) {
+    bySlug.set(s.slug, {
+      slug: s.slug,
+      nameHe: s.nameHe,
+      regionLabel: s.regionLabel,
+      isFullGuideReady: s.isFullGuideReady,
+    });
+  }
+  for (const u of unseededList) {
+    if (!bySlug.has(u.slug)) {
+      bySlug.set(u.slug, {
+        slug: u.slug,
+        nameHe: u.nameHe,
+        regionLabel: u.regionLabel,
+      });
+    }
+  }
+
+  const preferred = NEIGHBORING_SLUGS[currentSlug] ?? [];
+  const results: RelatedDestItem[] = [];
+  for (const slug of preferred) {
+    const item = bySlug.get(slug);
+    if (item && slug !== currentSlug) {
+      results.push(item);
+    }
+  }
+
+  if (results.length < 4) {
+    const fallbackPool = [
+      ...seeded.filter((s) => s.region === currentRegion && s.slug !== currentSlug),
+      ...unseededList.filter((u) => u.region === currentRegion && u.slug !== currentSlug),
+      ...seeded.filter((s) => s.slug !== currentSlug),
+    ];
+    for (const candidate of fallbackPool) {
+      if (results.length >= 4) break;
+      if (!results.some((r) => r.slug === candidate.slug)) {
+        const item = bySlug.get(candidate.slug);
+        if (item) results.push(item);
+      }
+    }
+  }
+
+  return results.slice(0, 4);
+}
+
+function NextRouteSection({
+  currentNameHe,
+  items,
+}: {
+  currentNameHe: string;
+  items: RelatedDestItem[];
+}) {
+  if (items.length === 0) return null;
+  return (
+    <section
+      aria-labelledby="next-route-heading"
+      className="space-y-4 border-t border-border pt-8"
+    >
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div className="space-y-1">
+          <h2
+            id="next-route-heading"
+            className="text-lg font-bold text-foreground sm:text-xl"
+          >
+            היעד הבא במסלול מ{currentNameHe}
+          </h2>
+          <p className="text-xs text-muted-foreground sm:text-sm">
+            מדינות סמוכות ותחנות המשך נפוצות ביבשת
+          </p>
+        </div>
+        <Link
+          href="/countries"
+          className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+        >
+          <span>לכל 27 המדינות</span>
+          <ArrowRight
+            className="h-3.5 w-3.5 rtl:rotate-180"
+            aria-hidden="true"
+          />
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {items.map((item) => (
+          <Link
+            key={item.slug}
+            href={`/countries/${item.slug}`}
+            className="group flex flex-col justify-between gap-2 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/60 hover:bg-muted/40"
+          >
+            <div className="space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-bold text-foreground transition-colors group-hover:text-primary">
+                  {item.nameHe}
+                </span>
+                <ArrowRight
+                  className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-colors group-hover:text-primary rtl:rotate-180"
+                  aria-hidden="true"
+                />
+              </div>
+              <div className="text-xs text-muted-foreground">
+                {item.isFullGuideReady ? "מדריך מלא פעיל" : item.regionLabel}
+              </div>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function splitFactDetail(text: string): { primary: string; secondary?: string } {
   if (text.includes("•")) {
     const [first, ...rest] = text.split("•");
@@ -98,6 +238,18 @@ export default async function CountryPage({ params }: CountryPageProps) {
   if (!country && !unseeded) {
     notFound();
   }
+
+  const [allSeededCountries, allUnseededDestinations] = await Promise.all([
+    getCountries(),
+    Promise.resolve(getAllLatamDestinations()),
+  ]);
+
+  const relatedDestinations = getRelatedDestinations(
+    country?.slug ?? unseeded!.slug,
+    country?.region ?? unseeded!.region,
+    allSeededCountries,
+    allUnseededDestinations
+  );
 
   const siteUrl =
     process.env.NEXT_PUBLIC_SITE_URL || "https://muchiler-poc.vercel.app";
@@ -239,6 +391,11 @@ export default async function CountryPage({ params }: CountryPageProps) {
             </Link>
           </div>
         </section>
+
+        <NextRouteSection
+          currentNameHe={unseeded.nameHe}
+          items={relatedDestinations}
+        />
       </div>
     );
   }
@@ -602,6 +759,11 @@ export default async function CountryPage({ params }: CountryPageProps) {
           </section>
         )}
       </div>
+
+      <NextRouteSection
+        currentNameHe={c.nameHe}
+        items={relatedDestinations}
+      />
     </div>
   );
 }

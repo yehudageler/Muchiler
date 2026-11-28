@@ -823,6 +823,59 @@ export function AdminDashboardClient({
             </Card>
           </div>
 
+          {/* Hub & Spoke + GSC 1:1 SEO Cutover Protocol */}
+          <Card className="p-4 sm:p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <ShieldCheck
+                  className="h-4 w-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+                <h2 className="text-base font-extrabold text-foreground">
+                  פרוטוקול שימור דירוגי <Bdi>SEO</Bdi> במעבר לדומיין (
+                  <Bdi>Hub &amp; Spoke</Bdi>)
+                </h2>
+              </div>
+              <Badge variant="secondary">אפס אובדן תנועה אורגנית</Badge>
+            </div>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+              <div className="rounded-lg border border-border bg-muted/50 p-3.5 space-y-1">
+                <div className="text-xs font-extrabold text-foreground">
+                  1. שמירת עמודי טראפיק 1-ל-1 לפי <Bdi>GSC</Bdi>
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  לפני ה-<Bdi>Cutover</Bdi> מייצאים מ-Google Search Console כל
+                  כתובת שמביאה קליקים או קישורים חיצוניים: מאמרי ערים/טרקים
+                  חזקים נשמרים כעמודי עומק (<Bdi>/countries/[slug]/[topic]</Bdi>
+                  ) עם <Bdi>Title</Bdi> ו-<Bdi>H1</Bdi> ייעודיים — ללא איחוד
+                  עיוור.
+                </p>
+              </div>
+              <div className="rounded-lg border border-border bg-muted/50 p-3.5 space-y-1">
+                <div className="text-xs font-extrabold text-foreground">
+                  2. קישוריות פנימית ו-0 שרשראות <Bdi>301</Bdi>
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  מפת ההפניות ב-<Bdi>Supabase</Bdi> + <Bdi>Edge Middleware</Bdi>{" "}
+                  ממפה כל כתובת <Bdi>.html</Bdi> ישנה בקפיצה אחת בלבד, לצד
+                  קישורים פנימיים בין מדינות סמוכות (״היעד הבא במסלול״)
+                  לזרימת סמכות מלאה.
+                </p>
+              </div>
+              <div className="rounded-lg border border-border bg-muted/50 p-3.5 space-y-1">
+                <div className="text-xs font-extrabold text-foreground">
+                  3. ניטור <Bdi>404</Bdi> חי ל-30 יום + <Bdi>WebP</Bdi>
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  בדיקת <Bdi>Staging</Bdi> סגורה ב-<Bdi>noindex</Bdi>, לוגר{" "}
+                  <Bdi>404</Bdi> אוטומטי בחודש הראשון לתפיסה מיידית של כתובות
+                  היסטוריות מפורומים, והגשת <Bdi>sitemap.xml</Bdi> נקי עם{" "}
+                  <Bdi>next/image</Bdi>.
+                </p>
+              </div>
+            </div>
+          </Card>
+
           {/* Clickable 301 & SEO Verification Links */}
           <Card className="p-4 sm:p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">

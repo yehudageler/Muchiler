@@ -186,7 +186,7 @@ export function PeruGuideInteractive({
       {/* Desktop 2px Reading Progress Bar pinned cleanly under the sticky SiteHeader */}
       <motion.div
         aria-hidden="true"
-        style={{ scaleX: progressScaleX }}
+        style={{ scaleX: progressScaleX, transformOrigin: "right center" }}
         className="pointer-events-none fixed inset-x-0 top-16 z-30 hidden h-0.5 origin-right bg-primary lg:block"
       />
 
@@ -231,7 +231,7 @@ export function PeruGuideInteractive({
         {/* Mobile 2px Reading Progress Bar along bottom edge of sticky anchor bar */}
         <motion.div
           aria-hidden="true"
-          style={{ scaleX: progressScaleX }}
+          style={{ scaleX: progressScaleX, transformOrigin: "right center" }}
           className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-right bg-primary"
         />
       </div>
@@ -239,7 +239,7 @@ export function PeruGuideInteractive({
       {/* 2-Column Editorial Desktop Layout: 8-col Reading Article + 4-col Sticky TOC & Field Actions */}
       <div className="lg:grid lg:grid-cols-12 lg:items-start lg:gap-10">
         {/* Main Continuous Editorial Article */}
-        <article className="max-w-[68ch] space-y-12 lg:col-span-8">
+        <article className="w-full min-w-0 max-w-[68ch] space-y-12 lg:col-span-8">
           {chapters.map((chapter, chapterIdx) => (
             <section
               key={chapter.id}
