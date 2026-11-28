@@ -370,20 +370,20 @@ export default async function HomePage() {
 
                 <div className="flex flex-col items-stretch gap-2.5 pt-1 sm:flex-row sm:items-center">
                   <Link
-                    href="/muchicard"
+                    href="/muchicard?join=1"
                     className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-vip-gold px-5 text-sm font-bold text-vip-gold-foreground hover:bg-vip-gold-hover transition"
                   >
-                    <span>חיפוש הנחות לפי עיר</span>
+                    <span>להצטרפות למועדון</span>
                     <ArrowRight
                       className="h-4 w-4 rtl:rotate-180"
                       aria-hidden="true"
                     />
                   </Link>
                   <Link
-                    href="/muchicard?join=1"
+                    href="/muchicard"
                     className="inline-flex h-11 items-center justify-center rounded-lg border border-white/25 bg-transparent px-5 text-sm font-semibold text-vip-foreground hover:bg-white/10 transition"
                   >
-                    להצטרפות למועדון
+                    חיפוש הנחות לפי עיר
                   </Link>
                 </div>
               </div>
