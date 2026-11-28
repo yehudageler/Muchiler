@@ -257,9 +257,11 @@ export function MuchicardSignupModal({
               <div className="space-y-2.5 rounded-xl border border-dashed border-primary/40 bg-primary-soft/40 p-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs font-extrabold text-foreground">
-                    צירוף תמונת סלפי ברורה של הפנים *
+                    תמונת סלפי לכרטיס (בהדגמה: אופציונלי)
                   </div>
-                  <Badge variant="secondary">ללא כובע / משקפי שמש</Badge>
+                  <Badge variant="secondary">
+                    חובה בהזמנה אמיתית · ללא משקפי שמש
+                  </Badge>
                 </div>
 
                 <div className="flex items-center gap-3">
@@ -300,7 +302,7 @@ export function MuchicardSignupModal({
                     <p className="text-xs leading-relaxed text-muted-foreground">
                       {selfiePreviewUrl
                         ? "התמונה נטענה ותופיע על הכרטיס בשלב הבא."
-                        : "אפשר להעלות תמונה מהנייד או להמשיך ישירות לתצוגת הכרטיס."}
+                        : "אפשר להעלות תמונה מהנייד כעת, או להמשיך להדגמה עם אווטר זמני."}
                     </p>
                   </div>
                 </div>
@@ -444,38 +446,28 @@ export function MuchicardSignupModal({
                 <span>הכרטיס הדיגיטלי שלך מוכן לשימוש!</span>
               </div>
 
-              {/* Interactive VIP Member Card Replica (plastic card styling preserved) */}
+              {/* Interactive VIP Member Card Replica — Unified Brand Deep Navy + Refined Gold */}
               <div style={{ perspective: 900 }} className="mx-auto w-full max-w-[420px]">
                 <motion.div
                   dir="ltr"
                   whileHover={{ rotateX: 2, rotateY: -3, scale: 1.015 }}
                   transition={SPRING_SNAPPY}
-                  className="group relative aspect-[522/327] w-full overflow-hidden rounded-2xl border-2 border-[#1e4b8f] bg-linear-to-br from-[#2962b8] via-[#1b468c] to-[#0e2956] p-3 text-white shadow-xl select-none sm:p-4"
+                  className="group relative aspect-[522/327] w-full overflow-hidden rounded-xl border border-vip-gold/35 bg-linear-to-br from-[#0e2436] via-[#132f46] to-[#0a1b29] p-3.5 text-vip-foreground shadow-xl select-none sm:p-4"
                 >
                   {/* Soft diagonal metallic sheen */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-linear-to-tr from-transparent via-white/12 to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-100"
+                    className="pointer-events-none absolute inset-0 bg-linear-to-tr from-transparent via-white/8 to-vip-gold/10 opacity-75 transition-opacity duration-300 group-hover:opacity-100"
                   />
 
-                  {/* Decorative wave circles */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -end-12 -top-12 h-44 w-44 rounded-full bg-white/10 blur-md"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-16 start-10 h-44 w-44 rounded-full bg-sky-400/15 blur-md"
-                  />
-
-                  <div className="relative z-10 grid h-full grid-cols-12 items-center gap-2.5 sm:gap-3">
-                    {/* Left Column: Traveler Selfie + Security Seal + ORIGINAL Stamp */}
+                  <div className="relative z-10 grid h-full grid-cols-12 items-center gap-3 sm:gap-3.5">
+                    {/* Left Column: Traveler Selfie + Gold Verified Seal + VALID THRU */}
                     <div className="col-span-4 flex h-full flex-col items-center justify-between py-0.5">
-                      <div className="text-[7px] font-bold uppercase tracking-wider text-sky-200 whitespace-nowrap">
-                        INTL MEMBERSHIP ID
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-vip-foreground/70 whitespace-nowrap">
+                        MEMBER ID
                       </div>
 
-                      <div className="relative h-24 w-full overflow-hidden rounded-xl border-2 border-white/80 bg-slate-800 shadow-md sm:h-32">
+                      <div className="relative h-24 w-full overflow-hidden rounded-lg border border-vip-gold/50 bg-[#0a1b29] shadow-md sm:h-30">
                         {selfiePreviewUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -484,75 +476,69 @@ export function MuchicardSignupModal({
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <div className="flex h-full w-full flex-col items-center justify-center bg-linear-to-b from-sky-200 to-sky-400 pb-4 text-slate-900">
+                          <div className="flex h-full w-full flex-col items-center justify-center bg-white/8 text-vip-gold">
                             <UserCheck
                               className="h-8 w-8 sm:h-9 sm:w-9"
                               aria-hidden="true"
                             />
-                            <span className="mt-0.5 px-1.5 text-[8px] font-extrabold whitespace-nowrap sm:text-[9px]">
-                              VERIFIED
+                            <span className="mt-1 text-[10px] font-bold tracking-wide text-vip-foreground/85 whitespace-nowrap">
+                              PHOTO ID
                             </span>
                           </div>
                         )}
 
-                        {/* Holographic security starburst badge */}
-                        <span className="absolute end-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-linear-to-tr from-amber-300 via-emerald-300 to-sky-300 text-[7px] font-black text-slate-950 shadow sm:h-6 sm:w-6">
-                          ✓
-                        </span>
-
-                        {/* Diagonal red ORIGINAL stamp */}
-                        <span className="absolute inset-x-1 bottom-1.5 -rotate-6 rounded border border-rose-500 bg-rose-600/90 py-0.5 text-center text-[8px] font-black tracking-widest text-white shadow">
-                          ORIGINAL
+                        {/* Clean gold verified seal */}
+                        <span className="absolute end-1.5 bottom-1.5 inline-flex items-center gap-0.5 rounded bg-vip-gold px-1.5 py-0.5 text-[10px] font-black tracking-wide text-vip-gold-foreground shadow">
+                          ✓ VERIFIED
                         </span>
                       </div>
 
                       <div className="w-full pt-0.5 text-start">
-                        <div className="text-[7px] text-sky-200">VALID THRU</div>
-                        <div className="text-xs font-black tracking-wider text-amber-300 whitespace-nowrap">
-                          ► {validThru}
+                        <div className="text-[10px] font-semibold uppercase tracking-wide text-vip-foreground/65">
+                          VALID THRU
+                        </div>
+                        <div className="text-xs font-extrabold tracking-wider text-vip-gold tabular-nums whitespace-nowrap">
+                          {validThru}
                         </div>
                       </div>
                     </div>
 
-                    {/* Right Column: MUCHI Card Gold Ribbon + Member Name + MUCHILER Mark */}
+                    {/* Right Column: MUCHI CARD Gold Mark + Member Name + MUCHILER.CO.IL */}
                     <div className="col-span-8 flex h-full min-w-0 flex-col justify-between py-0.5 text-start">
-                      <div className="flex items-center justify-between gap-1">
-                        <div className="inline-flex items-center gap-1 whitespace-nowrap">
-                          <span className="inline-block rounded-md bg-white/15 px-1.5 py-0.5 text-xs font-black tracking-wider text-white sm:text-base">
-                            MUCHI
-                          </span>
-                          <span className="inline-block rounded bg-[#f6c915] px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wide text-slate-950 shadow-xs sm:text-xs">
-                            CARD
-                          </span>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="font-heading text-base font-extrabold tracking-tight text-vip-foreground sm:text-lg whitespace-nowrap">
+                          MUCHI <span className="text-vip-gold">CARD</span>
                         </div>
 
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-1.5 py-0.5 text-[7.5px] font-bold text-amber-300 whitespace-nowrap sm:text-[9px]">
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-vip-gold/40 bg-vip-gold/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-vip-gold whitespace-nowrap">
                           <Globe
-                            className="h-2.5 w-2.5 shrink-0 sm:h-3 sm:w-3"
+                            className="h-3 w-3 shrink-0"
                             aria-hidden="true"
                           />
-                          <span>LATAM CLUB</span>
+                          <span>LATAM VIP</span>
                         </span>
                       </div>
 
-                      <div className="my-auto space-y-1 pt-1">
-                        <div className="truncate text-[clamp(0.95rem,4.2vw,1.25rem)] font-black tracking-wide text-white drop-shadow">
+                      <div className="my-auto space-y-1.5 pt-1">
+                        <div className="truncate text-[clamp(1rem,4.3vw,1.3rem)] font-black tracking-wide text-white">
                           {displayCardName}
                         </div>
-                        <div className="text-[10px] font-extrabold tracking-widest text-sky-200 sm:text-[11px]">
+                        <div className="text-[11px] font-bold tracking-widest text-vip-gold/90 sm:text-xs">
                           VIP MEMBER CARD
                         </div>
-                        <div className="inline-flex max-w-full flex-wrap items-center gap-x-1 rounded bg-white px-2 py-0.5 text-[9px] font-extrabold text-slate-950 sm:text-[10px]">
-                          <span>Official Muchiler Member •</span>
-                          <span className="whitespace-nowrap">10%–25% OFF</span>
+                        <div className="inline-flex max-w-full flex-wrap items-center gap-x-1 rounded-md border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] font-bold text-vip-foreground sm:text-[11px]">
+                          <span>800+ Discounts ·</span>
+                          <span className="text-vip-gold whitespace-nowrap">
+                            10%–25% OFF
+                          </span>
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 border-t border-white/15 pt-1.5 text-[9px] sm:text-[10px]">
-                        <span className="text-sky-200/90 whitespace-nowrap">
+                      <div className="flex items-center justify-between gap-2 border-t border-white/15 pt-1.5 text-[10px] sm:text-[11px]">
+                        <span className="text-vip-foreground/75 whitespace-nowrap">
                           Show at reception
                         </span>
-                        <span className="font-black tracking-wider text-white/90 whitespace-nowrap">
+                        <span className="font-extrabold tracking-wider text-vip-gold whitespace-nowrap">
                           MUCHILER.CO.IL
                         </span>
                       </div>

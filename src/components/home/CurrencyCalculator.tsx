@@ -16,6 +16,33 @@ interface CurrencyCalculatorProps {
   updatedLabel?: string;
 }
 
+const COUNTRY_SHORT_NAMES: Record<string, string> = {
+  PEN: "פרו",
+  USD: "ארה״ב",
+  BRL: "ברזיל",
+  ARS: "ארגנטינה",
+  COP: "קולומביה",
+  MXN: "מקסיקו",
+  CLP: "צ׳ילה",
+};
+
+const FOREIGN_PRESETS_BY_CODE: Record<string, number[]> = {
+  COP: [20000, 50000, 100000, 250000],
+  ARS: [5000, 10000, 25000, 50000],
+  CLP: [5000, 10000, 25000, 50000],
+  MXN: [100, 250, 500, 2000],
+};
+
+function getQuickPresets(
+  direction: "ilsToForeign" | "foreignToIls",
+  code: string
+): number[] {
+  if (direction === "ilsToForeign") {
+    return [50, 100, 300, 1000];
+  }
+  return FOREIGN_PRESETS_BY_CODE[code] ?? [20, 50, 100, 500];
+}
+
 export function CurrencyCalculator({
   rates,
   isLive = false,
@@ -46,8 +73,7 @@ export function CurrencyCalculator({
     maximumFractionDigits: convertedValue >= 100 ? 0 : 2,
   }).format(convertedValue);
 
-  const quickPresets =
-    direction === "ilsToForeign" ? [50, 100, 300, 1000] : [20, 50, 100, 500];
+  const quickPresets = getQuickPresets(direction, selectedCurrency.code);
 
   const activeSymbol =
     direction === "ilsToForeign" ? "₪" : selectedCurrency.symbol;
@@ -56,11 +82,32 @@ export function CurrencyCalculator({
     direction === "ilsToForeign" ? selectedCurrency.symbol : "₪";
   const resultCode = direction === "ilsToForeign" ? selectedCurrency.code : "ILS";
 
+  const handleSelectCurrency = (code: string) => {
+    setSelectedCode(code);
+    if (direction === "foreignToIls") {
+      const nextPresets = getQuickPresets("foreignToIls", code);
+      const currVal = Number.parseFloat(amountStr) || 0;
+      if (currVal < nextPresets[0] / 2 || currVal > nextPresets[3] * 10) {
+        setAmountStr(String(nextPresets[1]));
+      }
+    }
+  };
+
   const handleSwap = () => {
-    setDirection((prev) =>
-      prev === "ilsToForeign" ? "foreignToIls" : "ilsToForeign"
-    );
+    const nextDir =
+      direction === "ilsToForeign" ? "foreignToIls" : "ilsToForeign";
+    setDirection(nextDir);
     setSwapCount((c) => c + 1);
+    const nextPresets = getQuickPresets(nextDir, selectedCurrency.code);
+    const currVal = Number.parseFloat(amountStr) || 0;
+    if (
+      nextDir === "foreignToIls" &&
+      currVal < nextPresets[0] / 2
+    ) {
+      setAmountStr(String(nextPresets[1]));
+    } else if (nextDir === "ilsToForeign" && currVal > 5000) {
+      setAmountStr("100");
+    }
   };
 
   return (
@@ -99,20 +146,24 @@ export function CurrencyCalculator({
       >
         {rates.map((rate) => {
           const active = rate.code === selectedCode;
+          const countryShort = COUNTRY_SHORT_NAMES[rate.code] ?? rate.nameHe;
           return (
             <button
               key={rate.code}
               type="button"
-              onClick={() => setSelectedCode(rate.code)}
+              onClick={() => handleSelectCurrency(rate.code)}
               aria-pressed={active}
-              dir="ltr"
-              className={`inline-flex shrink-0 items-center rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer ${
+              className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer ${
                 active
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-background text-foreground hover:border-primary/40 hover:bg-muted"
               }`}
             >
-              {rate.code}
+              <span>{countryShort}</span>
+              <span aria-hidden="true" className="opacity-60">
+                ·
+              </span>
+              <Bdi>{rate.code}</Bdi>
             </button>
           );
         })}
@@ -218,7 +269,7 @@ export function CurrencyCalculator({
               dir="ltr"
               className="rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-muted transition-colors cursor-pointer tabular-nums"
             >
-              {preset} {activeSymbol}
+              {new Intl.NumberFormat("he-IL").format(preset)} {activeSymbol}
             </button>
           ))}
         </div>

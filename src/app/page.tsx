@@ -519,18 +519,16 @@ export default async function HomePage() {
                         </div>
                       </div>
                     </div>
-                    <a
+                    <Link
                       href={maxCard.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
                       className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-primary hover:underline"
                     >
                       <span>לפרטים</span>
-                      <ExternalLink
-                        className="h-3.5 w-3.5 rtl:-scale-x-100"
+                      <ArrowRight
+                        className="h-3.5 w-3.5 rtl:rotate-180"
                         aria-hidden="true"
                       />
-                    </a>
+                    </Link>
                   </div>
                 )}
 

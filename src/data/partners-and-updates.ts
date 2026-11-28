@@ -49,7 +49,7 @@ export const PARTNER_TOOLS_DATA: PartnerTool[] = [
     tagline:
       "עמלת המרת מט״ח מוזלת של 1% בלבד בגיהוץ ומשיכה ביבשת + הטבות בלעדיות למטיילים.",
     badge: "1% עמלת המרה בלבד",
-    href: "https://www.muchiler.co.il/max.html",
+    href: "/tools#max-card",
     iconName: "CreditCard",
     featuredOnHome: true,
     category: "finance",
@@ -61,7 +61,7 @@ export const PARTNER_TOOLS_DATA: PartnerTool[] = [
     tagline:
       "נוחתים מחוברים מרגע הנחיתה בלימה, בואנוס איירס או ריו ללא החלפת סים פיזי.",
     badge: "קוד קופון: MUCHILER",
-    href: "https://www.muchiler.co.il/muchicard-il/satellite.html#esim",
+    href: "/tools#esim",
     couponCode: "MUCHILER",
     iconName: "Smartphone",
     featuredOnHome: true,
@@ -98,7 +98,7 @@ export const PARTNER_TOOLS_DATA: PartnerTool[] = [
     tagline:
       "תקשורת לוויינית ולחצן מצוקה לטרקים בהווארז, פטגוניה והאמזונס ללא קליטה.",
     badge: "הטבת מוצ׳יקארד",
-    href: "https://www.muchiler.co.il/muchicard-il/satellite.html",
+    href: "/tools#magnus",
     iconName: "Radio",
     featuredOnHome: false,
     category: "safety",
@@ -185,5 +185,19 @@ export const CURRENCY_RATES_DATA: CurrencyRate[] = [
     symbol: "COP",
     flag: "🇨🇴",
     rateFromIls: 1180,
+  },
+  {
+    code: "MXN",
+    nameHe: "פזו מקסיקני (מקסיקו)",
+    symbol: "MX$",
+    flag: "🇲🇽",
+    rateFromIls: 5.5,
+  },
+  {
+    code: "CLP",
+    nameHe: "פזו צ׳יליאני (צ׳ילה)",
+    symbol: "CLP$",
+    flag: "🇨🇱",
+    rateFromIls: 260,
   },
 ];

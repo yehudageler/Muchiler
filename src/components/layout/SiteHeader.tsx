@@ -109,9 +109,9 @@ const PILLARS: PillarConfig[] = [
     groups: [
       {
         links: [
-          { href: "/tools#community", label: "קבוצות וואטסאפ ופייסבוק" },
-          { href: "/tools#community", label: "מבזקי שטח" },
-          { href: "/tools#community", label: "אודות וצור קשר" },
+          { href: "/tools#whatsapp", label: "קבוצות וואטסאפ ופייסבוק" },
+          { href: "/tools#updates", label: "מבזקי שטח" },
+          { href: "/tools#contact", label: "אודות וצור קשר" },
         ],
       },
     ],
@@ -127,11 +127,18 @@ const ON_THE_ROAD_HASHES = new Set([
   "#currency-calculator",
 ]);
 
+const COMMUNITY_HASHES = new Set([
+  "#community",
+  "#whatsapp",
+  "#updates",
+  "#contact",
+]);
+
 function resolveToolsPillar(
   hash: string
 ): "before-flight" | "on-the-road" | "community" {
   const normalized = hash.toLowerCase();
-  if (normalized === "#community") return "community";
+  if (COMMUNITY_HASHES.has(normalized)) return "community";
   if (ON_THE_ROAD_HASHES.has(normalized)) return "on-the-road";
   return "before-flight";
 }

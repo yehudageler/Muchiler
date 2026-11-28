@@ -24,6 +24,7 @@ interface HomeSearchTriggerProps {
 export function HomeSearchTrigger({ searchItems }: HomeSearchTriggerProps) {
   const router = useRouter();
   const [query, setQuery] = React.useState("");
+  const [focused, setFocused] = React.useState(false);
   const [dismissed, setDismissed] = React.useState(false);
   const [activeIndex, setActiveIndex] = React.useState(-1);
   const wrapperRef = React.useRef<HTMLDivElement>(null);
@@ -39,11 +40,13 @@ export function HomeSearchTrigger({ searchItems }: HomeSearchTriggerProps) {
         !wrapperRef.current.contains(e.target as Node)
       ) {
         setDismissed(true);
+        setFocused(false);
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setDismissed(true);
+        setFocused(false);
       }
     };
     document.addEventListener("mousedown", onOutside);
@@ -55,20 +58,24 @@ export function HomeSearchTrigger({ searchItems }: HomeSearchTriggerProps) {
   }, []);
 
   const countryHits = React.useMemo(() => {
-    if (!q) return [];
-    return searchItems
+    const pool = searchItems.filter((item) => item.kind === "country");
+    if (!q) return pool.slice(0, 4);
+    return pool
       .filter(
         (item) =>
-          item.kind === "country" &&
-          (item.title.toLowerCase().includes(q) ||
-            item.subtitle.toLowerCase().includes(q) ||
-            item.keywords.toLowerCase().includes(q))
+          item.title.toLowerCase().includes(q) ||
+          item.subtitle.toLowerCase().includes(q) ||
+          item.keywords.toLowerCase().includes(q)
       )
       .slice(0, 4);
   }, [searchItems, q]);
 
   const guideAndToolHits = React.useMemo(() => {
-    if (!q) return [];
+    if (!q) {
+      return searchItems
+        .filter((item) => item.kind === "tool")
+        .slice(0, 2);
+    }
     return searchItems
       .filter(
         (item) =>
@@ -81,14 +88,26 @@ export function HomeSearchTrigger({ searchItems }: HomeSearchTriggerProps) {
   }, [searchItems, q]);
 
   const benefitHits = React.useMemo(() => {
-    if (!q) return [];
-    return searchItems
+    const pool = searchItems.filter((item) => item.kind === "benefit");
+    if (!q) {
+      const seenCountries = new Set<string>();
+      const diverse: QuickSearchItem[] = [];
+      for (const item of pool) {
+        const key = item.subtitle.split("•")[0]?.trim() ?? item.id;
+        if (!seenCountries.has(key)) {
+          seenCountries.add(key);
+          diverse.push(item);
+        }
+        if (diverse.length >= 2) break;
+      }
+      return diverse;
+    }
+    return pool
       .filter(
         (item) =>
-          item.kind === "benefit" &&
-          (item.title.toLowerCase().includes(q) ||
-            item.subtitle.toLowerCase().includes(q) ||
-            item.keywords.toLowerCase().includes(q))
+          item.title.toLowerCase().includes(q) ||
+          item.subtitle.toLowerCase().includes(q) ||
+          item.keywords.toLowerCase().includes(q)
       )
       .slice(0, 4);
   }, [searchItems, q]);
@@ -109,7 +128,7 @@ export function HomeSearchTrigger({ searchItems }: HomeSearchTriggerProps) {
     }
   }, [resolvedActiveIndex]);
 
-  const showDropdown = q.length > 0 && !dismissed;
+  const showDropdown = (q.length > 0 || focused) && !dismissed;
 
   const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Escape") {
@@ -165,7 +184,10 @@ export function HomeSearchTrigger({ searchItems }: HomeSearchTriggerProps) {
           aria-expanded={showDropdown}
           aria-autocomplete="list"
           value={query}
-          onFocus={() => setDismissed(false)}
+          onFocus={() => {
+            setFocused(true);
+            setDismissed(false);
+          }}
           onChange={(e) => {
             setQuery(e.target.value);
             setActiveIndex(-1);
@@ -207,6 +229,11 @@ export function HomeSearchTrigger({ searchItems }: HomeSearchTriggerProps) {
               </p>
             ) : (
               <>
+                {!q && (
+                  <div className="px-1 text-xs font-bold text-primary">
+                    חיפושים פופולריים
+                  </div>
+                )}
                 {countryHits.length > 0 && (
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-1.5 px-1 text-xs font-bold text-muted-foreground">

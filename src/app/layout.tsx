@@ -94,9 +94,9 @@ const FOOTER_PILLARS = [
   {
     title: "קהילה",
     links: [
-      { href: "/tools#community", label: "קבוצות וואטסאפ ופייסבוק" },
-      { href: "/tools#community", label: "מבזקי שטח" },
-      { href: "/tools#community", label: "אודות וצור קשר" },
+      { href: "/tools#whatsapp", label: "קבוצות וואטסאפ ופייסבוק" },
+      { href: "/tools#updates", label: "מבזקי שטח" },
+      { href: "/tools#contact", label: "אודות וצור קשר" },
     ],
   },
 ];

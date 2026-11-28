@@ -52,15 +52,15 @@ function drawFallbackPortrait(
   h: number
 ) {
   const bg = ctx.createLinearGradient(x, y, x, y + h);
-  bg.addColorStop(0, "#bae6fd");
-  bg.addColorStop(1, "#38bdf8");
+  bg.addColorStop(0, "#173752");
+  bg.addColorStop(1, "#0e2436");
   ctx.fillStyle = bg;
   ctx.fillRect(x, y, w, h);
 
   const cx = x + w / 2;
   const cy = y + h * 0.42;
 
-  ctx.fillStyle = "#0f172a";
+  ctx.fillStyle = "#e8bc4a";
   // Head
   ctx.beginPath();
   ctx.arc(cx, cy - 36, 40, 0, Math.PI * 2);
@@ -74,16 +74,16 @@ function drawFallbackPortrait(
   ctx.closePath();
   ctx.fill();
 
-  // VERIFIED label
-  ctx.fillStyle = "#0f172a";
+  // PHOTO ID label
+  ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
   ctx.font = "800 20px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("VERIFIED", cx, cy + 102);
+  ctx.fillText("PHOTO ID", cx, cy + 104);
 }
 
 /**
- * Renders a crisp 1044x654 (2x Retina of 522x327) royal-blue & gold MuchiCard VIP PNG
+ * Renders a crisp 1044x654 (2x Retina of 522x327) Deep Navy & Gold MuchiCard VIP PNG
  * and triggers an offline-ready download to the user's device.
  */
 export async function downloadVipCardPng({
@@ -104,32 +104,32 @@ export async function downloadVipCardPng({
 
   const displayName = fullNameEn.trim().toUpperCase() || "ISRAELI TRAVELER";
 
-  // 1. Card rounded container clip + royal-blue gradient
+  // 1. Card rounded container clip + unified Deep Navy gradient (#0e2436 -> #15334d -> #0a1b29)
   ctx.save();
-  drawRoundedRectPath(ctx, 2, 2, width - 4, height - 4, 36);
+  drawRoundedRectPath(ctx, 2, 2, width - 4, height - 4, 28);
   ctx.clip();
 
   const cardGrad = ctx.createLinearGradient(0, 0, width, height);
-  cardGrad.addColorStop(0, "#2962b8");
-  cardGrad.addColorStop(0.5, "#1b468c");
-  cardGrad.addColorStop(1, "#0e2956");
+  cardGrad.addColorStop(0, "#0e2436");
+  cardGrad.addColorStop(0.5, "#15334d");
+  cardGrad.addColorStop(1, "#0a1b29");
   ctx.fillStyle = cardGrad;
   ctx.fillRect(0, 0, width, height);
 
-  // Soft decorative translucent circles
+  // Soft gold & light ambient glow
   const topRightGlow = ctx.createRadialGradient(
     width - 60,
     40,
     10,
     width - 60,
     40,
-    240
+    260
   );
-  topRightGlow.addColorStop(0, "rgba(255, 255, 255, 0.14)");
-  topRightGlow.addColorStop(1, "rgba(255, 255, 255, 0)");
+  topRightGlow.addColorStop(0, "rgba(232, 188, 74, 0.14)");
+  topRightGlow.addColorStop(1, "rgba(232, 188, 74, 0)");
   ctx.fillStyle = topRightGlow;
   ctx.beginPath();
-  ctx.arc(width - 60, 40, 240, 0, Math.PI * 2);
+  ctx.arc(width - 60, 40, 260, 0, Math.PI * 2);
   ctx.fill();
 
   const bottomLeftGlow = ctx.createRadialGradient(
@@ -140,28 +140,28 @@ export async function downloadVipCardPng({
     height + 10,
     250
   );
-  bottomLeftGlow.addColorStop(0, "rgba(56, 189, 248, 0.2)");
-  bottomLeftGlow.addColorStop(1, "rgba(56, 189, 248, 0)");
+  bottomLeftGlow.addColorStop(0, "rgba(255, 255, 255, 0.08)");
+  bottomLeftGlow.addColorStop(1, "rgba(255, 255, 255, 0)");
   ctx.fillStyle = bottomLeftGlow;
   ctx.beginPath();
   ctx.arc(260, height + 10, 250, 0, Math.PI * 2);
   ctx.fill();
 
-  // 2. Left Column: INTL MEMBERSHIP ID + Portrait Frame + VALID THRU
+  // 2. Left Column: MEMBER ID + Portrait Frame + VALID THRU
   const photoX = 48;
   const photoY = 86;
   const photoW = 296;
   const photoH = 382;
 
-  ctx.fillStyle = "#bae6fd";
-  ctx.font = "700 15px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+  ctx.font = "700 18px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("INTL MEMBERSHIP ID", photoX + photoW / 2, 56);
+  ctx.fillText("MEMBER ID", photoX + photoW / 2, 56);
 
   // Photo box clip
   ctx.save();
-  drawRoundedRectPath(ctx, photoX, photoY, photoW, photoH, 24);
+  drawRoundedRectPath(ctx, photoX, photoY, photoW, photoH, 20);
   ctx.clip();
 
   const loadedImg = selfieUrl ? await loadImage(selfieUrl) : null;
@@ -185,110 +185,78 @@ export async function downloadVipCardPng({
     drawFallbackPortrait(ctx, photoX, photoY, photoW, photoH);
   }
 
-  // Top-right holographic circle (✓) inside photo frame
-  const holoX = photoX + photoW - 36;
-  const holoY = photoY + 36;
-  const holoGrad = ctx.createLinearGradient(
-    holoX - 24,
-    holoY + 24,
-    holoX + 24,
-    holoY - 24
-  );
-  holoGrad.addColorStop(0, "#fcd34d");
-  holoGrad.addColorStop(0.5, "#6ee7b7");
-  holoGrad.addColorStop(1, "#7dd3fc");
-  ctx.fillStyle = holoGrad;
-  ctx.beginPath();
-  ctx.arc(holoX, holoY, 24, 0, Math.PI * 2);
+  // Clean gold VERIFIED badge at bottom-right of portrait
+  const badgeW = 166;
+  const badgeH = 38;
+  const badgeX = photoX + photoW - badgeW - 14;
+  const badgeY = photoY + photoH - badgeH - 14;
+  drawRoundedRectPath(ctx, badgeX, badgeY, badgeW, badgeH, 10);
+  ctx.fillStyle = "#e8bc4a";
   ctx.fill();
 
-  ctx.fillStyle = "#020617";
-  ctx.font = "900 22px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText("✓", holoX, holoY + 1);
-
-  // Diagonal red ORIGINAL stamp at bottom of photo frame
-  ctx.save();
-  ctx.translate(photoX + photoW / 2, photoY + photoH - 46);
-  ctx.rotate((-6 * Math.PI) / 180);
-  drawRoundedRectPath(ctx, -120, -20, 240, 40, 8);
-  ctx.fillStyle = "rgba(225, 29, 72, 0.92)";
-  ctx.fill();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = "#fb7185";
-  ctx.stroke();
-
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = "#0e2436";
   ctx.font = "900 19px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("ORIGINAL", 0, 1);
-  ctx.restore();
+  ctx.fillText("✓ VERIFIED", badgeX + badgeW / 2, badgeY + badgeH / 2 + 1);
 
   ctx.restore(); // end photo clip
 
-  // White border around portrait frame
-  drawRoundedRectPath(ctx, photoX, photoY, photoW, photoH, 24);
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+  // Refined gold border around portrait frame
+  drawRoundedRectPath(ctx, photoX, photoY, photoW, photoH, 20);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "rgba(232, 188, 74, 0.55)";
   ctx.stroke();
 
   // VALID THRU beneath photo
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
-  ctx.fillStyle = "#bae6fd";
-  ctx.font = "700 15px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.68)";
+  ctx.font = "700 18px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.fillText("VALID THRU", photoX, photoY + photoH + 34);
 
-  ctx.fillStyle = "#fbbf24";
+  ctx.fillStyle = "#e8bc4a";
   ctx.font = "900 28px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText(`► ${validThru}`, photoX, photoY + photoH + 62);
+  ctx.fillText(validThru, photoX, photoY + photoH + 62);
 
   // 3. Right Column: Brand Mark, Member Name, Pill, Bottom Row
   const rightX = 392;
   const rightEnd = width - 48;
   const rightW = rightEnd - rightX;
 
-  // MUCHI white translucent badge + golden #f6c915 CARD badge inline
-  drawRoundedRectPath(ctx, rightX, 52, 162, 58, 14);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
-  ctx.fill();
-
+  // MUCHI CARD typography matching homepage VIP card
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.font = "900 38px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.fillStyle = "#ffffff";
-  ctx.font = "900 34px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText("MUCHI", rightX + 81, 82);
+  ctx.fillText("MUCHI", rightX, 78);
+  const muchiW = ctx.measureText("MUCHI ").width;
+  ctx.fillStyle = "#e8bc4a";
+  ctx.fillText("CARD", rightX + muchiW, 78);
 
-  drawRoundedRectPath(ctx, rightX + 174, 57, 114, 48, 12);
-  ctx.fillStyle = "#f6c915";
-  ctx.fill();
-
-  ctx.fillStyle = "#020617";
-  ctx.font = "900 24px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText("CARD", rightX + 174 + 57, 82);
-
-  // LATAM CLUB pill at top-right
-  const clubPillW = 196;
+  // LATAM VIP pill at top-right
+  const clubPillW = 190;
   const clubPillH = 44;
-  drawRoundedRectPath(ctx, rightEnd - clubPillW, 56, clubPillW, clubPillH, 22);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.15)";
+  drawRoundedRectPath(ctx, rightEnd - clubPillW, 56, clubPillW, clubPillH, 12);
+  ctx.fillStyle = "rgba(232, 188, 74, 0.15)";
   ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "rgba(232, 188, 74, 0.45)";
+  ctx.stroke();
 
-  ctx.fillStyle = "#fcd34d";
-  ctx.font = "700 18px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillStyle = "#e8bc4a";
+  ctx.font = "800 18px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("●  LATAM CLUB", rightEnd - clubPillW / 2, 79);
+  ctx.fillText("LATAM VIP", rightEnd - clubPillW / 2, 79);
 
   // Uppercase fullNameEn with smooth auto-scaling if > 15 chars
   let nameFontSize =
     displayName.length > 15
-      ? Math.max(24, Math.round(48 * (15 / displayName.length)))
-      : 48;
+      ? Math.max(26, Math.round(50 * (15 / displayName.length)))
+      : 50;
   ctx.font = `900 ${nameFontSize}px system-ui, -apple-system, BlinkMacSystemFont, sans-serif`;
-  while (ctx.measureText(displayName).width > rightW && nameFontSize > 22) {
+  while (ctx.measureText(displayName).width > rightW && nameFontSize > 24) {
     nameFontSize -= 2;
     ctx.font = `900 ${nameFontSize}px system-ui, -apple-system, BlinkMacSystemFont, sans-serif`;
   }
@@ -299,23 +267,26 @@ export async function downloadVipCardPng({
   ctx.fillText(displayName, rightX, 272);
 
   // VIP MEMBER CARD subtitle
-  ctx.fillStyle = "#bae6fd";
-  ctx.font = "800 23px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillStyle = "rgba(232, 188, 74, 0.92)";
+  ctx.font = "800 24px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.fillText("VIP MEMBER CARD", rightX, 326);
 
-  // White Official Muchiler Member • 10%–25% OFF pill
-  const pillText = "Official Muchiler Member • 10%–25% OFF";
-  ctx.font = "800 20px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+  // Frosted pill: 800+ Discounts · 10%–25% OFF
+  const pillText = "800+ Discounts · 10%–25% OFF";
+  ctx.font = "800 21px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
   const pillTextW = ctx.measureText(pillText).width;
-  const memberPillW = Math.min(rightW, pillTextW + 34);
-  drawRoundedRectPath(ctx, rightX, 366, memberPillW, 44, 10);
-  ctx.fillStyle = "#ffffff";
+  const memberPillW = Math.min(rightW, pillTextW + 38);
+  drawRoundedRectPath(ctx, rightX, 366, memberPillW, 46, 10);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
   ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
+  ctx.stroke();
 
-  ctx.fillStyle = "#020617";
+  ctx.fillStyle = "#ffffff";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(pillText, rightX + memberPillW / 2, 389, memberPillW - 20);
+  ctx.fillText(pillText, rightX + memberPillW / 2, 390, memberPillW - 20);
 
   // Bottom divider + row
   ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
@@ -327,21 +298,21 @@ export async function downloadVipCardPng({
 
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
-  ctx.fillStyle = "rgba(186, 230, 253, 0.92)";
-  ctx.font = "600 20px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+  ctx.font = "600 21px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.fillText("Show at reception", rightX, height - 56);
 
   ctx.textAlign = "right";
-  ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+  ctx.fillStyle = "#e8bc4a";
   ctx.font = "900 25px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.fillText("MUCHILER.CO.IL", rightEnd, height - 56);
 
   ctx.restore(); // end outer clip
 
-  // Outer royal-blue border
-  drawRoundedRectPath(ctx, 2, 2, width - 4, height - 4, 36);
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = "#1e4b8f";
+  // Refined gold outer border
+  drawRoundedRectPath(ctx, 2, 2, width - 4, height - 4, 28);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "rgba(232, 188, 74, 0.45)";
   ctx.stroke();
 
   // Trigger download

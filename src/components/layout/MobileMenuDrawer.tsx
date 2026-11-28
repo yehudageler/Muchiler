@@ -56,9 +56,9 @@ const ON_THE_ROAD_LINKS = [
 ];
 
 const COMMUNITY_LINKS = [
-  { href: "/tools#community", label: "קבוצות וואטסאפ ופייסבוק" },
-  { href: "/tools#community", label: "מבזקי שטח" },
-  { href: "/tools#community", label: "אודות וצור קשר" },
+  { href: "/tools#whatsapp", label: "קבוצות וואטסאפ ופייסבוק" },
+  { href: "/tools#updates", label: "מבזקי שטח" },
+  { href: "/tools#contact", label: "אודות וצור קשר" },
 ];
 
 export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {

@@ -54,10 +54,10 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
 
 const CTA_LABELS: Record<string, string> = {
   "travel-insurance": "להצעת ביטוח לתרמילאים",
-  "max-card": "להזמנת כרטיס Max",
+  "max-card": "להטבת 1% דרך מוצ׳יקארד",
   flyout: "הפקת כרטיס FlyOut",
-  esim: "הזמנת eSIM",
-  magnus: "לפרטי Magnus",
+  esim: "לפרטים והפעלה בוואטסאפ",
+  magnus: "למימוש הטבת מוצ׳יקארד",
   muchibus: "להזמנת אוטובוס ב-MuchiBus",
   booking: "להזמנה ב-Booking",
   entrada: "לאטרקציות ב-Entrada",
@@ -281,16 +281,32 @@ export default async function ToolsPage() {
     category: "safety",
   };
 
+  const whatsappChannel = toolById.get("whatsapp-hub");
+
+  const resolveToolHref = (tool: PartnerTool): string => {
+    if (tool.id === "max-card" || tool.id === "magnus") {
+      return "/muchicard?join=1";
+    }
+    if (tool.id === "esim") {
+      return whatsappChannel?.href ?? "/tools#whatsapp";
+    }
+    return tool.href;
+  };
+
   const beforeFlightFlagship = [
     travelInsuranceTool,
     toolById.get("max-card"),
-  ].filter((t): t is PartnerTool => Boolean(t));
+  ]
+    .filter((t): t is PartnerTool => Boolean(t))
+    .map((t) => ({ ...t, href: resolveToolHref(t) }));
 
   const beforeFlightRows = [
     toolById.get("flyout"),
     toolById.get("esim"),
     toolById.get("magnus"),
-  ].filter((t): t is PartnerTool => Boolean(t));
+  ]
+    .filter((t): t is PartnerTool => Boolean(t))
+    .map((t) => ({ ...t, href: resolveToolHref(t) }));
 
   const doctorTool = toolById.get("doctor-insurance")
     ? {
@@ -307,8 +323,6 @@ export default async function ToolsPage() {
     toolById.get("booking"),
     toolById.get("entrada"),
   ].filter((t): t is PartnerTool => Boolean(t));
-
-  const whatsappChannel = toolById.get("whatsapp-hub");
 
   return (
     <div dir="rtl" lang="he" className="bg-background">
@@ -472,84 +486,87 @@ export default async function ToolsPage() {
             </p>
           </div>
 
-          {/* Full-Width Official WhatsApp Updates Banner */}
-          {whatsappChannel && (
-            <div className="flex flex-col gap-4 rounded-xl border border-nature/25 bg-nature-soft p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-              <div className="flex items-start gap-3.5 min-w-0">
-                <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-nature text-nature-foreground">
-                  <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <div className="min-w-0 space-y-1">
-                  <h3 className="font-heading text-base font-bold text-foreground sm:text-lg">
-                    ערוץ העדכונים הרשמי של מוצ׳ילר בוואטסאפ
-                  </h3>
-                  <p className="text-xs leading-relaxed text-nature-soft-foreground sm:text-sm">
-                    התראות מזג אוויר, שינויים במעברי גבול, אזהרות בטיחות ועדכוני
-                    קרנבל בזמן אמת — בלי רעש.
-                  </p>
+          {/* WhatsApp Groups & Official Channel Anchor */}
+          <div id="whatsapp" className="scroll-mt-28 space-y-6">
+            {/* Full-Width Official WhatsApp Updates Banner */}
+            {whatsappChannel && (
+              <div className="flex flex-col gap-4 rounded-xl border border-nature/25 bg-nature-soft p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                <div className="flex items-start gap-3.5 min-w-0">
+                  <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-nature text-nature-foreground">
+                    <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 space-y-1">
+                    <h3 className="font-heading text-base font-bold text-foreground sm:text-lg">
+                      ערוץ העדכונים הרשמי של מוצ׳ילר בוואטסאפ
+                    </h3>
+                    <p className="text-xs leading-relaxed text-nature-soft-foreground sm:text-sm">
+                      התראות מזג אוויר, שינויים במעברי גבול, אזהרות בטיחות ועדכוני
+                      קרנבל בזמן אמת — בלי רעש.
+                    </p>
+                  </div>
                 </div>
-              </div>
 
-              <a
-                href={whatsappChannel.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-nature px-4 text-xs font-bold text-nature-foreground transition hover:bg-nature-hover"
-              >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                <span>הצטרפות לערוץ הרשמי</span>
-                <ExternalLink
-                  className="h-3.5 w-3.5 rtl:-scale-x-100"
-                  aria-hidden="true"
-                />
-              </a>
-            </div>
-          )}
-
-          {/* 6 Country WhatsApp Communities — Clean Clickable Tiles (no heavy stacked green buttons) */}
-          <div className="space-y-3">
-            <h3 className="font-heading text-base font-bold text-foreground sm:text-lg">
-              קבוצות וואטסאפ לפי מדינות
-            </h3>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {countries.map((c) => (
                 <a
-                  key={c.slug}
-                  href={c.whatsappGroupUrl}
+                  href={whatsappChannel.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3.5 transition hover:border-nature/45 hover:bg-nature-soft/35"
+                  className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-nature px-4 text-xs font-bold text-nature-foreground transition hover:bg-nature-hover"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-nature-soft text-nature">
-                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-bold text-foreground group-hover:text-nature transition-colors">
-                        קהילת {c.nameHe}
-                      </div>
-                      <div className="truncate text-xs text-muted-foreground">
-                        {c.highlights[0]}
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>הצטרפות לערוץ הרשמי</span>
+                  <ExternalLink
+                    className="h-3.5 w-3.5 rtl:-scale-x-100"
+                    aria-hidden="true"
+                  />
+                </a>
+              </div>
+            )}
+
+            {/* 6 Country WhatsApp Communities — Clean Clickable Tiles */}
+            <div className="space-y-3">
+              <h3 className="font-heading text-base font-bold text-foreground sm:text-lg">
+                קבוצות וואטסאפ לפי מדינות
+              </h3>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {countries.map((c) => (
+                  <a
+                    key={c.slug}
+                    href={c.whatsappGroupUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3.5 transition hover:border-nature/45 hover:bg-nature-soft/35"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-nature-soft text-nature">
+                        <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-bold text-foreground group-hover:text-nature transition-colors">
+                          קהילת {c.nameHe}
+                        </div>
+                        <div className="truncate text-xs text-muted-foreground">
+                          {c.highlights[0]}
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-nature">
-                    <span>הצטרפות</span>
-                    <ExternalLink
-                      className="h-3.5 w-3.5 rtl:-scale-x-100"
-                      aria-hidden="true"
-                    />
-                  </span>
-                </a>
-              ))}
+                    <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-nature">
+                      <span>הצטרפות</span>
+                      <ExternalLink
+                        className="h-3.5 w-3.5 rtl:-scale-x-100"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
 
           {/* Field Updates & Contact Block */}
           <div className="grid grid-cols-1 gap-6 pt-2 lg:grid-cols-12">
-            <div className="space-y-3 lg:col-span-8">
+            <div id="updates" className="scroll-mt-28 space-y-3 lg:col-span-8">
               <div className="flex items-center gap-2">
                 <Flame className="h-4 w-4 text-vip-gold" aria-hidden="true" />
                 <h3 className="font-heading text-base font-bold text-foreground sm:text-lg">
@@ -597,7 +614,10 @@ export default async function ToolsPage() {
               </div>
             </div>
 
-            <div className="flex flex-col justify-between space-y-5 rounded-xl border border-border bg-muted p-5 lg:col-span-4">
+            <div
+              id="contact"
+              className="scroll-mt-28 flex flex-col justify-between space-y-5 rounded-xl border border-border bg-muted p-5 lg:col-span-4"
+            >
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <Info className="h-4 w-4 text-primary" aria-hidden="true" />

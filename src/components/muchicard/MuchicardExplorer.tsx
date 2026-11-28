@@ -366,8 +366,8 @@ export function MuchicardExplorer({
           </p>
         </div>
 
-        {/* Balanced single-row action bar */}
-        <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+        {/* Balanced single-row action bar: 1 primary button + up to 2 quiet text+icon links */}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border pt-3">
           <a
             href={waUrl}
             target="_blank"
@@ -378,65 +378,67 @@ export function MuchicardExplorer({
             <span>וואטסאפ להטבה</span>
           </a>
 
-          {secondaryWaUrl && (
-            <a
-              href={secondaryWaUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-muted/60 px-3 text-xs font-semibold text-foreground transition-colors hover:border-nature/30 hover:bg-nature-soft hover:text-nature-soft-foreground whitespace-nowrap"
-            >
-              <MessageCircle
-                className="h-3.5 w-3.5 shrink-0"
-                aria-hidden="true"
-              />
-              <span>{b.secondaryLabelHe || "וואטסאפ נוסף"}</span>
-            </a>
-          )}
+          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
+            {secondaryWaUrl && (
+              <a
+                href={secondaryWaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-nature whitespace-nowrap"
+              >
+                <MessageCircle
+                  className="h-3.5 w-3.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>{b.secondaryLabelHe || "וואטסאפ נוסף"}</span>
+              </a>
+            )}
 
-          {b.reviewsUrl && (
-            <a
-              href={b.reviewsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-9 items-center gap-1 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted whitespace-nowrap"
-            >
-              <Star
-                className="h-3.5 w-3.5 shrink-0 text-vip-gold"
-                aria-hidden="true"
-              />
-              <span>המלצות מטיילים</span>
-            </a>
-          )}
+            {b.reviewsUrl && (
+              <a
+                href={b.reviewsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary whitespace-nowrap"
+              >
+                <Star
+                  className="h-3.5 w-3.5 shrink-0 text-vip-gold"
+                  aria-hidden="true"
+                />
+                <span>המלצות מטיילים</span>
+              </a>
+            )}
 
-          {b.entradaUrl && (
-            <a
-              href={b.entradaUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-9 items-center gap-1 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted whitespace-nowrap"
-            >
-              <span>Entrada</span>
-              <ExternalLink
-                className="h-3 w-3 shrink-0 rtl:-scale-x-100"
-                aria-hidden="true"
-              />
-            </a>
-          )}
+            {b.entradaUrl && !(secondaryWaUrl && b.reviewsUrl) && (
+              <a
+                href={b.entradaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary whitespace-nowrap"
+              >
+                <span>Entrada</span>
+                <ExternalLink
+                  className="h-3 w-3 shrink-0 rtl:-scale-x-100"
+                  aria-hidden="true"
+                />
+              </a>
+            )}
 
-          {b.bookingUrl && (
-            <a
-              href={b.bookingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-9 items-center gap-1 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted whitespace-nowrap"
-            >
-              <span>Booking</span>
-              <ExternalLink
-                className="h-3 w-3 shrink-0 rtl:-scale-x-100"
-                aria-hidden="true"
-              />
-            </a>
-          )}
+            {b.bookingUrl && !(secondaryWaUrl && b.reviewsUrl) && !(secondaryWaUrl && b.entradaUrl) && (
+              <a
+                href={b.bookingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary whitespace-nowrap"
+              >
+                <span>Booking</span>
+                <ExternalLink
+                  className="h-3 w-3 shrink-0 rtl:-scale-x-100"
+                  aria-hidden="true"
+                />
+              </a>
+            )}
+          </div>
         </div>
       </motion.article>
     );
@@ -729,8 +731,20 @@ export function MuchicardExplorer({
 
           {COUNTRY_FILTERS.map((c) => {
             const active = selectedCountry === c.slug;
-            const href =
+            const preservedParams = new URLSearchParams();
+            if (selectedCategory !== "all") {
+              preservedParams.set("cat", selectedCategory);
+            }
+            if (hebrewOnly) {
+              preservedParams.set("he", "1");
+            }
+            if (searchQuery.trim()) {
+              preservedParams.set("q", searchQuery.trim());
+            }
+            const preservedQs = preservedParams.toString();
+            const baseHref =
               c.slug === "all" ? "/muchicard" : `/muchicard/${c.slug}`;
+            const href = preservedQs ? `${baseHref}?${preservedQs}` : baseHref;
             return (
               <Link
                 key={c.slug}
