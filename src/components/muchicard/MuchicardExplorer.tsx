@@ -23,6 +23,7 @@ import type {
   BenefitCategory,
   MuchicardBenefit,
   SafetyWarning,
+  WhatsAppLanguage,
 } from "@/types/muchiler";
 import { buildWhatsAppUrl } from "@/lib/utils";
 import { Bdi, EASE_OUT } from "@/components/motion/MotionPrimitives";
@@ -55,10 +56,20 @@ const CATEGORY_FILTERS: { id: "all" | BenefitCategory; label: string }[] = [
   { id: "carnival", label: "קרנבל" },
 ];
 
+const WHATSAPP_LANG_LABELS: Record<WhatsAppLanguage, string> = {
+  he: "עברית",
+  en: "אנגלית",
+  es: "ספרדית",
+};
+
 const FAQ_ITEMS = [
   {
     q: "אמנת המטיילים: 0% עמלה מהעסקים (אובייקטיביות מלאה)",
     a: "מוצ׳ילר לא גובה עמלה או תשלום מבעלי הוסטלים, טרקים וסוכנויות כדי להיכלל באינדקס. כל עסק נבחר אך ורק על פי המלצות אמיתיות של מטיילים והתחייבות להטבה הוגנת לחברי המועדון.",
+  },
+  {
+    q: "האם ההנחה תקפה בהזמנה דרך Booking, Airbnb, Hostelworld או בחגים וקרנבל?",
+    a: "לא. הנחות מוצ׳יקארד תקפות אך ורק בהזמנה ישירה מול בית העסק (בוואטסאפ או בקבלה בהצגת הכרטיס) ואינן תקפות דרך פלטפורמות תיווך כמו Booking, Hostelworld, Airbnb או Entrada. בנוסף, בתקופות שיא כגון סילבסטר, קרנבל וחגים מקומיים ייתכנו החרגות — מומלץ לוודא מראש בוואטסאפ.",
   },
   {
     q: "שימוש אופליין בהרים וללא קליטה סלולרית",
@@ -274,10 +285,20 @@ export function MuchicardExplorer({
     return Array.from(map.entries()).map(([city, items]) => ({ city, items }));
   }, [filteredBenefits, selectedCountry, selectedCity, q]);
 
-  const warningSummaryText =
-    filteredWarnings.length === 1
-      ? "אזהרת בטיחות ודיס-המלצה אחת באזור זה — לחץ לפתיחה"
-      : `${filteredWarnings.length} אזהרות בטיחות ודיס-המלצות באזור זה — לחץ לפתיחה`;
+  const criticalWarning =
+    selectedCountry !== "all"
+      ? filteredWarnings.find((w) => w.severity === "critical")
+      : undefined;
+
+  const warningSummaryText = criticalWarning
+    ? filteredWarnings.length === 1
+      ? `${criticalWarning.title} — לחץ לפרטים`
+      : filteredWarnings.length === 2
+      ? `${criticalWarning.title} · ועוד אזהרה באזור — לפרטים`
+      : `${criticalWarning.title} · ועוד ${filteredWarnings.length - 1} אזהרות — לפרטים`
+    : filteredWarnings.length === 1
+    ? "אזהרת בטיחות ודיס-המלצה אחת באזור זה — לחץ לפתיחה"
+    : `${filteredWarnings.length} אזהרות בטיחות ודיס-המלצות באזור זה — לחץ לפתיחה`;
 
   const clearAllFilters = () => {
     setQueryOverride(null);
@@ -364,6 +385,13 @@ export function MuchicardExplorer({
           <p className="text-sm leading-relaxed text-foreground/85">
             {b.description}
           </p>
+
+          {b.exclusionNote && (
+            <p className="inline-flex items-center gap-1.5 rounded-md border border-accent-soft-border bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent-soft-foreground">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{b.exclusionNote}</span>
+            </p>
+          )}
         </div>
 
         {/* Balanced single-row action bar: 1 primary button + up to 2 quiet text+icon links */}
@@ -375,7 +403,7 @@ export function MuchicardExplorer({
             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-nature/30 bg-nature-soft px-3.5 text-xs font-bold text-nature-soft-foreground transition-colors hover:bg-nature hover:text-nature-foreground whitespace-nowrap"
           >
             <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>וואטסאפ להטבה</span>
+            <span>וואטסאפ · {WHATSAPP_LANG_LABELS[b.whatsappLang]}</span>
           </a>
 
           <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
@@ -960,6 +988,28 @@ export function MuchicardExplorer({
           </button>
         )}
       </div>
+
+      {/* Compact 1-line Redemption Rules & Exclusions Disclosure */}
+      <details className="guide-disclosure group rounded-lg border border-border bg-muted/60">
+        <summary className="flex cursor-pointer items-center justify-between gap-2 px-3.5 py-2 text-xs font-semibold text-foreground select-none hover:bg-muted/80">
+          <span className="truncate">
+            תנאי מימוש חשובים: הזמנה ישירה בלבד (לא דרך Booking/Airbnb) · ייתכנו החרגות בחגים וקרנבל
+          </span>
+          <ChevronDown
+            className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+            aria-hidden="true"
+          />
+        </summary>
+        <div className="space-y-1 border-t border-border px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">
+          <p>
+            ההנחות תקפות בהזמנה ישירה מול בית העסק (בוואטסאפ או בקבלה בהצגת הכרטיס), ואינן תקפות בהזמנה דרך{" "}
+            <Bdi>Booking, Hostelworld, Airbnb</Bdi> או <Bdi>Entrada</Bdi>.
+          </p>
+          <p>
+            בתקופות שיא (סילבסטר, קרנבל וחגים מקומיים) ייתכנו החרגות בחלק מבתי העסק — מומלץ לוודא זמינות מראש בוואטסאפ.
+          </p>
+        </div>
+      </details>
 
       {/* Benefits Grid — Grouped by City on specific country views, or flat grid */}
       {filteredBenefits.length === 0 ? (

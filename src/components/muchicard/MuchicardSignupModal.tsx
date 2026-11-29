@@ -260,7 +260,7 @@ export function MuchicardSignupModal({
                     תמונת סלפי לכרטיס (בהדגמה: אופציונלי)
                   </div>
                   <Badge variant="secondary">
-                    חובה בהזמנה אמיתית · ללא משקפי שמש
+                    חובה בהזמנה אמיתית · ללא כובע וללא משקפיים
                   </Badge>
                 </div>
 
@@ -404,8 +404,10 @@ export function MuchicardSignupModal({
               </div>
 
               <div className="rounded-lg border border-accent-soft-border bg-accent-soft p-3 text-xs leading-relaxed text-accent-soft-foreground">
-                הדמיית תשלום מאובטח — לא יבוצע חיוב בפועל. הכרטיס הדיגיטלי
-                יונפק מיד בשלב הבא.
+                הדמיית תשלום מאובטח (<Bdi>Bit / Google Pay / Apple Pay</Bdi> /
+                אשראי) — לא יבוצע חיוב בפועל. באתר החי הכרטיס נשלח למייל תוך עד
+                2 ימי עסקים לאחר אישור הסלפי; כאן בהדגמה הוא יונפק מיד בשלב
+                הבא.
               </div>
 
               <div className="flex gap-2">

@@ -33,6 +33,14 @@ const FAQ_JSON_LD = {
     },
     {
       "@type": "Question",
+      name: "האם ההנחה תקפה בהזמנה דרך Booking, Airbnb, Hostelworld או בחגים וקרנבל?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "לא. הנחות מוצ׳יקארד תקפות אך ורק בהזמנה ישירה מול בית העסק (בוואטסאפ או בקבלה בהצגת הכרטיס) ואינן תקפות דרך פלטפורמות תיווך כמו Booking, Hostelworld, Airbnb או Entrada. בנוסף, בתקופות שיא כגון סילבסטר, קרנבל וחגים מקומיים ייתכנו החרגות — מומלץ לוודא מראש בוואטסאפ.",
+      },
+    },
+    {
+      "@type": "Question",
       name: "איך משתמשים בכרטיס מוצ׳יקארד ללא קליטה סלולרית בהרים?",
       acceptedAnswer: {
         "@type": "Answer",

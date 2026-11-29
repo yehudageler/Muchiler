@@ -111,6 +111,7 @@ export interface MuchicardBenefit {
   bookingUrl?: string;
   entradaUrl?: string;
   reviewsUrl?: string;
+  exclusionNote?: string;
 }
 
 export interface SafetyWarning {

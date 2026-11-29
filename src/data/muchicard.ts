@@ -394,6 +394,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     whatsappPhone: "557199748402",
     whatsappLang: "he",
     isIsraeliFriendly: true,
+    exclusionNote: "לא תקף בחבילות קרנבל סגורות",
   },
   {
     id: "br-5",

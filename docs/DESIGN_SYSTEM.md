@@ -116,3 +116,12 @@ Loaded in `src/app/layout.tsx` via `next/font/google`:
 - **Bidi Isolation (`<Bdi>`):** Always wrap `+` counts (`800+`, `85+`), prices (`₪149`), phone numbers, transaction IDs, and coupon codes in `<Bdi>` (`<bdi dir="ltr" className="tabular-nums">`) so trailing symbols never flip to the wrong side in Hebrew RTL sentences.
 - **Trailing-Edge Scroll Fade in RTL (`.scroll-fade-end`):** Horizontal scroll strips fade strictly on the trailing edge (`inline-end` / left edge in RTL) and never blur the active `inline-start` tab on the right; disable fade on `lg+` viewports via `.scroll-fade-end-mobile-only`.
 - **Hebrew UI Text Floor (`12px` / `text-xs`):** Never use sub-`12px` (`text-[11px]` or smaller) for Hebrew labels, metadata, or captions — `text-xs` is the strict minimum floor for outdoor mobile legibility in `Heebo`.
+
+---
+
+## 6. Rules to Never Break (חוקי ברזל)
+
+1. **Strict Hebrew RTL & Bidi Hygiene:** Never remove `lang="he" dir="rtl"` on `<html>`, never replace logical CSS properties (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`) with physical `ml-`/`mr-`/`left-`/`right-`, always wrap `+` counts, prices, phone numbers, and coupon codes in `<Bdi>`, and never drop Hebrew UI copy below `12px` (`text-xs`).
+2. **Locked Brand Palette Only:** All colors must reference tokens in `src/app/globals.css`. Never hardcode hex values in components, and never introduce generic AI purple/neon gradients.
+3. **Zero Unauthorized Changes to Commercial Links or Facts:** Preserve 100% of affiliate/partner URLs and codes (`aff_id=2490`, `aid=1902994`, `MUCHIBUS10`, `MUCHILER`, `wa.me/51914348828`), real business WhatsApp numbers, and factual guide content. Never invent fake businesses or placeholder numbers in the POC.
+4. **Mobile-First Above-the-Fold Discipline (`390x844`):** Maintain zero horizontal overflow on mobile and keep the first benefit card visible above the fold on `/muchicard` and `/muchicard/[country]` (keep disclosures and warning summaries compact by default).

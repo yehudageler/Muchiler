@@ -340,7 +340,8 @@ export const COUNTRIES_DATA: Country[] = [
     shortSeason: "נוב׳–מרץ (קיץ וקרנבל)",
     currencyName: "ריאל ברזילאי",
     currencyCode: "BRL",
-    visaSummary: "90 יום ללא צורך בוויזה לישראלים",
+    visaSummary:
+      "90 יום ללא צורך בוויזה לישראלים • מומלץ להנפיק מספר CPF להזמנות מקומיות וטיסות פנים",
     whatsappGroupUrl: "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
     benefitsCount: 110,
     isFullGuideReady: false,
