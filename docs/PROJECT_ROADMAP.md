@@ -2,7 +2,7 @@
 
 מסמך זה נשמר קבוע בתיקיית הפרויקט כך שכל צ׳אט עתידי יוכל לראות בדיוק מה הושלם ומה השלב הבא.
 
-## שלב נוכחי: POC v4 מלוטש (Stage 1–4.9 הושלמו)
+## שלב נוכחי: POC v4 מלוטש (Stage 1–4.10 הושלמו)
 - [x] מחקר עומק וסריקה חיה של `muchiler.co.il` (זיהוי `Joomla 1.5` + `PHP 5.3.29`, צבעי מותג, סליקת `Grow`, תמונת `CardSample.jpg`, ודליית תוכן אמיתי מ-4 מדינות).
 - [x] אפיון מלא של כל ההחלטות העיצוביות והארכיטקטוניות.
 - [x] הקמת שלד `Next.js (App Router)` + `TypeScript` + `Tailwind` + שכבת הנתונים (`src/types/muchiler.ts`, `src/data/`, `src/lib/data/index.ts`) תואמת `Supabase`.
@@ -51,6 +51,9 @@
   - [x] הטמעת `src/proxy.ts` (תואם Next.js 16) עם נרמול נתיבים, חיפוש O(1), תבניות דינמיות מ-Joomla (`/muchicard-sa/:country.html`, `/muchicard-ca/:country.html`, `/extra/:slug.html`, `/brazil/carnival/*`, `/peru/*`, `/general/*`), שמירת פרמטרי query, החזרת `301` ישיר, ו-`matcher` המדלג על API ונכסים סטטיים; הסרת `redirects()` מ-`next.config.ts`.
 - [x] **Stage 4.9 — נעילת `noindex` מותנית בסביבה (`ALLOW_INDEXING`):**
   - [x] הגנה משולשת מפני אינדוקס סביבות POC/Staging: `<meta name="robots" content="noindex, nofollow">` + `googlebot` ב-`src/app/layout.tsx`, כותרת HTTP `X-Robots-Tag: noindex, nofollow` ב-`src/proxy.ts`, ו-`Disallow: /` ב-`src/app/robots.ts` (נפתח אוטומטית רק כשמוגדר `ALLOW_INDEXING=true` בפרודקשן).
+- [x] **Stage 4.10 — אופטימיזציית תמונות (`WebP` + `AVIF`):**
+  - [x] המרה ודחיסה של כל 8 קבצי המקור ב-`public/images/` לפורמט `WebP` (רוחב `1600px` ל-Hero ו-`1400px` לתמונות מדינות, ודחיסת הלוגו `muchiler-logo.webp` עם שקיפות) — צמצום משקל המקור הכולל מ-~`2.86MB` ל-~`1.39MB` (`51.4%` חיסכון).
+  - [x] הגדרת `images: { formats: ["image/avif", "image/webp"], qualities: [75, 78] }` ב-`next.config.ts`, ודיוק `quality={78}` על תמונות Hero ו-`quality={75}` על כרטיסיות משניות.
 
 ## השלבים הבאים (אחרי הפגישה עם בעלי מוצ׳ילר)
 1. **תשתית Vercel (POC חי + מעבר ל-Pro בפרודקשן):**

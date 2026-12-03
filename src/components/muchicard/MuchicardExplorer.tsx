@@ -521,6 +521,7 @@ export function MuchicardExplorer({
             aria-hidden="true"
             fill
             priority
+            quality={78}
             sizes="(max-width: 1152px) 100vw, 1152px"
             className="pointer-events-none object-cover"
           />

@@ -45,27 +45,27 @@ const QUICK_DESTINATION_LINKS = [
 
 const COUNTRY_IMAGES: Record<string, { src: string; alt: string }> = {
   peru: {
-    src: "/images/country-peru.jpg",
+    src: "/images/country-peru.webp",
     alt: "נוף הרי האנדים ומאצ׳ו פיצ׳ו בפרו",
   },
   brazil: {
-    src: "/images/country-brazil.jpg",
+    src: "/images/country-brazil.webp",
     alt: "קו החוף והנוף הטרופי של ריו דה ז׳ניירו בברזיל",
   },
   argentina: {
-    src: "/images/country-argentina.jpg",
+    src: "/images/country-argentina.webp",
     alt: "פסגות פטגוניה והקרחונים בארגנטינה",
   },
   colombia: {
-    src: "/images/country-colombia.jpg",
+    src: "/images/country-colombia.webp",
     alt: "נופי ההרים והרחובות הצבעוניים בקולומביה",
   },
   mexico: {
-    src: "/images/country-mexico.jpg",
+    src: "/images/country-mexico.webp",
     alt: "חופי הטורקיז והאתרים העתיקים במקסיקו",
   },
   nicaragua: {
-    src: "/images/country-nicaragua.jpg",
+    src: "/images/country-nicaragua.webp",
     alt: "הרי געש ונופי טבע בניקרגואה",
   },
 };
@@ -123,10 +123,11 @@ export default async function HomePage() {
       <section className="relative -mt-[57px] sm:-mt-[65px] flex min-h-[420px] sm:min-h-[520px] lg:min-h-[560px] items-center justify-center bg-vip-surface">
         <div className="absolute inset-0 overflow-hidden">
           <Image
-            src="/images/hero-andes.jpg"
+            src="/images/hero-andes.webp"
             alt="נוף הרי האנדים בדרום אמריקה"
             fill
             priority
+            quality={78}
             sizes="100vw"
             className="object-cover object-center"
           />
@@ -228,12 +229,13 @@ export default async function HomePage() {
               <div className="relative lg:col-span-7 overflow-hidden rounded-xl bg-muted aspect-[16/9] sm:aspect-[21/10] lg:aspect-[16/10]">
                 <Image
                   src={
-                    COUNTRY_IMAGES[peru.slug]?.src ?? "/images/country-peru.jpg"
+                    COUNTRY_IMAGES[peru.slug]?.src ?? "/images/country-peru.webp"
                   }
                   alt={
                     COUNTRY_IMAGES[peru.slug]?.alt ?? `נופי ${peru.nameHe}`
                   }
                   fill
+                  quality={75}
                   sizes="(max-width: 1024px) 100vw, 58vw"
                   className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                 />
@@ -280,7 +282,7 @@ export default async function HomePage() {
           <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto no-scrollbar scroll-fade-end scroll-fade-end-mobile-only px-4 pb-1 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-5 lg:gap-5 lg:overflow-visible lg:pb-0">
             {otherCountries.map((country) => {
               const img = COUNTRY_IMAGES[country.slug] ?? {
-                src: "/images/hero-andes.jpg",
+                src: "/images/hero-andes.webp",
                 alt: `נופי ${country.nameHe}`,
               };
               return (
@@ -294,6 +296,7 @@ export default async function HomePage() {
                       src={img.src}
                       alt={img.alt}
                       fill
+                      quality={75}
                       sizes="(max-width: 1024px) 45vw, 20vw"
                       className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                     />

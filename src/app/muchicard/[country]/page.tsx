@@ -13,12 +13,12 @@ interface MuchicardCountryPageProps {
 }
 
 const COUNTRY_HERO_IMAGES: Record<string, string> = {
-  peru: "/images/country-peru.jpg",
-  colombia: "/images/country-colombia.jpg",
-  argentina: "/images/country-argentina.jpg",
-  brazil: "/images/country-brazil.jpg",
-  mexico: "/images/country-mexico.jpg",
-  nicaragua: "/images/country-nicaragua.jpg",
+  peru: "/images/country-peru.webp",
+  colombia: "/images/country-colombia.webp",
+  argentina: "/images/country-argentina.webp",
+  brazil: "/images/country-brazil.webp",
+  mexico: "/images/country-mexico.webp",
+  nicaragua: "/images/country-nicaragua.webp",
 };
 
 const FAQ_JSON_LD = {
@@ -152,7 +152,7 @@ export default async function MuchicardCountryPage({
   };
 
   const heroImageSrc =
-    COUNTRY_HERO_IMAGES[meta.slug] ?? "/images/hero-andes.jpg";
+    COUNTRY_HERO_IMAGES[meta.slug] ?? "/images/hero-andes.webp";
 
   return (
     <div className="mx-auto max-w-6xl space-y-3 px-4 py-4 sm:px-6 sm:py-8">

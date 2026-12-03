@@ -15,16 +15,16 @@ interface CountriesDirectoryClientProps {
 }
 
 const COUNTRY_PHOTO_MAP: Record<string, string> = {
-  peru: "/images/country-peru.jpg",
-  brazil: "/images/country-brazil.jpg",
-  argentina: "/images/country-argentina.jpg",
-  colombia: "/images/country-colombia.jpg",
-  mexico: "/images/country-mexico.jpg",
-  nicaragua: "/images/country-nicaragua.jpg",
+  peru: "/images/country-peru.webp",
+  brazil: "/images/country-brazil.webp",
+  argentina: "/images/country-argentina.webp",
+  colombia: "/images/country-colombia.webp",
+  mexico: "/images/country-mexico.webp",
+  nicaragua: "/images/country-nicaragua.webp",
 };
 
 function getCountryPhoto(slug: string): string {
-  return COUNTRY_PHOTO_MAP[slug] ?? "/images/hero-andes.jpg";
+  return COUNTRY_PHOTO_MAP[slug] ?? "/images/hero-andes.webp";
 }
 
 function getSeasonLabel(country: CountrySummary): string {
@@ -60,6 +60,7 @@ function CountryPhotoCard({ country }: { country: CountrySummary }) {
           src={getCountryPhoto(country.slug)}
           alt={`${country.nameHe} — ${country.nameEn}`}
           fill
+          quality={75}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 368px"
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
@@ -317,6 +318,7 @@ export function CountriesDirectoryClient({
                     alt={`${peruFlagship.nameHe} — ${peruFlagship.nameEn}`}
                     fill
                     priority
+                    quality={78}
                     sizes="(max-width: 1024px) 100vw, 660px"
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                   />

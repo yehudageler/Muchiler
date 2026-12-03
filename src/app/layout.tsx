@@ -144,7 +144,7 @@ export default async function RootLayout({
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/muchiler-logo.png"
+                    src="/images/muchiler-logo.webp"
                     alt="מוצ׳ילר — דרום ומרכז אמריקה"
                     className="h-9 w-auto"
                   />

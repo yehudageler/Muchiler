@@ -124,7 +124,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/muchiler-logo.png"
+                  src="/images/muchiler-logo.webp"
                   alt="מוצ׳ילר"
                   className="h-8 w-auto"
                 />

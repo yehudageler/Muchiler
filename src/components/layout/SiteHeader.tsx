@@ -346,7 +346,7 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/muchiler-logo.png"
+              src="/images/muchiler-logo.webp"
               alt="מוצ׳ילר"
               className="h-9 sm:h-10.5 w-auto"
             />

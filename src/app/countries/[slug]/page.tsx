@@ -29,16 +29,16 @@ interface CountryPageProps {
 }
 
 const COUNTRY_PHOTO_MAP: Record<string, string> = {
-  peru: "/images/country-peru.jpg",
-  brazil: "/images/country-brazil.jpg",
-  argentina: "/images/country-argentina.jpg",
-  colombia: "/images/country-colombia.jpg",
-  mexico: "/images/country-mexico.jpg",
-  nicaragua: "/images/country-nicaragua.jpg",
+  peru: "/images/country-peru.webp",
+  brazil: "/images/country-brazil.webp",
+  argentina: "/images/country-argentina.webp",
+  colombia: "/images/country-colombia.webp",
+  mexico: "/images/country-mexico.webp",
+  nicaragua: "/images/country-nicaragua.webp",
 };
 
 function getCountryPhoto(slug: string): string {
-  return COUNTRY_PHOTO_MAP[slug] ?? "/images/hero-andes.jpg";
+  return COUNTRY_PHOTO_MAP[slug] ?? "/images/hero-andes.webp";
 }
 
 const NEIGHBORING_SLUGS: Record<string, string[]> = {
@@ -317,6 +317,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
             alt={`${unseeded.nameHe} — ${unseeded.nameEn}`}
             fill
             priority
+            quality={78}
             sizes="(max-width: 1152px) 100vw, 1152px"
             className="object-cover"
           />
@@ -526,6 +527,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
           alt={`${c.nameHe} — ${c.nameEn}`}
           fill
           priority
+          quality={78}
           sizes="(max-width: 1152px) 100vw, 1152px"
           className="object-cover"
         />
