@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { getMuchicardBenefits, getSafetyWarnings } from "@/lib/data";
 import { MuchicardExplorer } from "@/components/muchicard/MuchicardExplorer";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: "מוצ׳יקארד | אינדקס 800+ הנחות למטיילים בדרום ומרכז אמריקה",
   description:

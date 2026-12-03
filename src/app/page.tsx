@@ -26,6 +26,8 @@ import { CurrencyCalculator } from "@/components/home/CurrencyCalculator";
 import { CouponCopyButton } from "@/components/home/CouponCopyButton";
 import { Bdi, FadeInSection } from "@/components/motion/MotionPrimitives";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   alternates: {
     canonical: "/",

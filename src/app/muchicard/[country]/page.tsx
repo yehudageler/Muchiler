@@ -6,6 +6,8 @@ import { ChevronRight } from "lucide-react";
 import { getMuchicardBenefits, getSafetyWarnings } from "@/lib/data";
 import { MuchicardExplorer } from "@/components/muchicard/MuchicardExplorer";
 
+export const revalidate = 3600;
+
 interface MuchicardCountryPageProps {
   params: Promise<{ country: string }>;
 }

@@ -1,3 +1,4 @@
+import { CACHE_TAGS } from "@/lib/cache";
 import { getCurrencyRates } from "@/lib/data";
 import type { CurrencyRate } from "@/types/muchiler";
 
@@ -24,7 +25,10 @@ export async function getLiveCurrencyRates(): Promise<LiveCurrencyRatesResult> {
 
   try {
     const res = await fetch("https://open.er-api.com/v6/latest/ILS", {
-      next: { revalidate: 86400 },
+      next: {
+        revalidate: 86400,
+        tags: [CACHE_TAGS.rates, CACHE_TAGS.tools],
+      },
       signal: AbortSignal.timeout(2500),
     });
 

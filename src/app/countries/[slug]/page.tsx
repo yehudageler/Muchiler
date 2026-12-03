@@ -22,6 +22,8 @@ import {
 import { PeruGuideInteractive } from "@/components/country/PeruGuideInteractive";
 import { Bdi } from "@/components/motion/MotionPrimitives";
 
+export const revalidate = 3600;
+
 interface CountryPageProps {
   params: Promise<{ slug: string }>;
 }

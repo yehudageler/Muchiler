@@ -28,6 +28,8 @@ import { CurrencyCalculator } from "@/components/home/CurrencyCalculator";
 import { Bdi, FadeInSection } from "@/components/motion/MotionPrimitives";
 import type { PartnerTool } from "@/types/muchiler";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: "כלים וקודי הנחה למטיילים בדרום אמריקה | מוצ׳ילר",
   description:

@@ -42,6 +42,10 @@
   - [x] **מדריך פרו (`/countries/peru`):** רקע כהה קריא למיכל ה-Hero (`bg-vip-surface`) ואימות טעינת תמונת `country-peru.jpg`; תיקון סיבת השורש של ה-Sticky TOC בדסקטופ (הסרת `lg:items-start` שכיווץ את גובה ה-`<aside>`, הוספת `max-h` ו-`scroll-mt-36 lg:scroll-mt-28`, וניקוי `layoutId` + הוספת `pe-6` בסרגל המובייל).
   - [x] **אינדקס מדינות (`/countries`) ומוצ׳יקארד (`/muchicard`):** תיקון RTL מלא בכפתורי הסינון (`flex-wrap`, ביטול מסכת `.scroll-fade-end` ו-`layoutId` החותכת) והסתרת כפתור ה-`X` המובנה של הדפדפן ב-`input[type="search"]`.
   - [x] **מחשבון מט״ח (`/`) וקופונים (`/` + `/tools`):** הסרת `AnimatePresence mode="wait"` לעדכון תוצאה סינכרוני מיידי ב-`BRL`/`USD`/`PEN`, והוספת `execCommand` fallback + חיווי `"הועתק ✓"` ל-2 שניות ב-`CouponCopyButton`.
+- [x] **Stage 4.7 — תשתית ISR ו-Caching למוכנות Supabase:**
+  - [x] הגדרת `export const revalidate = 3600` בכל 6 עמודי התוכן (`/`, `/countries`, `/countries/[slug]`, `/muchicard`, `/muchicard/[country]`, `/tools`) לצד `generateStaticParams` קיים.
+  - [x] עטיפת פונקציות השליפה ב-`src/lib/data/index.ts` ב-`unstable_cache` עם תגיות מרכזיות ב-`src/lib/cache.ts` (`countries`, `country-[slug]`, `muchicard`, `muchicard-[slug]`, `tools`, `updates`, `rates`, `search-index`).
+  - [x] פונקציית `revalidateContent({ paths, tags, immediate })` ונקודת קצה מוגנת `POST /api/revalidate` (מאומתת עם `REVALIDATE_SECRET` + `timingSafeEqual`) לרענון מיידי מפאנל הניהול או מ-Supabase Webhooks.
 
 ## השלבים הבאים (אחרי העלאה ל-Vercel והפגישה עם בעלי מוצ׳ילר)
 1. **העלאה ל-Vercel (חינם):** חיבור הריפו `yehudageler/Muchiler` ל-Vercel לקבלת קישור נייד חי ומהיר להצגה בפגישה (וידוא שהקישור פתוח ציבורית ללא Deployment Protection שחוסם גישה מהנייד).
