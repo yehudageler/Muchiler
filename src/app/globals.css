@@ -144,6 +144,13 @@
     font-family: var(--font-rubik), var(--font-heebo), Arial, sans-serif;
     letter-spacing: -0.015em;
   }
+
+  /* Hide native browser search clear button so custom RTL clear button never duplicates */
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
 }
 
 /* Hide horizontal scrollbar on pill bars while preserving touch scroll */
@@ -172,6 +179,12 @@
 @media (min-width: 1024px) {
   .scroll-fade-end-mobile-only,
   .scroll-fade-x {
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+}
+@media (min-width: 768px) {
+  .scroll-fade-end-md-none {
     mask-image: none;
     -webkit-mask-image: none;
   }

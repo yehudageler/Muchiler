@@ -3,10 +3,9 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "motion/react";
 import { ArrowRight, Globe2, MapPin, Search, X } from "lucide-react";
 import type { CountrySummary, UnseededCountryMeta } from "@/types/muchiler";
-import { Bdi, SPRING_SNAPPY } from "@/components/motion/MotionPrimitives";
+import { Bdi } from "@/components/motion/MotionPrimitives";
 
 type RegionFilter = "all" | "south-america" | "central-america";
 
@@ -206,11 +205,11 @@ export function CountriesDirectoryClient({
         </header>
 
         <div className="flex flex-col gap-3 border-b border-border pb-6 md:flex-row md:items-center md:justify-between">
-          {/* Animated Region Filter Tabs */}
+          {/* Region Filter Tabs (RTL-safe wrap, zero fade clipping) */}
           <div
             role="tablist"
             aria-label="סינון יעדים לפי אזור"
-            className="scroll-fade-end flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"
+            className="flex flex-wrap items-center gap-1.5 py-0.5"
           >
             {regionTabs.map((tab) => {
               const isActive = regionFilter === tab.id;
@@ -221,21 +220,13 @@ export function CountriesDirectoryClient({
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setRegionFilter(tab.id)}
-                  className={`relative inline-flex min-h-10 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-bold transition-colors ${
+                  className={`inline-flex min-h-10 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-bold transition-colors ${
                     isActive
-                      ? "text-primary-foreground"
+                      ? "bg-primary text-primary-foreground shadow-xs"
                       : "bg-muted text-foreground hover:bg-border/60"
                   }`}
                 >
-                  {isActive && (
-                    <motion.span
-                      layoutId="countries-region-pill"
-                      transition={SPRING_SNAPPY}
-                      className="absolute inset-0 rounded-lg bg-primary"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                  <span className="inline-flex items-center gap-1.5">
                     <span>{tab.label}</span>
                     <Bdi
                       className={

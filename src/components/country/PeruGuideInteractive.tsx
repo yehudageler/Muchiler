@@ -195,7 +195,7 @@ export function PeruGuideInteractive({
         <nav
           ref={navRef}
           aria-label="ניווט מהיר בפרקי מדריך פרו"
-          className="scroll-fade-end flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"
+          className="scroll-fade-end flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 pe-6"
         >
           {chapters.map((ch) => {
             const isCurrent = activeChapterId === ch.id;
@@ -210,19 +210,11 @@ export function PeruGuideInteractive({
                 onClick={(e) => handleAnchorJump(e, ch)}
                 className={`relative inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-lg px-3.5 py-2 text-sm transition-colors ${
                   isCurrent
-                    ? "font-bold text-primary-foreground"
+                    ? "bg-primary font-bold text-primary-foreground shadow-xs"
                     : "bg-muted font-medium text-foreground hover:bg-border/60"
                 }`}
               >
-                {isCurrent && (
-                  <motion.span
-                    layoutId="peru-active-pill"
-                    transition={SPRING_SNAPPY}
-                    className="absolute inset-0 rounded-lg bg-primary"
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="relative z-10">{ch.shortLabel}</span>
+                <span>{ch.shortLabel}</span>
               </a>
             );
           })}
@@ -237,7 +229,7 @@ export function PeruGuideInteractive({
       </div>
 
       {/* 2-Column Editorial Desktop Layout: 8-col Reading Article + 4-col Sticky TOC & Field Actions */}
-      <div className="lg:grid lg:grid-cols-12 lg:items-start lg:gap-10">
+      <div className="lg:grid lg:grid-cols-12 lg:gap-10">
         {/* Main Continuous Editorial Article */}
         <article className="w-full min-w-0 max-w-[68ch] space-y-12 lg:col-span-8">
           {chapters.map((chapter, chapterIdx) => (
@@ -245,7 +237,7 @@ export function PeruGuideInteractive({
               key={chapter.id}
               id={chapter.id}
               tabIndex={-1}
-              className={`scroll-mt-32 space-y-6 focus:outline-none lg:scroll-mt-24 ${
+              className={`scroll-mt-36 space-y-6 focus:outline-none lg:scroll-mt-28 ${
                 chapterIdx > 0 ? "border-t border-border pt-10" : ""
               }`}
             >
@@ -279,7 +271,7 @@ export function PeruGuideInteractive({
                     <div
                       key={sub.id}
                       id={sub.id}
-                      className="scroll-mt-32 space-y-3 lg:scroll-mt-24"
+                      className="scroll-mt-36 space-y-3 lg:scroll-mt-28"
                     >
                       <div className="space-y-1">
                         <h3 className="text-base font-bold leading-snug text-foreground sm:text-lg">
@@ -428,7 +420,7 @@ export function PeruGuideInteractive({
           aria-label="תוכן עניינים ופעולות מהירות למדריך פרו"
           className="hidden lg:col-span-4 lg:block"
         >
-          <div className="sticky top-24 space-y-5">
+          <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto space-y-5 pe-1">
             {/* Numbered Table of Contents (01–06) */}
             <nav
               aria-label="פרקי המדריך"

@@ -1,13 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { ArrowLeftRight, Calculator } from "lucide-react";
-import {
-  Bdi,
-  EASE_OUT,
-  SPRING_SNAPPY,
-} from "@/components/motion/MotionPrimitives";
+import { Bdi, SPRING_SNAPPY } from "@/components/motion/MotionPrimitives";
 import type { CurrencyRate } from "@/types/muchiler";
 
 interface CurrencyCalculatorProps {
@@ -235,22 +231,16 @@ export function CurrencyCalculator({
           </div>
 
           <div className="mt-1.5 min-h-[28px] overflow-hidden">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={`${selectedCode}-${direction}-${formattedResult}`}
-                initial={{ opacity: 0.45, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16, ease: EASE_OUT }}
-                dir="ltr"
-                className="flex items-baseline gap-1.5 text-lg sm:text-xl font-extrabold text-foreground tabular-nums"
-              >
-                <span className="shrink-0 text-base sm:text-lg font-bold text-primary">
-                  {resultSymbol}
-                </span>
-                <span className="truncate">{formattedResult}</span>
-              </motion.div>
-            </AnimatePresence>
+            <div
+              dir="ltr"
+              aria-live="polite"
+              className="flex items-baseline gap-1.5 text-lg sm:text-xl font-extrabold text-foreground tabular-nums"
+            >
+              <span className="shrink-0 text-base sm:text-lg font-bold text-primary">
+                {resultSymbol}
+              </span>
+              <span className="truncate">{formattedResult}</span>
+            </div>
           </div>
         </div>
       </div>

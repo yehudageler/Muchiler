@@ -309,7 +309,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
           </span>
         </nav>
 
-        <section className="relative h-52 overflow-hidden rounded-xl bg-muted sm:h-72">
+        <section className="relative h-52 overflow-hidden rounded-xl bg-vip-surface sm:h-72">
           <Image
             src={getCountryPhoto(unseeded.slug)}
             alt={`${unseeded.nameHe} — ${unseeded.nameEn}`}
@@ -518,7 +518,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
       </div>
 
       {/* Real Country Photo Hero */}
-      <section className="relative h-52 overflow-hidden rounded-xl bg-muted sm:h-72">
+      <section className="relative h-52 overflow-hidden rounded-xl bg-vip-surface sm:h-72">
         <Image
           src={getCountryPhoto(c.slug)}
           alt={`${c.nameHe} — ${c.nameEn}`}
