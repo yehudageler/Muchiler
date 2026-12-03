@@ -19,7 +19,6 @@ import {
   Stethoscope,
 } from "lucide-react";
 import {
-  getCountries,
   getHotUpdates,
   getPartnerTools,
 } from "@/lib/data";
@@ -53,11 +52,11 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
 };
 
 const CTA_LABELS: Record<string, string> = {
-  "travel-insurance": "להצעת ביטוח לתרמילאים",
-  "max-card": "להטבת 1% דרך מוצ׳יקארד",
+  "travel-insurance": "להצעת ביטוח ומחשבון Safe4You",
+  "max-card": "להזמנת כרטיס Max מוצ׳ילר",
   flyout: "הפקת כרטיס FlyOut",
-  esim: "לפרטים והפעלה בוואטסאפ",
-  magnus: "למימוש הטבת מוצ׳יקארד",
+  esim: "להשוואת חבילות eSIM",
+  magnus: "לפרטי הטבות מכשיר לווייני",
   muchibus: "להזמנת אוטובוס ב-MuchiBus",
   booking: "להזמנה ב-Booking",
   entrada: "לאטרקציות ב-Entrada",
@@ -66,12 +65,12 @@ const CTA_LABELS: Record<string, string> = {
 
 const FLAGSHIP_PERKS: Record<string, string[]> = {
   "travel-insurance": [
-    "כיסוי טרקים בגובה רב ואיתור וחילוץ",
-    "התאמה אישית למסלול דרך הרשמת מוצ׳יקארד",
+    "זהירות ממגבלת 180 הימים של קופות החולים בטיול ארוך",
+    "סוכן אישי זמין בוואטסאפ (הפניקס, מגדל, הראל, כלל ופספורטקארד)",
   ],
   "max-card": [
-    "1% עמלת המרת מט״ח בלבד בגיהוץ ומשיכה",
-    "חיסכון של מאות שקלים לאורך הטיול הגדול",
+    "0 ₪ דמי כרטיס לכל החיים · אינו קשור להרשמה למוצ׳יקארד",
+    "חיוב מיידי בחו״ל שלא תופס מסגרת אשראי בישראל + 1% עמלה",
   ],
   muchibus: [
     "הזמנת אוטובוסים במיטות 180° ומעבורות אונליין",
@@ -259,9 +258,8 @@ function AiryToolRow({ tool }: { tool: PartnerTool }) {
 }
 
 export default async function ToolsPage() {
-  const [tools, countries, liveRates, hotUpdates] = await Promise.all([
+  const [tools, liveRates, hotUpdates] = await Promise.all([
     getPartnerTools(),
-    getCountries(),
     getLiveCurrencyRates(),
     getHotUpdates(),
   ]);
@@ -270,12 +268,12 @@ export default async function ToolsPage() {
 
   const travelInsuranceTool: PartnerTool = {
     id: "travel-insurance",
-    name: "ביטוח נסיעות והצעות מיוחדות לתרמילאים",
+    name: "ביטוח נסיעות לתרמילאים (Safe4You / פספורטקארד)",
     shortTitle: "ביטוח נסיעות",
     tagline:
-      "ביטוח רפואי מקיף הכולל כיסוי טרקים בגובה רב, ספורט אתגרי ואיתור וחילוץ ביבשת.",
-    badge: "התאמה למסלול שלך",
-    href: "/muchicard?join=1",
+      "ביטוח מותאם לטרקים בגובה רב, ספורט אתגרי וחילוץ — עם מענה אנושי של סוכן אישי בוואטסאפ ומחשבון אונליין.",
+    badge: "סוכן אישי בוואטסאפ",
+    href: "https://www.muchiler.co.il/insurance.html",
     iconName: "ShieldCheck",
     featuredOnHome: false,
     category: "safety",
@@ -283,30 +281,16 @@ export default async function ToolsPage() {
 
   const whatsappChannel = toolById.get("whatsapp-hub");
 
-  const resolveToolHref = (tool: PartnerTool): string => {
-    if (tool.id === "max-card" || tool.id === "magnus") {
-      return "/muchicard?join=1";
-    }
-    if (tool.id === "esim") {
-      return whatsappChannel?.href ?? "/tools#whatsapp";
-    }
-    return tool.href;
-  };
-
   const beforeFlightFlagship = [
     travelInsuranceTool,
     toolById.get("max-card"),
-  ]
-    .filter((t): t is PartnerTool => Boolean(t))
-    .map((t) => ({ ...t, href: resolveToolHref(t) }));
+  ].filter((t): t is PartnerTool => Boolean(t));
 
   const beforeFlightRows = [
     toolById.get("flyout"),
     toolById.get("esim"),
     toolById.get("magnus"),
-  ]
-    .filter((t): t is PartnerTool => Boolean(t))
-    .map((t) => ({ ...t, href: resolveToolHref(t) }));
+  ].filter((t): t is PartnerTool => Boolean(t));
 
   const doctorTool = toolById.get("doctor-insurance")
     ? {
@@ -473,12 +457,11 @@ export default async function ToolsPage() {
               קהילה ומידע
             </h2>
             <p className="text-xs text-muted-foreground sm:text-sm">
-              ערוץ העדכונים הרשמי, קבוצות הוואטסאפ לפי מדינות, מבזקי שטח וצור
-              קשר.
+              ערוץ העדכונים הרשמי בוואטסאפ, מבזקי שטח חמים וצור קשר.
             </p>
           </div>
 
-          {/* WhatsApp Groups & Official Channel Anchor */}
+          {/* WhatsApp Official Channel Anchor */}
           <div id="whatsapp" className="scroll-mt-28 space-y-6">
             {/* Full-Width Official WhatsApp Updates Banner */}
             {whatsappChannel && (
@@ -513,47 +496,6 @@ export default async function ToolsPage() {
                 </a>
               </div>
             )}
-
-            {/* 6 Country WhatsApp Communities — Clean Clickable Tiles */}
-            <div className="space-y-3">
-              <h3 className="font-heading text-base font-bold text-foreground sm:text-lg">
-                קבוצות וואטסאפ לפי מדינות
-              </h3>
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {countries.map((c) => (
-                  <a
-                    key={c.slug}
-                    href={c.whatsappGroupUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3.5 transition hover:border-nature/45 hover:bg-nature-soft/35"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-nature-soft text-nature">
-                        <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="truncate text-sm font-bold text-foreground group-hover:text-nature transition-colors">
-                          קהילת {c.nameHe}
-                        </div>
-                        <div className="truncate text-xs text-muted-foreground">
-                          {c.highlights[0]}
-                        </div>
-                      </div>
-                    </div>
-
-                    <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-nature">
-                      <span>הצטרפות</span>
-                      <ExternalLink
-                        className="h-3.5 w-3.5 rtl:-scale-x-100"
-                        aria-hidden="true"
-                      />
-                    </span>
-                  </a>
-                ))}
-              </div>
-            </div>
           </div>
 
           {/* Field Updates & Contact Block */}

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
@@ -257,10 +258,10 @@ export function MuchicardSignupModal({
               <div className="space-y-2 rounded-xl border border-dashed border-primary/40 bg-primary-soft/40 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs font-extrabold text-foreground">
-                    תמונת סלפי לכרטיס (בהדגמה: אופציונלי)
+                    תמונת סלפי לכרטיס
                   </div>
                   <Badge variant="secondary">
-                    חובה בהזמנה אמיתית · ללא כובע וללא משקפיים
+                    ללא כובע וללא משקפיים
                   </Badge>
                 </div>
 
@@ -302,7 +303,7 @@ export function MuchicardSignupModal({
                     <p className="text-xs leading-relaxed text-muted-foreground">
                       {selfiePreviewUrl
                         ? "התמונה נטענה ותופיע על הכרטיס בשלב הבא."
-                        : "אפשר להעלות תמונה מהנייד כעת, או להמשיך להדגמה עם אווטר זמני."}
+                        : "העלו תמונת פנים ברורה מהנייד לצורך זיהוי בכרטיס הדיגיטלי."}
                     </p>
                   </div>
                 </div>
@@ -322,9 +323,16 @@ export function MuchicardSignupModal({
                 </span>
               </label>
 
-              <p className="text-[11px] leading-snug text-muted-foreground">
-                הפרטים והסלפי נשמרים באופן מאובטח להנפקת הכרטיס בלבד, בהתאם
-                לתיקון 13 לחוק הגנת הפרטיות.
+              <p className="text-xs leading-snug text-muted-foreground">
+                הפרטים והסלפי נשמרים באופן מאובטח להנפקת הכרטיס בלבד, בהתאם ל
+                <Link
+                  href="/privacy"
+                  onClick={handleClose}
+                  className="font-medium underline underline-offset-2 hover:text-foreground"
+                >
+                  מדיניות הפרטיות (תיקון 13)
+                </Link>
+                .
               </p>
 
               <Button
@@ -409,10 +417,9 @@ export function MuchicardSignupModal({
               </div>
 
               <div className="rounded-lg border border-accent-soft-border bg-accent-soft p-3 text-xs leading-relaxed text-accent-soft-foreground">
-                הדמיית תשלום מאובטח (<Bdi>Bit / Google Pay / Apple Pay</Bdi> /
-                אשראי) — לא יבוצע חיוב בפועל. באתר החי הכרטיס נשלח למייל תוך עד
-                2 ימי עסקים לאחר אישור הסלפי; כאן בהדגמה הוא יונפק מיד בשלב
-                הבא.
+                תשלום מאובטח (<Bdi>Bit / Apple Pay / Google Pay</Bdi> / אשראי).
+                לאחר אישור תמונת הסלפי, הכרטיס הדיגיטלי נשלח למייל תוך עד{" "}
+                <Bdi>2</Bdi> ימי עסקים.
               </div>
 
               <div className="flex gap-2">

@@ -6,7 +6,6 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   CreditCard,
   Globe2,
-  LayoutDashboard,
   PlaneTakeoff,
   Route,
   Users,
@@ -306,18 +305,6 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                 </ul>
               </section>
             </nav>
-
-            {/* Discrete bottom admin demo link */}
-            <div className="flex items-center justify-end border-t border-border bg-muted/60 px-4 py-3">
-              <Link
-                href="/admin"
-                onClick={onClose}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground transition-colors"
-              >
-                <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>תצוגת ניהול</span>
-              </Link>
-            </div>
           </motion.div>
         </div>
       )}

@@ -117,8 +117,16 @@ export default async function RootLayout({
     >
       <body className="font-sans antialiased min-h-dvh flex flex-col bg-background text-foreground">
         <MotionProvider>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-primary-foreground focus:shadow-lg"
+          >
+            דלג לתוכן המרכזי
+          </a>
           <SiteHeader searchItems={searchItems} />
-          <main className="flex-1 pb-6">{children}</main>
+          <main id="main-content" className="flex-1 pb-6">
+            {children}
+          </main>
           <footer className="border-t border-border bg-muted pt-10 pb-20 md:pb-10">
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
               <div className="mb-8 flex flex-col gap-2.5 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
@@ -170,12 +178,23 @@ export default async function RootLayout({
                   </strong>{" "}
                   • כל הזכויות שמורות <bdi dir="ltr">2011–2026</bdi> • דרום ומרכז אמריקה
                 </div>
-                <Link
-                  href="/admin"
-                  className="inline-flex h-10 sm:h-8 items-center rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground transition-colors"
-                >
-                  תצוגת ניהול
-                </Link>
+                <div className="flex flex-wrap items-center justify-center gap-4">
+                  <Link
+                    href="/accessibility"
+                    className="inline-flex min-h-9 items-center md:min-h-0 hover:text-primary transition-colors"
+                  >
+                    הצהרת נגישות
+                  </Link>
+                  <span aria-hidden="true" className="text-border">
+                    ·
+                  </span>
+                  <Link
+                    href="/privacy"
+                    className="inline-flex min-h-9 items-center md:min-h-0 hover:text-primary transition-colors"
+                  >
+                    מדיניות פרטיות
+                  </Link>
+                </div>
               </div>
             </div>
           </footer>

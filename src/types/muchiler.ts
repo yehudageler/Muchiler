@@ -70,6 +70,7 @@ export interface Country {
   whatsappGroupUrl: string;
   benefitsCount: number;
   isFullGuideReady: boolean;
+  lastUpdated?: string;
   highlights: string[];
   chapters: GuideChapter[];
 }

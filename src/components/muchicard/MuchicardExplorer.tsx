@@ -532,7 +532,7 @@ export function MuchicardExplorer({
           <div className="relative z-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
               <div className="text-xs font-semibold text-vip-gold">
-                0% עמלה מהעסקים · <Bdi>₪149</Bdi> לשנה
+                עסקים לא יכולים לשלם כדי להיכנס · 0% עמלה · <Bdi>₪149</Bdi> לשנה
               </div>
               <h1 className="text-2xl font-extrabold leading-tight sm:text-3xl">
                 {headingTitle}
@@ -581,7 +581,7 @@ export function MuchicardExplorer({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-0.5 sm:space-y-1">
               <div className="text-xs font-semibold text-vip-gold">
-                0% עמלה מהעסקים · <Bdi>₪149</Bdi> לשנה
+                עסקים לא יכולים לשלם כדי להיכנס · 0% עמלה · <Bdi>₪149</Bdi> לשנה
               </div>
               <h1 className="text-xl font-extrabold leading-tight sm:text-3xl">
                 {headingTitle}

@@ -487,27 +487,35 @@ export default async function CountryPage({ params }: CountryPageProps) {
         }}
       />
 
-      {/* Breadcrumbs */}
-      <nav
-        aria-label="פירורי לחם"
-        className="flex items-center gap-1.5 text-xs text-muted-foreground"
-      >
-        <Link href="/" className="hover:text-foreground">
-          ראשי
-        </Link>
-        <ChevronRight
-          className="h-3.5 w-3.5 rtl:rotate-180"
-          aria-hidden="true"
-        />
-        <Link href="/countries" className="hover:text-foreground">
-          מדינות
-        </Link>
-        <ChevronRight
-          className="h-3.5 w-3.5 rtl:rotate-180"
-          aria-hidden="true"
-        />
-        <span className="font-semibold text-foreground">{c.nameHe}</span>
-      </nav>
+      {/* Breadcrumbs + Last Updated */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <nav
+          aria-label="פירורי לחם"
+          className="flex items-center gap-1.5 text-xs text-muted-foreground"
+        >
+          <Link href="/" className="hover:text-foreground">
+            ראשי
+          </Link>
+          <ChevronRight
+            className="h-3.5 w-3.5 rtl:rotate-180"
+            aria-hidden="true"
+          />
+          <Link href="/countries" className="hover:text-foreground">
+            מדינות
+          </Link>
+          <ChevronRight
+            className="h-3.5 w-3.5 rtl:rotate-180"
+            aria-hidden="true"
+          />
+          <span className="font-semibold text-foreground">{c.nameHe}</span>
+        </nav>
+
+        {c.lastUpdated && (
+          <span className="text-xs font-medium text-muted-foreground">
+            עודכן: {c.lastUpdated}
+          </span>
+        )}
+      </div>
 
       {/* Real Country Photo Hero */}
       <section className="relative h-52 overflow-hidden rounded-xl bg-muted sm:h-72">

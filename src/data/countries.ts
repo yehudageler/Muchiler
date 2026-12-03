@@ -21,6 +21,7 @@ export const COUNTRIES_DATA: Country[] = [
     whatsappGroupUrl: "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
     benefitsCount: 85,
     isFullGuideReady: true,
+    lastUpdated: "נובמבר 2026",
     highlights: [
       "קוסקו ומאצ׳ו פיצ׳ו",
       "טרקים בהווארז (וואיוואש וסנטה קרוז)",
@@ -172,6 +173,15 @@ export const COUNTRIES_DATA: Country[] = [
               "חלפנים מורשים: ברחובות מיראפלורס וקוסקו תזהו חלפנים הלובשים אפודים רשמיים, לצד בתי המרה מסודרים (Casas de Cambio).",
               "החזר מע״מ 18%: בקניות בחנויות המשתתפות ב-Global Blue ניתן לבקש טופס Tax Free ולקבל החזר בשדה התעופה בלימה.",
             ],
+            actionCard: {
+              title: "כרטיס אשראי Max מוצ׳ילר — 1% עמלת מט״ח בלבד",
+              badge: "0 ₪ דמי כרטיס · אינו תלוי במוצ׳יקארד",
+              description:
+                "1% עמלת גיהוץ ומשיכה במזומן + הטבת טרקלין דן/לה פרינה בנתב״ג. ברירת המחדל היא חיוב מיידי בחו״ל שלא תופס מסגרת אשראי בישראל.",
+              ctaLabel: "להזמנת כרטיס Max מוצ׳ילר",
+              href: "https://www.max.co.il/cards/muchiler",
+              variant: "partner",
+            },
           },
           {
             id: "cellular-apps-post",
@@ -211,7 +221,7 @@ export const COUNTRIES_DATA: Country[] = [
               badge: "10% הנחה עם קופון MUCHIBUS10",
               description:
                 "השוואת חברות, בחירת מושב מיטה (180°) וכרטיס דיגיטלי בנייד בלי לנסוע לטרמינל מראש — בשיתוף Bookaway.",
-              ctaLabel: "חיפוש קווים ב-MuchiBus",
+              ctaLabel: "חיפוש אוטובוסים ומעבורות בפרו (MuchiBus)",
               href: "https://muchibus.bookaway.com/?offer_id=34&aff_id=2490",
               couponCode: "MUCHIBUS10",
               variant: "partner",
@@ -345,6 +355,7 @@ export const COUNTRIES_DATA: Country[] = [
     whatsappGroupUrl: "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
     benefitsCount: 110,
     isFullGuideReady: false,
+    lastUpdated: "נובמבר 2026",
     highlights: [
       "ריו דה ז׳נרו ומצעד המנצחות",
       "קרנבל 2027 בסלבדור, ריו ופלוריאנופוליס",
@@ -372,6 +383,7 @@ export const COUNTRIES_DATA: Country[] = [
     whatsappGroupUrl: "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
     benefitsCount: 95,
     isFullGuideReady: false,
+    lastUpdated: "נובמבר 2026",
     highlights: [
       "בואנוס איירס והוסטלים ישראליים",
       "ברילוצ׳ה והקארטרה אוסטרל (הנחות השכרת רכב)",
@@ -399,6 +411,7 @@ export const COUNTRIES_DATA: Country[] = [
     whatsappGroupUrl: "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
     benefitsCount: 90,
     isFullGuideReady: false,
+    lastUpdated: "נובמבר 2026",
     highlights: [
       "מדיין וגואטפה",
       "פארק טיירונה, פלומינו והעיר האבודה",
@@ -426,6 +439,7 @@ export const COUNTRIES_DATA: Country[] = [
     whatsappGroupUrl: "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
     benefitsCount: 65,
     isFullGuideReady: false,
+    lastUpdated: "נובמבר 2026",
     highlights: [
       "קנקון, איסלה מוחרס ופלאיה דל כרמן",
       "טולום, בקלאר והסנוטות",
@@ -453,6 +467,7 @@ export const COUNTRIES_DATA: Country[] = [
     whatsappGroupUrl: "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
     benefitsCount: 45,
     isFullGuideReady: false,
+    lastUpdated: "נובמבר 2026",
     highlights: [
       "ליאון וגלישת וולקנו בורדינג",
       "האי אומטפה",
