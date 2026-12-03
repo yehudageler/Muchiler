@@ -152,7 +152,7 @@ export default async function RootLayout({
                         <li key={`${link.href}-${link.label}`}>
                           <Link
                             href={link.href}
-                            className="hover:text-primary transition-colors"
+                            className="inline-flex min-h-9 items-center md:min-h-0 hover:text-primary transition-colors"
                           >
                             {link.label}
                           </Link>
@@ -172,7 +172,7 @@ export default async function RootLayout({
                 </div>
                 <Link
                   href="/admin"
-                  className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground transition-colors"
+                  className="inline-flex h-10 sm:h-8 items-center rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground hover:bg-background hover:text-foreground transition-colors"
                 >
                   תצוגת ניהול
                 </Link>

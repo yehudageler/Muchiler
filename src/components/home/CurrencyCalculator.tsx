@@ -142,7 +142,7 @@ export function CurrencyCalculator({
       <div
         role="group"
         aria-label="בחירת מטבע יעד"
-        className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
+        className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-fade-end scroll-fade-end-mobile-only sm:flex-wrap sm:overflow-visible pb-0.5"
       >
         {rates.map((rate) => {
           const active = rate.code === selectedCode;
@@ -153,7 +153,7 @@ export function CurrencyCalculator({
               type="button"
               onClick={() => handleSelectCurrency(rate.code)}
               aria-pressed={active}
-              className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer ${
+              className={`inline-flex shrink-0 min-h-10 sm:min-h-8 items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer ${
                 active
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-background text-foreground hover:border-primary/40 hover:bg-muted"
@@ -211,7 +211,7 @@ export function CurrencyCalculator({
             whileTap={{ scale: 0.92 }}
             aria-label="החלף כיוון המרה"
             title="החלף כיוון המרה"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-primary hover:border-primary/50 hover:bg-primary-soft/50 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-lg border border-border bg-card text-primary hover:border-primary/50 hover:bg-primary-soft/50 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <motion.span
               animate={{ rotate: swapCount * 180 }}
@@ -267,7 +267,7 @@ export function CurrencyCalculator({
               type="button"
               onClick={() => setAmountStr(preset.toString())}
               dir="ltr"
-              className="rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-muted transition-colors cursor-pointer tabular-nums"
+              className="min-h-10 sm:min-h-8 rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-muted transition-colors cursor-pointer tabular-nums"
             >
               {new Intl.NumberFormat("he-IL").format(preset)} {activeSymbol}
             </button>

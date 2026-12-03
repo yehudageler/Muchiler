@@ -2,7 +2,7 @@
 
 מסמך זה נשמר קבוע בתיקיית הפרויקט כך שכל צ׳אט עתידי יוכל לראות בדיוק מה הושלם ומה השלב הבא.
 
-## שלב נוכחי: POC v4 מלוטש (Stage 1 UX/SEO + Stage 2 Visual Identity + Stage 3 Design Craft & Motion + Stage 3.6 Pre-Meeting Polish הושלמו)
+## שלב נוכחי: POC v4 מלוטש (Stage 1–3.6 + Stage 4 Design/UX/RTL/Performance Audit הושלמו)
 - [x] מחקר עומק וסריקה חיה של `muchiler.co.il` (זיהוי `Joomla 1.5` + `PHP 5.3.29`, צבעי מותג, סליקת `Grow`, תמונת `CardSample.jpg`, ודליית תוכן אמיתי מ-4 מדינות).
 - [x] אפיון מלא של כל ההחלטות העיצוביות והארכיטקטוניות.
 - [x] הקמת שלד `Next.js (App Router)` + `TypeScript` + `Tailwind` + שכבת הנתונים (`src/types/muchiler.ts`, `src/data/`, `src/lib/data/index.ts`) תואמת `Supabase`.
@@ -28,6 +28,10 @@
   - [x] **שדרוג אינדקס `MuchiCard` (`MuchicardExplorer` + `muchicard.ts`):** ציון שפת וואטסאפ מפורש על כל כרטיסייה (`עברית`/`אנגלית`/`ספרדית`), הבלטת כותרת אזהרת `critical` ישירות על הפס האדום במדינה ספציפית, פס תנאי מימוש קומפקטי (`Booking`/`Airbnb`/`Hostelworld`/`Entrada`, סילבסטר וקרנבל) מסונכרן עם `FAQ` ו-`FAQ_JSON_LD`, והערת החרגת קרנבל ב`br-4`.
   - [x] **דיוק מיקרו-קופי והיכרות שטח:** עדכון הנחיית הסלפי (`ללא כובע וללא משקפיים`) והבהרת `עד 2 ימי עסקים` באשף ההצטרפות (`MuchicardSignupModal`), והוספת טיפ `CPF` לשליף של ברזיל (`countries.ts`).
   - [x] **חוקי ברזל וערכת פגישה:** הוספת סעיף `Rules to Never Break` ב-`docs/DESIGN_SYSTEM.md` והכנת מסמך פגישה תמציתי ב-`docs/MEETING_PLAYBOOK.md`.
+- [x] **Stage 4 — ביקורת Design/UX/RTL/Performance מקיפה (`demolab` + `product-design-studio`):**
+  - [x] **תיקוני ליבה ובאגים (Wave 1):** פתיחת בנד 1 ב-`/tools` (`opacity: 1` מיידי ו-`amount: "some"`), תיקון Hover/Click ב-`SiteHeader` (קישור ישיר לצד פתיחת תפריט), ביטול חיתוכי טקסט (`...g/Airbnb`, `Circuits`, placeholder בחיפוש, פס מטבעות), תווית אזהרות דינמית (`הסתר אזהרות`), `.select-clean` למניעת כפילות חץ ב-`<select>`, השלמת `MC-2026-4812` תחת `MEMBER ID` בכרטיס ה-VIP, ואיחוד `<Bdi>₪149</Bdi>` / `₪60`.
+  - [x] **שדרוג Hero, היררכיה ומובייל (Wave 2):** משיכת ההירו בדף הבית ל-`y=0` מאחורי הדר זכוכית בהיר עם קומפוזיציה ממורכזת ו-scrim מחוזק, כיווץ אוטומטי של שורת צ׳יפי המדינות ב-`/muchicard` בגלילה מטה במובייל, העלאת כפתורי CTA וניווט ל-`14px` ומשטחי לחיצה `44px` (`w-full sm:w-auto`), והסרת eyebrows קישוטיים ו-Card-in-Card.
+  - [x] **ליטוש טכני, `next/image` ו-`/admin` (Wave 3):** מעבר ל-`next/image` (WebP/AVIF + `priority` על hero LCP), החלפת `transition-all` ו-2 ערכי hex בטוקנים (`vip-surface-mid/deep`), הסרת `font-mono` מ-`CouponCopyButton`, והשלמת תצוגת סלפי וטופס דיס-המלצה ב-`/admin`.
 
 ## השלבים הבאים (אחרי העלאה ל-Vercel והפגישה עם בעלי מוצ׳ילר)
 1. **העלאה ל-Vercel (חינם):** חיבור הריפו `yehudageler/Muchiler` ל-Vercel לקבלת קישור נייד חי ומהיר להצגה בפגישה (וידוא שהקישור פתוח ציבורית ללא Deployment Protection שחוסם גישה מהנייד).

@@ -170,7 +170,7 @@ export function HomeSearchTrigger({ searchItems }: HomeSearchTriggerProps) {
   const benefitOffset = countryHits.length + guideAndToolHits.length;
 
   return (
-    <div ref={wrapperRef} className="relative w-full max-w-xl">
+    <div ref={wrapperRef} className="relative w-full max-w-2xl mx-auto">
       <div className="relative flex items-center">
         <Search
           className="pointer-events-none absolute start-3.5 h-4 w-4 text-muted-foreground"
@@ -194,16 +194,16 @@ export function HomeSearchTrigger({ searchItems }: HomeSearchTriggerProps) {
             setDismissed(false);
           }}
           onKeyDown={handleInputKeyDown}
-          placeholder="חפש מדינה (בוליביה), נושא (ויזה, מאצ׳ו פיצ׳ו), כלי או הטבה..."
+          placeholder="חפש מדינה, טרק, כלי או הטבת מוצ׳יקארד..."
           aria-label="חיפוש יעד, נושא, כלי או הטבה"
-          className="h-12 w-full rounded-xl border border-border bg-white ps-10 pe-10 text-sm font-medium text-foreground shadow-md placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+          className="h-12 w-full rounded-xl border border-border bg-white ps-10 pe-12 text-sm font-medium text-foreground shadow-md placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
         {query.length > 0 && (
           <button
             type="button"
             onClick={handleClear}
             aria-label="נקה חיפוש"
-            className="absolute end-2.5 inline-flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
+            className="absolute end-1.5 inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

@@ -208,7 +208,7 @@ export function PeruGuideInteractive({
                 href={`#${ch.id}`}
                 aria-current={isCurrent ? "true" : undefined}
                 onClick={(e) => handleAnchorJump(e, ch)}
-                className={`relative shrink-0 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs transition-colors ${
+                className={`relative inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-lg px-3.5 py-2 text-sm transition-colors ${
                   isCurrent
                     ? "font-bold text-primary-foreground"
                     : "bg-muted font-medium text-foreground hover:bg-border/60"
@@ -315,8 +315,8 @@ export function PeruGuideInteractive({
                               rel="noopener noreferrer"
                               className={
                                 ql.isWhatsApp
-                                  ? "inline-flex items-center gap-1.5 rounded-lg bg-nature px-3.5 py-2 text-xs font-bold text-nature-foreground transition hover:bg-nature-hover"
-                                  : "inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground transition hover:bg-muted"
+                                  ? "inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-nature px-3.5 py-2 text-sm font-bold text-nature-foreground transition hover:bg-nature-hover"
+                                  : "inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-sm font-semibold text-foreground transition hover:bg-muted"
                               }
                             >
                               {ql.isWhatsApp && (
@@ -388,7 +388,7 @@ export function PeruGuideInteractive({
                                 href={actionHref}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+                                className={`inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-bold transition sm:w-auto ${
                                   sub.actionCard.variant === "warning"
                                     ? "bg-nature text-nature-foreground hover:bg-nature-hover"
                                     : "bg-primary text-primary-foreground hover:bg-primary-hover"
@@ -403,7 +403,7 @@ export function PeruGuideInteractive({
                             ) : (
                               <Link
                                 href={actionHref}
-                                className="inline-flex items-center gap-1.5 rounded-lg bg-vip-surface px-3.5 py-2 text-xs font-bold text-vip-gold transition hover:opacity-95"
+                                className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-vip-surface px-3.5 py-2 text-sm font-bold text-vip-gold transition hover:opacity-95 sm:w-auto"
                               >
                                 <span>{sub.actionCard.ctaLabel}</span>
                                 <ArrowRight
@@ -522,7 +522,7 @@ export function PeruGuideInteractive({
                   <span className="inline-flex items-center gap-2">
                     <CreditCard className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>
-                      <Bdi>{benefitsCount}+</Bdi> הנחות מוצ׳יקארד בפרו
+                      מעל <Bdi>{benefitsCount}</Bdi> הנחות מוצ׳יקארד בפרו
                     </span>
                   </span>
                   <ArrowRight

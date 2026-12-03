@@ -24,6 +24,7 @@ interface DropdownGroup {
 interface PillarConfig {
   id: DropdownId;
   label: string;
+  href: string;
   matchPrefix: string;
   groups: DropdownGroup[];
   footerLink?: { href: string; label: string };
@@ -33,6 +34,7 @@ const PILLARS: PillarConfig[] = [
   {
     id: "countries",
     label: "מדינות",
+    href: "/countries",
     matchPrefix: "/countries",
     groups: [
       {
@@ -57,6 +59,7 @@ const PILLARS: PillarConfig[] = [
   {
     id: "muchicard",
     label: "מוצ׳יקארד",
+    href: "/muchicard",
     matchPrefix: "/muchicard",
     groups: [
       {
@@ -74,6 +77,7 @@ const PILLARS: PillarConfig[] = [
   {
     id: "before-flight",
     label: "לפני הטיסה",
+    href: "/tools#before-flight",
     matchPrefix: "/tools#before-flight",
     groups: [
       {
@@ -90,6 +94,7 @@ const PILLARS: PillarConfig[] = [
   {
     id: "on-the-road",
     label: "בשטח",
+    href: "/tools#on-the-road",
     matchPrefix: "/tools#on-the-road",
     groups: [
       {
@@ -105,6 +110,7 @@ const PILLARS: PillarConfig[] = [
   {
     id: "community",
     label: "קהילה",
+    href: "/tools#community",
     matchPrefix: "/tools#community",
     groups: [
       {
@@ -205,6 +211,7 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
     getHashServerSnapshot
   );
   const [searchOpen, setSearchOpen] = React.useState(false);
+  const [scrolled, setScrolled] = React.useState(false);
   const [openState, setOpenState] = React.useState<{
     menu: DropdownId;
     path: string;
@@ -234,6 +241,19 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
   const triggerRefs = React.useRef<
     Partial<Record<DropdownId, HTMLButtonElement | null>>
   >({});
+
+  React.useEffect(() => {
+    if (pathname !== "/") {
+      setScrolled(false);
+      return;
+    }
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [pathname]);
 
   React.useEffect(() => {
     return () => {
@@ -308,9 +328,17 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
     ? resolveToolsPillar(currentHash)
     : null;
 
+  const isHomeTop = pathname === "/" && !scrolled;
+
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur">
+      <header
+        className={
+          isHomeTop
+            ? "sticky top-0 z-40 border-b border-transparent bg-white/75 backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-200"
+            : "sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur transition-[background-color,border-color,box-shadow] duration-200"
+        }
+      >
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6">
           <Link
             href="/"
@@ -342,32 +370,43 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
                   onMouseEnter={() => handleMouseEnter(pillar.id)}
                   onMouseLeave={handleMouseLeave}
                 >
-                  <button
-                    ref={(el) => {
-                      triggerRefs.current[pillar.id] = el;
-                    }}
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-haspopup="true"
-                    onClick={() =>
-                      setOpenMenu((prev) =>
-                        prev === pillar.id ? null : pillar.id
-                      )
-                    }
-                    className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                  <div
+                    className={`inline-flex items-center whitespace-nowrap rounded-lg transition-colors ${
                       isActive || isOpen
                         ? "bg-primary-soft font-semibold text-primary-soft-foreground"
                         : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
                     }`}
                   >
-                    <span>{pillar.label}</span>
-                    <ChevronDown
-                      className={`h-3.5 w-3.5 transition-transform duration-150 ${
-                        isOpen ? "rotate-180" : ""
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </button>
+                    <Link
+                      href={pillar.href}
+                      onClick={() => handleDropdownLinkClick(pillar.href)}
+                      className="inline-flex items-center rounded-s-lg py-2 ps-3 pe-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
+                      {pillar.label}
+                    </Link>
+                    <button
+                      ref={(el) => {
+                        triggerRefs.current[pillar.id] = el;
+                      }}
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-haspopup="true"
+                      aria-label={`תפריט ${pillar.label}`}
+                      onClick={() =>
+                        setOpenMenu((prev) =>
+                          prev === pillar.id ? null : pillar.id
+                        )
+                      }
+                      className="inline-flex items-center rounded-e-lg py-2 ps-1 pe-2.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
 
                   <AnimatePresence>
                     {isOpen && (
@@ -431,7 +470,7 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="חיפוש מהיר באתר"
-              className="inline-flex h-9 items-center gap-2.5 rounded-lg border border-border bg-muted/70 px-3 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="inline-flex h-11 w-11 justify-center md:h-10 md:w-auto md:px-3 items-center gap-2.5 rounded-lg border border-border bg-muted/70 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <Search
                 className="h-4 w-4 shrink-0 text-primary"
@@ -440,7 +479,7 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
               <span className="hidden md:inline">חיפוש יעד או הטבה...</span>
               <kbd
                 dir="ltr"
-                className="hidden lg:inline-flex ms-1 rounded border border-border bg-card px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground"
+                className="hidden lg:inline-flex ms-1 rounded border border-border bg-card px-1.5 py-0.5 text-xs font-sans font-semibold tabular-nums text-muted-foreground"
               >
                 ⌘K
               </kbd>
@@ -448,7 +487,7 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
 
             <Link
               href="/muchicard?join=1"
-              className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-lg bg-vip-surface px-3.5 text-xs font-bold text-vip-gold hover:opacity-95 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="hidden md:inline-flex h-10 items-center gap-1.5 rounded-lg bg-vip-surface px-4 text-sm font-bold text-vip-gold hover:opacity-95 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
               <span>הצטרפות למועדון</span>

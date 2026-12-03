@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -309,23 +310,27 @@ export default async function CountryPage({ params }: CountryPageProps) {
         </nav>
 
         <section className="relative h-52 overflow-hidden rounded-xl bg-muted sm:h-72">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <Image
             src={getCountryPhoto(unseeded.slug)}
             alt={`${unseeded.nameHe} — ${unseeded.nameEn}`}
-            className="h-full w-full object-cover"
+            fill
+            priority
+            sizes="(max-width: 1152px) 100vw, 1152px"
+            className="object-cover"
           />
           <div
             className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent"
             aria-hidden="true"
           />
           <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-7">
-            <span className="mb-2 inline-block rounded-md bg-white/15 px-2.5 py-0.5 text-xs font-semibold text-white backdrop-blur-xs">
-              {unseeded.regionLabel}
-            </span>
-            <h1 className="text-balance text-2xl font-extrabold leading-tight sm:text-4xl">
-              {unseeded.nameHe}
-            </h1>
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h1 className="text-balance text-2xl font-extrabold leading-tight sm:text-4xl">
+                {unseeded.nameHe}
+              </h1>
+              <span className="text-xs font-medium text-white/80 sm:text-sm">
+                {unseeded.regionLabel}
+              </span>
+            </div>
             {unseeded.tagline && (
               <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-white/90 sm:text-sm">
                 {unseeded.tagline}
@@ -334,7 +339,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
           </div>
         </section>
 
-        <section className="space-y-6 rounded-xl border border-border bg-card p-6 sm:p-8">
+        <section className="space-y-6 pt-2">
           <div className="space-y-2">
             <h2 className="text-xl font-bold leading-snug text-foreground sm:text-2xl">
               מוקדי העניין המרכזיים ב{unseeded.nameHe}
@@ -346,11 +351,11 @@ export default async function CountryPage({ params }: CountryPageProps) {
           </div>
 
           {highlights.length > 0 && (
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
               {highlights.map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-2.5 rounded-lg border border-border bg-muted px-4 py-3 text-sm font-medium text-foreground"
+                  className="flex items-start gap-2.5 border-b border-border/70 py-2.5 text-sm font-medium text-foreground"
                 >
                   <MapPin
                     className="mt-0.5 h-4 w-4 shrink-0 text-primary"
@@ -362,10 +367,10 @@ export default async function CountryPage({ params }: CountryPageProps) {
             </ul>
           )}
 
-          <div className="flex flex-wrap items-center gap-3 border-t border-border pt-5">
+          <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
               href="/tools#community"
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-nature px-4 text-xs font-bold text-nature-foreground transition hover:bg-nature-hover"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-nature px-4 text-sm font-bold text-nature-foreground transition hover:bg-nature-hover sm:min-h-10 sm:w-auto"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               <span>קבוצות הוואטסאפ של היבשת</span>
@@ -373,7 +378,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
 
             <Link
               href="/muchicard"
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-vip-surface px-4 text-xs font-bold text-vip-gold transition hover:opacity-95"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-vip-surface px-4 text-sm font-bold text-vip-gold transition hover:opacity-95 sm:min-h-10 sm:w-auto"
             >
               <CreditCard className="h-4 w-4" aria-hidden="true" />
               <span>לאינדקס הטבות מוצ׳יקארד</span>
@@ -381,7 +386,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
 
             <Link
               href="/countries/peru"
-              className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-4 text-xs font-bold text-foreground transition hover:bg-muted"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-bold text-foreground transition hover:bg-muted sm:min-h-10 sm:w-auto"
             >
               <span>למדריך המלא של פרו</span>
               <ArrowRight
@@ -506,11 +511,13 @@ export default async function CountryPage({ params }: CountryPageProps) {
 
       {/* Real Country Photo Hero */}
       <section className="relative h-52 overflow-hidden rounded-xl bg-muted sm:h-72">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src={getCountryPhoto(c.slug)}
           alt={`${c.nameHe} — ${c.nameEn}`}
-          className="h-full w-full object-cover"
+          fill
+          priority
+          sizes="(max-width: 1152px) 100vw, 1152px"
+          className="object-cover"
         />
         <div
           className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent"
@@ -597,11 +604,11 @@ export default async function CountryPage({ params }: CountryPageProps) {
               <span>הטבות מוצ׳יקארד</span>
             </div>
             <div className="text-sm font-bold text-foreground">
-              <Bdi>{c.benefitsCount}+</Bdi> עסקים
+              מעל <Bdi>{c.benefitsCount}</Bdi> עסקים
             </div>
             <Link
               href={muchicardHref}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+              className="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-primary hover:underline"
             >
               <span>לכל ההנחות ב{c.nameHe}</span>
               <ArrowRight
@@ -618,7 +625,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
             href={c.whatsappGroupUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-nature px-4 text-xs font-bold text-nature-foreground transition hover:bg-nature-hover"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-nature px-4 text-sm font-bold text-nature-foreground transition hover:bg-nature-hover sm:min-h-10 sm:w-auto"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
             <span>הצטרפות לקבוצות הוואטסאפ של {c.nameHe}</span>
@@ -626,14 +633,14 @@ export default async function CountryPage({ params }: CountryPageProps) {
 
           <Link
             href={muchicardHref}
-            className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-4 text-xs font-bold text-foreground transition hover:bg-background"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-bold text-foreground transition hover:bg-background sm:min-h-10 sm:w-auto"
           >
             <CreditCard
               className="h-4 w-4 text-primary"
               aria-hidden="true"
             />
             <span>
-              <Bdi>{c.benefitsCount}+</Bdi> הנחות מוצ׳יקארד ב{c.nameHe}
+              מעל <Bdi>{c.benefitsCount}</Bdi> הנחות מוצ׳יקארד ב{c.nameHe}
             </span>
             <ArrowRight
               className="h-3.5 w-3.5 text-primary rtl:rotate-180"
@@ -651,27 +658,24 @@ export default async function CountryPage({ params }: CountryPageProps) {
             id="carnival"
             className="scroll-mt-28 space-y-3 rounded-xl border border-accent-soft-border bg-accent-soft p-5 sm:p-6"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="rounded-md bg-vip-surface px-2.5 py-1 text-xs font-bold text-vip-gold">
-                העונה החמה: פברואר 2027
-              </span>
-              <span className="text-xs font-semibold text-accent-soft-foreground">
-                10 מדריכי קרנבל ייעודיים במוצ׳ילר
-              </span>
+            <div className="space-y-1">
+              <h2 className="text-lg font-bold text-foreground sm:text-xl">
+                ספיישל קרנבל 2027 בברזיל: ריו, סלבדור, פלוריאנופוליס ומורו
+              </h2>
+              <p className="text-xs font-semibold text-accent-soft-foreground sm:text-sm">
+                העונה החמה: פברואר 2027 · 10 מדריכי קרנבל ייעודיים במוצ׳ילר
+              </p>
             </div>
-            <h2 className="text-lg font-bold text-foreground sm:text-xl">
-              ספיישל קרנבל 2027 בברזיל — ריו, סלבדור, פלוריאנופוליס ומורו
-            </h2>
             <p className="text-xs leading-relaxed text-foreground/90 sm:text-sm">
               ההכנות לקרנבל 2027 כבר בעיצומן: החדרים בפוסאדות הישראליות
               וכרטיסי הסמבודרום למצעד המנצחות בריו נחטפים חודשים מראש. חברי
-              מוצ׳יקארד נהנים מ-<Bdi>60 ₪</Bdi> הנחה לכרטיסי הקרנבל והנחות
+              מוצ׳יקארד נהנים מהנחה של <Bdi>₪60</Bdi> לכרטיסי הקרנבל והנחות
               לינה מובילות.
             </p>
             <div className="flex flex-wrap gap-2.5 pt-1">
               <Link
                 href="/muchicard/brazil?cat=carnival"
-                className="inline-flex h-10 items-center gap-2 rounded-lg bg-vip-gold px-4 text-xs font-bold text-vip-gold-foreground transition hover:bg-vip-gold-hover"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-vip-gold px-4 text-sm font-bold text-vip-gold-foreground transition hover:bg-vip-gold-hover sm:min-h-10 sm:w-auto"
               >
                 <span>להטבות וכרטיסי קרנבל 2027 במוצ׳יקארד</span>
                 <ArrowRight
@@ -681,7 +685,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
               </Link>
               <Link
                 href="/muchicard/brazil?cat=hostels"
-                className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-4 text-xs font-semibold text-foreground transition hover:bg-muted"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition hover:bg-muted sm:min-h-10 sm:w-auto"
               >
                 <span>הוסטלים ופוסאדות מומלצות בברזיל</span>
               </Link>
@@ -696,11 +700,8 @@ export default async function CountryPage({ params }: CountryPageProps) {
             whatsappGroupUrl={c.whatsappGroupUrl}
           />
         ) : (
-          <section className="space-y-6 rounded-xl border border-border bg-card p-6 sm:p-8">
+          <section className="space-y-6 pt-2">
             <div className="space-y-2">
-              <span className="inline-block rounded-md bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary-soft-foreground">
-                {c.regionLabel} · תכנון מסלול
-              </span>
               <h2 className="text-xl font-bold leading-snug text-foreground sm:text-2xl">
                 מוקדי העניין המרכזיים ב{c.nameHe}
               </h2>
@@ -711,11 +712,11 @@ export default async function CountryPage({ params }: CountryPageProps) {
               </p>
             </div>
 
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
               {c.highlights.map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-2.5 rounded-lg border border-border bg-muted px-4 py-3 text-sm font-medium text-foreground"
+                  className="flex items-start gap-2.5 border-b border-border/70 py-2.5 text-sm font-medium text-foreground"
                 >
                   <MapPin
                     className="mt-0.5 h-4 w-4 shrink-0 text-primary"
@@ -726,20 +727,20 @@ export default async function CountryPage({ params }: CountryPageProps) {
               ))}
             </ul>
 
-            <div className="flex flex-wrap items-center gap-3 border-t border-border pt-5">
+            <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
                 href={muchicardHref}
-                className="inline-flex h-10 items-center gap-2 rounded-lg bg-vip-surface px-5 text-xs font-bold text-vip-gold transition hover:opacity-95"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-vip-surface px-5 text-sm font-bold text-vip-gold transition hover:opacity-95 sm:min-h-10 sm:w-auto"
               >
                 <CreditCard className="h-4 w-4" aria-hidden="true" />
                 <span>
-                  <Bdi>{c.benefitsCount}+</Bdi> הטבות מוצ׳יקארד ב{c.nameHe}
+                  מעל <Bdi>{c.benefitsCount}</Bdi> הנחות מוצ׳יקארד ב{c.nameHe}
                 </span>
               </Link>
 
               <Link
                 href="/tools#community"
-                className="inline-flex h-10 items-center gap-2 rounded-lg bg-nature px-4 text-xs font-bold text-nature-foreground transition hover:bg-nature-hover"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-nature px-4 text-sm font-bold text-nature-foreground transition hover:bg-nature-hover sm:min-h-10 sm:w-auto"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 <span>קהילות הוואטסאפ של היבשת</span>
@@ -747,7 +748,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
 
               <Link
                 href="/countries/peru"
-                className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-4 text-xs font-bold text-foreground transition hover:bg-muted"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-bold text-foreground transition hover:bg-muted sm:min-h-10 sm:w-auto"
               >
                 <span>מתכננים גם את פרו? למדריך המלא</span>
                 <ArrowRight

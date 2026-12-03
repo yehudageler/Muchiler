@@ -132,8 +132,8 @@ export function MuchicardSignupModal({
 
   const modalTitle =
     mode === "renew"
-      ? "הארכת תוקף מוצ׳יקארד (149 ₪ לשנה)"
-      : "הצטרפות למועדון מוצ׳יקארד (149 ₪ לשנה)";
+      ? "הארכת תוקף מוצ׳יקארד (₪149 לשנה)"
+      : "הצטרפות למועדון מוצ׳יקארד (₪149 לשנה)";
 
   return (
     <NativeDialog
@@ -142,7 +142,7 @@ export function MuchicardSignupModal({
       title={modalTitle}
       subtitle="חיסכון של אלפי שקלים במעל 800 הוסטלים, טרקים, השכרת רכב וכרטיסי יציאה"
     >
-      <div className="space-y-5">
+      <div className="space-y-4">
         {/* Step Progress Indicator */}
         <div className="grid grid-cols-3 gap-2 text-center text-xs font-bold">
           {[
@@ -178,7 +178,7 @@ export function MuchicardSignupModal({
                 e.preventDefault();
                 goToStep(2);
               }}
-              className="space-y-3.5 text-start"
+              className="space-y-3 text-start"
             >
               <div className="space-y-1">
                 <div className="flex items-center justify-between gap-2">
@@ -254,7 +254,7 @@ export function MuchicardSignupModal({
               </div>
 
               {/* Selfie Upload + Live Preview */}
-              <div className="space-y-2.5 rounded-xl border border-dashed border-primary/40 bg-primary-soft/40 p-3.5">
+              <div className="space-y-2 rounded-xl border border-dashed border-primary/40 bg-primary-soft/40 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs font-extrabold text-foreground">
                     תמונת סלפי לכרטיס (בהדגמה: אופציונלי)
@@ -265,7 +265,7 @@ export function MuchicardSignupModal({
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <div className="flex h-16 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-card">
+                  <div className="flex h-14 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-card">
                     {selfiePreviewUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -309,20 +309,20 @@ export function MuchicardSignupModal({
               </div>
 
               {/* Travel Insurance Option */}
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-muted/50 p-3 text-xs">
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-muted/50 p-2.5 text-xs">
                 <input
                   type="checkbox"
                   checked={wantsInsurance}
                   onChange={(e) => setWantsInsurance(e.target.checked)}
                   className="mt-0.5 h-4 w-4 rounded accent-primary"
                 />
-                <span className="leading-relaxed text-foreground">
+                <span className="leading-snug text-foreground">
                   <strong>מעוניין/ת לקבל הצעה משתלמת לביטוח נסיעות לחו״ל</strong>{" "}
                   מותאם לתרמילאים בדרום ומרכז אמריקה.
                 </span>
               </label>
 
-              <p className="text-xs leading-relaxed text-muted-foreground">
+              <p className="text-[11px] leading-snug text-muted-foreground">
                 הפרטים והסלפי נשמרים באופן מאובטח להנפקת הכרטיס בלבד, בהתאם
                 לתיקון 13 לחוק הגנת הפרטיות.
               </p>
@@ -334,7 +334,7 @@ export function MuchicardSignupModal({
                 className="w-full font-extrabold"
               >
                 <span>
-                  המשך לתשלום מאובטח (<Bdi>149 ₪</Bdi>)
+                  המשך לתשלום מאובטח (<Bdi>₪149</Bdi>)
                 </span>
                 <ArrowRight
                   className="h-4 w-4 rtl:rotate-180"
@@ -376,7 +376,7 @@ export function MuchicardSignupModal({
                     סה״כ לתשלום חד-פעמי:
                   </span>
                   <Bdi className="text-lg font-extrabold text-primary">
-                    149 ₪
+                    ₪149
                   </Bdi>
                 </div>
               </div>
@@ -396,7 +396,7 @@ export function MuchicardSignupModal({
                       type="button"
                       aria-pressed={paymentMethod === m.id}
                       onClick={() => setPaymentMethod(m.id)}
-                      className={`cursor-pointer rounded-lg border px-2 py-2.5 text-xs font-bold transition ${
+                      className={`min-h-11 cursor-pointer rounded-lg border px-2 py-2.5 text-xs font-bold transition ${
                         paymentMethod === m.id
                           ? "border-primary bg-primary-soft text-primary-soft-foreground"
                           : "border-border bg-card text-foreground hover:bg-muted"
@@ -459,7 +459,7 @@ export function MuchicardSignupModal({
                   dir="ltr"
                   whileHover={{ rotateX: 2, rotateY: -3, scale: 1.015 }}
                   transition={SPRING_SNAPPY}
-                  className="group relative aspect-[522/327] w-full overflow-hidden rounded-xl border border-vip-gold/35 bg-linear-to-br from-[#0e2436] via-[#132f46] to-[#0a1b29] p-3.5 text-vip-foreground shadow-xl select-none sm:p-4"
+                  className="group relative aspect-[522/327] w-full overflow-hidden rounded-xl border border-vip-gold/35 bg-linear-to-br from-vip-surface via-vip-surface-mid to-vip-surface-deep p-3.5 text-vip-foreground shadow-xl select-none sm:p-4"
                 >
                   {/* Soft diagonal metallic sheen */}
                   <div
@@ -470,11 +470,16 @@ export function MuchicardSignupModal({
                   <div className="relative z-10 grid h-full grid-cols-12 items-center gap-3 sm:gap-3.5">
                     {/* Left Column: Traveler Selfie + Gold Verified Seal + VALID THRU */}
                     <div className="col-span-4 flex h-full flex-col items-center justify-between py-0.5">
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-vip-foreground/70 whitespace-nowrap">
-                        MEMBER ID
+                      <div className="text-center">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-vip-foreground/70 whitespace-nowrap">
+                          MEMBER ID
+                        </div>
+                        <div className="text-[11px] font-extrabold tracking-wider text-vip-gold tabular-nums">
+                          MC-2026-4812
+                        </div>
                       </div>
 
-                      <div className="relative h-24 w-full overflow-hidden rounded-lg border border-vip-gold/50 bg-[#0a1b29] shadow-md sm:h-30">
+                      <div className="relative h-24 w-full overflow-hidden rounded-lg border border-vip-gold/50 bg-vip-surface-deep shadow-md sm:h-30">
                         {selfiePreviewUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img

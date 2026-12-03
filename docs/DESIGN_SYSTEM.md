@@ -45,6 +45,8 @@ Reserve for **MuchiCard membership**, VIP card previews, and club CTAs. Solid ca
 | Role | CSS Variable | Hex | Tailwind Utility |
 | :--- | :--- | :--- | :--- |
 | VIP Surface | `--vip-surface` | `#0e2436` | `bg-vip-surface` |
+| VIP Surface Mid | `--vip-surface-mid` | `#132f46` | `via-vip-surface-mid` |
+| VIP Surface Deep | `--vip-surface-deep` | `#0a1b29` | `to-vip-surface-deep` |
 | VIP Ink | `--vip-foreground` | `#ffffff` | `text-vip-foreground` |
 | VIP Gold | `--vip-gold` | `#e8bc4a` | `bg-vip-gold`, `text-vip-gold` |
 | VIP Gold Hover | `--vip-gold-hover` | `#d8ac3b` | `hover:bg-vip-gold-hover` |
@@ -115,7 +117,8 @@ Loaded in `src/app/layout.tsx` via `next/font/google`:
   - `EASE_OUT` (`[0.22, 1, 0.36, 1]`) for subtle scroll reveals (`FadeInSection`), dropdown panels, and state swaps.
 - **Bidi Isolation (`<Bdi>`):** Always wrap `+` counts (`800+`, `85+`), prices (`₪149`), phone numbers, transaction IDs, and coupon codes in `<Bdi>` (`<bdi dir="ltr" className="tabular-nums">`) so trailing symbols never flip to the wrong side in Hebrew RTL sentences.
 - **Trailing-Edge Scroll Fade in RTL (`.scroll-fade-end`):** Horizontal scroll strips fade strictly on the trailing edge (`inline-end` / left edge in RTL) and never blur the active `inline-start` tab on the right; disable fade on `lg+` viewports via `.scroll-fade-end-mobile-only`.
-- **Hebrew UI Text Floor (`12px` / `text-xs`):** Never use sub-`12px` (`text-[11px]` or smaller) for Hebrew labels, metadata, or captions — `text-xs` is the strict minimum floor for outdoor mobile legibility in `Heebo`.
+- **Hebrew UI Text Floor & Primary CTA Discipline:** Never use sub-`12px` (`text-[11px]` or smaller) for Hebrew labels, metadata, or captions — `text-xs` (`12px`) is strictly for quiet metadata/captions, while primary CTAs, nav triggers, and filter controls stay at `text-sm` (`14px`) with `min-h-11 sm:min-h-10` mobile tap targets (`w-full sm:w-auto` for stacked mobile actions).
+- **Stage 4 Polish (`y=0` Hero, Collapsible Mobile Filters & `next/image`):** On `/` only, the full-bleed hero extends to `y=0` behind a frosted header (`bg-white/75 backdrop-blur-md border-transparent`) transitioning to solid `bg-white/95` on scroll; on `/muchicard`, Row 2 country chips collapse smoothly on mobile scroll-down to maximize card visibility; all local photos use `next/image` (WebP/AVIF + `priority` on hero LCP).
 
 ---
 

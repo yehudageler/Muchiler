@@ -135,7 +135,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                 type="button"
                 onClick={onClose}
                 aria-label="סגירת תפריט"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-muted/70 text-foreground hover:bg-muted transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-muted/70 text-foreground hover:bg-muted transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -165,7 +165,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                           key={item.href}
                           href={item.href}
                           onClick={onClose}
-                          className="rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-primary-soft hover:text-primary-soft-foreground transition-colors"
+                          className="flex min-h-11 items-center rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-primary-soft hover:text-primary-soft-foreground transition-colors"
                         >
                           {item.label}
                         </Link>
@@ -182,7 +182,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                           key={item.href}
                           href={item.href}
                           onClick={onClose}
-                          className="rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-primary-soft hover:text-primary-soft-foreground transition-colors"
+                          className="flex min-h-11 items-center rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-primary-soft hover:text-primary-soft-foreground transition-colors"
                         >
                           {item.label}
                         </Link>
@@ -192,7 +192,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                   <Link
                     href="/countries"
                     onClick={onClose}
-                    className="block rounded-lg bg-primary-soft px-3 py-2 text-center text-xs font-semibold text-primary-soft-foreground hover:opacity-90 transition-opacity"
+                    className="flex min-h-11 items-center justify-center rounded-lg bg-primary-soft px-3 py-2 text-center text-xs font-semibold text-primary-soft-foreground hover:opacity-90 transition-opacity"
                   >
                     לכל 27 המדינות
                   </Link>
@@ -217,7 +217,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                       key={item.href}
                       href={item.href}
                       onClick={onClose}
-                      className="rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-primary-soft hover:text-primary-soft-foreground transition-colors"
+                      className="flex min-h-11 items-center rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-primary-soft hover:text-primary-soft-foreground transition-colors"
                     >
                       {item.label}
                     </Link>
@@ -243,7 +243,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                       <Link
                         href={item.href}
                         onClick={onClose}
-                        className="block rounded-lg px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+                        className="flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
                       >
                         {item.label}
                       </Link>
@@ -270,7 +270,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                       <Link
                         href={item.href}
                         onClick={onClose}
-                        className="block rounded-lg px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+                        className="flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
                       >
                         {item.label}
                       </Link>
@@ -297,7 +297,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                       <Link
                         href={item.href}
                         onClick={onClose}
-                        className="block rounded-lg px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+                        className="flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
                       >
                         {item.label}
                       </Link>

@@ -39,7 +39,7 @@ export function FadeInSection({
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
+      viewport={{ once: true, amount: "some" }}
       transition={{ duration: 0.32, ease: EASE_OUT, delay }}
       className={className}
       {...props}

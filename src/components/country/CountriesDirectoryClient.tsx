@@ -1,15 +1,12 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { ArrowRight, Globe2, MapPin, Search, X } from "lucide-react";
 import type { CountrySummary, UnseededCountryMeta } from "@/types/muchiler";
-import {
-  Bdi,
-  FadeInSection,
-  SPRING_SNAPPY,
-} from "@/components/motion/MotionPrimitives";
+import { Bdi, SPRING_SNAPPY } from "@/components/motion/MotionPrimitives";
 
 type RegionFilter = "all" | "south-america" | "central-america";
 
@@ -58,12 +55,13 @@ function CountryPhotoCard({ country }: { country: CountrySummary }) {
     <article className="group flex flex-col space-y-3">
       <Link
         href={`/countries/${country.slug}`}
-        className="block aspect-[16/10] overflow-hidden rounded-xl bg-muted"
+        className="relative block aspect-[16/10] overflow-hidden rounded-xl bg-muted"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src={getCountryPhoto(country.slug)}
           alt={`${country.nameHe} — ${country.nameEn}`}
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 368px"
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
       </Link>
@@ -87,10 +85,10 @@ function CountryPhotoCard({ country }: { country: CountrySummary }) {
           </p>
         </div>
 
-        <div className="flex items-center justify-between gap-3 pt-1 text-xs font-bold">
+        <div className="flex items-center justify-between gap-3 pt-1 font-bold">
           <Link
             href={`/countries/${country.slug}`}
-            className="inline-flex items-center gap-1 text-primary hover:underline"
+            className="inline-flex min-h-10 items-center gap-1 text-sm text-primary hover:underline"
           >
             <span>
               {country.isFullGuideReady
@@ -104,9 +102,11 @@ function CountryPhotoCard({ country }: { country: CountrySummary }) {
           </Link>
           <Link
             href={`/muchicard/${country.slug}`}
-            className="text-muted-foreground transition-colors hover:text-foreground"
+            className="inline-flex min-h-10 items-center text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
-            <Bdi>{country.benefitsCount}+</Bdi> הטבות
+            <span>
+              מעל <Bdi>{country.benefitsCount}</Bdi> הטבות
+            </span>
           </Link>
         </div>
       </div>
@@ -194,15 +194,12 @@ export function CountriesDirectoryClient({
       {/* Header + Interactive Region Filter & Search */}
       <div className="mx-auto max-w-6xl space-y-6 px-4 pt-6 sm:px-6 sm:pt-10">
         <header className="space-y-2.5">
-          <span className="inline-block rounded-md bg-nature-soft px-2.5 py-1 text-xs font-semibold text-nature-soft-foreground">
-            <Bdi>{totalCount}</Bdi> מדינות, איים וטריטוריות ביבשת
-          </span>
           <h1 className="text-balance text-2xl font-extrabold leading-tight text-foreground sm:text-4xl">
             מדריכי המדינות של מוצ׳ילר
           </h1>
           <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            בחרו יעד לצפייה במסלולים, עונות מומלצות, אשרות כניסה והטבות
-            מוצ׳יקארד.{" "}
+            בחרו יעד מתוך <Bdi>{totalCount}</Bdi> מדינות, איים וטריטוריות ביבשת
+            לצפייה במסלולים, עונות מומלצות, אשרות כניסה והטבות מוצ׳יקארד.{" "}
             <strong className="font-semibold text-foreground">מדריך פרו</strong>{" "}
             זמין במתכונת המלאה עם כל הפרקים הרציפים המותאמים לשטח ולנייד.
           </p>
@@ -224,7 +221,7 @@ export function CountriesDirectoryClient({
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setRegionFilter(tab.id)}
-                  className={`relative shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-bold transition-colors ${
+                  className={`relative inline-flex min-h-10 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-bold transition-colors ${
                     isActive
                       ? "text-primary-foreground"
                       : "bg-muted text-foreground hover:bg-border/60"
@@ -267,7 +264,7 @@ export function CountriesDirectoryClient({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="חיפוש מדינה או יעד (פרו, בוליביה...)"
               aria-label="חיפוש מדינה או יעד"
-              className="h-10 w-full rounded-lg border border-border bg-card ps-9 pe-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="h-11 w-full rounded-lg border border-border bg-card ps-9 pe-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 sm:h-10"
             />
             {query && (
               <button
@@ -310,7 +307,7 @@ export function CountriesDirectoryClient({
                 id="sa-main-heading"
                 className="text-xl font-bold leading-snug text-foreground sm:text-2xl"
               >
-                דרום אמריקה — יעדים מרכזיים
+                דרום אמריקה · יעדים מרכזיים
               </h2>
               <span className="text-xs font-medium text-muted-foreground">
                 המדריכים המבוקשים ביותר ביבשת
@@ -319,81 +316,81 @@ export function CountriesDirectoryClient({
 
             {/* Wide Flagship Horizontal Spotlight for Peru */}
             {peruFlagship && (
-              <FadeInSection>
-                <article className="group grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
-                  <Link
-                    href={`/countries/${peruFlagship.slug}`}
-                    className="block aspect-[16/10] overflow-hidden rounded-xl bg-muted lg:col-span-7"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={getCountryPhoto(peruFlagship.slug)}
-                      alt={`${peruFlagship.nameHe} — ${peruFlagship.nameEn}`}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                    />
-                  </Link>
+              <article className="group grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
+                <Link
+                  href={`/countries/${peruFlagship.slug}`}
+                  className="relative block aspect-[16/10] overflow-hidden rounded-xl bg-muted lg:col-span-7"
+                >
+                  <Image
+                    src={getCountryPhoto(peruFlagship.slug)}
+                    alt={`${peruFlagship.nameHe} — ${peruFlagship.nameEn}`}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 660px"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                </Link>
 
-                  <div className="flex flex-col justify-center space-y-4 lg:col-span-5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="whitespace-nowrap rounded-md bg-nature-soft px-2.5 py-1 text-xs font-semibold text-nature-soft-foreground">
-                        מדריך מלא פעיל · 6 פרקים
-                      </span>
-                      <span className="whitespace-nowrap rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                        {getSeasonLabel(peruFlagship)}
-                      </span>
-                    </div>
+                <div className="flex flex-col justify-center space-y-4 lg:col-span-5">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="whitespace-nowrap rounded-md bg-nature-soft px-2.5 py-1 text-xs font-semibold text-nature-soft-foreground">
+                      מדריך מלא פעיל · 6 פרקים
+                    </span>
+                    <span className="text-xs font-medium text-muted-foreground sm:text-sm">
+                      {getSeasonLabel(peruFlagship)}
+                    </span>
+                  </div>
 
-                    <div className="space-y-2">
-                      <Link
-                        href={`/countries/${peruFlagship.slug}`}
-                        className="inline-block text-2xl font-extrabold leading-tight text-foreground transition-colors group-hover:text-primary sm:text-3xl"
+                  <div className="space-y-2">
+                    <Link
+                      href={`/countries/${peruFlagship.slug}`}
+                      className="inline-block text-2xl font-extrabold leading-tight text-foreground transition-colors group-hover:text-primary sm:text-3xl"
+                    >
+                      {peruFlagship.nameHe}
+                    </Link>
+                    <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                      {peruFlagship.tagline}
+                    </p>
+                  </div>
+
+                  <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                    {peruFlagship.highlights.slice(0, 4).map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-center gap-1.5 text-xs font-medium text-foreground"
                       >
-                        {peruFlagship.nameHe}
-                      </Link>
-                      <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                        {peruFlagship.tagline}
-                      </p>
-                    </div>
-
-                    <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                      {peruFlagship.highlights.slice(0, 4).map((item) => (
-                        <li
-                          key={item}
-                          className="flex items-center gap-1.5 text-xs font-medium text-foreground"
-                        >
-                          <MapPin
-                            className="h-3.5 w-3.5 shrink-0 text-primary"
-                            aria-hidden="true"
-                          />
-                          <span className="truncate">{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <div className="flex flex-wrap items-center gap-3 pt-1">
-                      <Link
-                        href={`/countries/${peruFlagship.slug}`}
-                        className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-5 text-xs font-bold text-primary-foreground transition hover:bg-primary-hover"
-                      >
-                        <span>למדריך המלא של פרו</span>
-                        <ArrowRight
-                          className="h-4 w-4 rtl:rotate-180"
+                        <MapPin
+                          className="h-3.5 w-3.5 shrink-0 text-primary"
                           aria-hidden="true"
                         />
-                      </Link>
-                      <Link
-                        href={`/muchicard/${peruFlagship.slug}`}
-                        className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-4 text-xs font-bold text-foreground transition hover:bg-muted"
-                      >
-                        <span>
-                          <Bdi>{peruFlagship.benefitsCount}+</Bdi> הטבות
-                          מוצ׳יקארד
-                        </span>
-                      </Link>
-                    </div>
+                        <span className="truncate">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <Link
+                      href={`/countries/${peruFlagship.slug}`}
+                      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover sm:min-h-10 sm:w-auto"
+                    >
+                      <span>למדריך המלא של פרו</span>
+                      <ArrowRight
+                        className="h-4 w-4 rtl:rotate-180"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                    <Link
+                      href={`/muchicard/${peruFlagship.slug}`}
+                      className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-4 text-sm font-bold text-foreground transition hover:bg-muted sm:min-h-10 sm:w-auto"
+                    >
+                      <span>
+                        מעל <Bdi>{peruFlagship.benefitsCount}</Bdi> הטבות
+                        מוצ׳יקארד
+                      </span>
+                    </Link>
                   </div>
-                </article>
-              </FadeInSection>
+                </div>
+              </article>
             )}
 
             {/* Balanced 3-Column Row for Brazil, Argentina, Colombia (Zero Orphan!) */}
@@ -426,7 +423,7 @@ export function CountriesDirectoryClient({
                 id="ca-main-heading"
                 className="text-xl font-bold leading-snug text-foreground sm:text-2xl"
               >
-                מרכז אמריקה — יעדים מרכזיים
+                מרכז אמריקה · יעדים מרכזיים
               </h2>
               <span className="text-xs font-medium text-muted-foreground">
                 חופי גלישה, סנוטות והרי געש

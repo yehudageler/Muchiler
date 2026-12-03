@@ -31,6 +31,8 @@
 
   /* MuchiCard VIP Surface — Calm Deep Navy + Refined Gold */
   --vip-surface: #0e2436;
+  --vip-surface-mid: #132f46;
+  --vip-surface-deep: #0a1b29;
   --vip-foreground: #ffffff;
   --vip-gold: #e8bc4a;
   --vip-gold-hover: #d8ac3b;
@@ -84,6 +86,8 @@
   --color-nature-soft-foreground: var(--nature-soft-foreground);
 
   --color-vip-surface: var(--vip-surface);
+  --color-vip-surface-mid: var(--vip-surface-mid);
+  --color-vip-surface-deep: var(--vip-surface-deep);
   --color-vip-foreground: var(--vip-foreground);
   --color-vip-gold: var(--vip-gold);
   --color-vip-gold-hover: var(--vip-gold-hover);

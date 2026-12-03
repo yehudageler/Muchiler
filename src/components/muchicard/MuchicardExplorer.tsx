@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
@@ -134,6 +135,43 @@ export function MuchicardExplorer({
   >(null);
   const [manualWarningsOpen, setManualWarningsOpen] = React.useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
+  const [chipsHidden, setChipsHidden] = React.useState(false);
+  const lastScrollY = React.useRef(0);
+
+  React.useEffect(() => {
+    lastScrollY.current = window.scrollY;
+    const reducedMotionQuery = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    );
+
+    const handleScroll = () => {
+      const currentY = window.scrollY;
+      const delta = currentY - lastScrollY.current;
+      lastScrollY.current = currentY;
+
+      if (
+        mobileFiltersOpen ||
+        reducedMotionQuery.matches ||
+        window.innerWidth >= 768
+      ) {
+        setChipsHidden(false);
+        return;
+      }
+
+      if (currentY <= 80) {
+        setChipsHidden(false);
+      } else if (currentY > 120 && delta > 6) {
+        setChipsHidden(true);
+      } else if (delta < -4) {
+        setChipsHidden(false);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [mobileFiltersOpen]);
+
+  const isChipsHidden = chipsHidden && !mobileFiltersOpen;
 
   const urlModalMode: "new" | "renew" | null =
     searchParams.get("renew") === "1"
@@ -292,13 +330,13 @@ export function MuchicardExplorer({
 
   const warningSummaryText = criticalWarning
     ? filteredWarnings.length === 1
-      ? `${criticalWarning.title} — לחץ לפרטים`
+      ? `${criticalWarning.title} · ${warningsOpen ? "הסתר אזהרות" : "לחץ לפרטים"}`
       : filteredWarnings.length === 2
-      ? `${criticalWarning.title} · ועוד אזהרה באזור — לפרטים`
-      : `${criticalWarning.title} · ועוד ${filteredWarnings.length - 1} אזהרות — לפרטים`
+      ? `${criticalWarning.title} · ועוד אזהרה באזור · ${warningsOpen ? "הסתר אזהרות" : "לפרטים"}`
+      : `${criticalWarning.title} · ועוד ${filteredWarnings.length - 1} אזהרות · ${warningsOpen ? "הסתר אזהרות" : "לפרטים"}`
     : filteredWarnings.length === 1
-    ? "אזהרת בטיחות ודיס-המלצה אחת באזור זה — לחץ לפתיחה"
-    : `${filteredWarnings.length} אזהרות בטיחות ודיס-המלצות באזור זה — לחץ לפתיחה`;
+    ? `אזהרת בטיחות ודיס-המלצה אחת באזור זה · ${warningsOpen ? "הסתר אזהרות" : "לחץ לפתיחה"}`
+    : `${filteredWarnings.length} אזהרות בטיחות ודיס-המלצות באזור זה · ${warningsOpen ? "הסתר אזהרות" : "לחץ לפתיחה"}`;
 
   const clearAllFilters = () => {
     setQueryOverride(null);
@@ -400,7 +438,7 @@ export function MuchicardExplorer({
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-nature/30 bg-nature-soft px-3.5 text-xs font-bold text-nature-soft-foreground transition-colors hover:bg-nature hover:text-nature-foreground whitespace-nowrap"
+            className="inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg border border-nature/30 bg-nature-soft px-3.5 text-sm font-bold text-nature-soft-foreground transition-colors hover:bg-nature hover:text-nature-foreground whitespace-nowrap"
           >
             <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>וואטסאפ · {WHATSAPP_LANG_LABELS[b.whatsappLang]}</span>
@@ -412,7 +450,7 @@ export function MuchicardExplorer({
                 href={secondaryWaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-nature whitespace-nowrap"
+                className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-nature whitespace-nowrap"
               >
                 <MessageCircle
                   className="h-3.5 w-3.5 shrink-0"
@@ -427,7 +465,7 @@ export function MuchicardExplorer({
                 href={b.reviewsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary whitespace-nowrap"
+                className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary whitespace-nowrap"
               >
                 <Star
                   className="h-3.5 w-3.5 shrink-0 text-vip-gold"
@@ -442,7 +480,7 @@ export function MuchicardExplorer({
                 href={b.entradaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary whitespace-nowrap"
+                className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary whitespace-nowrap"
               >
                 <span>Entrada</span>
                 <ExternalLink
@@ -457,7 +495,7 @@ export function MuchicardExplorer({
                 href={b.bookingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary whitespace-nowrap"
+                className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary whitespace-nowrap"
               >
                 <span>Booking</span>
                 <ExternalLink
@@ -476,30 +514,32 @@ export function MuchicardExplorer({
     <div className="space-y-5">
       {/* Differentiated VIP Header: Atmospheric country photo on /muchicard/[country] vs compact calm navy on /muchicard */}
       {heroImageSrc ? (
-        <header className="relative overflow-hidden rounded-xl bg-vip-surface px-4 py-4 text-vip-foreground sm:px-7 sm:py-6">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+        <header className="relative overflow-hidden rounded-xl bg-vip-surface px-4 py-3.5 text-vip-foreground sm:px-7 sm:py-5">
+          <Image
             src={heroImageSrc}
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+            fill
+            priority
+            sizes="(max-width: 1152px) 100vw, 1152px"
+            className="pointer-events-none object-cover"
           />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-linear-to-l from-vip-surface/95 via-vip-surface/85 to-vip-surface/65"
           />
 
-          <div className="relative z-10 flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative z-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
               <div className="text-xs font-semibold text-vip-gold">
-                0% עמלה מהעסקים · <Bdi>149 ₪</Bdi> לשנה
+                0% עמלה מהעסקים · <Bdi>₪149</Bdi> לשנה
               </div>
               <h1 className="text-2xl font-extrabold leading-tight sm:text-3xl">
                 {headingTitle}
               </h1>
               <p className="text-xs text-vip-foreground/85 sm:text-sm">
-                הטבות מאומתות בהוסטלים, אטרקציות וטרקים (מתוך{" "}
-                <Bdi>800+</Bdi> במועדון)
+                הטבות מאומתות בהוסטלים, אטרקציות וטרקים (מתוך מעל{" "}
+                <Bdi>800</Bdi> במועדון)
               </p>
             </div>
 
@@ -507,7 +547,7 @@ export function MuchicardExplorer({
               <button
                 type="button"
                 onClick={() => setManualModalMode("new")}
-                className="inline-flex h-9 sm:h-10 cursor-pointer items-center gap-2 rounded-lg bg-vip-gold px-3.5 sm:px-4 text-xs sm:text-sm font-bold text-vip-gold-foreground transition hover:bg-vip-gold-hover whitespace-nowrap"
+                className="inline-flex min-h-11 sm:min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-vip-gold px-3.5 sm:px-4 text-sm font-bold text-vip-gold-foreground transition hover:bg-vip-gold-hover whitespace-nowrap"
               >
                 <CreditCard className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>להצטרפות</span>
@@ -516,7 +556,7 @@ export function MuchicardExplorer({
               {countryGuideHref && selectedCountryObj && (
                 <Link
                   href={countryGuideHref}
-                  className="inline-flex h-9 sm:h-10 items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3.5 text-xs sm:text-sm font-semibold text-white backdrop-blur-xs transition hover:bg-white/20 whitespace-nowrap"
+                  className="inline-flex min-h-11 sm:min-h-10 items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3.5 text-sm font-semibold text-white backdrop-blur-xs transition hover:bg-white/20 whitespace-nowrap"
                 >
                   <span>למדריך המלא של {selectedCountryObj.label}</span>
                   <ArrowRight
@@ -529,7 +569,7 @@ export function MuchicardExplorer({
               <button
                 type="button"
                 onClick={() => setManualModalMode("renew")}
-                className="cursor-pointer px-1 text-xs font-medium text-vip-foreground/80 transition hover:text-vip-foreground whitespace-nowrap"
+                className="inline-flex min-h-10 cursor-pointer items-center px-1 text-xs font-medium text-vip-foreground/80 transition hover:text-vip-foreground whitespace-nowrap"
               >
                 הארכת תוקף
               </button>
@@ -537,18 +577,18 @@ export function MuchicardExplorer({
           </div>
         </header>
       ) : (
-        <header className="rounded-xl bg-vip-surface px-4 py-4 text-vip-foreground sm:px-7 sm:py-5">
+        <header className="rounded-xl bg-vip-surface px-4 py-3.5 text-vip-foreground sm:px-7 sm:py-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-0.5 sm:space-y-1">
               <div className="text-xs font-semibold text-vip-gold">
-                0% עמלה מהעסקים · <Bdi>149 ₪</Bdi> לשנה
+                0% עמלה מהעסקים · <Bdi>₪149</Bdi> לשנה
               </div>
               <h1 className="text-xl font-extrabold leading-tight sm:text-3xl">
                 {headingTitle}
               </h1>
               <p className="text-xs text-vip-foreground/80 sm:text-sm">
-                <Bdi>800+</Bdi> הנחות מאומתות בהוסטלים, אטרקציות, טרקים וטיסות
-                ביבשת
+                מעל <Bdi>800</Bdi> הנחות מאומתות בהוסטלים, אטרקציות, טרקים
+                וטיסות ביבשת
               </p>
             </div>
 
@@ -556,7 +596,7 @@ export function MuchicardExplorer({
               <button
                 type="button"
                 onClick={() => setManualModalMode("new")}
-                className="inline-flex h-9 sm:h-10 cursor-pointer items-center gap-2 rounded-lg bg-vip-gold px-3.5 sm:px-4 text-xs sm:text-sm font-bold text-vip-gold-foreground transition hover:bg-vip-gold-hover whitespace-nowrap"
+                className="inline-flex min-h-11 sm:min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-vip-gold px-3.5 sm:px-4 text-sm font-bold text-vip-gold-foreground transition hover:bg-vip-gold-hover whitespace-nowrap"
               >
                 <CreditCard className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>להצטרפות</span>
@@ -565,7 +605,7 @@ export function MuchicardExplorer({
               <div className="flex items-center gap-3 text-xs font-medium text-vip-foreground/80">
                 <a
                   href="#muchicard-faq-heading"
-                  className="transition hover:text-vip-foreground whitespace-nowrap"
+                  className="inline-flex min-h-10 items-center transition hover:text-vip-foreground whitespace-nowrap"
                 >
                   איך זה עובד?
                 </a>
@@ -575,7 +615,7 @@ export function MuchicardExplorer({
                 <button
                   type="button"
                   onClick={() => setManualModalMode("renew")}
-                  className="cursor-pointer transition hover:text-vip-foreground whitespace-nowrap"
+                  className="inline-flex min-h-10 cursor-pointer items-center transition hover:text-vip-foreground whitespace-nowrap"
                 >
                   הארכת תוקף
                 </button>
@@ -615,7 +655,7 @@ export function MuchicardExplorer({
               }}
               placeholder="חיפוש הוסטל, עיר, טרק או כשר..."
               aria-label="חיפוש בהטבות מוצ׳יקארד"
-              className="h-10 w-full rounded-lg border border-border bg-card ps-9 pe-8 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+              className="min-h-11 sm:min-h-10 w-full rounded-lg border border-border bg-card ps-9 pe-8 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
             />
             {searchQuery && (
               <button
@@ -637,8 +677,13 @@ export function MuchicardExplorer({
             type="button"
             aria-expanded={mobileFiltersOpen}
             aria-controls="mobile-muchicard-filters"
-            onClick={() => setMobileFiltersOpen((prev) => !prev)}
-            className={`inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-bold transition md:hidden ${
+            onClick={() =>
+              setMobileFiltersOpen((prev) => {
+                if (!prev) setChipsHidden(false);
+                return !prev;
+              })
+            }
+            className={`inline-flex min-h-11 sm:min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-sm font-bold transition md:hidden ${
               mobileFiltersOpen || mobileFilterActiveCount > 0
                 ? "border-primary bg-primary-soft text-primary-soft-foreground"
                 : "border-border bg-card text-foreground hover:bg-muted"
@@ -654,7 +699,7 @@ export function MuchicardExplorer({
           </button>
 
           {/* Desktop (md+) Inline Category Select */}
-          <div className="relative hidden md:block shrink-0">
+          <div className="hidden md:block shrink-0">
             <select
               aria-label="סינון לפי קטגוריה"
               value={selectedCategory}
@@ -664,7 +709,7 @@ export function MuchicardExplorer({
                   category: null,
                 })
               }
-              className={`h-10 appearance-none cursor-pointer rounded-lg border ps-3 pe-8 text-xs font-semibold transition focus:border-primary focus:outline-none ${
+              className={`h-10 cursor-pointer rounded-lg border px-3 text-sm font-semibold transition focus:border-primary focus:outline-none ${
                 selectedCategory !== "all"
                   ? "border-primary bg-primary-soft text-primary-soft-foreground"
                   : "border-border bg-card text-foreground hover:bg-muted"
@@ -676,15 +721,11 @@ export function MuchicardExplorer({
                 </option>
               ))}
             </select>
-            <ChevronDown
-              className="pointer-events-none absolute end-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
           </div>
 
           {/* Desktop (md+) Inline City Select when country has multiple cities */}
           {showCityRow && (
-            <div className="relative hidden md:block shrink-0">
+            <div className="hidden md:block shrink-0">
               <select
                 aria-label="סינון לפי עיר"
                 value={selectedCity}
@@ -693,7 +734,7 @@ export function MuchicardExplorer({
                     city: e.target.value === "all" ? null : e.target.value,
                   })
                 }
-                className={`h-10 appearance-none cursor-pointer rounded-lg border ps-3 pe-8 text-xs font-semibold transition focus:border-primary focus:outline-none ${
+                className={`h-10 cursor-pointer rounded-lg border px-3 text-sm font-semibold transition focus:border-primary focus:outline-none ${
                   selectedCity !== "all"
                     ? "border-primary bg-primary-soft text-primary-soft-foreground"
                     : "border-border bg-card text-foreground hover:bg-muted"
@@ -706,10 +747,6 @@ export function MuchicardExplorer({
                   </option>
                 ))}
               </select>
-              <ChevronDown
-                className="pointer-events-none absolute end-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
             </div>
           )}
 
@@ -721,7 +758,7 @@ export function MuchicardExplorer({
             onClick={() =>
               updateSearchParams({ he: hebrewOnly ? null : "1" })
             }
-            className={`hidden md:inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3.5 text-xs font-bold transition whitespace-nowrap ${
+            className={`hidden md:inline-flex min-h-11 sm:min-h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3.5 text-sm font-bold transition whitespace-nowrap ${
               hebrewOnly
                 ? "border-nature bg-nature text-nature-foreground"
                 : "border-nature/25 bg-nature-soft text-nature-soft-foreground hover:border-nature/50"
@@ -732,62 +769,70 @@ export function MuchicardExplorer({
           </button>
         </div>
 
-        {/* Row 2: Single horizontal chip strip with trailing-edge scroll fade only */}
-        <div className="scroll-fade-end scroll-fade-end-mobile-only flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 pb-0.5">
-          {/* Mobile inline Hebrew toggle chip */}
-          <button
-            type="button"
-            role="switch"
-            aria-checked={hebrewOnly}
-            onClick={() =>
-              updateSearchParams({ he: hebrewOnly ? null : "1" })
-            }
-            className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition whitespace-nowrap md:hidden ${
-              hebrewOnly
-                ? "border-nature bg-nature text-nature-foreground"
-                : "border-nature/30 bg-nature-soft text-nature-soft-foreground"
-            }`}
-          >
-            <Languages className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>מענה בעברית</span>
-          </button>
+        {/* Row 2: Single horizontal chip strip with trailing-edge scroll fade only (collapsible on mobile scroll) */}
+        <div
+          className={`transition-[max-height,opacity,padding] duration-200 overflow-hidden md:max-h-none md:opacity-100 md:pointer-events-auto md:pt-2 md:pb-0.5 ${
+            isChipsHidden
+              ? "max-h-0 opacity-0 pt-0 pb-0 pointer-events-none"
+              : "max-h-16 opacity-100 pt-2 pb-0.5"
+          }`}
+        >
+          <div className="scroll-fade-end scroll-fade-end-mobile-only flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            {/* Mobile inline Hebrew toggle chip */}
+            <button
+              type="button"
+              role="switch"
+              aria-checked={hebrewOnly}
+              onClick={() =>
+                updateSearchParams({ he: hebrewOnly ? null : "1" })
+              }
+              className={`inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs sm:text-sm font-bold transition whitespace-nowrap md:hidden ${
+                hebrewOnly
+                  ? "border-nature bg-nature text-nature-foreground"
+                  : "border-nature/30 bg-nature-soft text-nature-soft-foreground"
+              }`}
+            >
+              <Languages className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>מענה בעברית</span>
+            </button>
 
-          <span
-            aria-hidden="true"
-            className="h-4 w-px shrink-0 bg-border md:hidden"
-          />
+            <span
+              aria-hidden="true"
+              className="h-4 w-px shrink-0 bg-border md:hidden"
+            />
 
-          {COUNTRY_FILTERS.map((c) => {
-            const active = selectedCountry === c.slug;
-            const preservedParams = new URLSearchParams();
-            if (selectedCategory !== "all") {
-              preservedParams.set("cat", selectedCategory);
-            }
-            if (hebrewOnly) {
-              preservedParams.set("he", "1");
-            }
-            if (searchQuery.trim()) {
-              preservedParams.set("q", searchQuery.trim());
-            }
-            const preservedQs = preservedParams.toString();
-            const baseHref =
-              c.slug === "all" ? "/muchicard" : `/muchicard/${c.slug}`;
-            const href = preservedQs ? `${baseHref}?${preservedQs}` : baseHref;
-            return (
-              <Link
-                key={c.slug}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={`inline-flex shrink-0 items-center rounded-lg px-3 py-1.5 text-xs transition whitespace-nowrap ${
-                  active
-                    ? "bg-primary font-bold text-primary-foreground"
-                    : "bg-muted font-medium text-foreground hover:bg-border/60"
-                }`}
-              >
-                {c.label}
-              </Link>
-            );
-          })}
+            {COUNTRY_FILTERS.map((c) => {
+              const active = selectedCountry === c.slug;
+              const preservedParams = new URLSearchParams();
+              if (selectedCategory !== "all") {
+                preservedParams.set("cat", selectedCategory);
+              }
+              if (hebrewOnly) {
+                preservedParams.set("he", "1");
+              }
+              if (searchQuery.trim()) {
+                preservedParams.set("q", searchQuery.trim());
+              }
+              const preservedQs = preservedParams.toString();
+              const baseHref =
+                c.slug === "all" ? "/muchicard" : `/muchicard/${c.slug}`;
+              const href = preservedQs ? `${baseHref}?${preservedQs}` : baseHref;
+              return (
+                <Link
+                  key={c.slug}
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={`inline-flex min-h-10 shrink-0 items-center rounded-lg px-3 py-1.5 text-xs sm:text-sm transition whitespace-nowrap ${
+                    active
+                      ? "bg-primary font-bold text-primary-foreground"
+                      : "bg-muted font-medium text-foreground hover:bg-border/60"
+                  }`}
+                >
+                  {c.label}
+                </Link>
+              );
+            })}
+          </div>
         </div>
 
         {/* Expandable Mobile City & Category Panel */}
@@ -873,7 +918,7 @@ export function MuchicardExplorer({
                   </div>
                 )}
 
-                <div className="flex items-center justify-between border-t border-border pt-2">
+                <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2 border-t border-border pt-2.5">
                   {mobileFilterActiveCount > 0 ? (
                     <button
                       type="button"
@@ -884,17 +929,17 @@ export function MuchicardExplorer({
                           category: null,
                         })
                       }
-                      className="cursor-pointer text-xs font-semibold text-muted-foreground hover:text-foreground"
+                      className="inline-flex min-h-10 sm:min-h-9 cursor-pointer items-center justify-center text-xs font-semibold text-muted-foreground hover:text-foreground"
                     >
                       איפוס סינון
                     </button>
                   ) : (
-                    <span />
+                    <span className="hidden sm:inline" />
                   )}
                   <button
                     type="button"
                     onClick={() => setMobileFiltersOpen(false)}
-                    className="cursor-pointer rounded-lg bg-primary px-3.5 py-1.5 text-xs font-bold text-primary-foreground"
+                    className="inline-flex w-full sm:w-auto justify-center items-center min-h-11 sm:min-h-10 cursor-pointer rounded-lg bg-primary px-3.5 text-sm font-bold text-primary-foreground"
                   >
                     הצג <Bdi>{filteredBenefits.length}</Bdi> תוצאות
                   </button>
@@ -942,10 +987,15 @@ export function MuchicardExplorer({
               >
                 <div className="border-t border-danger/20 p-3.5 sm:p-4">
                   <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
-                    {filteredWarnings.map((warn) => (
+                    {filteredWarnings.map((warn, idx) => (
                       <div
                         key={warn.id}
-                        className="space-y-1 rounded-lg border border-danger/20 bg-card p-3"
+                        className={`space-y-1 rounded-lg border border-danger/20 bg-card p-3 ${
+                          filteredWarnings.length % 2 === 1 &&
+                          idx === filteredWarnings.length - 1
+                            ? "md:col-span-2"
+                            : ""
+                        }`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <span className="flex items-center gap-1.5 text-xs font-bold text-danger-foreground">
@@ -975,8 +1025,8 @@ export function MuchicardExplorer({
       {/* Results Count */}
       <div className="flex items-center justify-between gap-2 px-0.5">
         <div className="text-xs font-semibold text-foreground sm:text-sm">
-          מציג <Bdi>{filteredBenefits.length}</Bdi> עסקים מומלצים (מתוך{" "}
-          <Bdi>800+</Bdi> במועדון)
+          מציג <Bdi>{filteredBenefits.length}</Bdi> עסקים מומלצים (מתוך מעל{" "}
+          <Bdi>800</Bdi> במועדון)
         </div>
         {hasActiveFilters && (
           <button
@@ -991,9 +1041,9 @@ export function MuchicardExplorer({
 
       {/* Compact 1-line Redemption Rules & Exclusions Disclosure */}
       <details className="guide-disclosure group rounded-lg border border-border bg-muted/60">
-        <summary className="flex cursor-pointer items-center justify-between gap-2 px-3.5 py-2 text-xs font-semibold text-foreground select-none hover:bg-muted/80">
-          <span className="truncate">
-            תנאי מימוש חשובים: הזמנה ישירה בלבד (לא דרך Booking/Airbnb) · ייתכנו החרגות בחגים וקרנבל
+        <summary className="flex cursor-pointer items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-semibold text-foreground select-none hover:bg-muted/80">
+          <span className="leading-snug">
+            תנאי מימוש חשובים: הזמנה ישירה בלבד (לא דרך אתרי תיווך) · החרגות בחגים
           </span>
           <ChevronDown
             className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
@@ -1078,22 +1128,22 @@ export function MuchicardExplorer({
             עדיין אין לך כרטיס מוצ׳יקארד בתוקף?
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            הצטרף עכשיו ב-<Bdi>149 ₪</Bdi> לשנה (כולל כרטיסי יציאה חינם ב-FlyOut)
+            הצטרף עכשיו ב-<Bdi>₪149</Bdi> לשנה (כולל כרטיסי יציאה חינם ב-FlyOut)
             והנפק כרטיס דיגיטלי אישי מוכן להצגה גם ללא קליטה בהרים.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex w-full sm:w-auto flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setManualModalMode("new")}
-            className="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg bg-vip-surface px-4 text-xs font-bold text-vip-gold transition hover:opacity-95 whitespace-nowrap"
+            className="inline-flex w-full sm:w-auto justify-center min-h-11 sm:min-h-10 cursor-pointer items-center rounded-lg bg-vip-surface px-4 text-sm font-bold text-vip-gold transition hover:opacity-95 whitespace-nowrap"
           >
             הצטרפות והנפקת כרטיס VIP
           </button>
           <button
             type="button"
             onClick={() => setManualModalMode("renew")}
-            className="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg border border-border bg-card px-4 text-xs font-semibold text-foreground transition hover:bg-background whitespace-nowrap"
+            className="inline-flex w-full sm:w-auto justify-center min-h-11 sm:min-h-10 cursor-pointer items-center rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition hover:bg-background whitespace-nowrap"
           >
             הארכת תוקף כרטיס
           </button>

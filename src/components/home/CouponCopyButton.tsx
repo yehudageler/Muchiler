@@ -48,7 +48,7 @@ export function CouponCopyButton({
       aria-label={copied ? `הקוד ${code} הועתק` : `העתק קוד קופון ${code}`}
       title="העתק קוד קופון"
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 min-h-10 sm:min-h-8 text-xs sm:text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
         copied
           ? "border-nature/30 bg-nature-soft text-nature-soft-foreground"
           : "border-dashed border-border bg-background text-foreground hover:border-primary/45 hover:bg-primary-soft/50 hover:text-primary-soft-foreground",
@@ -84,7 +84,7 @@ export function CouponCopyButton({
               className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
               aria-hidden="true"
             />
-            <Bdi className="font-mono text-xs font-bold tracking-normal">
+            <Bdi className="font-sans font-bold tracking-wide tabular-nums">
               {code}
             </Bdi>
           </motion.span>

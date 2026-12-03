@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -117,29 +118,30 @@ export default async function HomePage() {
       />
 
       {/* Band 1 — Full-Photo Hero (AllTrails / Airbnb style) */}
-      <section className="relative flex min-h-[340px] sm:min-h-[420px] items-end bg-vip-surface">
+      <section className="relative -mt-[57px] sm:-mt-[65px] flex min-h-[420px] sm:min-h-[520px] lg:min-h-[560px] items-center justify-center bg-vip-surface">
         <div className="absolute inset-0 overflow-hidden">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <Image
             src="/images/hero-andes.jpg"
             alt="נוף הרי האנדים בדרום אמריקה"
-            className="h-full w-full object-cover object-center"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center"
           />
           <div
-            className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/40 to-black/15"
+            className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/45 to-black/25"
             aria-hidden="true"
           />
         </div>
 
-        <div className="relative z-20 mx-auto w-full max-w-6xl px-4 pb-6 pt-16 sm:px-6 sm:pb-9 sm:pt-24">
-          <div className="max-w-2xl space-y-3 text-start sm:space-y-4">
-            <h1 className="font-heading text-3xl font-extrabold leading-[1.12] text-white sm:text-5xl text-balance">
+        <div className="relative z-20 mx-auto w-full max-w-6xl px-4 pt-24 pb-10 sm:px-6 sm:pt-32 sm:pb-14">
+          <div className="mx-auto max-w-3xl space-y-4 text-center sm:space-y-5">
+            <h1 className="font-heading text-3xl font-extrabold leading-[1.08] text-white sm:text-5xl lg:text-[3.5rem] text-balance">
               המדריך המלא לדרום ומרכז אמריקה
             </h1>
 
-            <p className="text-sm font-medium text-white/90 sm:text-base">
-              מדריכי עומק, <Bdi>800+</Bdi> הנחות מוצ׳יקארד, אוטובוסים ואזהרות
-              שטח — מהיר ונקי לנייד.
+            <p className="mx-auto max-w-2xl text-sm font-medium text-white/95 sm:text-lg">
+              מדריכי עומק ל-27 מדינות, מעל 800 הנחות מוצ׳יקארד, אוטובוסים ואזהרות שטח בזמן אמת.
             </p>
 
             <div className="pt-1 sm:pt-2">
@@ -160,7 +162,7 @@ export default async function HomePage() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="inline-flex shrink-0 items-center rounded-lg border border-border bg-white px-3.5 py-1.5 text-xs font-semibold text-foreground hover:border-primary/50 hover:text-primary transition sm:text-sm"
+                className="inline-flex min-h-10 shrink-0 items-center rounded-lg border border-border bg-white px-3.5 py-2 text-sm font-semibold text-foreground hover:border-primary/50 hover:text-primary transition"
               >
                 {item.label}
               </Link>
@@ -205,7 +207,7 @@ export default async function HomePage() {
             </div>
             <Link
               href="/countries"
-              className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-primary hover:underline sm:text-sm"
+              className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
             >
               <span>לכל 27 המדינות</span>
               <ArrowRight
@@ -221,16 +223,17 @@ export default async function HomePage() {
               href={`/countries/${peru.slug}`}
               className="group grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-center lg:gap-8"
             >
-              <div className="lg:col-span-7 overflow-hidden rounded-xl bg-muted aspect-[16/9] sm:aspect-[21/10] lg:aspect-[16/10]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+              <div className="relative lg:col-span-7 overflow-hidden rounded-xl bg-muted aspect-[16/9] sm:aspect-[21/10] lg:aspect-[16/10]">
+                <Image
                   src={
                     COUNTRY_IMAGES[peru.slug]?.src ?? "/images/country-peru.jpg"
                   }
                   alt={
                     COUNTRY_IMAGES[peru.slug]?.alt ?? `נופי ${peru.nameHe}`
                   }
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 58vw"
+                  className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                 />
               </div>
 
@@ -284,13 +287,13 @@ export default async function HomePage() {
                   href={`/countries/${country.slug}`}
                   className="group w-[42vw] min-w-[155px] max-w-[190px] shrink-0 snap-start lg:w-auto lg:min-w-0 lg:max-w-none"
                 >
-                  <div className="overflow-hidden rounded-xl bg-muted aspect-[4/3]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                  <div className="relative overflow-hidden rounded-xl bg-muted aspect-[4/3]">
+                    <Image
                       src={img.src}
                       alt={img.alt}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      fill
+                      sizes="(max-width: 1024px) 45vw, 20vw"
+                      className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                   </div>
                   <div className="pt-2.5 space-y-0.5 text-start">
@@ -335,7 +338,7 @@ export default async function HomePage() {
                     id="muchicard-promo-heading"
                     className="font-heading text-2xl font-extrabold leading-snug text-vip-foreground sm:text-3xl text-balance"
                   >
-                    <Bdi>800+</Bdi> הנחות ביבשת · <Bdi>149 ₪</Bdi> לשנה
+                    מעל 800 הנחות ביבשת · <Bdi>₪149</Bdi> לשנה
                   </h2>
                 </div>
 
@@ -452,12 +455,12 @@ export default async function HomePage() {
                 כלי דרך ושותפים של מוצ׳ילר
               </h2>
               <p className="text-xs text-muted-foreground sm:text-sm">
-                כל ההטבות, ההסעות והשירותים הרשמיים — ללא עמלות תיווך
+                כל ההטבות, ההסעות והשירותים הרשמיים ללא עמלות תיווך
               </p>
             </div>
             <Link
               href="/tools"
-              className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-primary hover:underline sm:text-sm"
+              className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
             >
               <span>לכל הכלים</span>
               <ArrowRight
@@ -492,7 +495,7 @@ export default async function HomePage() {
                   </div>
                   <Link
                     href="/muchicard?join=1"
-                    className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-primary hover:underline"
+                    className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
                   >
                     <span>להצעה</span>
                     <ArrowRight
@@ -521,7 +524,7 @@ export default async function HomePage() {
                     </div>
                     <Link
                       href={maxCard.href}
-                      className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-primary hover:underline"
+                      className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
                     >
                       <span>לפרטים</span>
                       <ArrowRight
@@ -558,7 +561,7 @@ export default async function HomePage() {
                           href={flyout.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-primary hover:underline"
+                          className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
                         >
                           <PlaneTakeoff
                             className="h-3.5 w-3.5"
@@ -604,7 +607,7 @@ export default async function HomePage() {
                         href={muchibus.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-primary hover:underline"
+                        className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
                       >
                         <span>להזמנה</span>
                         <ExternalLink
@@ -639,7 +642,7 @@ export default async function HomePage() {
                           href={booking.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                          className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
                         >
                           <span>Booking</span>
                           <ExternalLink
@@ -653,7 +656,7 @@ export default async function HomePage() {
                           href={entrada.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                          className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
                         >
                           <span>Entrada</span>
                           <ExternalLink
@@ -687,7 +690,7 @@ export default async function HomePage() {
                       href={doctorInsurance.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-nature hover:underline"
+                      className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-nature hover:underline"
                     >
                       <span>וואטסאפ</span>
                       <ExternalLink
@@ -719,7 +722,7 @@ export default async function HomePage() {
               </h2>
               <Link
                 href="/tools#community"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-nature px-3.5 py-1.5 text-xs font-bold text-nature-foreground hover:bg-nature-hover transition"
+                className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg bg-nature px-3.5 py-1.5 text-sm font-bold text-nature-foreground hover:bg-nature-hover transition"
               >
                 <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>קבוצות הוואטסאפ</span>
@@ -751,7 +754,7 @@ export default async function HomePage() {
                     <div className="text-sm font-bold text-foreground group-hover:text-primary transition line-clamp-1">
                       {upd.title}
                     </div>
-                    <p className="text-xs leading-relaxed text-muted-foreground line-clamp-1">
+                    <p className="text-xs leading-relaxed text-muted-foreground line-clamp-2">
                       {upd.summary}
                     </p>
                   </div>

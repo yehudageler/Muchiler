@@ -84,11 +84,18 @@ export function AdminDashboardClient({
   const [demoBenefitsAdded, setDemoBenefitsAdded] = React.useState<
     { name: string; city: string; discount: string; lang: string }[]
   >([]);
+  const [demoWarningsAdded, setDemoWarningsAdded] = React.useState<
+    { title: string; city: string; details: string }[]
+  >([]);
 
   const [newBizName, setNewBizName] = React.useState("");
   const [newBizCity, setNewBizCity] = React.useState("קוסקו");
   const [newBizDiscount, setNewBizDiscount] = React.useState("15% הנחה ללילה");
   const [newBizLang, setNewBizLang] = React.useState("מענה בעברית");
+
+  const [newWarnTitle, setNewWarnTitle] = React.useState("");
+  const [newWarnCity, setNewWarnCity] = React.useState("קוסקו (פרו)");
+  const [newWarnDetails, setNewWarnDetails] = React.useState("");
 
   const [guideSavedToast, setGuideSavedToast] = React.useState(false);
 
@@ -131,6 +138,7 @@ export function AdminDashboardClient({
       }))
     );
     setDemoBenefitsAdded([]);
+    setDemoWarningsAdded([]);
   };
 
   const handleAddDemoBenefit = (e: React.FormEvent) => {
@@ -146,6 +154,21 @@ export function AdminDashboardClient({
       ...prev,
     ]);
     setNewBizName("");
+  };
+
+  const handleAddDemoWarning = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newWarnTitle.trim() || !newWarnDetails.trim()) return;
+    setDemoWarningsAdded((prev) => [
+      {
+        title: newWarnTitle.trim(),
+        city: newWarnCity,
+        details: newWarnDetails.trim(),
+      },
+      ...prev,
+    ]);
+    setNewWarnTitle("");
+    setNewWarnDetails("");
   };
 
   const pendingCount = applications.filter(
@@ -207,7 +230,7 @@ export function AdminDashboardClient({
             variant="outline"
             size="sm"
             onClick={resetDemoState}
-            className="gap-1.5 text-xs font-bold"
+            className="h-auto min-h-10 sm:min-h-9 gap-1.5 text-xs font-bold"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>איפוס הדגמה</span>
@@ -370,7 +393,7 @@ export function AdminDashboardClient({
                 variant="outline"
                 size="sm"
                 onClick={resetDemoState}
-                className="shrink-0 bg-card text-xs font-bold"
+                className="h-auto min-h-10 sm:min-h-9 shrink-0 bg-card text-xs font-bold"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>איפוס תור להדגמה</span>
@@ -409,8 +432,31 @@ export function AdminDashboardClient({
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-sm font-black text-primary-soft-foreground">
-                        {app.avatarInitials}
+                      <div
+                        className="relative flex h-14 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-primary/25 bg-primary-soft text-primary-soft-foreground"
+                        aria-label={`תמונת סלפי של ${app.fullNameEn}`}
+                      >
+                        <svg
+                          viewBox="0 0 36 42"
+                          fill="none"
+                          aria-hidden="true"
+                          className="h-11 w-10 text-primary/40"
+                        >
+                          <circle cx="18" cy="14" r="6.5" fill="currentColor" />
+                          <path
+                            d="M6 38c0-6.627 5.373-12 12-12s12 5.373 12 12"
+                            fill="currentColor"
+                          />
+                        </svg>
+                        <span className="absolute bottom-0.5 start-0.5 rounded bg-card/90 px-1 py-px text-[10px] font-black leading-none text-primary-soft-foreground">
+                          {app.avatarInitials}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className={`absolute top-1 end-1 h-2 w-2 rounded-full ring-2 ring-card ${
+                            app.status === "approved" ? "bg-nature" : "bg-accent"
+                          }`}
+                        />
                       </div>
                       <div className="min-w-0">
                         <div
@@ -461,7 +507,7 @@ export function AdminDashboardClient({
                           type="button"
                           variant="whatsapp"
                           onClick={() => approveAndSendCard(app.id)}
-                          className="w-full font-extrabold"
+                          className="w-full sm:w-auto min-h-11 sm:min-h-10 font-extrabold"
                         >
                           <Send
                             className="h-3.5 w-3.5 rtl:rotate-180"
@@ -499,109 +545,189 @@ export function AdminDashboardClient({
           aria-labelledby="tab-benefits-cms"
           className="grid grid-cols-1 gap-6 lg:grid-cols-12"
         >
-          <Card className="lg:col-span-5 p-5 space-y-4">
-            <h2 className="text-base font-extrabold text-foreground">
-              הוספת עסק חדש לאינדקס מוצ׳יקארד (ניסוי חי)
-            </h2>
-            <form onSubmit={handleAddDemoBenefit} className="space-y-3">
-              <div className="space-y-1">
-                <label
-                  htmlFor="admin-biz-name"
-                  className="block text-xs font-bold text-muted-foreground"
-                >
-                  שם ההוסטל / האטרקציה בעברית
-                </label>
-                <input
-                  id="admin-biz-name"
-                  type="text"
-                  required
-                  value={newBizName}
-                  onChange={(e) => setNewBizName(e.target.value)}
-                  placeholder="למשל: הוסטל קאסה ישראל"
-                  className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="lg:col-span-5 space-y-4">
+            <Card className="p-5 space-y-4">
+              <h2 className="text-base font-extrabold text-foreground">
+                הוספת עסק חדש לאינדקס מוצ׳יקארד (ניסוי חי)
+              </h2>
+              <form onSubmit={handleAddDemoBenefit} className="space-y-3">
                 <div className="space-y-1">
                   <label
-                    htmlFor="admin-biz-city"
+                    htmlFor="admin-biz-name"
                     className="block text-xs font-bold text-muted-foreground"
                   >
-                    עיר ויעד
+                    שם ההוסטל / האטרקציה בעברית
                   </label>
-                  <select
-                    id="admin-biz-city"
-                    value={newBizCity}
-                    onChange={(e) => setNewBizCity(e.target.value)}
-                    className="h-10 w-full rounded-lg border border-border bg-background px-2.5 text-sm"
-                  >
-                    <option value="קוסקו">קוסקו (פרו)</option>
-                    <option value="לימה">לימה (פרו)</option>
-                    <option value="ריו דה ז׳נרו">ריו דה ז׳נרו (ברזיל)</option>
-                    <option value="בואנוס איירס">
-                      בואנוס איירס (ארגנטינה)
-                    </option>
-                  </select>
+                  <input
+                    id="admin-biz-name"
+                    type="text"
+                    required
+                    value={newBizName}
+                    onChange={(e) => setNewBizName(e.target.value)}
+                    placeholder="למשל: הוסטל קאסה ישראל"
+                    className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="space-y-1">
+                    <label
+                      htmlFor="admin-biz-city"
+                      className="block text-xs font-bold text-muted-foreground"
+                    >
+                      עיר ויעד
+                    </label>
+                    <select
+                      id="admin-biz-city"
+                      value={newBizCity}
+                      onChange={(e) => setNewBizCity(e.target.value)}
+                      className="h-10 w-full rounded-lg border border-border bg-background px-2.5 text-sm"
+                    >
+                      <option value="קוסקו">קוסקו (פרו)</option>
+                      <option value="לימה">לימה (פרו)</option>
+                      <option value="ריו דה ז׳נרו">ריו דה ז׳נרו (ברזיל)</option>
+                      <option value="בואנוס איירס">
+                        בואנוס איירס (ארגנטינה)
+                      </option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label
+                      htmlFor="admin-biz-lang"
+                      className="block text-xs font-bold text-muted-foreground"
+                    >
+                      שפת מענה בוואטסאפ
+                    </label>
+                    <select
+                      id="admin-biz-lang"
+                      value={newBizLang}
+                      onChange={(e) => setNewBizLang(e.target.value)}
+                      className="h-10 w-full rounded-lg border border-border bg-background px-2.5 text-sm"
+                    >
+                      <option value="מענה בעברית">מענה בעברית</option>
+                      <option value="אנגלית">אנגלית</option>
+                      <option value="ספרדית">ספרדית</option>
+                    </select>
+                  </div>
                 </div>
 
                 <div className="space-y-1">
                   <label
-                    htmlFor="admin-biz-lang"
+                    htmlFor="admin-biz-discount"
                     className="block text-xs font-bold text-muted-foreground"
                   >
-                    שפת מענה בוואטסאפ
+                    תגית גובה ההטבה
                   </label>
-                  <select
-                    id="admin-biz-lang"
-                    value={newBizLang}
-                    onChange={(e) => setNewBizLang(e.target.value)}
-                    className="h-10 w-full rounded-lg border border-border bg-background px-2.5 text-sm"
-                  >
-                    <option value="מענה בעברית">מענה בעברית</option>
-                    <option value="אנגלית">אנגלית</option>
-                    <option value="ספרדית">ספרדית</option>
-                  </select>
+                  <input
+                    id="admin-biz-discount"
+                    type="text"
+                    value={newBizDiscount}
+                    onChange={(e) => setNewBizDiscount(e.target.value)}
+                    className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
+                  />
                 </div>
-              </div>
 
-              <div className="space-y-1">
-                <label
-                  htmlFor="admin-biz-discount"
-                  className="block text-xs font-bold text-muted-foreground"
+                <Button
+                  type="submit"
+                  variant="default"
+                  className="w-full sm:w-auto min-h-11 sm:min-h-10 font-extrabold"
                 >
-                  תגית גובה ההטבה
-                </label>
-                <input
-                  id="admin-biz-discount"
-                  type="text"
-                  value={newBizDiscount}
-                  onChange={(e) => setNewBizDiscount(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
+                  שמור ופרסם מיד באינדקס מוצ׳יקארד
+                </Button>
+              </form>
+            </Card>
+
+            <Card className="border-danger/25 p-5 space-y-3">
+              <div className="flex items-center gap-2">
+                <ShieldAlert
+                  className="h-4 w-4 shrink-0 text-danger"
+                  aria-hidden="true"
                 />
+                <h2 className="text-base font-extrabold text-foreground">
+                  פרסום דיס-המלצה / אזהרת בטיחות (ניסוי חי)
+                </h2>
               </div>
+              <form onSubmit={handleAddDemoWarning} className="space-y-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="space-y-1">
+                    <label
+                      htmlFor="admin-warn-title"
+                      className="block text-xs font-bold text-muted-foreground"
+                    >
+                      עסק / הונאה לאזהרה
+                    </label>
+                    <input
+                      id="admin-warn-title"
+                      type="text"
+                      required
+                      value={newWarnTitle}
+                      onChange={(e) => setNewWarnTitle(e.target.value)}
+                      placeholder="למשל: סוכנות מזויפת בכיכר"
+                      className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label
+                      htmlFor="admin-warn-city"
+                      className="block text-xs font-bold text-muted-foreground"
+                    >
+                      עיר ויעד
+                    </label>
+                    <select
+                      id="admin-warn-city"
+                      value={newWarnCity}
+                      onChange={(e) => setNewWarnCity(e.target.value)}
+                      className="h-10 w-full rounded-lg border border-border bg-background px-2.5 text-sm"
+                    >
+                      <option value="קוסקו (פרו)">קוסקו (פרו)</option>
+                      <option value="לימה (פרו)">לימה (פרו)</option>
+                      <option value="בוגוטה (קולומביה)">בוגוטה (קולומביה)</option>
+                      <option value="ריו דה ז׳נרו (ברזיל)">ריו דה ז׳נרו (ברזיל)</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <label
+                    htmlFor="admin-warn-details"
+                    className="block text-xs font-bold text-muted-foreground"
+                  >
+                    תקציר האזהרה למטיילים
+                  </label>
+                  <input
+                    id="admin-warn-details"
+                    type="text"
+                    required
+                    value={newWarnDetails}
+                    onChange={(e) => setNewWarnDetails(e.target.value)}
+                    placeholder="למשל: גובים מקדמה ללא כרטיס כניסה אמיתי למאצ׳ו פיצ׳ו"
+                    className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm"
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  variant="outline"
+                  className="w-full sm:w-auto min-h-11 sm:min-h-10 border-danger/30 bg-danger-soft text-danger-foreground hover:bg-danger/15 font-extrabold"
+                >
+                  פרסם דיס-המלצה / אזהרת בטיחות
+                </Button>
+              </form>
+            </Card>
+          </div>
 
-              <Button
-                type="submit"
-                variant="default"
-                className="w-full font-extrabold"
-              >
-                שמור ופרסם מיד באינדקס מוצ׳יקארד
-              </Button>
-            </form>
-          </Card>
+          <Card className="lg:col-span-7 p-5 space-y-4">
+            <div className="space-y-1.5">
+              <h2 className="text-base font-extrabold text-foreground">
+                תצוגת הטבלה המובנית ב-<Bdi>Supabase</Bdi> (מחליפה את דפי הטקסט
+                בג׳ומלה)
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                כל <Bdi>800+</Bdi> העסקים מיובאים אוטומטית מהאתר הקיים לטבלה
+                נקייה שניתנת לחיפוש, עריכה או כיבוי בלחיצת כפתור:
+              </p>
+            </div>
 
-          <Card className="lg:col-span-7 p-5 space-y-3">
-            <h2 className="text-base font-extrabold text-foreground">
-              תצוגת הטבלה המובנית ב-<Bdi>Supabase</Bdi> (מחליפה את דפי הטקסט
-              בג׳ומלה)
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              כל <Bdi>800+</Bdi> העסקים מיובאים אוטומטית מהאתר הקיים לטבלה
-              נקייה שניתנת לחיפוש, עריכה או כיבוי בלחיצת כפתור:
-            </p>
-
-            <div className="space-y-2 pt-1">
+            <div className="space-y-2">
               {demoBenefitsAdded.map((item, idx) => (
                 <div
                   key={idx}
@@ -654,6 +780,44 @@ export function AdminDashboardClient({
                   <Badge variant="outline">{row.discount}</Badge>
                 </div>
               ))}
+            </div>
+
+            <div className="space-y-2 border-t border-border pt-3">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-xs font-extrabold text-danger-foreground">
+                  דיס-המלצות ואזהרות בטיחות פעילות באתר
+                </h3>
+                <Badge variant="danger">
+                  <Bdi>{demoWarningsAdded.length + 1}</Bdi> פעילות
+                </Badge>
+              </div>
+              {demoWarningsAdded.map((warn, idx) => (
+                <div
+                  key={`${warn.title}-${idx}`}
+                  className="space-y-1 rounded-lg border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-extrabold text-danger-foreground">
+                      חדש! {warn.title}
+                    </span>
+                    <span className="text-danger font-semibold">
+                      {warn.city}
+                    </span>
+                  </div>
+                  <p className="text-danger-foreground/90">{warn.details}</p>
+                </div>
+              ))}
+              <div className="space-y-1 rounded-lg border border-danger/20 bg-background px-3.5 py-2.5 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-bold text-danger-foreground">
+                    סוכנויות רחוב לא מורשות בפלאסה דה ארמס
+                  </span>
+                  <span className="text-muted-foreground">קוסקו (פרו)</span>
+                </div>
+                <p className="text-muted-foreground">
+                  אין להזמין טרקים או רפטינג מאנשים ברחוב ללא משרד מסודר והמלצה מאומתת במוצ׳יקארד.
+                </p>
+              </div>
             </div>
           </Card>
         </div>
@@ -719,7 +883,7 @@ export function AdminDashboardClient({
                 htmlFor="admin-guide-body"
                 className="block text-xs font-bold text-muted-foreground"
               >
-                תוכן פרק: כללי בטיחות ורופא עד ההוסטל (עורך עשיר <Bdi>RTL</Bdi>)
+                תוכן פרק (עריכה נקייה בעברית): כללי בטיחות ורופא עד ההוסטל
               </label>
               <textarea
                 id="admin-guide-body"
@@ -736,7 +900,7 @@ export function AdminDashboardClient({
                   setGuideSavedToast(true);
                   setTimeout(() => setGuideSavedToast(false), 2500);
                 }}
-                className="font-extrabold"
+                className="w-full sm:w-auto min-h-11 sm:min-h-10 font-extrabold"
               >
                 שמור ועדכן עמוד חי ב-<Bdi>CDN</Bdi>
               </Button>
@@ -808,12 +972,15 @@ export function AdminDashboardClient({
                 <li>
                   • <strong>Mobile-First אמיתי + Edge CDN:</strong> טעינה
                   מיידית ב-<Bdi>390x844</Bdi>, נגישות <Bdi>RTL</Bdi> מלאה
-                  ותאימות <Bdi>Core Web Vitals</Bdi>.
+                  ותאימות מלאה למדדי{" "}
+                  <span className="whitespace-nowrap">
+                    <Bdi>Core Web Vitals</Bdi>.
+                  </span>
                 </li>
                 <li>
                   • <strong>אבטחת מסד נתונים (RLS):</strong> הפרדה מלאה בין
-                  הטבות ציבוריות לנתוני מטיילים וסלפי פרטיים ב-
-                  <Bdi>Supabase Storage</Bdi>.
+                  הטבות ציבוריות לנתוני מטיילים וסלפי ב-
+                  <Bdi>Supabase Storage</Bdi> פרטי ומוגן.
                 </li>
                 <li>
                   • <strong>הפניות 301 אוטומטיות:</strong> שימור 100% מסמכות
