@@ -2,7 +2,7 @@
 
 מסמך זה נשמר קבוע בתיקיית הפרויקט כך שכל צ׳אט עתידי יוכל לראות בדיוק מה הושלם ומה השלב הבא.
 
-## שלב נוכחי: POC v4 מלוטש (Stage 1–4.10 הושלמו)
+## שלב נוכחי: POC v4 מלוטש (Stage 1–4.11 הושלמו)
 - [x] מחקר עומק וסריקה חיה של `muchiler.co.il` (זיהוי `Joomla 1.5` + `PHP 5.3.29`, צבעי מותג, סליקת `Grow`, תמונת `CardSample.jpg`, ודליית תוכן אמיתי מ-4 מדינות).
 - [x] אפיון מלא של כל ההחלטות העיצוביות והארכיטקטוניות.
 - [x] הקמת שלד `Next.js (App Router)` + `TypeScript` + `Tailwind` + שכבת הנתונים (`src/types/muchiler.ts`, `src/data/`, `src/lib/data/index.ts`) תואמת `Supabase`.
@@ -54,6 +54,10 @@
 - [x] **Stage 4.10 — אופטימיזציית תמונות (`WebP` + `AVIF`):**
   - [x] המרה ודחיסה של כל 8 קבצי המקור ב-`public/images/` לפורמט `WebP` (רוחב `1600px` ל-Hero ו-`1400px` לתמונות מדינות, ודחיסת הלוגו `muchiler-logo.webp` עם שקיפות) — צמצום משקל המקור הכולל מ-~`2.86MB` ל-~`1.39MB` (`51.4%` חיסכון).
   - [x] הגדרת `images: { formats: ["image/avif", "image/webp"], qualities: [75, 78] }` ב-`next.config.ts`, ודיוק `quality={78}` על תמונות Hero ו-`quality={75}` על כרטיסיות משניות.
+- [x] **Stage 4.11 — אופטימיזציות PageSpeed Insights (מובייל 90+):**
+  - [x] **LCP Request Discovery:** הוספת `fetchPriority="high"` לתמונות ה-Hero ב-Server Components (`/`, `/countries/[slug]` כולל `/countries/peru`) והסרת `FadeInSection` (`opacity: 0`) מ-Band 2 בדף הבית.
+  - [x] **Reduce Unused JS & Forced Reflow:** מעבר של `MotionProvider` ל-`<LazyMotion features={domAnimation} strict>`, המרת כל קומפוננטות הקליינט ל-`m.*` (`motion/react-m`), הסרת `layoutId`/`layout` (`BottomNav`, `PeruGuideInteractive`, `AdminDashboardClient`, `MuchicardExplorer`), ודילוג על `getBoundingClientRect`/`scrollTo` בהרצה הראשונה של `PeruGuideInteractive`.
+  - [x] **Explicit Width/Height:** הוספת `width` ו-`height` מפורשים לכל תגיות `<img>` (לוגואים `507×251` ב-Header/Footer/MobileMenuDrawer ותמונות סלפי ב-`MuchicardSignupModal`).
 
 ## השלבים הבאים (אחרי הפגישה עם בעלי מוצ׳ילר)
 1. **תשתית Vercel (POC חי + מעבר ל-Pro בפרודקשן):**

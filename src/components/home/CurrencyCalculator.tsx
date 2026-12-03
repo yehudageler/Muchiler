@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import { ArrowLeftRight, Calculator } from "lucide-react";
 import { Bdi, SPRING_SNAPPY } from "@/components/motion/MotionPrimitives";
 import type { CurrencyRate } from "@/types/muchiler";
@@ -201,7 +201,7 @@ export function CurrencyCalculator({
 
         {/* Center Tactile Swap Button */}
         <div className="flex items-center justify-center">
-          <motion.button
+          <m.button
             type="button"
             onClick={handleSwap}
             whileTap={{ scale: 0.92 }}
@@ -209,14 +209,14 @@ export function CurrencyCalculator({
             title="החלף כיוון המרה"
             className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-lg border border-border bg-card text-primary hover:border-primary/50 hover:bg-primary-soft/50 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            <motion.span
+            <m.span
               animate={{ rotate: swapCount * 180 }}
               transition={SPRING_SNAPPY}
               className="inline-flex items-center justify-center"
             >
               <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
-            </motion.span>
-          </motion.button>
+            </m.span>
+          </m.button>
         </div>
 
         {/* Target Panel */}

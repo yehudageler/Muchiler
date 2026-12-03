@@ -4,7 +4,8 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import {
   AlertTriangle,
   ArrowRight,
@@ -376,9 +377,8 @@ export function MuchicardExplorer({
         : b.city;
 
     return (
-      <motion.article
+      <m.article
         key={b.id}
-        layout
         initial={{ opacity: 0, scale: 0.98 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.97 }}
@@ -506,7 +506,7 @@ export function MuchicardExplorer({
             )}
           </div>
         </div>
-      </motion.article>
+      </m.article>
     );
   };
 
@@ -839,7 +839,7 @@ export function MuchicardExplorer({
         {/* Expandable Mobile City & Category Panel */}
         <AnimatePresence initial={false}>
           {mobileFiltersOpen && (
-            <motion.div
+            <m.div
               id="mobile-muchicard-filters"
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
@@ -946,7 +946,7 @@ export function MuchicardExplorer({
                   </button>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>
@@ -978,7 +978,7 @@ export function MuchicardExplorer({
 
           <AnimatePresence initial={false}>
             {warningsOpen && (
-              <motion.div
+              <m.div
                 id="safety-warnings-panel"
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: "auto", opacity: 1 }}
@@ -1017,7 +1017,7 @@ export function MuchicardExplorer({
                     ))}
                   </div>
                 </div>
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
         </div>

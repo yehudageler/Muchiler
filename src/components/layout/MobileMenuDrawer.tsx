@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import {
   CreditCard,
   Globe2,
@@ -96,7 +97,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-50 md:hidden">
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -106,7 +107,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
             className="fixed inset-0 bg-foreground/45 backdrop-blur-[2px]"
           />
 
-          <motion.div
+          <m.div
             role="dialog"
             aria-modal="true"
             aria-label="תפריט ניווט ראשי"
@@ -126,6 +127,8 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                 <img
                   src="/images/muchiler-logo.webp"
                   alt="מוצ׳ילר"
+                  width={507}
+                  height={251}
                   className="h-8 w-auto"
                 />
               </Link>
@@ -305,7 +308,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                 </ul>
               </section>
             </nav>
-          </motion.div>
+          </m.div>
         </div>
       )}
     </AnimatePresence>

@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { motion, useScroll, useSpring } from "motion/react";
+import { useScroll, useSpring } from "motion/react";
+import * as m from "motion/react-m";
 import {
   AlertTriangle,
   ArrowRight,
@@ -12,7 +13,7 @@ import {
 } from "lucide-react";
 import type { GuideChapter } from "@/types/muchiler";
 import { CouponCopyButton } from "@/components/home/CouponCopyButton";
-import { Bdi, SPRING_SNAPPY } from "@/components/motion/MotionPrimitives";
+import { Bdi } from "@/components/motion/MotionPrimitives";
 
 interface PeruGuideInteractiveProps {
   chapters: GuideChapter[];
@@ -62,6 +63,7 @@ export function PeruGuideInteractive({
 
   const navRef = React.useRef<HTMLElement>(null);
   const pillRefs = React.useRef<Record<string, HTMLAnchorElement | null>>({});
+  const hasMountedRef = React.useRef(false);
 
   // Smooth 2px reading progress bar (RTL right-to-left)
   const { scrollYProgress } = useScroll();
@@ -73,6 +75,11 @@ export function PeruGuideInteractive({
 
   // Horizontally center the active pill inside mobile navRef without touching vertical scroll
   React.useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+
     const nav = navRef.current;
     const pill = pillRefs.current[activeChapterId];
     if (!nav || !pill || nav.offsetParent === null) return;
@@ -184,7 +191,7 @@ export function PeruGuideInteractive({
   return (
     <div className="space-y-6 lg:space-y-0">
       {/* Desktop 2px Reading Progress Bar pinned cleanly under the sticky SiteHeader */}
-      <motion.div
+      <m.div
         aria-hidden="true"
         style={{ scaleX: progressScaleX, transformOrigin: "right center" }}
         className="pointer-events-none fixed inset-x-0 top-16 z-30 hidden h-0.5 origin-right bg-primary lg:block"
@@ -221,7 +228,7 @@ export function PeruGuideInteractive({
         </nav>
 
         {/* Mobile 2px Reading Progress Bar along bottom edge of sticky anchor bar */}
-        <motion.div
+        <m.div
           aria-hidden="true"
           style={{ scaleX: progressScaleX, transformOrigin: "right center" }}
           className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-right bg-primary"
@@ -451,9 +458,7 @@ export function PeruGuideInteractive({
                         }`}
                       >
                         {isCurrent && (
-                          <motion.span
-                            layoutId="peru-desktop-toc"
-                            transition={SPRING_SNAPPY}
+                          <span
                             className="absolute inset-0 rounded-lg border-s-2 border-primary bg-primary-soft"
                             aria-hidden="true"
                           />

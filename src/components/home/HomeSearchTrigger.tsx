@@ -3,7 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import {
   ArrowRight,
   Compass,
@@ -212,7 +213,7 @@ export function HomeSearchTrigger({ searchItems }: HomeSearchTriggerProps) {
 
       <AnimatePresence>
         {showDropdown && (
-          <motion.div
+          <m.div
             id="home-search-listbox"
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
@@ -386,7 +387,7 @@ export function HomeSearchTrigger({ searchItems }: HomeSearchTriggerProps) {
                 )}
               </>
             )}
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

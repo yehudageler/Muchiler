@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import { Copy } from "lucide-react";
 import { Bdi } from "@/components/motion/MotionPrimitives";
 import { cn } from "@/lib/utils";
@@ -68,7 +68,7 @@ export function CouponCopyButton({
   };
 
   return (
-    <motion.button
+    <m.button
       type="button"
       onClick={handleCopy}
       whileTap={{ scale: 0.96 }}
@@ -99,6 +99,6 @@ export function CouponCopyButton({
           </Bdi>
         </span>
       )}
-    </motion.button>
+    </m.button>
   );
 }

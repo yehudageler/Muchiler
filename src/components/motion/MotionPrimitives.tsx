@@ -1,7 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { MotionConfig, motion, type HTMLMotionProps } from "motion/react";
+import {
+  LazyMotion,
+  MotionConfig,
+  domAnimation,
+  type HTMLMotionProps,
+} from "motion/react";
+import * as m from "motion/react-m";
 import { cn } from "@/lib/utils";
 
 export const SPRING_SNAPPY = {
@@ -14,12 +20,14 @@ export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
 export function MotionProvider({ children }: { children: React.ReactNode }) {
   return (
-    <MotionConfig
-      reducedMotion="user"
-      transition={{ duration: 0.22, ease: EASE_OUT }}
-    >
-      {children}
-    </MotionConfig>
+    <LazyMotion features={domAnimation} strict>
+      <MotionConfig
+        reducedMotion="user"
+        transition={{ duration: 0.22, ease: EASE_OUT }}
+      >
+        {children}
+      </MotionConfig>
+    </LazyMotion>
   );
 }
 
@@ -36,7 +44,7 @@ export function FadeInSection({
   ...props
 }: FadeInSectionProps) {
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: "some" }}
@@ -45,7 +53,7 @@ export function FadeInSection({
       {...props}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 

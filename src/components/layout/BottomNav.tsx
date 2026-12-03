@@ -3,9 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "motion/react";
 import { CreditCard, Globe2, Home, Menu } from "lucide-react";
-import { SPRING_SNAPPY } from "@/components/motion/MotionPrimitives";
 import { MobileMenuDrawer } from "@/components/layout/MobileMenuDrawer";
 
 const NAV_TABS = [
@@ -85,9 +83,7 @@ export function BottomNav() {
                   }`}
                 >
                   {isActive && (
-                    <motion.span
-                      layoutId="bottom-nav-active-bar"
-                      transition={SPRING_SNAPPY}
+                    <span
                       aria-hidden="true"
                       className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-primary"
                     />
@@ -116,9 +112,7 @@ export function BottomNav() {
               }`}
             >
               {isMenuActive && (
-                <motion.span
-                  layoutId="bottom-nav-active-bar"
-                  transition={SPRING_SNAPPY}
+                <span
                   aria-hidden="true"
                   className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-primary"
                 />

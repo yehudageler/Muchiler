@@ -127,6 +127,7 @@ export default async function HomePage() {
             alt="נוף הרי האנדים בדרום אמריקה"
             fill
             priority
+            fetchPriority="high"
             quality={78}
             sizes="100vw"
             className="object-cover object-center"
@@ -195,7 +196,7 @@ export default async function HomePage() {
         aria-labelledby="destinations-heading"
         className="bg-background py-10 sm:py-14"
       >
-        <FadeInSection className="mx-auto max-w-6xl space-y-8 px-4 sm:px-6">
+        <div className="mx-auto max-w-6xl space-y-8 px-4 sm:px-6">
           <div className="flex items-end justify-between gap-4">
             <div className="space-y-1">
               <h2
@@ -316,7 +317,7 @@ export default async function HomePage() {
               );
             })}
           </div>
-        </FadeInSection>
+        </div>
       </section>
 
       {/* Band 3 — MuchiCard VIP Showcase (Solid Deep Navy + Refined Gold + Tilted Mini Card) */}

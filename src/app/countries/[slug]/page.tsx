@@ -317,6 +317,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
             alt={`${unseeded.nameHe} — ${unseeded.nameEn}`}
             fill
             priority
+            fetchPriority="high"
             quality={78}
             sizes="(max-width: 1152px) 100vw, 1152px"
             className="object-cover"
@@ -527,6 +528,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
           alt={`${c.nameHe} — ${c.nameEn}`}
           fill
           priority
+          fetchPriority="high"
           quality={78}
           sizes="(max-width: 1152px) 100vw, 1152px"
           className="object-cover"

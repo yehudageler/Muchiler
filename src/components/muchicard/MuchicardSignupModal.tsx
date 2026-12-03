@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import {
   ArrowRight,
   Camera,
@@ -169,7 +170,7 @@ export function MuchicardSignupModal({
         <AnimatePresence mode="wait" initial={false}>
           {/* STEP 1: Traveler Details & Selfie */}
           {step === 1 && (
-            <motion.form
+            <m.form
               key="step-1"
               initial={{ opacity: 0, x: direction * -16 }}
               animate={{ opacity: 1, x: 0 }}
@@ -272,6 +273,8 @@ export function MuchicardSignupModal({
                       <img
                         src={selfiePreviewUrl}
                         alt="תצוגה מקדימה של הסלפי"
+                        width={48}
+                        height={56}
                         className="h-full w-full object-cover"
                       />
                     ) : useDemoAvatar ? (
@@ -349,12 +352,12 @@ export function MuchicardSignupModal({
                   aria-hidden="true"
                 />
               </Button>
-            </motion.form>
+            </m.form>
           )}
 
           {/* STEP 2: Checkout */}
           {step === 2 && (
-            <motion.div
+            <m.div
               key="step-2"
               initial={{ opacity: 0, x: direction * -16 }}
               animate={{ opacity: 1, x: 0 }}
@@ -442,12 +445,12 @@ export function MuchicardSignupModal({
                   <span>אישור והנפקת כרטיס VIP</span>
                 </Button>
               </div>
-            </motion.div>
+            </m.div>
           )}
 
           {/* STEP 3: Faithful MUCHI VIP Member Card Preview */}
           {step === 3 && (
-            <motion.div
+            <m.div
               key="step-3"
               initial={{ opacity: 0, x: direction * -16 }}
               animate={{ opacity: 1, x: 0 }}
@@ -462,7 +465,7 @@ export function MuchicardSignupModal({
 
               {/* Interactive VIP Member Card Replica — Unified Brand Deep Navy + Refined Gold */}
               <div style={{ perspective: 900 }} className="mx-auto w-full max-w-[420px]">
-                <motion.div
+                <m.div
                   dir="ltr"
                   whileHover={{ rotateX: 2, rotateY: -3, scale: 1.015 }}
                   transition={SPRING_SNAPPY}
@@ -492,6 +495,8 @@ export function MuchicardSignupModal({
                           <img
                             src={selfiePreviewUrl}
                             alt={displayCardName}
+                            width={120}
+                            height={120}
                             className="h-full w-full object-cover"
                           />
                         ) : (
@@ -563,7 +568,7 @@ export function MuchicardSignupModal({
                       </div>
                     </div>
                   </div>
-                </motion.div>
+                </m.div>
               </div>
 
               <div className="rounded-xl border border-border bg-muted/60 p-3 text-start text-xs leading-relaxed text-muted-foreground">
@@ -602,7 +607,7 @@ export function MuchicardSignupModal({
                   <span>הכרטיס נשמר במכשיר באיכות גבוהה לשימוש אופליין!</span>
                 </p>
               )}
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>

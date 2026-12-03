@@ -3,7 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { ChevronDown, CreditCard, Search } from "lucide-react";
 import type { QuickSearchItem } from "@/types/muchiler";
 import { EASE_OUT } from "@/components/motion/MotionPrimitives";
@@ -348,6 +349,8 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
             <img
               src="/images/muchiler-logo.webp"
               alt="מוצ׳ילר"
+              width={507}
+              height={251}
               className="h-9 sm:h-10.5 w-auto"
             />
           </Link>
@@ -410,7 +413,7 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
 
                   <AnimatePresence>
                     {isOpen && (
-                      <motion.div
+                      <m.div
                         initial={{ opacity: 0, y: -6 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -6 }}
@@ -457,7 +460,7 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
                             </Link>
                           </div>
                         )}
-                      </motion.div>
+                      </m.div>
                     )}
                   </AnimatePresence>
                 </div>

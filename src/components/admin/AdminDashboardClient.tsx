@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import {
   CheckCircle2,
   CreditCard,
@@ -351,9 +352,7 @@ export function AdminDashboardClient({
               }`}
             >
               {isSelected && (
-                <motion.div
-                  layoutId="admin-active-tab"
-                  transition={SPRING_SNAPPY}
+                <div
                   className="absolute inset-0 rounded-lg bg-primary"
                 />
               )}
@@ -403,9 +402,8 @@ export function AdminDashboardClient({
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {applications.map((app) => (
-              <motion.div
+              <m.div
                 key={app.id}
-                layout
                 transition={{ duration: 0.22, ease: EASE_OUT }}
               >
                 <Card
@@ -496,7 +494,7 @@ export function AdminDashboardClient({
 
                   <AnimatePresence mode="wait" initial={false}>
                     {app.status === "pending_review" ? (
-                      <motion.div
+                      <m.div
                         key="approve-btn"
                         initial={{ opacity: 0, y: 4 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -515,9 +513,9 @@ export function AdminDashboardClient({
                           />
                           <span>אשר סלפי ושלח כרטיס אוטומטית</span>
                         </Button>
-                      </motion.div>
+                      </m.div>
                     ) : (
-                      <motion.div
+                      <m.div
                         key="approved-state"
                         initial={{ opacity: 0, scale: 0.96 }}
                         animate={{ opacity: 1, scale: 1 }}
@@ -527,11 +525,11 @@ export function AdminDashboardClient({
                       >
                         <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                         <span>הכרטיס נשלח למייל ולוואטסאפ!</span>
-                      </motion.div>
+                      </m.div>
                     )}
                   </AnimatePresence>
                 </Card>
-              </motion.div>
+              </m.div>
             ))}
           </div>
         </div>
