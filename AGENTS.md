@@ -17,7 +17,8 @@ We are building a **production-ready POC** whose UI, routing, and `Data Layer` a
   - **Production Stage**: Functions swap to **Supabase** (`@supabase/supabase-js` & `@supabase/ssr`) with `RLS` enabled on every table, private `Supabase Storage` bucket for MuchiCard selfies, `ISR` (`revalidatePath`), and `Grow (Meshulam)` payment webhooks.
 - **SEO & Legacy URL Preservation**:
   - Canonical modern routes: `/`, `/countries`, `/countries/[slug]`, `/muchicard`, `/muchicard/[country]`, `/tools`, `/admin`.
-  - Permanent `301` redirects in `next.config.ts` (and later DB-driven redirect map) from legacy Joomla `.html` paths (e.g., `/peru/perumain.html` -> `/countries/peru`, `/muchicard.html` -> `/muchicard`, `/muchicard-sa/:country.html` & `/muchicard-ca/:country.html` -> `/muchicard/:country`).
+  - Permanent `301` redirects handled centrally in `src/proxy.ts` + `src/data/redirects.json` (O(1) map lookup + legacy Joomla pattern matching with zero `next.config.ts` 1,000-redirect limit and zero DB calls, e.g., `/peru/perumain.html` & `/peru/peru.html` -> `/countries/peru`, `/muchicard.html` -> `/muchicard`, `/muchicard-sa/:country.html` & `/muchicard-ca/:country.html` -> `/muchicard/:country`).
+  - POC/Staging environments default to `noindex, nofollow` (`layout.tsx` metadata, `robots.ts`, and `X-Robots-Tag` in `src/proxy.ts`) unless `ALLOW_INDEXING=true` is set in Production.
 
 ## 3. Key Domain Knowledge Discovered from Live Site Audit
 - **Affiliate / Revenue Streams (preserve 100%)**:

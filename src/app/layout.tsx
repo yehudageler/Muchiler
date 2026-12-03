@@ -23,6 +23,7 @@ const rubik = Rubik({
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://muchiler-poc.vercel.app";
+const ALLOW_INDEXING = process.env.ALLOW_INDEXING === "true";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -32,6 +33,13 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  robots: ALLOW_INDEXING
+    ? { index: true, follow: true }
+    : {
+        index: false,
+        follow: false,
+        googleBot: { index: false, follow: false },
+      },
   title: {
     default: "מוצ׳ילר | המדריך המלא לדרום ומרכז אמריקה ומועדון מוצ׳יקארד",
     template: "%s | מוצ׳ילר",

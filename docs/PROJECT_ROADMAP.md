@@ -2,7 +2,7 @@
 
 מסמך זה נשמר קבוע בתיקיית הפרויקט כך שכל צ׳אט עתידי יוכל לראות בדיוק מה הושלם ומה השלב הבא.
 
-## שלב נוכחי: POC v4 מלוטש (Stage 1–4.7 הושלמו)
+## שלב נוכחי: POC v4 מלוטש (Stage 1–4.9 הושלמו)
 - [x] מחקר עומק וסריקה חיה של `muchiler.co.il` (זיהוי `Joomla 1.5` + `PHP 5.3.29`, צבעי מותג, סליקת `Grow`, תמונת `CardSample.jpg`, ודליית תוכן אמיתי מ-4 מדינות).
 - [x] אפיון מלא של כל ההחלטות העיצוביות והארכיטקטוניות.
 - [x] הקמת שלד `Next.js (App Router)` + `TypeScript` + `Tailwind` + שכבת הנתונים (`src/types/muchiler.ts`, `src/data/`, `src/lib/data/index.ts`) תואמת `Supabase`.
@@ -46,6 +46,11 @@
   - [x] הגדרת `export const revalidate = 3600` בכל 6 עמודי התוכן (`/`, `/countries`, `/countries/[slug]`, `/muchicard`, `/muchicard/[country]`, `/tools`) לצד `generateStaticParams` קיים.
   - [x] עטיפת פונקציות השליפה ב-`src/lib/data/index.ts` ב-`unstable_cache` עם תגיות מרכזיות ב-`src/lib/cache.ts` (`countries`, `country-[slug]`, `muchicard`, `muchicard-[slug]`, `tools`, `updates`, `rates`, `search-index`).
   - [x] פונקציית `revalidateContent({ paths, tags, immediate })` ונקודת קצה מוגנת `POST /api/revalidate` (מאומתת עם `REVALIDATE_SECRET` + `timingSafeEqual`) לרענון מיידי מפאנל הניהול או מ-Supabase Webhooks.
+- [x] **Stage 4.8 — תשתית הפניות 301 מרכזית (`src/proxy.ts` + `redirects.json`):**
+  - [x] יצירת `src/data/redirects.json` כמפה שטוחה של נתיבים היסטוריים (מדינות, מוצ׳יקארד, ביטוח, Max, טכנולוגיה ומוצ׳יבוס) ללא כפילויות וללא סלאש סוגר.
+  - [x] הטמעת `src/proxy.ts` (תואם Next.js 16) עם נרמול נתיבים, חיפוש O(1), תבניות דינמיות מ-Joomla (`/muchicard-sa/:country.html`, `/muchicard-ca/:country.html`, `/extra/:slug.html`, `/brazil/carnival/*`, `/peru/*`, `/general/*`), שמירת פרמטרי query, החזרת `301` ישיר, ו-`matcher` המדלג על API ונכסים סטטיים; הסרת `redirects()` מ-`next.config.ts`.
+- [x] **Stage 4.9 — נעילת `noindex` מותנית בסביבה (`ALLOW_INDEXING`):**
+  - [x] הגנה משולשת מפני אינדוקס סביבות POC/Staging: `<meta name="robots" content="noindex, nofollow">` + `googlebot` ב-`src/app/layout.tsx`, כותרת HTTP `X-Robots-Tag: noindex, nofollow` ב-`src/proxy.ts`, ו-`Disallow: /` ב-`src/app/robots.ts` (נפתח אוטומטית רק כשמוגדר `ALLOW_INDEXING=true` בפרודקשן).
 
 ## השלבים הבאים (אחרי הפגישה עם בעלי מוצ׳ילר)
 1. **תשתית Vercel (POC חי + מעבר ל-Pro בפרודקשן):**
@@ -54,7 +59,12 @@
 2. **הקמת Supabase Production (לאחר חתימת חוזה):** יצירת טבלאות PostgreSQL עם `RLS` מופעל, דלי ציבורי למדיה ודלי פרטי לסלפי, וחיבור `src/lib/data/index.ts` עם `ISR`.
 3. **סקריפט הסבת תוכן אוטומטי מ-Joomla / K2 (ללא הזיות AI):** ניקוי HTML ישן ושמירת הטקסט המקורי כ-Source of Truth ב-Supabase עבור כל 27 המדינות ומאות המאמרים + פירוק 800+ עסקי מוצ׳יקארד לטבלה מובנית (כולל קטגוריית `מסעדות`). אם עורכים/מארגנים טקסטים — עבודה במצב `Fact-Lock` (בדיקה אוטומטית שכל מספר/טלפון/מחיר/שם עסק קיים במקור) + תצוגת `Diff` לאישור אנושי ב-`/admin`.
 4. **השלמת מערכת `/admin` אמיתית:** חיבור אימות מנהלים (`Supabase Auth`), עורך עשיר (`Tiptap` RTL), שימוש בלינק התשלום הקיים + אישור נוח של הרשמות ב-`/admin`, וחיבור כפתור "שמור" לרענון Cache מיידי (`revalidateContent` / `POST /api/revalidate`).
-5. **פרוטוקול SEO ו-Cutover (`Hub & Spoke` + `GSC`):** זחילה מלאה (`Ahrefs Webmaster Tools` חינם / סקריפט זחילה עצמאי / `Screaming Frog` דרך איש המקצוע שלהם) + ייצוא Google Search Console מלא, בניית תבנית תתי-מאמרים (`/countries/[slug]/[topic]`) לשימור 1-ל-1 של מאמרי ערים/טרקים/קרנבל עם טראפיק (ללא איחוד עיוור), טבלת `301` דינמית ב-Supabase + Edge Middleware (`0` שרשראות הפניה), קביעת מדיניות זחלני AI ב-`robots.txt`, בדיקת `Staging` ב-`noindex`, בקרת SEO טכני לפני Cutover מול איש המקצוע שלהם (`0 ₪`) או מומחה חיצוני כתוספת נפרדת + `2–3` שעות `Security Review` ממוקד על `Supabase RLS` ודלי הסלפי הפרטי לפני החלפת `DNS`, תיאום ציפיות מול הבעלים לתנודות קלות בדירוגים במשך 2–4 שבועות לאחר העלייה לאוויר, ולוגר `404` אוטומטי ל-30 הימים הראשונים.
+5. **פרוטוקול SEO ו-Cutover (`Hub & Spoke` + `GSC`):**
+   - **זחילה וייצוא מלא + תתי-מאמרים (`Hub & Spoke`):** זחילה מלאה (`Ahrefs Webmaster Tools` חינם / סקריפט זחילה עצמאי / `Screaming Frog` דרך איש המקצוע שלהם) + ייצוא Google Search Console מלא, בניית תבנית תתי-מאמרים (`/countries/[slug]/[topic]`) לשימור 1-ל-1 של מאמרי ערים/טרקים/קרנבל עם טראפיק (ללא איחוד עיוור), וייבוא כלל הכתובות ההיסטוריות מ-Joomla לתוך `src/data/redirects.json` (שכבת `src/proxy.ts` עם חיפוש O(1) ללא DB וללא מגבלת 1,000 הפניות).
+   - **אימות 301 אוטומטי לפני Cutover:** כתיבת והרצת סקריפט בדיקה (`scripts/verify-redirects.mjs`) מול סביבת ה-Staging על 100% מהכתובות ב-`redirects.json`, שמוודא שכל כתובת ישנה מחזירה `301` ישיר ליעד שמחזיר `200 OK` (0 שגיאות `404` ו-0 שרשראות הפניה), והפקת דוח נקי לאישור (`Sign-off`) של איש המקצוע לפני החלפת ה-DNS.
+   - **הגדרות Cutover בפרודקשן (`Canonical`, `Indexing` ו-`Robots`):** הגדרת `NEXT_PUBLIC_SITE_URL=https://www.muchiler.co.il` (או הדומיין הקנוני הסופי) ב-Vercel Production עבור `Canonical`, `sitemap.xml` ו-`JSON-LD`; הגדרת `ALLOW_INDEXING=true` בפרודקשן בלבד (להסרת `noindex`/`X-Robots-Tag` ופתיחת `robots.txt` כולל מדיניות זחלני AI); ווידוא שסביבות Preview/Staging נשארות נעולות ב-`noindex`.
+   - **השלמת `Schema Markup (JSON-LD)` (אופציונלי):** הוספת `CollectionPage` + `BreadcrumbList` ל-`/countries` ול-`/tools` (בנוסף ל-`Organization`, `WebSite`, `TouristDestination`, `FAQPage` ו-`BreadcrumbList` שכבר מוטמעים).
+   - **בקרת איכות, אבטחה ומעקב אחרי עלייה:** בקרת SEO טכני לפני Cutover מול איש המקצוע שלהם (`0 ₪`) או מומחה חיצוני כתוספת נפרדת + `2–3` שעות `Security Review` ממוקד על `Supabase RLS` ודלי הסלפי הפרטי לפני החלפת `DNS`, תיאום ציפיות מול הבעלים לתנודות קלות בדירוגים במשך 2–4 שבועות לאחר העלייה לאוויר, ולוגר `404` אוטומטי ל-30 הימים הראשונים.
 6. **אנליטיקס ומעקב המרות (GA4 / GTM + Events + UTMs + באנרים):** בדיקה האם קיימת מערכת מעקב קליקים פנימית מאחורי `/component/banners/click/*`, חיבור חשבון ה-Google Analytics / Tag Manager הקיים של מוצ׳ילר (לשמירת היסטוריית הנתונים), הוספת מעקב אירועים על קליקים לוואטסאפ במוצ׳יקארד, העתקת קופונים, יציאה לשותפים (`MuchiBus`, `Booking`, `FlyOut`, `Entrada`, `Max`, ביטוח) והרשמה ל-`MuchiCard`, לצד תיוג `UTM` מסודר לקישורים יוצאים.
 
 ## שלב ב׳ / תוספות עתידיות (Post-Launch & Add-ons)
