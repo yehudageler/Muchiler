@@ -531,9 +531,9 @@ export default async function CountryPage({ params }: CountryPageProps) {
         aria-label={`נתוני מפתח ל${c.nameHe}`}
         className="overflow-hidden rounded-xl border border-border bg-card"
       >
-        <div className="grid grid-cols-1 divide-y divide-border sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x lg:divide-border">
+        <div className="grid grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-border">
           {/* 1. Best Season */}
-          <div className="space-y-1.5 p-4 sm:border-b sm:border-e sm:border-border lg:border-b-0 lg:border-e-0">
+          <div className="space-y-1 border-b border-e border-border p-3 sm:space-y-1.5 sm:p-4 lg:border-b-0 lg:border-e-0">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
               <Calendar
                 className="h-3.5 w-3.5 shrink-0 text-nature"
@@ -550,7 +550,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
           </div>
 
           {/* 2. Currency & Zero-Fee ATMs */}
-          <div className="space-y-1.5 p-4 sm:border-b sm:border-border lg:border-b-0">
+          <div className="space-y-1 border-b border-border p-3 sm:space-y-1.5 sm:p-4 lg:border-b-0">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
               <Coins
                 className="h-3.5 w-3.5 shrink-0 text-primary"
@@ -569,7 +569,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
           </div>
 
           {/* 3. Visa & Entry */}
-          <div className="space-y-1.5 p-4 sm:border-e sm:border-border lg:border-e-0">
+          <div className="space-y-1 border-e border-border p-3 sm:space-y-1.5 sm:p-4 lg:border-e-0">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
               <FileCheck2
                 className="h-3.5 w-3.5 shrink-0 text-primary"
@@ -588,7 +588,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
           </div>
 
           {/* 4. MuchiCard Benefits */}
-          <div className="space-y-1.5 p-4">
+          <div className="space-y-1 p-3 sm:space-y-1.5 sm:p-4">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
               <CreditCard
                 className="h-3.5 w-3.5 shrink-0 text-primary"

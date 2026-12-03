@@ -322,6 +322,11 @@ export function MuchicardSignupModal({
                 </span>
               </label>
 
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                הפרטים והסלפי נשמרים באופן מאובטח להנפקת הכרטיס בלבד, בהתאם
+                לתיקון 13 לחוק הגנת הפרטיות.
+              </p>
+
               <Button
                 type="submit"
                 variant="accent"

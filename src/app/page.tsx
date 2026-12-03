@@ -126,7 +126,7 @@ export default async function HomePage() {
             className="h-full w-full object-cover object-center"
           />
           <div
-            className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-black/10"
+            className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/40 to-black/15"
             aria-hidden="true"
           />
         </div>
