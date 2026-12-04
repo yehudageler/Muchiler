@@ -382,7 +382,7 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
                     <Link
                       href={pillar.href}
                       onClick={() => handleDropdownLinkClick(pillar.href)}
-                      className="inline-flex items-center rounded-s-lg py-2 ps-3 pe-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      className="inline-flex min-h-9 items-center rounded-s-lg py-2 ps-3 pe-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
                       {pillar.label}
                     </Link>
@@ -399,7 +399,7 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
                           prev === pillar.id ? null : pillar.id
                         )
                       }
-                      className="inline-flex items-center rounded-e-lg py-2 ps-1 pe-2.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      className="inline-flex min-h-9 min-w-7 items-center justify-center rounded-e-lg py-2 ps-1 pe-2.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
                       <ChevronDown
                         className={`h-3.5 w-3.5 transition-transform duration-150 ${

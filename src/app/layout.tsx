@@ -166,12 +166,12 @@ export default async function RootLayout({
                     <p className="mb-2.5 text-xs font-bold text-foreground">
                       {pillar.title}
                     </p>
-                    <ul className="space-y-1.5 text-xs text-muted-foreground">
+                    <ul className="space-y-0.5 text-xs text-muted-foreground">
                       {pillar.links.map((link) => (
                         <li key={`${link.href}-${link.label}`}>
                           <Link
                             href={link.href}
-                            className="inline-flex min-h-9 items-center md:min-h-0 hover:text-primary transition-colors"
+                            className="inline-flex min-h-9 md:min-h-7 items-center py-1 hover:text-primary transition-colors"
                           >
                             {link.label}
                           </Link>
@@ -192,7 +192,7 @@ export default async function RootLayout({
                 <div className="flex flex-wrap items-center justify-center gap-4">
                   <Link
                     href="/accessibility"
-                    className="inline-flex min-h-9 items-center md:min-h-0 hover:text-primary transition-colors"
+                    className="inline-flex min-h-9 md:min-h-7 items-center py-1 hover:text-primary transition-colors"
                   >
                     הצהרת נגישות
                   </Link>
@@ -201,7 +201,7 @@ export default async function RootLayout({
                   </span>
                   <Link
                     href="/privacy"
-                    className="inline-flex min-h-9 items-center md:min-h-0 hover:text-primary transition-colors"
+                    className="inline-flex min-h-9 md:min-h-7 items-center py-1 hover:text-primary transition-colors"
                   >
                     מדיניות פרטיות
                   </Link>

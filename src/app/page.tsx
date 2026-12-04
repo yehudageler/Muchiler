@@ -211,7 +211,7 @@ export default async function HomePage() {
             </div>
             <Link
               href="/countries"
-              className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
+              className="inline-flex min-h-7 shrink-0 items-center gap-1 py-1 text-sm font-bold text-primary hover:underline"
             >
               <span>לכל 27 המדינות</span>
               <ArrowRight
@@ -466,7 +466,7 @@ export default async function HomePage() {
             </div>
             <Link
               href="/tools"
-              className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
+              className="inline-flex min-h-7 shrink-0 items-center gap-1 py-1 text-sm font-bold text-primary hover:underline"
             >
               <span>לכל הכלים</span>
               <ArrowRight
@@ -501,7 +501,7 @@ export default async function HomePage() {
                   </div>
                   <Link
                     href="/muchicard?join=1"
-                    className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
+                    className="inline-flex min-h-7 shrink-0 items-center gap-1 py-1 text-sm font-bold text-primary hover:underline"
                   >
                     <span>להצעה</span>
                     <ArrowRight
@@ -530,7 +530,7 @@ export default async function HomePage() {
                     </div>
                     <Link
                       href={maxCard.href}
-                      className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
+                      className="inline-flex min-h-7 shrink-0 items-center gap-1 py-1 text-sm font-bold text-primary hover:underline"
                     >
                       <span>לפרטים</span>
                       <ArrowRight
@@ -567,7 +567,7 @@ export default async function HomePage() {
                           href={flyout.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
+                          className="inline-flex min-h-7 shrink-0 items-center gap-1 py-1 text-sm font-bold text-primary hover:underline"
                         >
                           <PlaneTakeoff
                             className="h-3.5 w-3.5"
@@ -613,7 +613,7 @@ export default async function HomePage() {
                         href={muchibus.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
+                        className="inline-flex min-h-7 shrink-0 items-center gap-1 py-1 text-sm font-bold text-primary hover:underline"
                       >
                         <span>להזמנה</span>
                         <ExternalLink
@@ -648,7 +648,7 @@ export default async function HomePage() {
                           href={booking.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
+                          className="inline-flex min-h-7 items-center gap-1 py-1 text-sm font-bold text-primary hover:underline"
                         >
                           <span>Booking</span>
                           <ExternalLink
@@ -662,7 +662,7 @@ export default async function HomePage() {
                           href={entrada.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
+                          className="inline-flex min-h-7 items-center gap-1 py-1 text-sm font-bold text-primary hover:underline"
                         >
                           <span>Entrada</span>
                           <ExternalLink
@@ -696,7 +696,7 @@ export default async function HomePage() {
                       href={doctorInsurance.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-nature hover:underline"
+                      className="inline-flex min-h-7 shrink-0 items-center gap-1 py-1 text-sm font-bold text-nature hover:underline"
                     >
                       <span>וואטסאפ</span>
                       <ExternalLink
