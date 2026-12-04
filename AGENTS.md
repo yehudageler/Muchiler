@@ -1,6 +1,6 @@
 # Muchiler Redesign (`muchiler.co.il`) — Agent Context & Architecture
 
-This file is automatically loaded by Antigravity in every new conversation within this workspace. Read BOTH `docs/PROJECT_ROADMAP.md` and `docs/DESIGN_SYSTEM.md` whenever starting a new phase.
+This file is automatically loaded by Antigravity in every new conversation within this workspace. Load project docs on demand: read `docs/DESIGN_SYSTEM.md` only for UI/CSS tasks, and `docs/PROJECT_ROADMAP.md` only when planning a new phase (completed POC history is archived in `docs/CHANGELOG.md`).
 
 ## 1. Project Mission
 Modernizing **Muchiler (`muchiler.co.il`)** — Israel's leading backpacker portal for South & Central America (currently stuck on legacy `Joomla 1.5` + `PHP 5.3.29` from 2011 with zero mobile viewport tag, despite ~63–73% mobile traffic and #1–#3 Google organic rankings).
