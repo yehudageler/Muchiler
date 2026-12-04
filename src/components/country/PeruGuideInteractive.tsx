@@ -17,6 +17,8 @@ import { Bdi } from "@/components/motion/MotionPrimitives";
 
 interface PeruGuideInteractiveProps {
   chapters: GuideChapter[];
+  countryNameHe?: string;
+  muchicardHref?: string;
   benefitsCount?: number;
   whatsappGroupUrl?: string;
 }
@@ -54,6 +56,8 @@ function formatChapterNum(idx: number): string {
 
 export function PeruGuideInteractive({
   chapters,
+  countryNameHe = "פרו",
+  muchicardHref = "/muchicard/peru",
   benefitsCount = 85,
   whatsappGroupUrl = "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
 }: PeruGuideInteractiveProps) {
@@ -201,7 +205,7 @@ export function PeruGuideInteractive({
       <div className="sticky top-14 z-30 -mx-4 border-b border-border bg-background/95 px-4 py-2.5 backdrop-blur sm:top-16 sm:mx-0 sm:rounded-xl sm:border lg:hidden">
         <nav
           ref={navRef}
-          aria-label="ניווט מהיר בפרקי מדריך פרו"
+          aria-label={`ניווט מהיר בפרקי מדריך ${countryNameHe}`}
           className="scroll-fade-end flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 pe-6"
         >
           {chapters.map((ch) => {
@@ -253,7 +257,7 @@ export function PeruGuideInteractive({
                 <span
                   dir="ltr"
                   aria-hidden="true"
-                  className="shrink-0 select-none pt-0.5 font-heading text-2xl font-extrabold leading-none text-primary/35 tabular-nums sm:text-3xl"
+                  className="shrink-0 select-none pt-0.5 font-heading text-2xl font-extrabold leading-none text-primary/80 tabular-nums sm:text-3xl"
                 >
                   {formatChapterNum(chapterIdx)}
                 </span>
@@ -424,7 +428,7 @@ export function PeruGuideInteractive({
 
         {/* Desktop Sticky TOC & Field-Action Sidebar */}
         <aside
-          aria-label="תוכן עניינים ופעולות מהירות למדריך פרו"
+          aria-label={`תוכן עניינים ופעולות מהירות למדריך ${countryNameHe}`}
           className="hidden lg:col-span-4 lg:block"
         >
           <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto space-y-5 pe-1">
@@ -468,7 +472,7 @@ export function PeruGuideInteractive({
                           className={`relative z-10 font-heading text-xs font-extrabold tabular-nums ${
                             isCurrent
                               ? "text-primary"
-                              : "text-muted-foreground/70"
+                              : "text-muted-foreground"
                           }`}
                         >
                           {formatChapterNum(idx)}
@@ -487,11 +491,10 @@ export function PeruGuideInteractive({
             <div className="space-y-3 rounded-xl border border-border bg-muted p-5">
               <div className="space-y-1">
                 <h3 className="text-sm font-bold text-foreground">
-                  כלים חיוניים לשטח בפרו
+                  {`כלים חיוניים לשטח ב${countryNameHe}`}
                 </h3>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  עדכונים חיים ממטיילים בקוסקו והווארז והנחות בלעדיות לחברי
-                  המועדון.
+                  {`עדכונים חיים ממטיילים ב${countryNameHe} והנחות בלעדיות לחברי המועדון.`}
                 </p>
               </div>
 
@@ -504,7 +507,7 @@ export function PeruGuideInteractive({
                 >
                   <span className="inline-flex items-center gap-2">
                     <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>קבוצות וואטסאפ פרו</span>
+                    <span>{`קבוצות וואטסאפ ${countryNameHe}`}</span>
                   </span>
                   <ExternalLink
                     className="h-3.5 w-3.5 shrink-0 opacity-90 rtl:-scale-x-100"
@@ -513,13 +516,13 @@ export function PeruGuideInteractive({
                 </a>
 
                 <Link
-                  href="/muchicard/peru"
+                  href={muchicardHref}
                   className="flex h-10 w-full items-center justify-between gap-2 rounded-lg bg-vip-surface px-3.5 text-xs font-bold text-vip-gold transition hover:opacity-95"
                 >
                   <span className="inline-flex items-center gap-2">
                     <CreditCard className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>
-                      מעל <Bdi>{benefitsCount}</Bdi> הנחות מוצ׳יקארד בפרו
+                      מעל <Bdi>{benefitsCount}</Bdi> {`הנחות מוצ׳יקארד ב${countryNameHe}`}
                     </span>
                   </span>
                   <ArrowRight
