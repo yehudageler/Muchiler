@@ -145,8 +145,8 @@ export default async function RootLayout({
                   <img
                     src="/images/muchiler-logo.webp"
                     alt="מוצ׳ילר — דרום ומרכז אמריקה"
-                    width={507}
-                    height={251}
+                    width={254}
+                    height={126}
                     loading="lazy"
                     decoding="async"
                     className="h-9 w-auto"

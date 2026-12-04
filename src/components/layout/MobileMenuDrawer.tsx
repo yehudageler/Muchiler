@@ -127,8 +127,8 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                 <img
                   src="/images/muchiler-logo.webp"
                   alt="מוצ׳ילר"
-                  width={507}
-                  height={251}
+                  width={254}
+                  height={126}
                   loading="lazy"
                   decoding="async"
                   className="h-8 w-auto"
