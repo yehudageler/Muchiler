@@ -10,14 +10,14 @@ import { BottomNav } from "@/components/layout/BottomNav";
 
 const heebo = Heebo({
   variable: "--font-heebo",
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "700"],
   subsets: ["hebrew", "latin"],
   display: "swap",
 });
 
 const rubik = Rubik({
   variable: "--font-rubik",
-  weight: ["600", "700", "800"],
+  weight: ["700", "800"],
   subsets: ["hebrew", "latin"],
   display: "swap",
 });
@@ -147,6 +147,8 @@ export default async function RootLayout({
                     alt="מוצ׳ילר — דרום ומרכז אמריקה"
                     width={507}
                     height={251}
+                    loading="lazy"
+                    decoding="async"
                     className="h-9 w-auto"
                   />
                 </Link>

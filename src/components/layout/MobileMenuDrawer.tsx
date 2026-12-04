@@ -129,6 +129,8 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                   alt="מוצ׳ילר"
                   width={507}
                   height={251}
+                  loading="lazy"
+                  decoding="async"
                   className="h-8 w-auto"
                 />
               </Link>

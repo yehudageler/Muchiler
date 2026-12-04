@@ -348,6 +348,8 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
               alt="מוצ׳ילר"
               width={507}
               height={251}
+              fetchPriority="low"
+              decoding="async"
               className="h-9 sm:h-10.5 w-auto"
             />
           </Link>
