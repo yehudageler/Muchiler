@@ -96,7 +96,7 @@ Loaded in `src/app/layout.tsx` via `next/font/google`:
    - Alternate crisp white bands (`bg-background`) with warm stone bands (`bg-muted` `#f6f5f2`) separated by `1px` `border-border` hairlines instead of boxing every element in cards.
    - Use generous whitespace (`py-10 sm:py-14`, `gap-5 sm:gap-6`) and keep mobile `390x844` scannable with zero horizontal overflow.
 5. **Brand Logo Usage:**
-   - Always render the real transparent PNG logo `<img src="/images/muchiler-logo.png" alt="מוצ׳ילר" />` directly on clean white (`bg-white`) or warm stone (`bg-muted`) surfaces — never inside a colored box or border.
+   - Always render the real transparent WebP logo `<img src="/images/muchiler-logo.webp" alt="מוצ׳ילר" />` directly on clean white (`bg-white`) or warm stone (`bg-muted`) surfaces — never inside a colored box or border.
 
 ---
 

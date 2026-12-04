@@ -84,6 +84,8 @@ const FLAGSHIP_PERKS: Record<string, string[]> = {
   ],
 };
 
+const isLegacyMuchilerUrl = (href: string) => href.includes("muchiler.co.il");
+
 function FlagshipToolCard({
   tool,
   tone = "primary",
@@ -93,6 +95,7 @@ function FlagshipToolCard({
 }) {
   const Icon = ICON_MAP[tool.iconName] ?? Compass;
   const isExternal = tool.href.startsWith("http");
+  const isLegacyMuchiler = isLegacyMuchilerUrl(tool.href);
   const ctaLabel = CTA_LABELS[tool.id] ?? "לפרטים נוספים";
   const perks = FLAGSHIP_PERKS[tool.id] ?? [];
   const isNature = tone === "nature";
@@ -136,6 +139,11 @@ function FlagshipToolCard({
           <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
             {tool.tagline}
           </p>
+          {isLegacyMuchiler && (
+            <p className="text-xs text-muted-foreground">
+              קישור חיצוני לאתר הקיים (<Bdi>muchiler.co.il</Bdi>) · העמוד המלא יעבור מיגרציה בשלב א׳
+            </p>
+          )}
         </div>
 
         {perks.length > 0 && (
@@ -158,41 +166,49 @@ function FlagshipToolCard({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border/80 pt-4">
-        {isExternal ? (
-          <a
-            href={tool.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`inline-flex w-full sm:w-auto min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-bold transition ${
-              isNature
-                ? "bg-nature text-nature-foreground hover:bg-nature-hover"
-                : "bg-primary text-primary-foreground hover:bg-primary-hover"
-            }`}
-          >
-            {isNature && (
-              <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            )}
-            <span>{ctaLabel}</span>
-            <ExternalLink
-              className="h-3.5 w-3.5 rtl:-scale-x-100"
-              aria-hidden="true"
-            />
-          </a>
-        ) : (
-          <Link
-            href={tool.href}
-            className="inline-flex w-full sm:w-auto min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover"
-          >
-            <span>{ctaLabel}</span>
-            <ArrowRight
-              className="h-3.5 w-3.5 rtl:rotate-180"
-              aria-hidden="true"
-            />
-          </Link>
-        )}
+      <div className="space-y-2.5 border-t border-border/80 pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          {isExternal ? (
+            <a
+              href={tool.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex w-full sm:w-auto min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-bold transition ${
+                isNature
+                  ? "bg-nature text-nature-foreground hover:bg-nature-hover"
+                  : "bg-primary text-primary-foreground hover:bg-primary-hover"
+              }`}
+            >
+              {isNature && (
+                <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              )}
+              <span>{ctaLabel}</span>
+              <ExternalLink
+                className="h-3.5 w-3.5 rtl:-scale-x-100"
+                aria-hidden="true"
+              />
+            </a>
+          ) : (
+            <Link
+              href={tool.href}
+              className="inline-flex w-full sm:w-auto min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover"
+            >
+              <span>{ctaLabel}</span>
+              <ArrowRight
+                className="h-3.5 w-3.5 rtl:rotate-180"
+                aria-hidden="true"
+              />
+            </Link>
+          )}
 
-        {tool.couponCode && <CouponCopyButton code={tool.couponCode} />}
+          {tool.couponCode && <CouponCopyButton code={tool.couponCode} />}
+        </div>
+
+        {isLegacyMuchiler && (
+          <p className="text-xs text-muted-foreground">
+            קישור חיצוני לאתר הקיים (<Bdi>muchiler.co.il</Bdi>) · העמוד המלא יעבור מיגרציה בשלב א׳
+          </p>
+        )}
       </div>
     </article>
   );
@@ -201,6 +217,7 @@ function FlagshipToolCard({
 function AiryToolRow({ tool }: { tool: PartnerTool }) {
   const Icon = ICON_MAP[tool.iconName] ?? Compass;
   const isExternal = tool.href.startsWith("http");
+  const isLegacyMuchiler = isLegacyMuchilerUrl(tool.href);
   const ctaLabel = CTA_LABELS[tool.id] ?? "לפרטים נוספים";
 
   return (
@@ -224,6 +241,11 @@ function AiryToolRow({ tool }: { tool: PartnerTool }) {
           <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
             {tool.tagline}
           </p>
+          {isLegacyMuchiler && (
+            <p className="text-xs text-muted-foreground">
+              קישור חיצוני לאתר הקיים (<Bdi>muchiler.co.il</Bdi>) · העמוד המלא יעבור מיגרציה בשלב א׳
+            </p>
+          )}
         </div>
       </div>
 

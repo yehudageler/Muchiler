@@ -161,9 +161,9 @@ export default async function RootLayout({
               >
                 {FOOTER_PILLARS.map((pillar) => (
                   <div key={pillar.title}>
-                    <h2 className="mb-2.5 text-xs font-bold text-foreground">
+                    <p className="mb-2.5 text-xs font-bold text-foreground">
                       {pillar.title}
-                    </h2>
+                    </p>
                     <ul className="space-y-1.5 text-xs text-muted-foreground">
                       {pillar.links.map((link) => (
                         <li key={`${link.href}-${link.label}`}>

@@ -14,9 +14,9 @@ We are building a **production-ready POC** whose UI, routing, and `Data Layer` a
 - **Data Layer Separation (`src/lib/data/index.ts` & `src/types/muchiler.ts`)**:
   - Pages/components NEVER import raw mock files directly; they call async repository functions in `src/lib/data/index.ts`.
   - **POC Stage**: Functions read structured real content from `src/data/*.ts`.
-  - **Production Stage**: Functions swap to **Supabase** (`@supabase/supabase-js` & `@supabase/ssr`) with `RLS` enabled on every table, private `Supabase Storage` bucket for MuchiCard selfies, `ISR` (`revalidatePath`), and `Grow (Meshulam)` payment webhooks.
+  - **Production Stage**: Functions swap to **Supabase** (`@supabase/supabase-js` & `@supabase/ssr`) with `RLS` enabled on every table, private `Supabase Storage` bucket for MuchiCard selfies, `ISR` (`revalidatePath`), and redirect checkout to `Grow (Meshulam)` in Phase 1 (full `Grow Light API + Webhooks` automation is a **Phase 2 Add-on**).
 - **SEO & Legacy URL Preservation**:
-  - Canonical modern routes: `/`, `/countries`, `/countries/[slug]`, `/muchicard`, `/muchicard/[country]`, `/tools`, `/admin`.
+  - Canonical modern routes: `/`, `/countries`, `/countries/[slug]`, `/muchicard`, `/muchicard/[country]`, `/tools`, `/accessibility`, `/privacy`, `/admin`.
   - Permanent `301` redirects handled centrally in `src/proxy.ts` + `src/data/redirects.json` (O(1) map lookup + legacy Joomla pattern matching with zero `next.config.ts` 1,000-redirect limit and zero DB calls, e.g., `/peru/perumain.html` & `/peru/peru.html` -> `/countries/peru`, `/muchicard.html` -> `/muchicard`, `/muchicard-sa/:country.html` & `/muchicard-ca/:country.html` -> `/muchicard/:country`).
   - POC/Staging environments default to `noindex, nofollow` (`layout.tsx` metadata, `robots.ts`, and `X-Robots-Tag` in `src/proxy.ts`) unless `ALLOW_INDEXING=true` is set in Production.
 
@@ -31,12 +31,12 @@ We are building a **production-ready POC** whose UI, routing, and `Data Layer` a
 - **MuchiCard Killer Upgrades**:
   - Filter by Country, City, Category, Free Search, AND **"מענה בעברית"** (`whatsappLang === 'he'`), generating pre-encoded Hebrew or English/Spanish `wa.me` messages.
   - Prominent red **`דיס-המלצה` / Safety Warning** cards per country/city.
-  - Registration flow mirrors their exact fields (Email, Phone, English Passport Name, Insurance Lead Checkbox, Selfie Upload) -> simulated `Grow` checkout -> live **`MUCHI Card — VIP MEMBER CARD`** preview faithful to their royal-blue & gold `CardSample.jpg`.
+  - Registration flow (`Stage 4.12`) mirrors their exact fields (Email, Phone, English Passport Name, Insurance Lead Checkbox, Selfie Upload without hat/glasses, unchecked Amendment 13 consent) -> redirect summary to `Grow` (no credit card stored on site) -> confirmation (`up to 2 business days`) + live **`MUCHI Card — VIP MEMBER CARD`** preview faithful to their royal-blue & gold `CardSample.jpg`.
 
 ## 4. Workflow Rules
 - Communicate with the user in natural, concise Hebrew; keep code, identifiers, and commits in English.
 - Plan before multi-file changes (`/plan`), verify every build with `pnpm build`, and update `docs/PROJECT_ROADMAP.md` after every completed feature or phase.
-- **SEO & SSR Guardrails:** Never manually append `| מוצ׳ילר` to page `metadata.title` (`layout.tsx` provides `title.template`); conditionally mount header/pre-`<main>` modals only when open so modal `<h2>` tags never precede the page `<h1>` in SSR; run `pnpm audit:local` before push and `pnpm audit:seo` after deploy (`scripts/audit-site.mjs`).
+- **SEO & SSR Guardrails:** Never manually append `| מוצ׳ילר` to page `metadata.title` (`layout.tsx` provides `title.template`); never wrap primary SEO content or `<h1>` inside `<Suspense>` or `'use client'` (isolate only `useSearchParams()` in a dedicated client leaf wrapped in `<Suspense fallback={null}>`); conditionally mount header/pre-`<main>` modals only when open so modal `<h2>` tags never precede the page `<h1>` in SSR; run `pnpm audit:local` before push and `pnpm audit:seo` after deploy (`scripts/audit-site.mjs`).
 
 <!-- BEGIN:nextjs-agent-rules -->
 

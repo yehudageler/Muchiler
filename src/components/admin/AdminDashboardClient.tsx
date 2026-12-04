@@ -239,15 +239,17 @@ export function AdminDashboardClient({
         </div>
 
         <div className="space-y-1.5">
-          <h1 className="flex flex-wrap items-center gap-2 text-2xl font-extrabold text-foreground sm:text-3xl">
-            <span>מרכז השליטה של צוות מוצ׳ילר</span>
-            <code
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-extrabold text-foreground sm:text-3xl">
+              מרכז השליטה של צוות מוצ׳ילר
+            </h1>
+            <span
               dir="ltr"
               className="rounded-lg border border-border bg-muted px-2.5 py-0.5 font-mono text-base font-bold text-primary sm:text-lg"
             >
               /admin
-            </code>
-          </h1>
+            </span>
+          </div>
           <p className="max-w-3xl text-xs sm:text-sm text-muted-foreground leading-relaxed">
             מחליף את מערכת <Bdi>Joomla 1.5 + PHP 5.3.29</Bdi> הישנה בממשק
             ניהול מודרני בעברית: בלי קוד, בלי להצליב ידנית מיילים מ-

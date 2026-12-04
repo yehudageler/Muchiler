@@ -2,7 +2,7 @@
 
 מסמך זה נשמר קבוע בתיקיית הפרויקט כך שכל צ׳אט עתידי יוכל לראות בדיוק מה הושלם ומה השלב הבא.
 
-## שלב נוכחי: POC v4 מלוטש (Stage 1–4.13 הושלמו)
+## שלב נוכחי: POC v4 מלוטש (Stage 1–4.14 הושלמו)
 - [x] מחקר עומק וסריקה חיה של `muchiler.co.il` (זיהוי `Joomla 1.5` + `PHP 5.3.29`, צבעי מותג, סליקת `Grow`, תמונת `CardSample.jpg`, ודליית תוכן אמיתי מ-4 מדינות).
 - [x] אפיון מלא של כל ההחלטות העיצוביות והארכיטקטוניות.
 - [x] הקמת שלד `Next.js (App Router)` + `TypeScript` + `Tailwind` + שכבת הנתונים (`src/types/muchiler.ts`, `src/data/`, `src/lib/data/index.ts`) תואמת `Supabase`.
@@ -66,6 +66,7 @@
   - [x] **מרכוז `SITE_URL` (`src/lib/site.ts`):** הסרת כל 6 המופעים של `muchiler-poc.vercel.app` ושימוש ב-`NEXT_PUBLIC_SITE_URL` -> `VERCEL_PROJECT_PRODUCTION_URL` -> `https://muchiler.vercel.app` עבור `metadataBase`, `canonical`, `og:image`, `JSON-LD`, `sitemap.xml` ו-`robots.txt`.
   - [x] **איחוד הפניית 301 להצטרפות:** עדכון `/muchicard-signup.html` ב-`src/data/redirects.json` ל-`/muchicard?join=1` לצד שמירת תמיכה אחורית ב-`signup=1` בקוד.
   - [x] **הטמעת `scripts/audit-site.mjs` ותיקוני ביקורת SEO/SSR:** הוספת סקריפט ביקורת אוטומטי (`audit:seo` / `audit:local` עם `--expected-host` וזיהוי `next/image fill`), הסרת כפילות `"| מוצ׳ילר"` מ-`<title>` ב-`/tools`, `/accessibility` ו-`/privacy`, ומניעת רינדור `QuickSearchModal` ב-SSR כשהמודאל סגור (`0` שגיאות ו-`0` אזהרות בכל 9 הנתיבים ו-22 ההפניות).
+- [x] **Stage 4.14 — סבב ליטוש P2 ויישור מסמכי הפרויקט:** הפרדת תגית `/admin` מה-`<h1>` ב-`/admin`, החלפת כותרות עמודות הפוטר ל-`<p>` לתקינות היררכיית ת״י 5568, איחוד אותיות יחס (`ל`/`ב`/`מ`) לפני שם מדינה ב-`/countries/[slug]`, חיווי ברור ל-3 הקישורים החיצוניים לאתר הקיים ב-`/tools`, חיזוק זיהוי `data-nimg="fill"` ב-`audit-site.mjs`, ויישור מלא של `AGENTS.md`, `docs/DESIGN_SYSTEM.md`, `docs/MEETING_PLAYBOOK.md` ו-`README.md`.
 
 ## השלבים הבאים (אחרי הפגישה עם בעלי מוצ׳ילר)
 1. **תשתית Vercel (POC חי + מעבר ל-Pro בפרודקשן):**

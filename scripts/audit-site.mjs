@@ -160,7 +160,7 @@ async function auditPage(routeCfg) {
   const imgs = [...html.matchAll(/<img[^>]*>/gi)].map((m) => m[0]);
   const missingDims = imgs.filter(
     (img) =>
-      !/data-nimg=["']fill["']/i.test(img) &&
+      !/data-nimg=(?:["'])?fill(?:["'])?/i.test(img) &&
       !(/width=/i.test(img) && /height=/i.test(img))
   );
   if (missingDims.length > 0) {

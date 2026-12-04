@@ -136,7 +136,7 @@ function NextRouteSection({
             id="next-route-heading"
             className="text-lg font-bold text-foreground sm:text-xl"
           >
-            היעד הבא במסלול מ{currentNameHe}
+            היעד הבא במסלול {`מ${currentNameHe}`}
           </h2>
           <p className="text-xs text-muted-foreground sm:text-sm">
             מדינות סמוכות ותחנות המשך נפוצות ביבשת
@@ -346,7 +346,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
         <section className="space-y-6 pt-2">
           <div className="space-y-2">
             <h2 className="text-xl font-bold leading-snug text-foreground sm:text-2xl">
-              מוקדי העניין המרכזיים ב{unseeded.nameHe}
+              {`מוקדי העניין המרכזיים ב${unseeded.nameHe}`}
             </h2>
             <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
               {unseeded.tagline ??
@@ -539,7 +539,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
         />
         <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-7">
           <h1 className="text-balance text-2xl font-extrabold leading-tight sm:text-4xl">
-            המדריך המלא ל{c.nameHe}
+            {`המדריך המלא ל${c.nameHe}`}
           </h1>
           <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-white/90 sm:text-sm">
             {c.tagline}
@@ -624,7 +624,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
               href={muchicardHref}
               className="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-primary hover:underline"
             >
-              <span>לכל ההנחות ב{c.nameHe}</span>
+              <span>{`לכל ההנחות ב${c.nameHe}`}</span>
               <ArrowRight
                 className="h-3.5 w-3.5 rtl:rotate-180"
                 aria-hidden="true"
@@ -654,7 +654,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
               aria-hidden="true"
             />
             <span>
-              מעל <Bdi>{c.benefitsCount}</Bdi> הנחות מוצ׳יקארד ב{c.nameHe}
+              מעל <Bdi>{c.benefitsCount}</Bdi> {`הנחות מוצ׳יקארד ב${c.nameHe}`}
             </span>
             <ArrowRight
               className="h-3.5 w-3.5 text-primary rtl:rotate-180"
@@ -717,12 +717,11 @@ export default async function CountryPage({ params }: CountryPageProps) {
           <section className="space-y-6 pt-2">
             <div className="space-y-2">
               <h2 className="text-xl font-bold leading-snug text-foreground sm:text-2xl">
-                מוקדי העניין המרכזיים ב{c.nameHe}
+                {`מוקדי העניין המרכזיים ב${c.nameHe}`}
               </h2>
               <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                {c.tagline} לפני שסוגרים טיסות ולינה, שווה לעבור על ההנחות
-                הפעילות של מוצ׳יקארד ב{c.nameHe} ולהתעדכן בזמן אמת בקבוצות
-                הוואטסאפ של המטיילים בשטח.
+                {c.tagline}{" "}
+                {`לפני שסוגרים טיסות ולינה, שווה לעבור על ההנחות הפעילות של מוצ׳יקארד ב${c.nameHe} ולהתעדכן בזמן אמת בקבוצות הוואטסאפ של המטיילים בשטח.`}
               </p>
             </div>
 
@@ -748,7 +747,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
               >
                 <CreditCard className="h-4 w-4" aria-hidden="true" />
                 <span>
-                  מעל <Bdi>{c.benefitsCount}</Bdi> הנחות מוצ׳יקארד ב{c.nameHe}
+                  מעל <Bdi>{c.benefitsCount}</Bdi> {`הנחות מוצ׳יקארד ב${c.nameHe}`}
                 </span>
               </Link>
 

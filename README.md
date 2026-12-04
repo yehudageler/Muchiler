@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Muchiler (`muchiler.co.il`) — Next.js Platform & POC
 
-## Getting Started
+פלטפורמת המובייל והדסקטופ החדשה של **מוצ׳ילר** — פורטל התרמילאים המוביל בישראל לדרום ומרכז אמריקה (בנוי ב-`Next.js App Router`, `TypeScript` ו-`Tailwind CSS`).
 
-First, run the development server:
+## פקודות עבודה (`pnpm`)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm dev          # הרצת שרת פיתוח מקומי (http://localhost:3000)
+pnpm build        # בניית פרודקשן ובדיקת TypeScript/Routes
+pnpm start        # הרצת שרת פרודקשן מקומי לאחר build
+pnpm audit:local  # ביקורת SEO, SSR, כותרות, תמונות והפניות 301 מול localhost:3000
+pnpm audit:seo    # הרצת ביקורת ה-SEO מול כתובת הפרודקשן/ה-POC החיה
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## משתני סביבה (Environment Variables)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| משתנה | ייעוד | ברירת מחדל / הערות |
+| :--- | :--- | :--- |
+| `NEXT_PUBLIC_SITE_URL` | דומיין קנוני ל-`canonical`, `og:image`, `sitemap.xml`, `robots.txt` ו-`JSON-LD` | נופל ל-`VERCEL_PROJECT_PRODUCTION_URL` או `https://muchiler.vercel.app` |
+| `ALLOW_INDEXING` | פתיחת אינדוקס בגוגל (`robots.txt`, מטא רובוטים ו-`X-Robots-Tag`) | מוגדר כ-`false` (`noindex`) כברירת מחדל בסביבות POC/Staging; להדליק ל-`true` בפרודקשן בלבד |
+| `REVALIDATE_SECRET` | טוקן סודי לאימות בקשות `POST /api/revalidate` לרענון Cache (`ISR`) | חובה להגדיר בסביבת פרודקשן לשימוש מול `/admin` או Webhooks |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## תיעוד ונהלי עבודה
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [AGENTS.md](./AGENTS.md) — חוקי הארכיטקטורה, ה-SEO/SSR והנתונים.
+- [docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md) — שפה ויזואלית נעולה, טוקנים, טיפוגרפיה וחוקי ברזל.
+- [docs/PROJECT_ROADMAP.md](./docs/PROJECT_ROADMAP.md) — מעקב שלבים והתקדמות הפרויקט.
+- [docs/MEETING_PLAYBOOK.md](./docs/MEETING_PLAYBOOK.md) — תסריט הדגמה וגבולות גזרה לפגישה.
