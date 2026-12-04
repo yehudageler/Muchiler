@@ -2,7 +2,7 @@
 
 מסמך זה נשמר קבוע בתיקיית הפרויקט כך שכל צ׳אט עתידי יוכל לראות בדיוק מה הושלם ומה השלב הבא.
 
-## שלב נוכחי: POC v4 מלוטש (Stage 1–4.11 הושלמו)
+## שלב נוכחי: POC v4 מלוטש (Stage 1–4.12 הושלמו)
 - [x] מחקר עומק וסריקה חיה של `muchiler.co.il` (זיהוי `Joomla 1.5` + `PHP 5.3.29`, צבעי מותג, סליקת `Grow`, תמונת `CardSample.jpg`, ודליית תוכן אמיתי מ-4 מדינות).
 - [x] אפיון מלא של כל ההחלטות העיצוביות והארכיטקטוניות.
 - [x] הקמת שלד `Next.js (App Router)` + `TypeScript` + `Tailwind` + שכבת הנתונים (`src/types/muchiler.ts`, `src/data/`, `src/lib/data/index.ts`) תואמת `Supabase`.
@@ -58,6 +58,9 @@
   - [x] **LCP Request Discovery:** הוספת `fetchPriority="high"` לתמונות ה-Hero ב-Server Components (`/`, `/countries/[slug]` כולל `/countries/peru`) והסרת `FadeInSection` (`opacity: 0`) מ-Band 2 בדף הבית.
   - [x] **Reduce Unused JS & Forced Reflow:** מעבר של `MotionProvider` ל-`<LazyMotion features={domAnimation} strict>`, המרת כל קומפוננטות הקליינט ל-`m.*` (`motion/react-m`), הסרת `layoutId`/`layout` (`BottomNav`, `PeruGuideInteractive`, `AdminDashboardClient`, `MuchicardExplorer`), ודילוג על `getBoundingClientRect`/`scrollTo` בהרצה הראשונה של `PeruGuideInteractive`.
   - [x] **Explicit Width/Height:** הוספת `width` ו-`height` מפורשים לכל תגיות `<img>` (לוגואים `507×251` ב-Header/Footer/MobileMenuDrawer ותמונות סלפי ב-`MuchicardSignupModal`).
+- [x] **Stage 4.12 — שדרוג מודל ההצטרפות למוצ׳יקארד (`MuchicardSignupModal` + `NativeDialog`):**
+  - [x] שדרוג `NativeDialog` לתמיכה בסרגל התקדמות ו-Footer דביקים (`max-h-[90dvh]` + גלילה פנימית בלבד במובייל `390px`).
+  - [x] זרימה תואמת 100% לתהליך הסליקה מול `Grow` בשלב א׳: שלב 1 (פרטים, סלפי מעוגל, צ׳קבוקס תיקון 13 לא מסומן מראש, אופציונלי ביטוח), שלב 2 (סיכום `₪149`, תגי תשלום נתמכים, הצהרת אבטחה ללא שמירת אשראי וכפתור מעבר ל-`Grow`), ושלב 3 (`הבקשה התקבלה! הכרטיס בדרך אליך`, עד 2 ימי עסקים, ותצוגה מקדימה של כרטיס ה-VIP).
 
 ## השלבים הבאים (אחרי הפגישה עם בעלי מוצ׳ילר)
 1. **תשתית Vercel (POC חי + מעבר ל-Pro בפרודקשן):**
@@ -65,7 +68,7 @@
    - [ ] מעבר לתוכנית **Vercel Pro** עם העלייה לפרודקשן (תוכנית Hobby של Vercel אינה מותרת לשימוש מסחרי).
 2. **הקמת Supabase Production (לאחר חתימת חוזה):** יצירת טבלאות PostgreSQL עם `RLS` מופעל, דלי ציבורי למדיה ודלי פרטי לסלפי, וחיבור `src/lib/data/index.ts` עם `ISR`.
 3. **סקריפט הסבת תוכן אוטומטי מ-Joomla / K2 (ללא הזיות AI):** ניקוי HTML ישן ושמירת הטקסט המקורי כ-Source of Truth ב-Supabase עבור כל 27 המדינות ומאות המאמרים + פירוק 800+ עסקי מוצ׳יקארד לטבלה מובנית (כולל קטגוריית `מסעדות`). אם עורכים/מארגנים טקסטים — עבודה במצב `Fact-Lock` (בדיקה אוטומטית שכל מספר/טלפון/מחיר/שם עסק קיים במקור) + תצוגת `Diff` לאישור אנושי ב-`/admin`.
-4. **השלמת מערכת `/admin` אמיתית:** חיבור אימות מנהלים (`Supabase Auth`), עורך עשיר (`Tiptap` RTL), שימוש בלינק התשלום הקיים + אישור נוח של הרשמות ב-`/admin`, וחיבור כפתור "שמור" לרענון Cache מיידי (`revalidateContent` / `POST /api/revalidate`).
+4. **הרשמת `MuchiCard` (שלב א׳ — חבילת הליבה) ומערכת `/admin` אמיתית:** טופס מובייל (`MuchicardSignupModal`) + שמירה ב-`Supabase` (`RLS` + Private Bucket לסלפי) + מעבר ללינק התשלום הקיים של `Grow` (`pay.grow.link/...`) + תצוגת אישור נרשמים מסודרת ב-`/admin` עם אימות מנהלים (`Supabase Auth`), עורך עשיר (`Tiptap` RTL), וחיבור כפתור "שמור" לרענון Cache מיידי (`revalidateContent` / `POST /api/revalidate`).
 5. **פרוטוקול SEO ו-Cutover (`Hub & Spoke` + `GSC`):**
    - **זחילה וייצוא מלא + תתי-מאמרים (`Hub & Spoke`):** זחילה מלאה (`Ahrefs Webmaster Tools` חינם / סקריפט זחילה עצמאי / `Screaming Frog` דרך איש המקצוע שלהם) + ייצוא Google Search Console מלא, בניית תבנית תתי-מאמרים (`/countries/[slug]/[topic]`) לשימור 1-ל-1 של מאמרי ערים/טרקים/קרנבל עם טראפיק (ללא איחוד עיוור), וייבוא כלל הכתובות ההיסטוריות מ-Joomla לתוך `src/data/redirects.json` (שכבת `src/proxy.ts` עם חיפוש O(1) ללא DB וללא מגבלת 1,000 הפניות).
    - **אימות 301 אוטומטי לפני Cutover:** כתיבת והרצת סקריפט בדיקה (`scripts/verify-redirects.mjs`) מול סביבת ה-Staging על 100% מהכתובות ב-`redirects.json`, שמוודא שכל כתובת ישנה מחזירה `301` ישיר ליעד שמחזיר `200 OK` (0 שגיאות `404` ו-0 שרשראות הפניה), והפקת דוח נקי לאישור (`Sign-off`) של איש המקצוע לפני החלפת ה-DNS.
@@ -75,7 +78,7 @@
 6. **אנליטיקס ומעקב המרות (GA4 / GTM + Events + UTMs + באנרים):** בדיקה האם קיימת מערכת מעקב קליקים פנימית מאחורי `/component/banners/click/*`, חיבור חשבון ה-Google Analytics / Tag Manager הקיים של מוצ׳ילר (לשמירת היסטוריית הנתונים), הוספת מעקב אירועים על קליקים לוואטסאפ במוצ׳יקארד, העתקת קופונים, יציאה לשותפים (`MuchiBus`, `Booking`, `FlyOut`, `Entrada`, `Max`, ביטוח) והרשמה ל-`MuchiCard`, לצד תיוג `UTM` מסודר לקישורים יוצאים.
 
 ## שלב ב׳ / תוספות עתידיות (Post-Launch & Add-ons)
-- חיבור `Webhook` מאובטח מ-`Grow` (או מהסולק בפועל) להנפקה ואישור אוטומטי של כרטיס ה-VIP.
+- `Grow Light API + Webhooks (ApproveTransaction)` + הנפקה אוטומטית של כרטיס ה-VIP למייל דרך `Resend`.
 - כלי "סל חיסכון אישי" אינטראקטיבי במוצ׳יקארד.
 - מודול ניהול "שותפים, באנרים וחסויות" דינמי ב-`/admin` (כולל הזרקה עונתית לסעיפים).
 - אינדקס קבוצות וואטסאפ מסונן לפי מדינה ונושא (לאחר קבלת קישורי הקבוצות האמיתיים מהבעלים).

@@ -7,23 +7,41 @@ import * as m from "motion/react-m";
 import {
   ArrowRight,
   Camera,
+  Check,
   CheckCircle2,
-  CreditCard,
   Download,
+  ExternalLink,
   Globe,
+  Lock,
   ShieldCheck,
-  Sparkles,
   UserCheck,
 } from "lucide-react";
 import { downloadVipCardPng } from "@/lib/vip-card-canvas";
 import { NativeDialog } from "@/components/ui/native-dialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Bdi,
   EASE_OUT,
   SPRING_SNAPPY,
 } from "@/components/motion/MotionPrimitives";
+
+// Production Phase A: set NEXT_PUBLIC_GROW_PAYMENT_URL to Muchiler's live Grow payment page (e.g. "https://pay.grow.link/...").
+// In Production Phase A, Step 1 persists the applicant + selfie to Supabase (RLS + private Storage bucket),
+// and Step 2 redirects to GROW_PAYMENT_LINK_URL. In POC mode (empty), clicking proceeds smoothly to Step 3.
+const GROW_PAYMENT_LINK_URL = process.env.NEXT_PUBLIC_GROW_PAYMENT_URL || "";
+
+const SIGNUP_STEPS = [
+  { num: 1 as const, label: "פרטים וסלפי", hasBrand: false },
+  { num: 2 as const, label: "מעבר ל-", brand: "Grow", hasBrand: true },
+  { num: 3 as const, label: "אישור בקשה", hasBrand: false },
+];
+
+const SUPPORTED_PAYMENT_METHODS = [
+  { label: "Bit", dir: "ltr" as const },
+  { label: "Apple Pay", dir: "ltr" as const },
+  { label: "Google Pay", dir: "ltr" as const },
+  { label: "ויזה / מאסטרקארד", dir: "rtl" as const },
+];
 
 interface MuchicardSignupModalProps {
   open: boolean;
@@ -41,17 +59,15 @@ export function MuchicardSignupModal({
   const [email, setEmail] = React.useState("");
   const [phone, setPhone] = React.useState("");
   const [fullNameEn, setFullNameEn] = React.useState("");
+  const [privacyConsent, setPrivacyConsent] = React.useState(false);
   const [wantsInsurance, setWantsInsurance] = React.useState(false);
   const [selfiePreviewUrl, setSelfiePreviewUrl] = React.useState<string | null>(
     null
   );
   const [useDemoAvatar, setUseDemoAvatar] = React.useState(true);
-  const [paymentMethod, setPaymentMethod] = React.useState<
-    "bit" | "apple" | "card"
-  >("bit");
   const [downloading, setDownloading] = React.useState(false);
   const [savedNotice, setSavedNotice] = React.useState(false);
-  const [validThru, setValidThru] = React.useState("11/27");
+  const [validThru, setValidThru] = React.useState("12/27");
 
   const nameInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -100,6 +116,7 @@ export function MuchicardSignupModal({
     setUseDemoAvatar(false);
   };
 
+  // Demo helper fills applicant fields only; leaves privacyConsent unchecked to demonstrate explicit opt-in
   const handleFillDemoDetails = () => {
     setFullNameEn("OMER COHEN");
     setPhone("054-6281190");
@@ -111,9 +128,18 @@ export function MuchicardSignupModal({
     setTimeout(() => {
       setStep(1);
       setDirection(1);
+      setPrivacyConsent(false);
       setSavedNotice(false);
     }, 200);
   }, [onClose]);
+
+  const handleProceedToGrow = () => {
+    if (GROW_PAYMENT_LINK_URL) {
+      window.location.assign(GROW_PAYMENT_LINK_URL);
+      return;
+    }
+    goToStep(3);
+  };
 
   const displayCardName =
     fullNameEn.trim().toUpperCase() || "OMER COHEN";
@@ -137,334 +163,442 @@ export function MuchicardSignupModal({
       ? "הארכת תוקף מוצ׳יקארד (₪149 לשנה)"
       : "הצטרפות למועדון מוצ׳יקארד (₪149 לשנה)";
 
+  const stepProgressBar = (
+    <div
+      aria-label="שלבי ההרשמה"
+      className="grid grid-cols-3 gap-1.5 text-center text-xs font-bold"
+    >
+      {SIGNUP_STEPS.map((s) => {
+        const isActive = step === s.num;
+        const isDone = step > s.num;
+        return (
+          <div
+            key={s.num}
+            aria-current={isActive ? "step" : undefined}
+            className={`inline-flex min-h-8 items-center justify-center gap-1 rounded-lg border px-1.5 py-1 leading-tight transition-colors ${
+              isActive
+                ? "border-primary bg-primary text-primary-foreground"
+                : isDone
+                ? "border-nature/30 bg-nature-soft text-nature-soft-foreground"
+                : "border-border bg-card text-muted-foreground"
+            }`}
+          >
+            {isDone ? (
+              <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <span className="shrink-0 tabular-nums">{s.num}.</span>
+            )}
+            <span>
+              {s.label}
+              {s.hasBrand && <Bdi>{s.brand}</Bdi>}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  const stickyFooter =
+    step === 1 ? (
+      <Button
+        type="submit"
+        form="muchicard-step1-form"
+        variant="accent"
+        size="lg"
+        className="w-full min-h-11 font-extrabold"
+      >
+        <span>
+          המשך למעבר לתשלום (<Bdi>₪149</Bdi>)
+        </span>
+        <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+      </Button>
+    ) : step === 2 ? (
+      <div className="flex items-center gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => goToStep(1)}
+          className="min-h-11 px-4"
+        >
+          חזרה
+        </Button>
+        <Button
+          type="button"
+          variant="accent"
+          size="lg"
+          onClick={handleProceedToGrow}
+          className="flex-1 min-h-11 font-extrabold"
+        >
+          <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>
+            מעבר לתשלום מאובטח ב-<Bdi>Grow</Bdi> (<Bdi>₪149</Bdi>)
+          </span>
+          <ExternalLink
+            className="h-3.5 w-3.5 shrink-0 rtl:-scale-x-100"
+            aria-hidden="true"
+          />
+        </Button>
+      </div>
+    ) : (
+      <div className="flex flex-col-reverse gap-2 sm:flex-row">
+        <Button
+          type="button"
+          variant="outline"
+          disabled={downloading}
+          onClick={handleDownloadCard}
+          className="min-h-11 sm:min-h-10"
+        >
+          <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>
+            {downloading
+              ? "מייצר תמונה..."
+              : savedNotice
+              ? "נשמר בגלריה ✓"
+              : "שמירת תצוגה מקדימה"}
+          </span>
+        </Button>
+        <Button
+          type="button"
+          variant="default"
+          onClick={handleClose}
+          className="flex-1 min-h-11 sm:min-h-10 font-bold"
+        >
+          סיום וחזרה להטבות
+        </Button>
+      </div>
+    );
+
   return (
     <NativeDialog
       open={open}
       onClose={handleClose}
       title={modalTitle}
       subtitle="חיסכון של אלפי שקלים במעל 800 הוסטלים, טרקים, השכרת רכב וכרטיסי יציאה"
+      headerExtra={stepProgressBar}
+      footer={stickyFooter}
     >
-      <div className="space-y-4">
-        {/* Step Progress Indicator */}
-        <div className="grid grid-cols-3 gap-2 text-center text-xs font-bold">
-          {[
-            { num: 1, label: "1. פרטים וסלפי" },
-            { num: 2, label: "2. תשלום מאובטח" },
-            { num: 3, label: "3. כרטיס ה-VIP" },
-          ].map((s) => (
-            <div
-              key={s.num}
-              className={`rounded-lg border px-2 py-1.5 transition-colors ${
-                step === s.num
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : step > s.num
-                  ? "border-nature/30 bg-nature-soft text-nature-soft-foreground"
-                  : "border-border bg-muted/60 text-muted-foreground"
-              }`}
-            >
-              {s.label}
+      <AnimatePresence mode="wait" initial={false}>
+        {/* STEP 1: Traveler Details, Selfie & Amendment 13 Consent */}
+        {step === 1 && (
+          <m.form
+            id="muchicard-step1-form"
+            key="step-1"
+            initial={{ opacity: 0, x: direction * -16 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: direction * 16 }}
+            transition={{ duration: 0.2, ease: EASE_OUT }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!privacyConsent) return;
+              goToStep(2);
+            }}
+            className="space-y-3.5 text-start"
+          >
+            <div className="space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="mc-name-en"
+                  className="block text-xs font-bold text-foreground"
+                >
+                  שם מלא באנגלית (כמו בדרכון) *
+                </label>
+                <button
+                  type="button"
+                  onClick={handleFillDemoDetails}
+                  className="cursor-pointer rounded px-1.5 py-0.5 text-xs font-semibold text-primary hover:bg-primary-soft transition-colors"
+                >
+                  מילוי פרטי הדגמה
+                </button>
+              </div>
+              <input
+                ref={nameInputRef}
+                id="mc-name-en"
+                type="text"
+                required
+                autoFocus
+                autoComplete="name"
+                dir="ltr"
+                value={fullNameEn}
+                onChange={(e) => setFullNameEn(e.target.value)}
+                placeholder="e.g. OMER COHEN"
+                className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm font-bold uppercase text-foreground placeholder:font-normal placeholder:normal-case placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+              />
             </div>
-          ))}
-        </div>
 
-        <AnimatePresence mode="wait" initial={false}>
-          {/* STEP 1: Traveler Details & Selfie */}
-          {step === 1 && (
-            <m.form
-              key="step-1"
-              initial={{ opacity: 0, x: direction * -16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: direction * 16 }}
-              transition={{ duration: 0.2, ease: EASE_OUT }}
-              onSubmit={(e) => {
-                e.preventDefault();
-                goToStep(2);
-              }}
-              className="space-y-3 text-start"
-            >
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1">
-                <div className="flex items-center justify-between gap-2">
-                  <label
-                    htmlFor="mc-name-en"
-                    className="block text-xs font-bold text-foreground"
-                  >
-                    שם מלא באנגלית כמו בדרכון *
-                  </label>
-                  <button
-                    type="button"
-                    onClick={handleFillDemoDetails}
-                    className="cursor-pointer text-xs font-semibold text-primary hover:underline"
-                  >
-                    מילוי פרטי הדגמה
-                  </button>
-                </div>
+                <label
+                  htmlFor="mc-phone"
+                  className="block text-xs font-bold text-foreground"
+                >
+                  טלפון נייד (וואטסאפ) *
+                </label>
                 <input
-                  ref={nameInputRef}
-                  id="mc-name-en"
-                  type="text"
+                  id="mc-phone"
+                  type="tel"
                   required
-                  autoFocus
-                  autoComplete="name"
+                  autoComplete="tel"
                   dir="ltr"
-                  value={fullNameEn}
-                  onChange={(e) => setFullNameEn(e.target.value)}
-                  placeholder="e.g. OMER COHEN"
-                  className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm font-bold uppercase text-foreground placeholder:font-normal placeholder:normal-case placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="054-0000000"
+                  className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="space-y-1">
-                  <label
-                    htmlFor="mc-phone"
-                    className="block text-xs font-bold text-foreground"
-                  >
-                    טלפון נייד (לוואטסאפ) *
-                  </label>
-                  <input
-                    id="mc-phone"
-                    type="tel"
-                    required
-                    autoComplete="tel"
-                    dir="ltr"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="054-0000000"
-                    className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label
-                    htmlFor="mc-email"
-                    className="block text-xs font-bold text-foreground"
-                  >
-                    אימייל לקבלת הכרטיס *
-                  </label>
-                  <input
-                    id="mc-email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    dir="ltr"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@gmail.com"
-                    className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Selfie Upload + Live Preview */}
-              <div className="space-y-2 rounded-xl border border-dashed border-primary/40 bg-primary-soft/40 p-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-extrabold text-foreground">
-                    תמונת סלפי לכרטיס
-                  </div>
-                  <Badge variant="secondary">
-                    ללא כובע וללא משקפיים
-                  </Badge>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="flex h-14 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-card">
-                    {selfiePreviewUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={selfiePreviewUrl}
-                        alt="תצוגה מקדימה של הסלפי"
-                        width={48}
-                        height={56}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : useDemoAvatar ? (
-                      <div
-                        className="flex h-full w-full flex-col items-center justify-center bg-primary-soft text-primary-soft-foreground"
-                        aria-label="תמונת ברירת מחדל לתצוגה"
-                      >
-                        <UserCheck className="h-6 w-6" aria-hidden="true" />
-                      </div>
-                    ) : (
-                      <Camera
-                        className="h-5 w-5 text-muted-foreground"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </div>
-
-                  <div className="flex-1 space-y-1.5">
-                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground transition hover:bg-primary-hover">
-                      <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>בחר סלפי מהטלפון / מצלמה</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleFileChange}
-                        className="sr-only"
-                      />
-                    </label>
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      {selfiePreviewUrl
-                        ? "התמונה נטענה ותופיע על הכרטיס בשלב הבא."
-                        : "העלו תמונת פנים ברורה מהנייד לצורך זיהוי בכרטיס הדיגיטלי."}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Travel Insurance Option */}
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-muted/50 p-2.5 text-xs">
+              <div className="space-y-1">
+                <label
+                  htmlFor="mc-email"
+                  className="block text-xs font-bold text-foreground"
+                >
+                  אימייל לקבלת הכרטיס *
+                </label>
                 <input
-                  type="checkbox"
-                  checked={wantsInsurance}
-                  onChange={(e) => setWantsInsurance(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded accent-primary"
+                  id="mc-email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  dir="ltr"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@gmail.com"
+                  className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
                 />
-                <span className="leading-snug text-foreground">
-                  <strong>מעוניין/ת לקבל הצעה משתלמת לביטוח נסיעות לחו״ל</strong>{" "}
-                  מותאם לתרמילאים בדרום ומרכז אמריקה.
-                </span>
-              </label>
+              </div>
+            </div>
 
-              <p className="text-xs leading-snug text-muted-foreground">
-                הפרטים והסלפי נשמרים באופן מאובטח להנפקת הכרטיס בלבד, בהתאם ל
+            {/* Selfie Upload + Rounded Live Preview */}
+            <div className="space-y-2.5 rounded-xl border border-dashed border-primary/35 bg-primary-soft/45 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <span className="text-xs font-extrabold text-foreground">
+                  העלאת תמונת סלפי לכרטיס
+                </span>
+                <span className="text-xs font-semibold text-primary-soft-foreground">
+                  תמונת פנים ברורה ללא כובע וללא משקפיים
+                </span>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-primary/25 bg-card shadow-xs">
+                  {selfiePreviewUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={selfiePreviewUrl}
+                      alt="תצוגה מקדימה של הסלפי"
+                      width={56}
+                      height={56}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : useDemoAvatar ? (
+                    <div
+                      className="flex h-full w-full items-center justify-center bg-primary-soft text-primary-soft-foreground"
+                      aria-label="תמונת ברירת מחדל לתצוגה"
+                    >
+                      <UserCheck className="h-6 w-6" aria-hidden="true" />
+                    </div>
+                  ) : (
+                    <Camera
+                      className="h-5 w-5 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                  )}
+                </div>
+
+                <div className="flex-1 space-y-1.5">
+                  <label className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground transition hover:bg-primary-hover">
+                    <Camera className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      {selfiePreviewUrl
+                        ? "החלפת תמונת סלפי"
+                        : "בחר סלפי מהטלפון / מצלמה"}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileChange}
+                      className="sr-only"
+                    />
+                  </label>
+                  <p className="text-xs leading-snug text-muted-foreground">
+                    {selfiePreviewUrl
+                      ? "התמונה נטענה ותופיע בתצוגה המקדימה של הכרטיס."
+                      : "התמונה משמשת לזיהוי אישי בקבלה בהוסטלים ובאטרקציות."}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Required Amendment 13 Opt-In Consent (UNCHECKED by default) */}
+            <label
+              htmlFor="mc-privacy-consent"
+              className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-card p-3 text-xs transition-colors hover:border-primary/40"
+            >
+              <input
+                id="mc-privacy-consent"
+                type="checkbox"
+                required
+                checked={privacyConsent}
+                onChange={(e) => setPrivacyConsent(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 rounded accent-primary"
+              />
+              <span className="leading-relaxed text-foreground">
+                <strong className="font-bold">
+                  אני מאשר/ת את מסירת הפרטים ותמונת הסלפי לצורך הנפקת כרטיס מוצ׳יקארד *
+                </strong>{" "}
+                — הפרטים והסלפי נשמרים באחסון פרטי ומאובטח (ניתן לבקש מחיקה בכל עת),
+                והתשלום מועבר לעמוד הסליקה המאובטח של <Bdi>Grow</Bdi>, בהתאם ל
                 <Link
                   href="/privacy"
                   onClick={handleClose}
-                  className="font-medium underline underline-offset-2 hover:text-foreground"
+                  className="font-semibold text-primary underline underline-offset-2 hover:text-primary-hover"
                 >
                   מדיניות הפרטיות (תיקון 13)
                 </Link>
                 .
-              </p>
+              </span>
+            </label>
 
-              <Button
-                type="submit"
-                variant="accent"
-                size="lg"
-                className="w-full font-extrabold"
-              >
-                <span>
-                  המשך לתשלום מאובטח (<Bdi>₪149</Bdi>)
-                </span>
-                <ArrowRight
-                  className="h-4 w-4 rtl:rotate-180"
-                  aria-hidden="true"
-                />
-              </Button>
-            </m.form>
-          )}
-
-          {/* STEP 2: Checkout */}
-          {step === 2 && (
-            <m.div
-              key="step-2"
-              initial={{ opacity: 0, x: direction * -16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: direction * 16 }}
-              transition={{ duration: 0.2, ease: EASE_OUT }}
-              className="space-y-4 text-start"
+            {/* Optional Travel Insurance Quote Checkbox */}
+            <label
+              htmlFor="mc-insurance-optin"
+              className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-muted/50 p-3 text-xs"
             >
-              <div className="space-y-2 rounded-xl border border-border bg-muted/50 p-4">
+              <input
+                id="mc-insurance-optin"
+                type="checkbox"
+                checked={wantsInsurance}
+                onChange={(e) => setWantsInsurance(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 rounded accent-primary"
+              />
+              <span className="leading-snug text-foreground">
+                <strong>מעוניין/ת לקבל הצעה משתלמת לביטוח נסיעות לחו״ל</strong>{" "}
+                מותאם לתרמילאים בדרום ומרכז אמריקה (אופציונלי).
+              </span>
+            </label>
+          </m.form>
+        )}
+
+        {/* STEP 2: Summary & Secure Grow Redirect (NO credit card fields on site) */}
+        {step === 2 && (
+          <m.div
+            key="step-2"
+            initial={{ opacity: 0, x: direction * -16 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: direction * 16 }}
+            transition={{ duration: 0.2, ease: EASE_OUT }}
+            className="space-y-4 text-start"
+          >
+            {/* Clean Membership Summary Card */}
+            <div className="space-y-3 rounded-xl border border-border bg-muted/45 p-4">
+              <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
+                <div className="space-y-0.5">
+                  <div className="text-sm font-extrabold text-foreground">
+                    חברות <Bdi>MuchiCard</Bdi> ל-12 חודשים
+                  </div>
+                  <div className="text-xs font-medium text-muted-foreground">
+                    תשלום חד-פעמי · ללא חידוש אוטומטי
+                  </div>
+                </div>
+                <Bdi className="shrink-0 text-2xl font-extrabold text-primary">
+                  ₪149
+                </Bdi>
+              </div>
+
+              <div className="space-y-2 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-muted-foreground">
-                    חבר מועדון (שם בדרכון):
+                  <span className="font-medium text-muted-foreground">
+                    שם בכרטיס (כמו בדרכון):
                   </span>
-                  <Bdi className="text-sm font-extrabold text-foreground">
+                  <Bdi className="font-extrabold text-foreground">
                     {displayCardName}
                   </Bdi>
                 </div>
+
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-muted-foreground">
-                    תוקף חברות מלאה:
+                  <span className="font-medium text-muted-foreground">
+                    תוקף הכרטיס:
                   </span>
-                  <span className="text-xs font-bold text-foreground">
+                  <span className="font-bold text-foreground">
                     שנה מלאה (עד <Bdi>{validThru}</Bdi>)
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
-                  <span className="text-sm font-extrabold text-foreground">
-                    סה״כ לתשלום חד-פעמי:
-                  </span>
-                  <Bdi className="text-lg font-extrabold text-primary">
-                    ₪149
-                  </Bdi>
-                </div>
+
+                {email.trim() && (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium text-muted-foreground">
+                      מייל לקבלת הכרטיס:
+                    </span>
+                    <Bdi className="truncate font-semibold text-foreground">
+                      {email.trim()}
+                    </Bdi>
+                  </div>
+                )}
               </div>
 
-              <div className="space-y-2">
-                <div className="text-xs font-bold text-foreground">
-                  בחר אמצעי תשלום:
+              {/* Informational Supported Payment Badges */}
+              <div className="space-y-1.5 border-t border-border pt-3">
+                <div className="text-xs font-semibold text-muted-foreground">
+                  אמצעי תשלום נתמכים בעמוד <Bdi>Grow</Bdi>:
                 </div>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { id: "bit" as const, label: "Bit (ביט)" },
-                    { id: "apple" as const, label: "Apple / G-Pay" },
-                    { id: "card" as const, label: "אשראי" },
-                  ].map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      aria-pressed={paymentMethod === m.id}
-                      onClick={() => setPaymentMethod(m.id)}
-                      className={`min-h-11 cursor-pointer rounded-lg border px-2 py-2.5 text-xs font-bold transition ${
-                        paymentMethod === m.id
-                          ? "border-primary bg-primary-soft text-primary-soft-foreground"
-                          : "border-border bg-card text-foreground hover:bg-muted"
-                      }`}
+                <div className="flex flex-wrap gap-1.5">
+                  {SUPPORTED_PAYMENT_METHODS.map((method) => (
+                    <span
+                      key={method.label}
+                      dir={method.dir}
+                      className="inline-flex items-center rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-semibold text-foreground"
                     >
-                      {m.label}
-                    </button>
+                      {method.label}
+                    </span>
                   ))}
                 </div>
               </div>
+            </div>
 
-              <div className="rounded-lg border border-accent-soft-border bg-accent-soft p-3 text-xs leading-relaxed text-accent-soft-foreground">
-                תשלום מאובטח (<Bdi>Bit / Apple Pay / Google Pay</Bdi> / אשראי).
-                לאחר אישור תמונת הסלפי, הכרטיס הדיגיטלי נשלח למייל תוך עד{" "}
-                <Bdi>2</Bdi> ימי עסקים.
+            {/* Security & Trust Line with Lock Icon */}
+            <div className="flex items-start gap-2.5 rounded-xl border border-nature/25 bg-nature-soft p-3 text-xs leading-relaxed text-nature-soft-foreground">
+              <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <p className="font-medium">
+                התשלום מתבצע בעמוד הסליקה המאובטח של <Bdi>Grow</Bdi> — האתר אינו
+                שומר פרטי אשראי.
+              </p>
+            </div>
+          </m.div>
+        )}
+
+        {/* STEP 3: Accurate Request Received Confirmation + VIP Card Preview */}
+        {step === 3 && (
+          <m.div
+            key="step-3"
+            initial={{ opacity: 0, x: direction * -16 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: direction * 16 }}
+            transition={{ duration: 0.2, ease: EASE_OUT }}
+            className="space-y-4 text-center"
+          >
+            {/* Confirmation Header */}
+            <div className="space-y-2 rounded-xl border border-nature/25 bg-nature-soft p-4 text-nature-soft-foreground">
+              <div className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-full bg-nature text-nature-foreground">
+                <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h3 className="font-heading text-lg font-extrabold text-foreground">
+                הבקשה התקבלה! הכרטיס בדרך אליך
+              </h3>
+              <p className="text-xs leading-relaxed text-foreground/85 sm:text-sm">
+                לאחר אימות הסלפי והתשלום על ידי צוות מוצ׳ילר, הכרטיס הדיגיטלי
+                יישלח ישירות למייל שלך תוך עד <Bdi>2</Bdi> ימי עסקים.
+              </p>
+            </div>
+
+            {/* VIP Card Preview */}
+            <div className="space-y-2">
+              <div className="text-xs font-semibold text-muted-foreground">
+                תצוגה מקדימה של הכרטיס
               </div>
 
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => goToStep(1)}
-                  className="px-4"
-                >
-                  חזרה
-                </Button>
-                <Button
-                  type="button"
-                  variant="default"
-                  size="lg"
-                  onClick={() => goToStep(3)}
-                  className="flex-1 font-extrabold"
-                >
-                  <CreditCard className="h-4 w-4" aria-hidden="true" />
-                  <span>אישור והנפקת כרטיס VIP</span>
-                </Button>
-              </div>
-            </m.div>
-          )}
-
-          {/* STEP 3: Faithful MUCHI VIP Member Card Preview */}
-          {step === 3 && (
-            <m.div
-              key="step-3"
-              initial={{ opacity: 0, x: direction * -16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: direction * 16 }}
-              transition={{ duration: 0.2, ease: EASE_OUT }}
-              className="space-y-4 text-center"
-            >
-              <div className="inline-flex items-center gap-1.5 rounded-md border border-nature/25 bg-nature-soft px-3 py-1 text-xs font-bold text-nature-soft-foreground">
-                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>הכרטיס הדיגיטלי שלך מוכן לשימוש!</span>
-              </div>
-
-              {/* Interactive VIP Member Card Replica — Unified Brand Deep Navy + Refined Gold */}
-              <div style={{ perspective: 900 }} className="mx-auto w-full max-w-[420px]">
+              <div
+                style={{ perspective: 900 }}
+                className="mx-auto w-full max-w-[420px]"
+              >
                 <m.div
                   dir="ltr"
                   whileHover={{ rotateX: 2, rotateY: -3, scale: 1.015 }}
@@ -511,7 +645,6 @@ export function MuchicardSignupModal({
                           </div>
                         )}
 
-                        {/* Clean gold verified seal */}
                         <span className="absolute end-1.5 bottom-1.5 inline-flex items-center gap-0.5 rounded bg-vip-gold px-1.5 py-0.5 text-[10px] font-black tracking-wide text-vip-gold-foreground shadow">
                           ✓ VERIFIED
                         </span>
@@ -570,47 +703,26 @@ export function MuchicardSignupModal({
                   </div>
                 </m.div>
               </div>
+            </div>
 
-              <div className="rounded-xl border border-border bg-muted/60 p-3 text-start text-xs leading-relaxed text-muted-foreground">
-                <ShieldCheck
-                  className="me-1 inline h-4 w-4 text-nature"
-                  aria-hidden="true"
-                />
-                שמרו את הכרטיס לגלריה להצגה בקבלה גם ללא קליטה בהרים ובטרקים.
-              </div>
+            <div className="rounded-xl border border-border bg-muted/60 p-3 text-start text-xs leading-relaxed text-muted-foreground">
+              <ShieldCheck
+                className="me-1 inline h-4 w-4 text-nature"
+                aria-hidden="true"
+              />
+              לאחר קבלת הכרטיס הרשמי למייל, שמרו אותו לגלריה להצגה בקבלה גם ללא
+              קליטה בהרים ובטרקים.
+            </div>
 
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  variant="default"
-                  disabled={downloading}
-                  onClick={handleDownloadCard}
-                  className="flex-1"
-                >
-                  <Download className="h-4 w-4" aria-hidden="true" />
-                  <span>
-                    {downloading
-                      ? "מייצר תמונת PNG..."
-                      : savedNotice
-                      ? "נשמר בגלריה לשימוש אופליין! ✓"
-                      : "שמור כרטיס לגלריה בנייד"}
-                  </span>
-                </Button>
-                <Button type="button" variant="outline" onClick={handleClose}>
-                  סיום וחזרה להטבות
-                </Button>
-              </div>
-
-              {savedNotice && (
-                <p className="flex items-center justify-center gap-1 text-xs font-bold text-nature">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>הכרטיס נשמר במכשיר באיכות גבוהה לשימוש אופליין!</span>
-                </p>
-              )}
-            </m.div>
-          )}
-        </AnimatePresence>
-      </div>
+            {savedNotice && (
+              <p className="flex items-center justify-center gap-1 text-xs font-bold text-nature">
+                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>תצוגת הכרטיס נשמרה במכשיר!</span>
+              </p>
+            )}
+          </m.div>
+        )}
+      </AnimatePresence>
     </NativeDialog>
   );
 }
