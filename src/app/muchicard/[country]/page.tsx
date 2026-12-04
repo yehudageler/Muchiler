@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { getMuchicardBenefits, getSafetyWarnings } from "@/lib/data";
+import { SITE_URL } from "@/lib/site";
 import { MuchicardExplorer } from "@/components/muchicard/MuchicardExplorer";
 
 export const revalidate = 3600;
@@ -128,8 +128,7 @@ export default async function MuchicardCountryPage({
     getSafetyWarnings(),
   ]);
 
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://muchiler-poc.vercel.app";
+  const siteUrl = SITE_URL;
 
   const breadcrumbLd = {
     "@context": "https://schema.org",
@@ -193,22 +192,14 @@ export default async function MuchicardCountryPage({
         </span>
       </nav>
 
-      <Suspense
-        fallback={
-          <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
-            טוען את אינדקס ההטבות של מוצ׳יקארד ב{meta.nameHe}...
-          </div>
-        }
-      >
-        <MuchicardExplorer
-          benefits={benefits}
-          warnings={warnings}
-          initialCountry={meta.slug}
-          routeMode="path"
-          heroImageSrc={heroImageSrc}
-          countryGuideHref={`/countries/${meta.slug}`}
-        />
-      </Suspense>
+      <MuchicardExplorer
+        benefits={benefits}
+        warnings={warnings}
+        initialCountry={meta.slug}
+        routeMode="path"
+        heroImageSrc={heroImageSrc}
+        countryGuideHref={`/countries/${meta.slug}`}
+      />
     </div>
   );
 }

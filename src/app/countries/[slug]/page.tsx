@@ -21,6 +21,7 @@ import {
 } from "@/lib/data";
 import { PeruGuideInteractive } from "@/components/country/PeruGuideInteractive";
 import { Bdi } from "@/components/motion/MotionPrimitives";
+import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 3600;
 
@@ -254,8 +255,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
     allUnseededDestinations
   );
 
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://muchiler-poc.vercel.app";
+  const siteUrl = SITE_URL;
 
   // Traveler-first preview for additional LATAM & Caribbean destinations (e.g. Bolivia, Chile, Ecuador)
   if (!country && unseeded) {

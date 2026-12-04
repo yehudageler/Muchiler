@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { getMuchicardBenefits, getSafetyWarnings } from "@/lib/data";
 import { MuchicardExplorer } from "@/components/muchicard/MuchicardExplorer";
 
@@ -75,15 +74,7 @@ export default async function MuchicardPage() {
           __html: JSON.stringify(FAQ_JSON_LD).replace(/</g, "\\u003c"),
         }}
       />
-      <Suspense
-        fallback={
-          <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
-            טוען את אינדקס ההטבות של מוצ׳יקארד...
-          </div>
-        }
-      >
-        <MuchicardExplorer benefits={benefits} warnings={warnings} />
-      </Suspense>
+      <MuchicardExplorer benefits={benefits} warnings={warnings} />
     </div>
   );
 }

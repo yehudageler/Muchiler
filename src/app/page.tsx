@@ -21,6 +21,7 @@ import {
   getQuickSearchIndex,
 } from "@/lib/data";
 import { getLiveCurrencyRates } from "@/lib/rates";
+import { SITE_URL } from "@/lib/site";
 import { HomeSearchTrigger } from "@/components/home/HomeSearchTrigger";
 import { CurrencyCalculator } from "@/components/home/CurrencyCalculator";
 import { CouponCopyButton } from "@/components/home/CouponCopyButton";
@@ -84,8 +85,7 @@ export default async function HomePage() {
   const otherCountries = countries.filter((c) => c.slug !== peru?.slug);
   const toolsById = Object.fromEntries(partnerTools.map((t) => [t.id, t]));
 
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://muchiler-poc.vercel.app";
+  const siteUrl = SITE_URL;
 
   const homeJsonLd = {
     "@context": "https://schema.org",

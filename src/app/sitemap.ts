@@ -4,9 +4,10 @@ import {
   getCountries,
   getMuchicardBenefits,
 } from "@/lib/data";
+import { SITE_URL } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://muchiler-poc.vercel.app";
+  const baseUrl = SITE_URL;
   const [countries, benefits] = await Promise.all([
     getCountries(),
     getMuchicardBenefits(),

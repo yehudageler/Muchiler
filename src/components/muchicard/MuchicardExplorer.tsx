@@ -87,6 +87,21 @@ const FAQ_ITEMS = [
   },
 ];
 
+function MuchicardSearchParamsSync({
+  onSync,
+}: {
+  onSync: (queryString: string) => void;
+}) {
+  const searchParams = useSearchParams();
+  const qs = searchParams.toString();
+
+  React.useEffect(() => {
+    onSync(qs);
+  }, [qs, onSync]);
+
+  return null;
+}
+
 export function MuchicardExplorer({
   benefits,
   warnings,
@@ -97,7 +112,11 @@ export function MuchicardExplorer({
 }: MuchicardExplorerProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const [queryString, setQueryString] = React.useState("");
+  const searchParams = React.useMemo(
+    () => new URLSearchParams(queryString),
+    [queryString]
+  );
 
   // Derive filter & modal states directly from props + URL searchParams (zero setState in useEffect!)
   const rawCountry =
@@ -184,7 +203,7 @@ export function MuchicardExplorer({
 
   const updateSearchParams = React.useCallback(
     (updates: Record<string, string | null>) => {
-      const params = new URLSearchParams(searchParams.toString());
+      const params = new URLSearchParams(queryString);
       for (const [key, value] of Object.entries(updates)) {
         if (
           value === null ||
@@ -198,9 +217,10 @@ export function MuchicardExplorer({
         }
       }
       const qs = params.toString();
+      setQueryString(qs);
       router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
     },
-    [pathname, router, searchParams]
+    [pathname, router, queryString]
   );
 
   const handleCloseModal = React.useCallback(() => {
@@ -512,6 +532,9 @@ export function MuchicardExplorer({
 
   return (
     <div className="space-y-5">
+      <React.Suspense fallback={null}>
+        <MuchicardSearchParamsSync onSync={setQueryString} />
+      </React.Suspense>
       {/* Differentiated VIP Header: Atmospheric country photo on /muchicard/[country] vs compact calm navy on /muchicard */}
       {heroImageSrc ? (
         <header className="relative overflow-hidden rounded-xl bg-vip-surface px-4 py-3.5 text-vip-foreground sm:px-7 sm:py-5">
@@ -1107,7 +1130,7 @@ export function MuchicardExplorer({
                 )}
               </div>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <AnimatePresence mode="popLayout">
+                <AnimatePresence initial={false} mode="popLayout">
                   {group.items.map((b) => renderBenefitCard(b))}
                 </AnimatePresence>
               </div>
@@ -1116,7 +1139,7 @@ export function MuchicardExplorer({
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <AnimatePresence mode="popLayout">
+          <AnimatePresence initial={false} mode="popLayout">
             {filteredBenefits.map((b) => renderBenefitCard(b))}
           </AnimatePresence>
         </div>

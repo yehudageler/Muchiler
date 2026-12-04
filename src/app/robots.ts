@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   if (process.env.ALLOW_INDEXING !== "true") {
@@ -10,7 +11,7 @@ export default function robots(): MetadataRoute.Robots {
     };
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://muchiler-poc.vercel.app";
+  const baseUrl = SITE_URL;
 
   return {
     rules: [

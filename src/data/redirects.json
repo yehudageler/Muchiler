@@ -14,7 +14,7 @@
   "/costarica/costa.html": "/countries/costa-rica",
   "/panama/panamamain.html": "/countries/panama",
   "/muchicard.html": "/muchicard",
-  "/muchicard-signup.html": "/muchicard?signup=1",
+  "/muchicard-signup.html": "/muchicard?join=1",
   "/extend.html": "/muchicard?renew=1",
   "/muchibus.html": "/tools#muchibus",
   "/max.html": "/tools#max-card",

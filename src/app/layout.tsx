@@ -3,6 +3,7 @@ import { Heebo, Rubik } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import { getQuickSearchIndex } from "@/lib/data";
+import { SITE_URL } from "@/lib/site";
 import { MotionProvider } from "@/components/motion/MotionPrimitives";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { BottomNav } from "@/components/layout/BottomNav";
@@ -21,8 +22,6 @@ const rubik = Rubik({
   display: "swap",
 });
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://muchiler-poc.vercel.app";
 const ALLOW_INDEXING = process.env.ALLOW_INDEXING === "true";
 
 export const viewport: Viewport = {

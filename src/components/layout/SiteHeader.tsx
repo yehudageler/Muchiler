@@ -244,10 +244,7 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
   >({});
 
   React.useEffect(() => {
-    if (pathname !== "/") {
-      setScrolled(false);
-      return;
-    }
+    if (pathname !== "/") return;
     const onScroll = () => {
       setScrolled(window.scrollY > 24);
     };

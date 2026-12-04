@@ -2,7 +2,7 @@
 
 מסמך זה נשמר קבוע בתיקיית הפרויקט כך שכל צ׳אט עתידי יוכל לראות בדיוק מה הושלם ומה השלב הבא.
 
-## שלב נוכחי: POC v4 מלוטש (Stage 1–4.12 הושלמו)
+## שלב נוכחי: POC v4 מלוטש (Stage 1–4.13 הושלמו)
 - [x] מחקר עומק וסריקה חיה של `muchiler.co.il` (זיהוי `Joomla 1.5` + `PHP 5.3.29`, צבעי מותג, סליקת `Grow`, תמונת `CardSample.jpg`, ודליית תוכן אמיתי מ-4 מדינות).
 - [x] אפיון מלא של כל ההחלטות העיצוביות והארכיטקטוניות.
 - [x] הקמת שלד `Next.js (App Router)` + `TypeScript` + `Tailwind` + שכבת הנתונים (`src/types/muchiler.ts`, `src/data/`, `src/lib/data/index.ts`) תואמת `Supabase`.
@@ -61,6 +61,10 @@
 - [x] **Stage 4.12 — שדרוג מודל ההצטרפות למוצ׳יקארד (`MuchicardSignupModal` + `NativeDialog`):**
   - [x] שדרוג `NativeDialog` לתמיכה בסרגל התקדמות ו-Footer דביקים (`max-h-[90dvh]` + גלילה פנימית בלבד במובייל `390px`).
   - [x] זרימה תואמת 100% לתהליך הסליקה מול `Grow` בשלב א׳: שלב 1 (פרטים, סלפי מעוגל, צ׳קבוקס תיקון 13 לא מסומן מראש, אופציונלי ביטוח), שלב 2 (סיכום `₪149`, תגי תשלום נתמכים, הצהרת אבטחה ללא שמירת אשראי וכפתור מעבר ל-`Grow`), ושלב 3 (`הבקשה התקבלה! הכרטיס בדרך אליך`, עד 2 ימי עסקים, ותצוגה מקדימה של כרטיס ה-VIP).
+- [x] **Stage 4.13 — תיקוני P0 טרום-פגישה (SSR מלא במוצ׳יקארד, ניקוי דומיין SEO ואיחוד הפניית 301):**
+  - [x] **SSR/ISR מלא ב-`/muchicard` וב-`/muchicard/[country]`:** בידוד `useSearchParams()` לתוך `MuchicardSearchParamsSync` עטוף ב-`<Suspense fallback={null}>` בתוך `MuchicardExplorer.tsx`, הסרת ה-`<Suspense>` החיצוני מדפי האב והוספת `initial={false}` ל-`AnimatePresence` — כך שהשרת מחזיר 100% HTML מלא עם `<h1>`, אזהרות, FAQ וכל כרטיסיות העסקים ב-`opacity: 1`.
+  - [x] **מרכוז `SITE_URL` (`src/lib/site.ts`):** הסרת כל 6 המופעים של `muchiler-poc.vercel.app` ושימוש ב-`NEXT_PUBLIC_SITE_URL` -> `VERCEL_PROJECT_PRODUCTION_URL` -> `https://muchiler.vercel.app` עבור `metadataBase`, `canonical`, `og:image`, `JSON-LD`, `sitemap.xml` ו-`robots.txt`.
+  - [x] **איחוד הפניית 301 להצטרפות:** עדכון `/muchicard-signup.html` ב-`src/data/redirects.json` ל-`/muchicard?join=1` לצד שמירת תמיכה אחורית ב-`signup=1` בקוד.
 
 ## השלבים הבאים (אחרי הפגישה עם בעלי מוצ׳ילר)
 1. **תשתית Vercel (POC חי + מעבר ל-Pro בפרודקשן):**
