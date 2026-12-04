@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Heebo, Rubik } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
-import { getQuickSearchIndex } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
 import { MotionProvider } from "@/components/motion/MotionPrimitives";
+import { SearchProvider } from "@/components/search/SearchProvider";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { BottomNav } from "@/components/layout/BottomNav";
 
@@ -108,13 +108,11 @@ const FOOTER_PILLARS = [
   },
 ];
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const searchItems = await getQuickSearchIndex();
-
   return (
     <html
       lang="he"
@@ -124,16 +122,17 @@ export default async function RootLayout({
     >
       <body className="font-sans antialiased min-h-dvh flex flex-col bg-background text-foreground">
         <MotionProvider>
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-primary-foreground focus:shadow-lg"
-          >
-            דלג לתוכן המרכזי
-          </a>
-          <SiteHeader searchItems={searchItems} />
-          <main id="main-content" className="flex-1 pb-6">
-            {children}
-          </main>
+          <SearchProvider>
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-primary-foreground focus:shadow-lg"
+            >
+              דלג לתוכן המרכזי
+            </a>
+            <SiteHeader />
+            <main id="main-content" className="flex-1 pb-6">
+              {children}
+            </main>
           <footer className="border-t border-border bg-muted pt-10 pb-20 md:pb-10">
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
               <div className="mb-8 flex flex-col gap-2.5 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
@@ -210,6 +209,7 @@ export default async function RootLayout({
             </div>
           </footer>
           <BottomNav />
+          </SearchProvider>
         </MotionProvider>
       </body>
     </html>

@@ -19,6 +19,10 @@
    - **השלמת `Schema Markup (JSON-LD)` (אופציונלי):** הוספת `CollectionPage` + `BreadcrumbList` ל-`/countries` ול-`/tools` (בנוסף ל-`Organization`, `WebSite`, `TouristDestination`, `FAQPage` ו-`BreadcrumbList` שכבר מוטמעים).
    - **בקרת איכות, אבטחה ומעקב אחרי עלייה:** בקרת SEO טכני לפני Cutover מול איש המקצוע שלהם (`0 ₪`) או מומחה חיצוני כתוספת נפרדת + `2–3` שעות `Security Review` ממוקד על `Supabase RLS` ודלי הסלפי הפרטי לפני החלפת `DNS`, תיאום ציפיות מול הבעלים לתנודות קלות בדירוגים במשך 2–4 שבועות לאחר העלייה לאוויר, ולוגר `404` אוטומטי ל-30 הימים הראשונים.
 6. **אנליטיקס ומעקב המרות (GA4 / GTM + Events + UTMs + באנרים):** בדיקה האם קיימת מערכת מעקב קליקים פנימית מאחורי `/component/banners/click/*`, חיבור חשבון ה-Google Analytics / Tag Manager הקיים של מוצ׳ילר (לשמירת היסטוריית הנתונים), הוספת מעקב אירועים על קליקים לוואטסאפ במוצ׳יקארד, העתקת קופונים, יציאה לשותפים (`MuchiBus`, `Booking`, `FlyOut`, `Entrada`, `Max`, ביטוח) והרשמה ל-`MuchiCard`, לצד תיוג `UTM` מסודר לקישורים יוצאים.
+7. **אופטימיזציית סקייל וניקיון קוד לפני העמסת 800+ עסקים:**
+   - [x] העברת אינדקס החיפוש (`getQuickSearchIndex`) מתוך `src/app/layout.tsx` ו-`src/app/page.tsx` לטעינה לפי דרישה (`/api/search` בפתיחת/ריחוף החיפוש), איחוד למסך חיפוש אחיד (`SearchOverlay` + `SearchProvider`), ושדרוג למנוע חיפוש עברי חכם ב-TypeScript (`src/lib/search/engine.ts`).
+   - [ ] פיצול שלושת קובצי הקליינט הגדולים (`MuchicardExplorer.tsx`, `AdminDashboardClient.tsx`, `MuchicardSignupModal.tsx`) לתת-קומפוננטות ממוקדות.
+   - [ ] עדכון מדיניות בוטי אימון AI ב-`src/app/robots.ts` לפי החלטת הבעלים ואיש ה-SEO שלהם.
 
 ## שלב ב׳ / תוספות עתידיות (Post-Launch & Add-ons)
 - `Grow Light API + Webhooks (ApproveTransaction)` + הנפקה אוטומטית של כרטיס ה-VIP למייל דרך `Resend`.

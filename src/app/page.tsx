@@ -18,7 +18,6 @@ import {
   getCountries,
   getHotUpdates,
   getPartnerTools,
-  getQuickSearchIndex,
 } from "@/lib/data";
 import { getLiveCurrencyRates } from "@/lib/rates";
 import { SITE_URL } from "@/lib/site";
@@ -72,10 +71,9 @@ const COUNTRY_IMAGES: Record<string, { src: string; alt: string }> = {
 };
 
 export default async function HomePage() {
-  const [countries, searchItems, partnerTools, hotUpdates, liveRates] =
+  const [countries, partnerTools, hotUpdates, liveRates] =
     await Promise.all([
       getCountries(),
-      getQuickSearchIndex(),
       getPartnerTools(),
       getHotUpdates(),
       getLiveCurrencyRates(),
@@ -149,7 +147,7 @@ export default async function HomePage() {
             </p>
 
             <div className="pt-1 sm:pt-2">
-              <HomeSearchTrigger searchItems={searchItems} />
+              <HomeSearchTrigger />
             </div>
           </div>
         </div>

@@ -163,7 +163,10 @@ export const getQuickSearchIndex = unstable_cache(
           : `${country.benefitsCount}+ הטבות • ${country.regionLabel}`,
         badge: country.isFullGuideReady ? "מדריך מלא" : "יעד מרכזי",
         href: `/countries/${country.slug}`,
-        keywords: `${country.nameHe} ${country.nameEn} ${country.highlights.join(" ")}`,
+        keywords: `${country.nameHe} ${country.nameEn} ${country.regionLabel} ${country.highlights.join(" ")}`,
+        countrySlug: country.slug,
+        countryNameHe: country.nameHe,
+        isFullGuideReady: country.isFullGuideReady,
       });
 
       for (const chapter of country.chapters) {
@@ -173,9 +176,11 @@ export const getQuickSearchIndex = unstable_cache(
           title: chapter.title,
           subtitle: `מדריך ${country.nameHe} • ${chapter.shortLabel}`,
           href: `/countries/${country.slug}#${chapter.id}`,
-          keywords: `${chapter.title} ${chapter.shortLabel} ${chapter.intro} ${chapter.subSections
-            .map((s) => `${s.originalHeading} ${s.summary}`)
+          keywords: `${country.nameHe} ${country.nameEn} ${chapter.title} ${chapter.shortLabel} ${chapter.subSections
+            .map((s) => s.originalHeading)
             .join(" ")}`,
+          countrySlug: country.slug,
+          countryNameHe: country.nameHe,
         });
       }
     }
@@ -190,6 +195,9 @@ export const getQuickSearchIndex = unstable_cache(
         keywords: `${extra.nameHe} ${extra.nameEn} ${extra.regionLabel} ${
           extra.highlights?.join(" ") ?? ""
         }`.trim(),
+        countrySlug: extra.slug,
+        countryNameHe: extra.nameHe,
+        isFullGuideReady: false,
       });
     }
 
@@ -201,9 +209,29 @@ export const getQuickSearchIndex = unstable_cache(
         subtitle: `מוצ׳יקארד ${b.countryNameHe} • ${b.categoryLabel}`,
         badge: b.discountBadge,
         href: `/muchicard/${b.countrySlug}?q=${encodeURIComponent(b.nameHe)}`,
-        keywords: `${b.nameHe} ${b.nameEn} ${b.city} ${b.countryNameHe} ${b.description} ${
-          b.isKosherFriendly ? "כשר חבד שבת" : ""
-        }`,
+        keywords: `${b.nameHe} ${b.nameEn} ${b.city} ${b.countryNameHe} ${b.categoryLabel} ${
+          b.isKosherFriendly ? "כשר חבד שבת מסעדה אוכל" : ""
+        } ${b.whatsappLang === "he" ? "עברית מענה בעברית" : ""}`.trim(),
+        countrySlug: b.countrySlug,
+        countryNameHe: b.countryNameHe,
+        city: b.city,
+        whatsappLang: b.whatsappLang,
+        isKosherFriendly: Boolean(b.isKosherFriendly),
+      });
+    }
+
+    for (const w of SAFETY_WARNINGS_DATA) {
+      items.push({
+        id: `warning-${w.id}`,
+        kind: "warning",
+        title: w.title,
+        subtitle: `אזהרת בטיחות • ${w.countryNameHe} • ${w.city}`,
+        badge: w.severity === "critical" ? "אזהרה קריטית" : "דיס-המלצה",
+        href: `/muchicard/${w.countrySlug}?q=${encodeURIComponent(w.city)}`,
+        keywords: `${w.title} ${w.city} ${w.countryNameHe} אזהרה דיס המלצה בטיחות להזהר`,
+        countrySlug: w.countrySlug,
+        countryNameHe: w.countryNameHe,
+        city: w.city,
       });
     }
 
@@ -215,7 +243,7 @@ export const getQuickSearchIndex = unstable_cache(
         subtitle: t.tagline,
         badge: t.badge,
         href: t.href.startsWith("http") ? `/tools#${t.id}` : t.href,
-        keywords: `${t.name} ${t.shortTitle} ${t.tagline} ${t.couponCode ?? ""}`,
+        keywords: `${t.name} ${t.shortTitle} ${t.tagline} ${t.badge} ${t.couponCode ?? ""}`.trim(),
       });
     }
 

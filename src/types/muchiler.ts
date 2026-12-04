@@ -172,12 +172,25 @@ export interface MuchicardApplication {
   cardImageStoragePath?: string;
 }
 
+export type QuickSearchKind =
+  | "country"
+  | "guide"
+  | "benefit"
+  | "tool"
+  | "warning";
+
 export interface QuickSearchItem {
   id: string;
-  kind: "country" | "benefit" | "guide" | "tool";
+  kind: QuickSearchKind;
   title: string;
   subtitle: string;
   badge?: string;
   href: string;
   keywords: string;
+  countrySlug?: string;
+  countryNameHe?: string;
+  city?: string;
+  whatsappLang?: WhatsAppLanguage;
+  isKosherFriendly?: boolean;
+  isFullGuideReady?: boolean;
 }

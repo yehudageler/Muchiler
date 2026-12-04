@@ -6,9 +6,8 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { ChevronDown, CreditCard, Search } from "lucide-react";
-import type { QuickSearchItem } from "@/types/muchiler";
 import { EASE_OUT } from "@/components/motion/MotionPrimitives";
-import { QuickSearchModal } from "@/components/layout/QuickSearchModal";
+import { useSearch } from "@/components/search/SearchProvider";
 
 type DropdownId =
   | "countries"
@@ -200,18 +199,14 @@ function getHashServerSnapshot() {
   return "";
 }
 
-interface SiteHeaderProps {
-  searchItems: QuickSearchItem[];
-}
-
-export function SiteHeader({ searchItems }: SiteHeaderProps) {
+export function SiteHeader() {
   const pathname = usePathname();
+  const { openSearch, prefetchSearchIndex } = useSearch();
   const currentHash = React.useSyncExternalStore(
     subscribeHash,
     getHashSnapshot,
     getHashServerSnapshot
   );
-  const [searchOpen, setSearchOpen] = React.useState(false);
   const [scrolled, setScrolled] = React.useState(false);
   const [openState, setOpenState] = React.useState<{
     menu: DropdownId;
@@ -259,17 +254,6 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
         clearTimeout(closeTimeoutRef.current);
       }
     };
-  }, []);
-
-  React.useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setSearchOpen((prev) => !prev);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
   React.useEffect(() => {
@@ -470,7 +454,9 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setSearchOpen(true)}
+              onClick={openSearch}
+              onMouseEnter={prefetchSearchIndex}
+              onPointerDown={prefetchSearchIndex}
               aria-label="חיפוש מהיר באתר"
               className="inline-flex h-11 w-11 justify-center md:h-10 md:w-auto md:px-3 items-center gap-2.5 rounded-lg border border-border bg-muted/70 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
@@ -497,14 +483,6 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
           </div>
         </div>
       </header>
-
-      {searchOpen && (
-        <QuickSearchModal
-          open={searchOpen}
-          onClose={() => setSearchOpen(false)}
-          items={searchItems}
-        />
-      )}
     </>
   );
 }
