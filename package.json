@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "audit:seo": "node scripts/audit-site.mjs --url=https://muchiler.vercel.app",
+    "audit:local": "node scripts/audit-site.mjs --url=http://localhost:3000 --expected-host=muchiler.vercel.app"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

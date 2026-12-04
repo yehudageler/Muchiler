@@ -496,11 +496,13 @@ export function SiteHeader({ searchItems }: SiteHeaderProps) {
         </div>
       </header>
 
-      <QuickSearchModal
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        items={searchItems}
-      />
+      {searchOpen && (
+        <QuickSearchModal
+          open={searchOpen}
+          onClose={() => setSearchOpen(false)}
+          items={searchItems}
+        />
+      )}
     </>
   );
 }

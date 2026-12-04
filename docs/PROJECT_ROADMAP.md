@@ -65,6 +65,7 @@
   - [x] **SSR/ISR מלא ב-`/muchicard` וב-`/muchicard/[country]`:** בידוד `useSearchParams()` לתוך `MuchicardSearchParamsSync` עטוף ב-`<Suspense fallback={null}>` בתוך `MuchicardExplorer.tsx`, הסרת ה-`<Suspense>` החיצוני מדפי האב והוספת `initial={false}` ל-`AnimatePresence` — כך שהשרת מחזיר 100% HTML מלא עם `<h1>`, אזהרות, FAQ וכל כרטיסיות העסקים ב-`opacity: 1`.
   - [x] **מרכוז `SITE_URL` (`src/lib/site.ts`):** הסרת כל 6 המופעים של `muchiler-poc.vercel.app` ושימוש ב-`NEXT_PUBLIC_SITE_URL` -> `VERCEL_PROJECT_PRODUCTION_URL` -> `https://muchiler.vercel.app` עבור `metadataBase`, `canonical`, `og:image`, `JSON-LD`, `sitemap.xml` ו-`robots.txt`.
   - [x] **איחוד הפניית 301 להצטרפות:** עדכון `/muchicard-signup.html` ב-`src/data/redirects.json` ל-`/muchicard?join=1` לצד שמירת תמיכה אחורית ב-`signup=1` בקוד.
+  - [x] **הטמעת `scripts/audit-site.mjs` ותיקוני ביקורת SEO/SSR:** הוספת סקריפט ביקורת אוטומטי (`audit:seo` / `audit:local` עם `--expected-host` וזיהוי `next/image fill`), הסרת כפילות `"| מוצ׳ילר"` מ-`<title>` ב-`/tools`, `/accessibility` ו-`/privacy`, ומניעת רינדור `QuickSearchModal` ב-SSR כשהמודאל סגור (`0` שגיאות ו-`0` אזהרות בכל 9 הנתיבים ו-22 ההפניות).
 
 ## השלבים הבאים (אחרי הפגישה עם בעלי מוצ׳ילר)
 1. **תשתית Vercel (POC חי + מעבר ל-Pro בפרודקשן):**

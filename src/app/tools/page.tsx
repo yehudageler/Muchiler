@@ -31,7 +31,7 @@ import type { PartnerTool } from "@/types/muchiler";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "כלים וקודי הנחה למטיילים בדרום אמריקה | מוצ׳ילר",
+  title: "כלים וקודי הנחה למטיילים בדרום אמריקה",
   description:
     "כל השירותים הרשמיים למטיילים בדרום ומרכז אמריקה: לפני הטיסה (ביטוח, Max 1%, FlyOut, eSIM, Magnus), בשטח (MuchiBus, Booking, Entrada, רופא 24/7, מחשבון מט״ח) וקהילות וואטסאפ.",
   alternates: {

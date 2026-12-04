@@ -36,6 +36,7 @@ We are building a **production-ready POC** whose UI, routing, and `Data Layer` a
 ## 4. Workflow Rules
 - Communicate with the user in natural, concise Hebrew; keep code, identifiers, and commits in English.
 - Plan before multi-file changes (`/plan`), verify every build with `pnpm build`, and update `docs/PROJECT_ROADMAP.md` after every completed feature or phase.
+- **SEO & SSR Guardrails:** Never manually append `| מוצ׳ילר` to page `metadata.title` (`layout.tsx` provides `title.template`); conditionally mount header/pre-`<main>` modals only when open so modal `<h2>` tags never precede the page `<h1>` in SSR; run `pnpm audit:local` before push and `pnpm audit:seo` after deploy (`scripts/audit-site.mjs`).
 
 <!-- BEGIN:nextjs-agent-rules -->
 

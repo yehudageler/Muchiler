@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Lock, Scale, ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "מדיניות פרטיות ותיקון 13 | מוצ׳ילר",
+  title: "מדיניות פרטיות ותיקון 13",
   description:
     "מדיניות הפרטיות וחובת היידוע של פורטל מוצ׳ילר בהתאם לתיקון 13 לחוק הגנת הפרטיות: איסוף מידע למוצ׳יקארד, אחסון מאובטח, העברה לצדדים שלישיים וזכויות המשתמש.",
   alternates: {

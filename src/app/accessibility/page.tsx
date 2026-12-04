@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "הצהרת נגישות | מוצ׳ילר",
+  title: "הצהרת נגישות",
   description:
     "הצהרת הנגישות של פורטל מוצ׳ילר בהתאם לתקן הישראלי ת״י 5568 והנחיות WCAG 2.0 ברמה AA, כולל פירוט התאמות הנגישות המובנות בקוד האתר.",
   alternates: {
