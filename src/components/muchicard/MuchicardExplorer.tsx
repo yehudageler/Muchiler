@@ -470,22 +470,19 @@ export function MuchicardExplorer({
       <header className="rounded-xl bg-vip-surface px-4 py-3.5 text-vip-foreground sm:px-7 sm:py-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-0.5 sm:space-y-1">
-            <div className="text-xs font-semibold text-vip-gold">
-              עסקים לא יכולים לשלם כדי להיכנס · 0% עמלה · <Bdi>₪149</Bdi> לשנה
-            </div>
             <h1 className="text-xl font-extrabold leading-tight sm:text-3xl">
               {headingTitle}
             </h1>
-            <p className="text-xs text-vip-foreground/80 sm:text-sm">
+            <p className="text-sm text-vip-foreground/85">
               {selectedCountry !== "all" ? (
                 <>
                   הטבות מאומתות בהוסטלים, אטרקציות וטרקים (מתוך מעל{" "}
-                  <Bdi>800</Bdi> במועדון)
+                  <Bdi>800</Bdi> במועדון) · <Bdi>₪149</Bdi> לשנה
                 </>
               ) : (
                 <>
                   מעל <Bdi>800</Bdi> הנחות מאומתות בהוסטלים, אטרקציות, טרקים
-                  וטיסות ביבשת
+                  וטיסות ביבשת · <Bdi>₪149</Bdi> לשנה
                 </>
               )}
             </p>

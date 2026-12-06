@@ -358,15 +358,15 @@ export function PeruGuideInteractive({
                               )}
                               <span>{sub.actionCard.title}</span>
                             </div>
-                            <span
-                              className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
-                                sub.actionCard.variant === "warning"
-                                  ? "bg-danger/10 text-danger-foreground"
-                                  : "border border-border bg-card text-muted-foreground"
-                              }`}
-                            >
-                              {sub.actionCard.badge}
-                            </span>
+                            {sub.actionCard.variant === "warning" ? (
+                              <span className="rounded-md bg-danger/10 px-2 py-0.5 text-xs font-semibold text-danger-foreground">
+                                {sub.actionCard.badge}
+                              </span>
+                            ) : (
+                              <span className="text-sm font-medium text-muted-foreground">
+                                {sub.actionCard.badge}
+                              </span>
+                            )}
                           </div>
 
                           <p

@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   ArrowRight,
   Coins,
-  CreditCard,
   ExternalLink,
   Flame,
   Info,
@@ -14,7 +13,6 @@ import {
   ShieldCheck,
   Sparkles,
   Users,
-  Wrench,
 } from "lucide-react";
 import {
   getCommunityGuides,
@@ -169,7 +167,7 @@ export default async function CommunityPage() {
             >
               ערוצי הקהילה הרשמיים
             </h2>
-            <p className="text-xs text-muted-foreground sm:text-sm">
+            <p className="text-sm text-muted-foreground">
               חיבור ישיר למטיילים שכבר בשטח, התראות בטיחות ועדכונים שוטפים מכל
               רחבי אמריקה הלטינית.
             </p>
@@ -182,15 +180,10 @@ export default async function CommunityPage() {
                 <MessageCircle className="h-5 w-5" aria-hidden="true" />
               </span>
               <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-heading text-base font-bold text-foreground sm:text-lg">
-                    ערוץ העדכונים הרשמי של מוצ׳ילר בוואטסאפ
-                  </h3>
-                  <span className="rounded-md border border-nature/20 bg-card px-2 py-0.5 text-xs font-semibold text-nature-soft-foreground">
-                    קהילה חיה <Bdi>24/7</Bdi>
-                  </span>
-                </div>
-                <p className="text-xs leading-relaxed text-nature-soft-foreground sm:text-sm">
+                <h3 className="font-heading text-base font-bold text-foreground sm:text-lg">
+                  ערוץ העדכונים הרשמי של מוצ׳ילר בוואטסאפ
+                </h3>
+                <p className="text-sm leading-relaxed text-nature-soft-foreground">
                   התראות מזג אוויר, שינויים במעברי גבול, אזהרות בטיחות ועדכוני
                   קרנבל בזמן אמת, בלי רעש ובלי ספאם.
                 </p>
@@ -223,7 +216,7 @@ export default async function CommunityPage() {
                   <h3 className="font-heading text-base font-bold text-foreground sm:text-lg">
                     קהילת הפייסבוק של מוצ׳ילר
                   </h3>
-                  <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                  <p className="text-sm leading-relaxed text-muted-foreground">
                     התייעצות עם מטיילים ותיקים, מציאת שותפים לטרקים ולמסלולים
                     ועדכונים שוטפים מהוסטלים ומעברי גבול.
                   </p>
@@ -286,7 +279,7 @@ export default async function CommunityPage() {
                 מבזקי שטח ועדכונים חמים
               </h2>
             </div>
-            <p className="text-xs text-muted-foreground sm:text-sm">
+            <p className="text-sm text-muted-foreground">
               התראות מהיבשת, פתיחת מכירות לקרנבל <Bdi>2027</Bdi>, ונהלי כניסה
               עדכניים לאתרים מרכזיים.
             </p>
@@ -302,10 +295,10 @@ export default async function CommunityPage() {
                 <div className="min-w-0 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     <span
-                      className={`rounded-md px-2 py-0.5 font-semibold ${
+                      className={`font-semibold ${
                         upd.tag === "חירום ובטיחות"
-                          ? "bg-danger-soft text-danger-foreground"
-                          : "border border-border bg-card text-foreground"
+                          ? "rounded-md bg-danger-soft px-2 py-0.5 text-danger-foreground"
+                          : "text-foreground"
                       }`}
                     >
                       {upd.countryNameHe}
@@ -319,7 +312,7 @@ export default async function CommunityPage() {
                   <h3 className="font-heading text-sm font-bold text-foreground transition-colors group-hover:text-primary sm:text-base">
                     {upd.title}
                   </h3>
-                  <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                  <p className="text-sm leading-relaxed text-muted-foreground">
                     {upd.summary}
                   </p>
                 </div>
@@ -354,7 +347,7 @@ export default async function CommunityPage() {
                 אזהרות ודיס-המלצות מהשטח
               </h2>
             </div>
-            <p className="text-xs text-muted-foreground sm:text-sm">
+            <p className="text-sm text-muted-foreground">
               דיווחים מאומתים של מטיילים מהשטח על ספקים, אטרקציות ומקומות שכדאי
               להימנע מהם או לנהוג בהם במשנה זהירות.
             </p>
@@ -367,17 +360,15 @@ export default async function CommunityPage() {
                 className="flex flex-col gap-2.5 rounded-xl border border-border bg-card p-5 sm:p-6"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span
-                    className={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-bold ${
-                      warn.severity === "critical"
-                        ? "border-danger/25 bg-danger-soft text-danger-foreground"
-                        : "border-accent-soft-border bg-accent-soft text-accent-soft-foreground"
-                    }`}
-                  >
-                    {warn.severity === "critical"
-                      ? "אזהרה קריטית"
-                      : "דיס-המלצה"}
-                  </span>
+                  {warn.severity === "critical" ? (
+                    <span className="inline-flex items-center rounded-md border border-danger/25 bg-danger-soft px-2.5 py-0.5 text-xs font-bold text-danger-foreground">
+                      אזהרה קריטית
+                    </span>
+                  ) : (
+                    <span className="text-sm font-semibold text-muted-foreground">
+                      דיס-המלצה
+                    </span>
+                  )}
                   <span className="text-xs font-medium text-muted-foreground">
                     {warn.countryNameHe} · {warn.city}
                   </span>
@@ -387,7 +378,7 @@ export default async function CommunityPage() {
                   {warn.title}
                 </h3>
 
-                <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                <p className="text-sm leading-relaxed text-muted-foreground">
                   {warn.details}
                 </p>
               </article>
@@ -410,7 +401,7 @@ export default async function CommunityPage() {
             >
               מדריכים כלליים לתרמילאים
             </h2>
-            <p className="text-xs text-muted-foreground sm:text-sm">
+            <p className="text-sm text-muted-foreground">
               מדריכים כלליים שיעזרו לכם לפני הטיסה ובדרך: ציוד, כסף, בטיחות
               וקרנבל.
             </p>
@@ -426,11 +417,11 @@ export default async function CommunityPage() {
                   className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5 transition hover:border-primary/35 sm:p-6"
                 >
                   <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center justify-between gap-3">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </span>
-                      <span className="inline-flex items-center rounded-md bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-soft-foreground">
+                      <span className="text-sm font-semibold text-muted-foreground">
                         {guide.badge}
                       </span>
                     </div>
@@ -439,7 +430,7 @@ export default async function CommunityPage() {
                       <h3 className="font-heading text-base font-bold leading-snug text-foreground sm:text-lg">
                         {guide.title}
                       </h3>
-                      <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                      <p className="text-sm leading-relaxed text-muted-foreground">
                         {guide.subtitle}
                       </p>
                     </div>
@@ -489,12 +480,12 @@ export default async function CommunityPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
             <a
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-nature px-4 text-sm font-bold text-nature-foreground transition hover:bg-nature-hover"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-nature px-4 text-sm font-bold text-nature-foreground transition hover:bg-nature-hover sm:min-h-10 sm:w-auto"
             >
               <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>ערוץ הוואטסאפ הרשמי</span>
@@ -504,43 +495,42 @@ export default async function CommunityPage() {
               />
             </a>
 
-            <a
-              href="https://www.facebook.com/groups/359722214216952/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-bold text-foreground transition hover:border-primary/40 hover:text-primary"
-            >
-              <Users className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              <span>קהילת הפייסבוק</span>
-              <ExternalLink
-                className="h-3.5 w-3.5 shrink-0 rtl:-scale-x-100"
-                aria-hidden="true"
-              />
-            </a>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+              <a
+                href="https://www.facebook.com/groups/359722214216952/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-primary hover:underline"
+              >
+                <span>קהילת הפייסבוק</span>
+                <ExternalLink
+                  className="h-3.5 w-3.5 shrink-0 rtl:-scale-x-100"
+                  aria-hidden="true"
+                />
+              </a>
 
-            <Link
-              href="/muchicard"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-vip-surface px-4 text-sm font-bold text-vip-gold transition hover:opacity-95"
-            >
-              <CreditCard className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>אינדקס מוצ׳יקארד</span>
-              <ArrowRight
-                className="h-3.5 w-3.5 shrink-0 rtl:rotate-180"
-                aria-hidden="true"
-              />
-            </Link>
+              <Link
+                href="/muchicard"
+                className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-primary hover:underline"
+              >
+                <span>אינדקס מוצ׳יקארד</span>
+                <ArrowRight
+                  className="h-3.5 w-3.5 shrink-0 rtl:rotate-180"
+                  aria-hidden="true"
+                />
+              </Link>
 
-            <Link
-              href="/tools"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-bold text-foreground transition hover:border-primary/40 hover:text-primary"
-            >
-              <Wrench className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              <span>כל השירותים והקופונים</span>
-              <ArrowRight
-                className="h-3.5 w-3.5 shrink-0 rtl:rotate-180"
-                aria-hidden="true"
-              />
-            </Link>
+              <Link
+                href="/tools"
+                className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-primary hover:underline"
+              >
+                <span>כל השירותים והקופונים</span>
+                <ArrowRight
+                  className="h-3.5 w-3.5 shrink-0 rtl:rotate-180"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
           </div>
         </FadeInSection>
       </section>

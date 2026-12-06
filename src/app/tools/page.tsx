@@ -79,6 +79,14 @@ const FLAGSHIP_PERKS: Record<string, string[]> = {
 
 const isLegacyMuchilerUrl = (href: string) => href.includes("muchiler.co.il");
 
+// Only real discounts, free member perks, or 24/7 urgency keep a colored pill
+const HIGHLIGHT_BADGE_IDS = new Set([
+  "muchibus",
+  "flyout",
+  "magnus",
+  "doctor-insurance",
+]);
+
 function FlagshipToolCard({
   tool,
   tone = "primary",
@@ -92,6 +100,7 @@ function FlagshipToolCard({
   const ctaLabel = CTA_LABELS[tool.id] ?? "לפרטים נוספים";
   const perks = FLAGSHIP_PERKS[tool.id] ?? [];
   const isNature = tone === "nature";
+  const showBadge = HIGHLIGHT_BADGE_IDS.has(tool.id);
 
   return (
     <article
@@ -114,22 +123,24 @@ function FlagshipToolCard({
             <Icon className="h-5 w-5" aria-hidden="true" />
           </span>
 
-          <span
-            className={`inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold ${
-              isNature
-                ? "bg-nature-soft text-nature-soft-foreground border border-nature/20"
-                : "bg-accent-soft text-accent-soft-foreground"
-            }`}
-          >
-            {tool.badge}
-          </span>
+          {showBadge && (
+            <span
+              className={`inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold ${
+                isNature
+                  ? "bg-nature-soft text-nature-soft-foreground border border-nature/20"
+                  : "bg-accent-soft text-accent-soft-foreground"
+              }`}
+            >
+              {tool.badge}
+            </span>
+          )}
         </div>
 
         <div className="space-y-1.5">
           <h3 className="font-heading text-base font-bold leading-snug text-foreground sm:text-lg">
             {tool.name}
           </h3>
-          <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             {tool.tagline}
           </p>
         </div>
@@ -139,7 +150,7 @@ function FlagshipToolCard({
             {perks.map((perk) => (
               <li
                 key={perk}
-                className="flex items-start gap-2 text-xs font-medium text-foreground/90"
+                className="flex items-start gap-2 text-sm font-medium text-foreground/90"
               >
                 <Check
                   className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
@@ -222,11 +233,17 @@ function AiryToolRow({ tool }: { tool: PartnerTool }) {
             <h3 className="font-heading text-sm font-bold text-foreground sm:text-base">
               {tool.name}
             </h3>
-            <span className="rounded-md bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-soft-foreground">
-              {tool.badge}
-            </span>
+            {HIGHLIGHT_BADGE_IDS.has(tool.id) ? (
+              <span className="rounded-md bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-soft-foreground">
+                {tool.badge}
+              </span>
+            ) : (
+              <span className="text-sm text-muted-foreground">
+                {tool.badge}
+              </span>
+            )}
           </div>
-          <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             {tool.tagline}
           </p>
         </div>
@@ -370,7 +387,7 @@ export default async function ToolsPage() {
             >
               לפני הטיסה
             </h2>
-            <p className="text-xs text-muted-foreground sm:text-sm">
+            <p className="text-sm text-muted-foreground">
               ביטוח נסיעות, כרטיס אשראי <Bdi>1%</Bdi> עמלה, כרטיס יציאה
               לצ׳ק-אין, <Bdi>eSIM</Bdi> ותקשורת לוויינית.
             </p>
@@ -406,7 +423,7 @@ export default async function ToolsPage() {
             >
               כבר בשטח
             </h2>
-            <p className="text-xs text-muted-foreground sm:text-sm">
+            <p className="text-sm text-muted-foreground">
               אוטובוסים, רופא עד ההוסטל <Bdi>24/7</Bdi>, לינה, אטרקציות בעברית
               ומחשבון מט״ח בשער חי.
             </p>

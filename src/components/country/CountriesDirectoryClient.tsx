@@ -75,7 +75,13 @@ function CountryPhotoCard({ country }: { country: CountrySummary }) {
             >
               {country.nameHe}
             </Link>
-            <span className="shrink-0 whitespace-nowrap rounded-md bg-nature-soft px-2 py-0.5 text-xs font-semibold text-nature-soft-foreground">
+            <span
+              className={`shrink-0 whitespace-nowrap text-sm ${
+                country.isFullGuideReady
+                  ? "font-semibold text-nature"
+                  : "text-muted-foreground"
+              }`}
+            >
               {country.isFullGuideReady ? "מדריך מלא פעיל" : seasonLabel}
             </span>
           </div>
@@ -326,7 +332,7 @@ export function CountriesDirectoryClient({
 
                 <div className="flex flex-col justify-center space-y-4 lg:col-span-5">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="whitespace-nowrap rounded-md bg-nature-soft px-2.5 py-1 text-xs font-semibold text-nature-soft-foreground">
+                    <span className="whitespace-nowrap text-sm font-semibold text-nature">
                       מדריך מלא פעיל · 6 פרקים
                     </span>
                     <span className="text-xs font-medium text-muted-foreground sm:text-sm">

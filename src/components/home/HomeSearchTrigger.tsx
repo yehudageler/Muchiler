@@ -13,7 +13,7 @@ export function HomeSearchTrigger() {
       onMouseEnter={prefetchSearchIndex}
       onPointerDown={prefetchSearchIndex}
       aria-label="חיפוש יעד, מדריך, כלי או הטבת מוצ׳יקארד"
-      className="group relative mx-auto flex h-14 w-full max-w-2xl items-center justify-between gap-3 rounded-xl border border-white/80 bg-white ps-4 pe-2 text-start shadow-xl ring-1 ring-black/10 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-2xl cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-[60px] sm:ps-5 sm:pe-2.5"
+      className="group relative mx-auto flex h-14 w-full max-w-2xl items-center justify-between gap-3 rounded-xl border border-white/80 bg-white ps-4 pe-2 text-start shadow-xl ring-1 ring-black/10 transition-[translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-2xl cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-[60px] sm:ps-5 sm:pe-2.5"
     >
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <Search

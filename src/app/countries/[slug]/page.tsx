@@ -280,6 +280,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
     };
 
     const highlights = unseeded.highlights ?? [];
+    const unseededPhoto = COUNTRY_PHOTO_MAP[unseeded.slug];
 
     return (
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-4 sm:px-6 sm:py-8">
@@ -311,37 +312,59 @@ export default async function CountryPage({ params }: CountryPageProps) {
           </span>
         </nav>
 
-        <section className="relative h-52 overflow-hidden rounded-xl bg-vip-surface sm:h-72">
-          <Image
-            src={getCountryPhoto(unseeded.slug)}
-            alt={`${unseeded.nameHe} - ${unseeded.nameEn}`}
-            fill
-            priority
-            fetchPriority="high"
-            quality={78}
-            sizes="(max-width: 1152px) 100vw, 1152px"
-            className="object-cover"
-          />
-          <div
-            className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent"
-            aria-hidden="true"
-          />
-          <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-7">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h1 className="text-balance text-2xl font-extrabold leading-tight sm:text-4xl">
+        {unseededPhoto ? (
+          <section className="relative h-52 overflow-hidden rounded-xl bg-vip-surface sm:h-72">
+            <Image
+              src={unseededPhoto}
+              alt={`${unseeded.nameHe} - ${unseeded.nameEn}`}
+              fill
+              priority
+              fetchPriority="high"
+              quality={78}
+              sizes="(max-width: 1152px) 100vw, 1152px"
+              className="object-cover"
+            />
+            <div
+              className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent"
+              aria-hidden="true"
+            />
+            <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-7">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h1 className="text-balance text-2xl font-extrabold leading-tight sm:text-4xl">
+                  {unseeded.nameHe}
+                </h1>
+                <span className="text-xs font-medium text-white/80 sm:text-sm">
+                  {unseeded.regionLabel}
+                </span>
+              </div>
+              {unseeded.tagline && (
+                <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-white/90 sm:text-sm">
+                  {unseeded.tagline}
+                </p>
+              )}
+            </div>
+          </section>
+        ) : (
+          <section className="relative overflow-hidden rounded-xl bg-vip-surface px-5 py-8 text-vip-foreground sm:px-8 sm:py-12">
+            <div
+              className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-vip-gold/10"
+              aria-hidden="true"
+            />
+            <div className="relative space-y-2">
+              <h1 className="text-balance text-3xl font-extrabold leading-tight sm:text-5xl">
                 {unseeded.nameHe}
               </h1>
-              <span className="text-xs font-medium text-white/80 sm:text-sm">
-                {unseeded.regionLabel}
-              </span>
-            </div>
-            {unseeded.tagline && (
-              <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-white/90 sm:text-sm">
-                {unseeded.tagline}
+              <p className="text-sm font-medium text-vip-foreground/75">
+                {unseeded.regionLabel} · <Bdi>{unseeded.nameEn}</Bdi>
               </p>
-            )}
-          </div>
-        </section>
+              {unseeded.tagline && (
+                <p className="max-w-3xl text-sm leading-relaxed text-vip-foreground/85 sm:text-base">
+                  {unseeded.tagline}
+                </p>
+              )}
+            </div>
+          </section>
+        )}
 
         <section className="space-y-6 pt-2">
           <div className="space-y-2">
@@ -371,7 +394,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
             </ul>
           )}
 
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+          <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
             <Link
               href="/community"
               className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-nature px-4 text-sm font-bold text-nature-foreground transition hover:bg-nature-hover sm:min-h-10 sm:w-auto"
@@ -380,24 +403,29 @@ export default async function CountryPage({ params }: CountryPageProps) {
               <span>קבוצות הוואטסאפ של היבשת</span>
             </Link>
 
-            <Link
-              href="/muchicard"
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-vip-surface px-4 text-sm font-bold text-vip-gold transition hover:opacity-95 sm:min-h-10 sm:w-auto"
-            >
-              <CreditCard className="h-4 w-4" aria-hidden="true" />
-              <span>לאינדקס הטבות מוצ׳יקארד</span>
-            </Link>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+              <Link
+                href="/muchicard"
+                className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-primary hover:underline"
+              >
+                <span>לאינדקס הטבות מוצ׳יקארד</span>
+                <ArrowRight
+                  className="h-3.5 w-3.5 rtl:rotate-180"
+                  aria-hidden="true"
+                />
+              </Link>
 
-            <Link
-              href="/countries/peru"
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-bold text-foreground transition hover:bg-muted sm:min-h-10 sm:w-auto"
-            >
-              <span>למדריך המלא של פרו</span>
-              <ArrowRight
-                className="h-3.5 w-3.5 text-primary rtl:rotate-180"
-                aria-hidden="true"
-              />
-            </Link>
+              <Link
+                href="/countries/peru"
+                className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-primary hover:underline"
+              >
+                <span>למדריך המלא של פרו</span>
+                <ArrowRight
+                  className="h-3.5 w-3.5 rtl:rotate-180"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
           </div>
         </section>
 
@@ -742,7 +770,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
               ))}
             </ul>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
               <Link
                 href={muchicardHref}
                 className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-vip-surface px-5 text-sm font-bold text-vip-gold transition hover:opacity-95 sm:min-h-10 sm:w-auto"
@@ -753,24 +781,29 @@ export default async function CountryPage({ params }: CountryPageProps) {
                 </span>
               </Link>
 
-              <Link
-                href="/community"
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-nature px-4 text-sm font-bold text-nature-foreground transition hover:bg-nature-hover sm:min-h-10 sm:w-auto"
-              >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                <span>קהילות הוואטסאפ של היבשת</span>
-              </Link>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+                <Link
+                  href="/community"
+                  className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-primary hover:underline"
+                >
+                  <span>קהילות הוואטסאפ של היבשת</span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 rtl:rotate-180"
+                    aria-hidden="true"
+                  />
+                </Link>
 
-              <Link
-                href="/countries/peru"
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-bold text-foreground transition hover:bg-muted sm:min-h-10 sm:w-auto"
-              >
-                <span>מתכננים גם את פרו? למדריך המלא</span>
-                <ArrowRight
-                  className="h-3.5 w-3.5 text-primary rtl:rotate-180"
-                  aria-hidden="true"
-                />
-              </Link>
+                <Link
+                  href="/countries/peru"
+                  className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-primary hover:underline"
+                >
+                  <span>מתכננים גם את פרו? למדריך המלא</span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 rtl:rotate-180"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
             </div>
           </section>
         )}

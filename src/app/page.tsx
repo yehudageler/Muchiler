@@ -160,7 +160,7 @@ export default async function HomePage() {
 
             <Link
               href="/community"
-              className="inline-flex min-h-8 shrink-0 items-center gap-1 text-xs font-bold text-primary hover:underline sm:text-sm"
+              className="inline-flex min-h-8 shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
             >
               <span>קבוצות ומדריכים</span>
               <ArrowRight
@@ -170,20 +170,20 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 divide-y divide-border lg:grid-cols-3 lg:divide-y-0 lg:gap-4">
+          <div className="grid grid-cols-1 divide-y divide-border lg:grid-cols-3 lg:divide-y-0 lg:divide-x lg:divide-border">
             {hotUpdates.slice(0, 3).map((upd) => (
               <Link
                 key={upd.id}
                 href={upd.href}
-                className="group flex items-center justify-between gap-3 py-2.5 first:pt-1 last:pb-1 lg:py-1 lg:first:pt-1 lg:last:pb-1 transition"
+                className="group flex items-center justify-between gap-3 py-2.5 first:pt-1 last:pb-1 lg:px-5 lg:py-1 lg:first:ps-0 lg:first:pt-1 lg:last:pe-0 lg:last:pb-1 transition"
               >
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center gap-2">
                     <span
-                      className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-semibold ${
+                      className={`inline-flex shrink-0 items-center text-xs font-semibold ${
                         upd.tag === "חירום ובטיחות"
-                          ? "bg-danger-soft text-danger-foreground"
-                          : "border border-border bg-card text-foreground"
+                          ? "rounded-md bg-danger-soft px-2 py-0.5 text-danger-foreground"
+                          : "text-foreground"
                       }`}
                     >
                       {upd.countryNameHe}
@@ -192,7 +192,7 @@ export default async function HomePage() {
                       {upd.dateLabel}
                     </span>
                   </div>
-                  <span className="block text-xs font-bold text-foreground transition group-hover:text-primary line-clamp-1 sm:text-sm">
+                  <span className="block text-sm font-bold text-foreground transition group-hover:text-primary line-clamp-1">
                     {upd.title}
                   </span>
                 </div>
@@ -220,7 +220,7 @@ export default async function HomePage() {
               >
                 יעדים מובילים ביבשת
               </h2>
-              <p className="text-xs text-muted-foreground sm:text-sm">
+              <p className="text-sm text-muted-foreground">
                 המדריך המלא לפרו כבר באוויר · לשאר המדינות יש מידע שימושי והטבות מוצ׳יקארד
               </p>
             </div>
@@ -260,11 +260,9 @@ export default async function HomePage() {
               </div>
 
               <div className="space-y-2.5 text-start lg:col-span-5">
-                <div>
-                  <span className="inline-block rounded-md bg-nature-soft px-2.5 py-0.5 text-xs font-semibold text-nature-soft-foreground">
-                    מדריך מלא · <Bdi>16</Bdi> נושאים
-                  </span>
-                </div>
+                <p className="text-sm font-semibold text-nature">
+                  מדריך מלא · <Bdi>16</Bdi> נושאים
+                </p>
 
                 <h3 className="font-heading text-2xl font-bold leading-tight text-foreground transition group-hover:text-primary sm:text-3xl">
                   {peru.nameHe}
@@ -274,7 +272,7 @@ export default async function HomePage() {
                   {peru.tagline}
                 </p>
 
-                <p className="text-xs font-medium text-muted-foreground">
+                <p className="text-sm font-medium text-muted-foreground">
                   עונה מומלצת:{" "}
                   {peru.shortSeason ?? peru.bestSeason.split("•")[0].trim()} ·
                   מטבע: <Bdi>{peru.currencyCode}</Bdi>
@@ -323,10 +321,10 @@ export default async function HomePage() {
                     <h3 className="font-heading text-base font-bold leading-snug text-foreground transition group-hover:text-primary">
                       {country.nameHe}
                     </h3>
-                    <p className="text-xs text-muted-foreground line-clamp-1">
+                    <p className="text-sm text-muted-foreground line-clamp-1">
                       {country.shortSeason ?? country.highlights[0]}
                     </p>
-                    <p className="text-xs font-semibold text-primary">
+                    <p className="text-sm font-semibold text-primary">
                       <Bdi>{country.benefitsCount}+</Bdi> הטבות
                     </p>
                   </div>
@@ -347,26 +345,15 @@ export default async function HomePage() {
             <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
               {/* Copy + 3 Crisp Value Cues + CTAs */}
               <div className="space-y-3.5 text-start sm:space-y-4">
-                <div className="space-y-1.5">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-bold text-vip-gold">
-                    <ShieldCheck
-                      className="h-4 w-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <Bdi className="font-bold">MUCHICARD VIP</Bdi>
-                    <span aria-hidden="true">·</span>
-                    <span>מועדון ההטבות הרשמי של מוצ׳ילר</span>
-                  </div>
-                  <h2
-                    id="muchicard-promo-heading"
-                    className="font-heading text-2xl font-extrabold leading-snug text-vip-foreground sm:text-3xl text-balance"
-                  >
-                    מעל <Bdi>800</Bdi> הנחות ביבשת · <Bdi>₪149</Bdi> לשנה
-                  </h2>
-                </div>
+                <h2
+                  id="muchicard-promo-heading"
+                  className="font-heading text-2xl font-extrabold leading-snug text-vip-foreground sm:text-3xl text-balance"
+                >
+                  מעל <Bdi>800</Bdi> הנחות מוצ׳יקארד ביבשת · <Bdi>₪149</Bdi> לשנה
+                </h2>
 
                 {/* 3 Crisp Value Cues */}
-                <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-vip-foreground/90 sm:text-sm">
+                <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-vip-foreground/90">
                   <li className="inline-flex items-center gap-1.5">
                     <Check
                       className="h-4 w-4 shrink-0 text-vip-gold"
@@ -394,7 +381,7 @@ export default async function HomePage() {
                   </li>
                 </ul>
 
-                <div className="flex flex-col items-stretch gap-2.5 pt-1 sm:flex-row sm:items-center">
+                <div className="flex flex-col items-stretch gap-3 pt-1 sm:flex-row sm:items-center sm:gap-5">
                   <Link
                     href="/muchicard?join=1"
                     className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-vip-gold px-5 text-sm font-bold text-vip-gold-foreground transition hover:bg-vip-gold-hover"
@@ -407,9 +394,13 @@ export default async function HomePage() {
                   </Link>
                   <Link
                     href="/muchicard"
-                    className="inline-flex h-11 items-center justify-center rounded-lg border border-white/25 bg-transparent px-5 text-sm font-semibold text-vip-foreground transition hover:bg-white/10"
+                    className="inline-flex min-h-10 items-center justify-center gap-1 text-sm font-bold text-vip-foreground/90 transition hover:text-vip-foreground hover:underline sm:justify-start"
                   >
-                    לעמוד מוצ׳יקארד המלא
+                    <span>לעמוד מוצ׳יקארד המלא</span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 rtl:rotate-180"
+                      aria-hidden="true"
+                    />
                   </Link>
                 </div>
               </div>
@@ -477,7 +468,7 @@ export default async function HomePage() {
               >
                 שירותים לדרך ומחשבון מט״ח
               </h2>
-              <p className="text-xs text-muted-foreground sm:text-sm">
+              <p className="text-sm text-muted-foreground">
                 שירותים וקופונים לטיול, בלי עמלות תיווך
               </p>
             </div>
@@ -500,27 +491,22 @@ export default async function HomePage() {
                 {/* Card 1: ביטוח נסיעות לתרמילאים */}
                 <div className="flex flex-col justify-between gap-3.5 rounded-xl border border-border bg-card p-4 shadow-xs">
                   <div className="space-y-2.5 text-start">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-                        <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                      </div>
-                      <span className="inline-flex items-center rounded-md bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-soft-foreground">
-                        סוכן אישי
-                      </span>
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                      <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                     </div>
                     <div className="space-y-1">
                       <h3 className="font-heading text-sm font-bold leading-snug text-foreground sm:text-base">
                         ביטוח נסיעות לתרמילאים
                       </h3>
-                      <p className="text-xs leading-relaxed text-muted-foreground">
-                        כיסוי טרקים, ספורט אתגרי וחילוץ מותאם ליבשת
+                      <p className="text-sm leading-relaxed text-muted-foreground">
+                        כיסוי טרקים, ספורט אתגרי וחילוץ · סוכן אישי בוואטסאפ
                       </p>
                     </div>
                   </div>
                   <div className="pt-1">
                     <Link
                       href="/tools#travel-insurance"
-                      className="inline-flex min-h-8 items-center gap-1 text-xs font-bold text-primary hover:underline sm:text-sm"
+                      className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-primary hover:underline"
                     >
                       <span>לפרטים והצעה</span>
                       <ArrowRight
@@ -534,20 +520,15 @@ export default async function HomePage() {
                 {/* Card 2: כרטיס Max מוצ׳ילר */}
                 <div className="flex flex-col justify-between gap-3.5 rounded-xl border border-border bg-card p-4 shadow-xs">
                   <div className="space-y-2.5 text-start">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-                        <CreditCard className="h-4 w-4" aria-hidden="true" />
-                      </div>
-                      <span className="inline-block rounded-md bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary-soft-foreground">
-                        <Bdi>1%</Bdi> עמלה · <Bdi>0 ₪</Bdi>
-                      </span>
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                      <CreditCard className="h-4 w-4" aria-hidden="true" />
                     </div>
                     <div className="space-y-1">
                       <h3 className="font-heading text-sm font-bold leading-snug text-foreground sm:text-base">
                         כרטיס <Bdi>Max</Bdi> מוצ׳ילר
                       </h3>
-                      <p className="text-xs leading-relaxed text-muted-foreground">
-                        גיהוץ ומשיכה בחו״ל ללא דמי כרטיס וללא תפיסת מסגרת
+                      <p className="text-sm leading-relaxed text-muted-foreground">
+                        גיהוץ ומשיכה בחו״ל ב-<Bdi>1%</Bdi> עמלה, ללא דמי כרטיס וללא תפיסת מסגרת
                       </p>
                     </div>
                   </div>
@@ -557,7 +538,7 @@ export default async function HomePage() {
                         href={maxCard.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-8 items-center gap-1 text-xs font-bold text-primary hover:underline sm:text-sm"
+                        className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-primary hover:underline"
                       >
                         <span>להזמנת הכרטיס</span>
                         <ExternalLink
@@ -568,7 +549,7 @@ export default async function HomePage() {
                     ) : (
                       <Link
                         href="/tools#max-card"
-                        className="inline-flex min-h-8 items-center gap-1 text-xs font-bold text-primary hover:underline sm:text-sm"
+                        className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-primary hover:underline"
                       >
                         <span>להזמנת הכרטיס</span>
                         <ArrowRight
@@ -595,7 +576,7 @@ export default async function HomePage() {
                       <h3 className="font-heading text-sm font-bold leading-snug text-foreground sm:text-base">
                         <Bdi>MuchiBus</Bdi> אוטובוסים
                       </h3>
-                      <p className="text-xs leading-relaxed text-muted-foreground">
+                      <p className="text-sm leading-relaxed text-muted-foreground">
                         נסיעות ומעבורות במיטות <Bdi>180°</Bdi> עם תמיכה בוואטסאפ
                       </p>
                     </div>
@@ -609,7 +590,7 @@ export default async function HomePage() {
                         href={muchibus.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-8 items-center gap-1 text-xs font-bold text-primary hover:underline sm:text-sm"
+                        className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-primary hover:underline"
                       >
                         <span>להזמנה</span>
                         <ExternalLink
@@ -620,7 +601,7 @@ export default async function HomePage() {
                     ) : (
                       <Link
                         href="/tools#muchibus"
-                        className="inline-flex min-h-8 items-center gap-1 text-xs font-bold text-primary hover:underline sm:text-sm"
+                        className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-primary hover:underline"
                       >
                         <span>להזמנה</span>
                         <ArrowRight
@@ -647,7 +628,7 @@ export default async function HomePage() {
                       <h3 className="font-heading text-sm font-bold leading-snug text-foreground sm:text-base">
                         רופא עד ההוסטל <Bdi>24/7</Bdi>
                       </h3>
-                      <p className="text-xs leading-relaxed text-muted-foreground">
+                      <p className="text-sm leading-relaxed text-muted-foreground">
                         רופא בדוק שמגיע לחדר בהוסטל · מוכר להחזר בביטוח
                       </p>
                     </div>
@@ -658,7 +639,7 @@ export default async function HomePage() {
                         href={doctorInsurance.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-8 items-center gap-1 text-xs font-bold text-nature hover:underline sm:text-sm"
+                        className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-nature hover:underline"
                       >
                         <span>פנייה בוואטסאפ</span>
                         <ExternalLink
@@ -669,7 +650,7 @@ export default async function HomePage() {
                     ) : (
                       <Link
                         href="/tools#doctor-insurance"
-                        className="inline-flex min-h-8 items-center gap-1 text-xs font-bold text-nature hover:underline sm:text-sm"
+                        className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-nature hover:underline"
                       >
                         <span>פנייה בוואטסאפ</span>
                         <ArrowRight

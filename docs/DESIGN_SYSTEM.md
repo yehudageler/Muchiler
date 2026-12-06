@@ -73,8 +73,8 @@ Loaded in `src/app/layout.tsx` via `next/font/google`:
 | Page H1 | `text-2xl sm:text-4xl font-extrabold leading-tight` | Country / MuchiCard / Tools page headers |
 | Section H2 | `text-xl sm:text-2xl font-bold leading-snug` | Pair with a short muted subtitle or inline action link |
 | Card / Subhead H3 | `text-base sm:text-lg font-bold leading-snug` | Clean bare typography below photos |
-| Body Copy | `text-sm sm:text-base leading-relaxed text-foreground` | Comfortable Hebrew reading rhythm |
-| Metadata / Captions | `text-xs font-medium text-muted-foreground` | Seasons, regions, business counts |
+| Body Copy & Card Descriptions | `text-sm sm:text-base leading-relaxed text-foreground` | Minimum `text-sm` (`14px`) for all card descriptions, subtitles, and perks |
+| Metadata / Captions | `text-xs font-medium text-muted-foreground` | Strictly for dates, breadcrumbs, and kept highlight badges |
 
 > **Production Font Upgrade Note:** For the full commercial production launch, swap `--font-heading` from Google `Rubik` to a licensed **AlefAlefAlef** Hebrew display typeface (e.g., `Ploni` or `Almoni Neue`) via `next/font/local` — zero component CSS changes required.
 
@@ -117,7 +117,9 @@ Loaded in `src/app/layout.tsx` via `next/font/google`:
   - `EASE_OUT` (`[0.22, 1, 0.36, 1]`) for subtle scroll reveals (`FadeInSection`), dropdown panels, and state swaps.
 - **Bidi Isolation (`<Bdi>`):** Always wrap `+` counts (`800+`, `85+`), prices (`₪149`), phone numbers, transaction IDs, and coupon codes in `<Bdi>` (`<bdi dir="ltr" className="tabular-nums">`) so trailing symbols never flip to the wrong side in Hebrew RTL sentences.
 - **Trailing-Edge Scroll Fade in RTL (`.scroll-fade-end`):** Horizontal scroll strips fade strictly on the trailing edge (`inline-end` / left edge in RTL) and never blur the active `inline-start` tab on the right; disable fade on `lg+` viewports via `.scroll-fade-end-mobile-only`.
-- **Hebrew UI Text Floor & Primary CTA Discipline:** Never use sub-`12px` (`text-[11px]` or smaller) for Hebrew labels, metadata, or captions — `text-xs` (`12px`) is strictly for quiet metadata/captions, while primary CTAs, nav triggers, and filter controls stay at `text-sm` (`14px`) with `min-h-11 sm:min-h-10` mobile tap targets (`w-full sm:w-auto` for stacked mobile actions).
+- **Hebrew UI Text Floor & Primary CTA Discipline:** Never use sub-`12px` (`text-[11px]` or smaller) for Hebrew labels, metadata, or captions — `text-xs` (`12px`) is reserved strictly for dates, breadcrumbs, and kept highlight badges, while all card descriptions, subtitles, perks, primary CTAs, nav triggers, and filter controls stay at `text-sm` (`14px`) or larger with `min-h-11 sm:min-h-10` mobile tap targets (`w-full sm:w-auto` for stacked mobile actions).
+- **Badge Discipline:** Keep colored badge pills strictly for genuine discounts/perks (`10%`, `14%`, `חינם לחברי מוצ׳יקארד`, MuchiCard `discountBadge`), urgency (`24/7`), or safety danger (`חירום ובטיחות`, `אזהרה קריטית`, `warning` action cards). Render all other metadata (seasons, categories, agent info, non-critical advisories) as clean inline text without box/pill chrome.
+- **One Primary CTA per Area:** Each section or action cluster presents a single primary filled button (`bg-primary`, `bg-nature`, or `bg-vip-surface`/`bg-vip-gold`), while secondary actions render as clean text links with directional arrows (`ArrowRight` / `ExternalLink`).
 - **Stage 4 Polish (`y=0` Hero, Collapsible Mobile Filters & `next/image`):** On `/` only, the full-bleed hero extends to `y=0` behind a frosted header (`bg-white/75 backdrop-blur-md border-transparent`) transitioning to solid `bg-white/95` on scroll; on `/muchicard`, Row 2 country chips collapse smoothly on mobile scroll-down to maximize card visibility; all local photos use `next/image` (WebP/AVIF + `priority` on hero LCP).
 
 ---
