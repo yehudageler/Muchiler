@@ -608,8 +608,10 @@ export function PeruRouteMap({
                 routeFilter === "all" || routeFilter === seg.routeId;
               const isAmazon = seg.routeId === "amazon";
               const useDashed =
-                seg.dashed &&
-                (routeFilter === "all" || routeFilter !== seg.routeId);
+                seg.routeId === "main"
+                  ? Boolean(seg.dashed)
+                  : Boolean(seg.dashed) &&
+                    (routeFilter === "all" || routeFilter !== seg.routeId);
 
               return (
                 <path
@@ -618,9 +620,15 @@ export function PeruRouteMap({
                   fill="none"
                   stroke={isAmazon ? "var(--nature)" : "var(--primary)"}
                   strokeWidth={
-                    isMatched ? (seg.routeId === "main" ? 2.75 : 2.3) : 1.5
+                    isMatched
+                      ? seg.routeId === "main" && !seg.dashed
+                        ? 2.75
+                        : 2.15
+                      : 1.5
                   }
-                  strokeOpacity={isMatched ? 0.9 : 0.16}
+                  strokeOpacity={
+                    isMatched ? (seg.dashed ? 0.72 : 0.9) : 0.16
+                  }
                   strokeDasharray={useDashed ? "5 4" : undefined}
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -730,14 +738,14 @@ export function PeruRouteMap({
                 className="h-0.5 w-4 border-b-2 border-dashed border-primary"
                 aria-hidden="true"
               />
-              <span>הרחבות צפון</span>
+              <span>הרחבות וחלופות</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span
-                className="h-0.5 w-4 border-b-2 border-dashed border-nature"
+                className="h-2.5 w-2.5 rounded-full bg-nature"
                 aria-hidden="true"
               />
-              <span>האמזונס</span>
+              <span>אזורי האמזונס</span>
             </span>
             <span className="inline-flex items-center gap-1">
               <ArrowLeftRight
