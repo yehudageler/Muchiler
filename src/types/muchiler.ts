@@ -60,6 +60,67 @@ export interface GuideChapter {
   subSections: GuideSubSection[];
 }
 
+export type CountryMapRouteId = "main" | "north" | "amazon";
+
+export interface CountryMapStop {
+  id: string;
+  nameHe: string;
+  shortLabel?: string;
+  regionLabel: string;
+  routes: CountryMapRouteId[];
+  isAnchor?: boolean;
+  lon: number;
+  lat: number;
+  labelPlacement: "left" | "right" | "top" | "bottom";
+  labelDx?: number;
+  labelDy?: number;
+  summary: string;
+  guideItemId: string;
+  secondaryGuideItem?: { label: string; guideItemId: string };
+  muchicardCityQuery?: string;
+}
+
+export interface CountryMapRouteSegment {
+  routeId: CountryMapRouteId;
+  stopIds: string[];
+  dashed?: boolean;
+}
+
+export interface CountryMapNeighborLabel {
+  nameHe: string;
+  lon: number;
+  lat: number;
+  isWater?: boolean;
+}
+
+export interface CountryMapData {
+  title: string;
+  subtitle: string;
+  viewBoxWidth: number;
+  viewBoxHeight: number;
+  bounds: {
+    lonMin: number;
+    lonMax: number;
+    latMin: number;
+    latMax: number;
+    cosLat: number;
+    padX: number;
+    padY: number;
+  };
+  outlineCoords: [number, number][];
+  lakes?: { nameHe: string; coords: [number, number][] }[];
+  neighbors: CountryMapNeighborLabel[];
+  routes: {
+    id: CountryMapRouteId;
+    label: string;
+    description: string;
+    tone: "primary" | "nature";
+  }[];
+  segments: CountryMapRouteSegment[];
+  stops: CountryMapStop[];
+  defaultStopId: string;
+}
+
 export interface Country {
   slug: string;
   legacyUrl: string;
@@ -82,9 +143,10 @@ export interface Country {
   lastUpdated?: string;
   highlights: string[];
   chapters: GuideChapter[];
+  mapData?: CountryMapData;
 }
 
-export type CountrySummary = Omit<Country, "chapters">;
+export type CountrySummary = Omit<Country, "chapters" | "mapData">;
 
 export interface UnseededCountryMeta {
   slug: string;

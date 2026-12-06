@@ -12,12 +12,18 @@ import {
   ExternalLink,
   MessageCircle,
 } from "lucide-react";
-import type { GuideChapter, GuideCollapsibleItem } from "@/types/muchiler";
+import type {
+  CountryMapData,
+  GuideChapter,
+  GuideCollapsibleItem,
+} from "@/types/muchiler";
 import { CouponCopyButton } from "@/components/home/CouponCopyButton";
 import { Bdi } from "@/components/motion/MotionPrimitives";
+import { PeruRouteMap } from "@/components/country/PeruRouteMap";
 
 interface PeruGuideInteractiveProps {
   chapters: GuideChapter[];
+  mapData?: CountryMapData;
   countryNameHe?: string;
   muchicardHref?: string;
   benefitsCount?: number;
@@ -149,11 +155,24 @@ function renderFormattedText(
 function CollapsibleDestinationList({
   items,
   label,
+  requestedOpenItem,
 }: {
   items: GuideCollapsibleItem[];
   label?: string;
+  requestedOpenItem?: { id: string; nonce: number } | null;
 }) {
   const [openIds, setOpenIds] = React.useState<Set<string>>(() => new Set());
+
+  React.useEffect(() => {
+    if (!requestedOpenItem) return;
+    if (!items.some((item) => item.id === requestedOpenItem.id)) return;
+    setOpenIds((prev) => {
+      if (prev.has(requestedOpenItem.id)) return prev;
+      const next = new Set(prev);
+      next.add(requestedOpenItem.id);
+      return next;
+    });
+  }, [items, requestedOpenItem]);
 
   const allOpen = openIds.size === items.length && items.length > 0;
 
@@ -200,6 +219,7 @@ function CollapsibleDestinationList({
           return (
             <details
               key={item.id}
+              id={`guide-item-${item.id}`}
               open={isOpen}
               onToggle={(e) => {
                 const nativeOpen = e.currentTarget.open;
@@ -214,7 +234,7 @@ function CollapsibleDestinationList({
                   return next;
                 });
               }}
-              className="group"
+              className="group scroll-mt-36 lg:scroll-mt-28"
             >
               <summary
                 onClick={(e) => {
@@ -259,6 +279,7 @@ function formatChapterNum(idx: number): string {
 
 export function PeruGuideInteractive({
   chapters,
+  mapData,
   countryNameHe = "פרו",
   muchicardHref = "/muchicard/peru",
   benefitsCount = 85,
@@ -267,6 +288,10 @@ export function PeruGuideInteractive({
   const firstChapterId = chapters[0]?.id ?? "";
   const [activeChapterId, setActiveChapterId] =
     React.useState<string>(firstChapterId);
+  const [requestedOpenItem, setRequestedOpenItem] = React.useState<{
+    id: string;
+    nonce: number;
+  } | null>(null);
 
   const navRef = React.useRef<HTMLElement>(null);
   const pillRefs = React.useRef<Record<string, HTMLAnchorElement | null>>({});
@@ -370,6 +395,30 @@ export function PeruGuideInteractive({
       window.removeEventListener("scroll", onScrollTopGuard);
     };
   }, [chapters, firstChapterId]);
+
+  const handleJumpToGuideItem = React.useCallback((guideItemId: string) => {
+    setRequestedOpenItem({ id: guideItemId, nonce: Date.now() });
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const targetEl = document.getElementById(`guide-item-${guideItemId}`);
+        if (targetEl) {
+          targetEl.scrollIntoView({
+            behavior: prefersReducedMotion ? "auto" : "smooth",
+            block: "start",
+          });
+          const summaryEl = targetEl.querySelector("summary");
+          if (summaryEl instanceof HTMLElement) {
+            summaryEl.focus({ preventScroll: true });
+          }
+        }
+      });
+    });
+  }, []);
 
   const handleAnchorJump = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -476,6 +525,15 @@ export function PeruGuideInteractive({
                 </div>
               </header>
 
+              {/* Interactive Country Route Map in Routes & Cities Chapter */}
+              {mapData && chapter.id === "routes-cities" && (
+                <PeruRouteMap
+                  mapData={mapData}
+                  muchicardHref={muchicardHref}
+                  onJumpToGuideItem={handleJumpToGuideItem}
+                />
+              )}
+
               {/* Open Editorial Sub-sections (ps-0 clean alignment) */}
               <div className="space-y-8 ps-0">
                 {chapter.subSections.map((sub) => {
@@ -545,6 +603,7 @@ export function PeruGuideInteractive({
                           <CollapsibleDestinationList
                             items={sub.collapsibleItems}
                             label={sub.collapsibleLabel}
+                            requestedOpenItem={requestedOpenItem}
                           />
                         )}
 
