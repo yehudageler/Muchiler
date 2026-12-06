@@ -2,6 +2,9 @@
   "name": "muchiler",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=24.22.3"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -22,7 +25,7 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.5",
-    "@types/node": "^20",
+    "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9",
