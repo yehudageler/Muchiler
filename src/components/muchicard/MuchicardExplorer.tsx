@@ -10,7 +10,6 @@ import {
   ArrowRight,
   ChevronDown,
   CreditCard,
-  ExternalLink,
   Languages,
   MapPin,
   MessageCircle,
@@ -434,10 +433,11 @@ export function MuchicardExplorer({
                 className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary whitespace-nowrap"
               >
                 <span>Entrada</span>
-                <ExternalLink
-                  className="h-3 w-3 shrink-0 rtl:-scale-x-100"
+                <ArrowRight
+                  className="h-3 w-3 shrink-0 rtl:rotate-180"
                   aria-hidden="true"
                 />
+                <span className="sr-only"> (נפתח בחלון חדש)</span>
               </a>
             )}
 
@@ -449,10 +449,11 @@ export function MuchicardExplorer({
                 className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary whitespace-nowrap"
               >
                 <span>Booking</span>
-                <ExternalLink
-                  className="h-3 w-3 shrink-0 rtl:-scale-x-100"
+                <ArrowRight
+                  className="h-3 w-3 shrink-0 rtl:rotate-180"
                   aria-hidden="true"
                 />
+                <span className="sr-only"> (נפתח בחלון חדש)</span>
               </a>
             )}
           </div>

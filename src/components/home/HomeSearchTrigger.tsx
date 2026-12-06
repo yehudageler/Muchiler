@@ -8,6 +8,7 @@ export function HomeSearchTrigger() {
 
   return (
     <button
+      id="hero-search-trigger"
       type="button"
       onClick={openSearch}
       onMouseEnter={prefetchSearchIndex}

@@ -8,7 +8,6 @@ import {
   AlertTriangle,
   ArrowRight,
   CreditCard,
-  ExternalLink,
   MessageCircle,
 } from "lucide-react";
 import type { GuideChapter } from "@/types/muchiler";
@@ -329,10 +328,13 @@ export function PeruGuideInteractive({
                                 />
                               )}
                               <span>{ql.label}</span>
-                              <ExternalLink
-                                className="h-3 w-3 shrink-0 opacity-80 rtl:-scale-x-100"
-                                aria-hidden="true"
-                              />
+                              {!ql.isWhatsApp && (
+                                <ArrowRight
+                                  className="h-3.5 w-3.5 shrink-0 opacity-80 rtl:rotate-180"
+                                  aria-hidden="true"
+                                />
+                              )}
+                              <span className="sr-only"> (נפתח בחלון חדש)</span>
                             </a>
                           ))}
                         </div>
@@ -398,10 +400,11 @@ export function PeruGuideInteractive({
                                 }`}
                               >
                                 <span>{sub.actionCard.ctaLabel}</span>
-                                <ExternalLink
-                                  className="h-3.5 w-3.5 rtl:-scale-x-100"
+                                <ArrowRight
+                                  className="h-3.5 w-3.5 rtl:rotate-180"
                                   aria-hidden="true"
                                 />
+                                <span className="sr-only"> (נפתח בחלון חדש)</span>
                               </a>
                             ) : (
                               <Link
@@ -509,10 +512,11 @@ export function PeruGuideInteractive({
                     <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{`קבוצות וואטסאפ ${countryNameHe}`}</span>
                   </span>
-                  <ExternalLink
-                    className="h-3.5 w-3.5 shrink-0 opacity-90 rtl:-scale-x-100"
+                  <ArrowRight
+                    className="h-3.5 w-3.5 shrink-0 opacity-90 rtl:rotate-180"
                     aria-hidden="true"
                   />
+                  <span className="sr-only"> (נפתח בחלון חדש)</span>
                 </a>
 
                 <Link

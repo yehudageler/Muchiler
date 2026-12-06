@@ -3,12 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
-  Bus,
   Check,
-  CreditCard,
-  ExternalLink,
   ShieldCheck,
-  Stethoscope,
 } from "lucide-react";
 import {
   getCountries,
@@ -20,6 +16,7 @@ import { SITE_URL } from "@/lib/site";
 import { HomeSearchTrigger } from "@/components/home/HomeSearchTrigger";
 import { CurrencyCalculator } from "@/components/home/CurrencyCalculator";
 import { CouponCopyButton } from "@/components/home/CouponCopyButton";
+import { PartnerBrandMark } from "@/components/tools/PartnerBrandMark";
 import { Bdi, FadeInSection } from "@/components/motion/MotionPrimitives";
 import heroAndes from "../../public/images/hero-andes.webp";
 
@@ -491,9 +488,10 @@ export default async function HomePage() {
                 {/* Card 1: ביטוח נסיעות לתרמילאים */}
                 <div className="flex flex-col justify-between gap-3.5 rounded-xl border border-border bg-card p-4 shadow-xs">
                   <div className="space-y-2.5 text-start">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-                      <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                    </div>
+                    <PartnerBrandMark
+                      toolId="travel-insurance"
+                      iconName="ShieldCheck"
+                    />
                     <div className="space-y-1">
                       <h3 className="font-heading text-sm font-bold leading-snug text-foreground sm:text-base">
                         ביטוח נסיעות לתרמילאים
@@ -520,9 +518,7 @@ export default async function HomePage() {
                 {/* Card 2: כרטיס Max מוצ׳ילר */}
                 <div className="flex flex-col justify-between gap-3.5 rounded-xl border border-border bg-card p-4 shadow-xs">
                   <div className="space-y-2.5 text-start">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-                      <CreditCard className="h-4 w-4" aria-hidden="true" />
-                    </div>
+                    <PartnerBrandMark toolId="max-card" iconName="CreditCard" />
                     <div className="space-y-1">
                       <h3 className="font-heading text-sm font-bold leading-snug text-foreground sm:text-base">
                         כרטיס <Bdi>Max</Bdi> מוצ׳ילר
@@ -541,10 +537,11 @@ export default async function HomePage() {
                         className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-primary hover:underline"
                       >
                         <span>להזמנת הכרטיס</span>
-                        <ExternalLink
-                          className="h-3.5 w-3.5 rtl:-scale-x-100"
+                        <ArrowRight
+                          className="h-3.5 w-3.5 rtl:rotate-180"
                           aria-hidden="true"
                         />
+                        <span className="sr-only"> (נפתח בחלון חדש)</span>
                       </a>
                     ) : (
                       <Link
@@ -564,10 +561,8 @@ export default async function HomePage() {
                 {/* Card 3: MuchiBus אוטובוסים */}
                 <div className="flex flex-col justify-between gap-3.5 rounded-xl border border-border bg-card p-4 shadow-xs">
                   <div className="space-y-2.5 text-start">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-                        <Bus className="h-4 w-4" aria-hidden="true" />
-                      </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <PartnerBrandMark toolId="muchibus" iconName="Bus" />
                       <span className="inline-block rounded-md bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary-soft-foreground">
                         <Bdi>10%</Bdi> הנחה
                       </span>
@@ -593,10 +588,11 @@ export default async function HomePage() {
                         className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-primary hover:underline"
                       >
                         <span>להזמנה</span>
-                        <ExternalLink
-                          className="h-3.5 w-3.5 rtl:-scale-x-100"
+                        <ArrowRight
+                          className="h-3.5 w-3.5 rtl:rotate-180"
                           aria-hidden="true"
                         />
+                        <span className="sr-only"> (נפתח בחלון חדש)</span>
                       </a>
                     ) : (
                       <Link
@@ -614,12 +610,14 @@ export default async function HomePage() {
                 </div>
 
                 {/* Card 4: רופא עד ההוסטל 24/7 */}
-                <div className="flex flex-col justify-between gap-3.5 rounded-xl border border-nature/25 bg-card p-4 shadow-xs">
+                <div className="flex flex-col justify-between gap-3.5 rounded-xl border border-border bg-card p-4 shadow-xs">
                   <div className="space-y-2.5 text-start">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-nature text-nature-foreground">
-                        <Stethoscope className="h-4 w-4" aria-hidden="true" />
-                      </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <PartnerBrandMark
+                        toolId="doctor-insurance"
+                        iconName="Stethoscope"
+                        tone="nature"
+                      />
                       <span className="inline-block rounded-md bg-nature-soft px-2 py-0.5 text-xs font-semibold text-nature-soft-foreground">
                         זמינות <Bdi>24/7</Bdi>
                       </span>
@@ -642,10 +640,11 @@ export default async function HomePage() {
                         className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-nature hover:underline"
                       >
                         <span>פנייה בוואטסאפ</span>
-                        <ExternalLink
-                          className="h-3.5 w-3.5 rtl:-scale-x-100"
+                        <ArrowRight
+                          className="h-3.5 w-3.5 rtl:rotate-180"
                           aria-hidden="true"
                         />
+                        <span className="sr-only"> (נפתח בחלון חדש)</span>
                       </a>
                     ) : (
                       <Link

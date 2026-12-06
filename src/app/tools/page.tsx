@@ -1,24 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Building2,
-  Bus,
-  Check,
-  Compass,
-  CreditCard,
-  ExternalLink,
-  MessageCircle,
-  PlaneTakeoff,
-  Radio,
-  ShieldCheck,
-  Smartphone,
-  Stethoscope,
-} from "lucide-react";
+import { ArrowRight, MessageCircle } from "lucide-react";
 import { getPartnerTools } from "@/lib/data";
 import { getLiveCurrencyRates } from "@/lib/rates";
 import { CouponCopyButton } from "@/components/home/CouponCopyButton";
 import { CurrencyCalculator } from "@/components/home/CurrencyCalculator";
+import { PartnerBrandMark } from "@/components/tools/PartnerBrandMark";
 import { Bdi, FadeInSection } from "@/components/motion/MotionPrimitives";
 import type { PartnerTool } from "@/types/muchiler";
 
@@ -31,19 +18,6 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/tools",
   },
-};
-
-const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
-  Bus,
-  CreditCard,
-  ShieldCheck,
-  PlaneTakeoff,
-  Smartphone,
-  Building2,
-  Compass,
-  Radio,
-  Stethoscope,
-  MessageCircle,
 };
 
 const CTA_LABELS: Record<string, string> = {
@@ -90,11 +64,12 @@ const HIGHLIGHT_BADGE_IDS = new Set([
 function FlagshipToolCard({
   tool,
   tone = "primary",
+  surface = "white-band",
 }: {
   tool: PartnerTool;
   tone?: "primary" | "nature";
+  surface?: "white-band" | "muted-band";
 }) {
-  const Icon = ICON_MAP[tool.iconName] ?? Compass;
   const isExternal = tool.href.startsWith("http");
   const isLegacyMuchiler = isLegacyMuchilerUrl(tool.href);
   const ctaLabel = CTA_LABELS[tool.id] ?? "לפרטים נוספים";
@@ -105,23 +80,17 @@ function FlagshipToolCard({
   return (
     <article
       id={tool.id}
-      className={`scroll-mt-28 flex flex-col justify-between gap-5 rounded-xl border p-5 sm:p-6 ${
-        isNature
-          ? "border-nature/25 bg-nature-soft/55"
-          : "border-border bg-card"
+      className={`scroll-mt-28 flex flex-col justify-between gap-5 rounded-xl border border-border/75 p-5 sm:p-6 ${
+        surface === "muted-band" ? "bg-card" : "bg-muted/45"
       }`}
     >
       <div className="space-y-3.5">
-        <div className="flex items-start justify-between gap-3">
-          <span
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
-              isNature
-                ? "bg-nature text-nature-foreground"
-                : "bg-primary-soft text-primary"
-            }`}
-          >
-            <Icon className="h-5 w-5" aria-hidden="true" />
-          </span>
+        <div className="flex items-center justify-between gap-3">
+          <PartnerBrandMark
+            toolId={tool.id}
+            iconName={tool.iconName}
+            tone={tone}
+          />
 
           {showBadge && (
             <span
@@ -146,26 +115,17 @@ function FlagshipToolCard({
         </div>
 
         {perks.length > 0 && (
-          <ul className="space-y-1.5 pt-0.5">
+          <ul className="space-y-1.5 border-s-2 border-border ps-3 text-sm text-foreground/85">
             {perks.map((perk) => (
-              <li
-                key={perk}
-                className="flex items-start gap-2 text-sm font-medium text-foreground/90"
-              >
-                <Check
-                  className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
-                    isNature ? "text-nature" : "text-primary"
-                  }`}
-                  aria-hidden="true"
-                />
-                <span>{perk}</span>
+              <li key={perk} className="leading-relaxed">
+                {perk}
               </li>
             ))}
           </ul>
         )}
       </div>
 
-      <div className="space-y-2.5 border-t border-border/80 pt-4">
+      <div className="space-y-2.5 pt-1">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           {isExternal ? (
             <a
@@ -178,14 +138,24 @@ function FlagshipToolCard({
                   : "bg-primary text-primary-foreground hover:bg-primary-hover"
               }`}
             >
-              {isNature && (
-                <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {isNature ? (
+                <>
+                  <MessageCircle
+                    className="h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{ctaLabel}</span>
+                </>
+              ) : (
+                <>
+                  <span>{ctaLabel}</span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 rtl:rotate-180"
+                    aria-hidden="true"
+                  />
+                </>
               )}
-              <span>{ctaLabel}</span>
-              <ExternalLink
-                className="h-3.5 w-3.5 rtl:-scale-x-100"
-                aria-hidden="true"
-              />
+              <span className="sr-only"> (נפתח בחלון חדש)</span>
             </a>
           ) : (
             <Link
@@ -214,9 +184,7 @@ function FlagshipToolCard({
 }
 
 function AiryToolRow({ tool }: { tool: PartnerTool }) {
-  const Icon = ICON_MAP[tool.iconName] ?? Compass;
   const isExternal = tool.href.startsWith("http");
-  const isLegacyMuchiler = isLegacyMuchilerUrl(tool.href);
   const ctaLabel = CTA_LABELS[tool.id] ?? "לפרטים נוספים";
 
   return (
@@ -224,10 +192,10 @@ function AiryToolRow({ tool }: { tool: PartnerTool }) {
       id={tool.id}
       className="scroll-mt-28 flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:py-5"
     >
-      <div className="flex min-w-0 items-start gap-3.5">
-        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-          <Icon className="h-4 w-4" aria-hidden="true" />
-        </span>
+      <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:gap-5">
+        <div className="sm:w-28 sm:shrink-0 sm:pt-0.5">
+          <PartnerBrandMark toolId={tool.id} iconName={tool.iconName} />
+        </div>
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-heading text-sm font-bold text-foreground sm:text-base">
@@ -259,10 +227,11 @@ function AiryToolRow({ tool }: { tool: PartnerTool }) {
             className="inline-flex flex-1 sm:flex-initial min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-card px-3.5 text-sm font-bold text-primary transition hover:border-primary hover:bg-primary hover:text-primary-foreground"
           >
             <span>{ctaLabel}</span>
-            <ExternalLink
-              className="h-3.5 w-3.5 rtl:-scale-x-100"
+            <ArrowRight
+              className="h-3.5 w-3.5 rtl:rotate-180"
               aria-hidden="true"
             />
+            <span className="sr-only"> (נפתח בחלון חדש)</span>
           </a>
         ) : (
           <Link
@@ -396,7 +365,11 @@ export default async function ToolsPage() {
           {/* 2 Flagship Cards */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {beforeFlightFlagship.map((tool) => (
-              <FlagshipToolCard key={tool.id} tool={tool} />
+              <FlagshipToolCard
+                key={tool.id}
+                tool={tool}
+                surface="white-band"
+              />
             ))}
           </div>
 
@@ -429,13 +402,21 @@ export default async function ToolsPage() {
             </p>
           </div>
 
-          {/* 2 Flagship Cards: MuchiBus + Doctor 24/7 (Nature WhatsApp Accent) */}
+          {/* 2 Flagship Cards: MuchiBus + Doctor 24/7 (Clean Editorial Cards) */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {muchibusTool && (
-              <FlagshipToolCard tool={muchibusTool} tone="primary" />
+              <FlagshipToolCard
+                tool={muchibusTool}
+                tone="primary"
+                surface="muted-band"
+              />
             )}
             {doctorTool && (
-              <FlagshipToolCard tool={doctorTool} tone="nature" />
+              <FlagshipToolCard
+                tool={doctorTool}
+                tone="nature"
+                surface="muted-band"
+              />
             )}
           </div>
 

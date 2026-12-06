@@ -10,7 +10,6 @@ import {
   Check,
   CheckCircle2,
   Download,
-  ExternalLink,
   Globe,
   Lock,
   ShieldCheck,
@@ -233,8 +232,8 @@ export function MuchicardSignupModal({
           <span>
             מעבר לתשלום מאובטח ב-<Bdi>Grow</Bdi> (<Bdi>₪149</Bdi>)
           </span>
-          <ExternalLink
-            className="h-3.5 w-3.5 shrink-0 rtl:-scale-x-100"
+          <ArrowRight
+            className="h-4 w-4 shrink-0 rtl:rotate-180"
             aria-hidden="true"
           />
         </Button>

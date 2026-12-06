@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   ArrowRight,
   Coins,
-  ExternalLink,
   Flame,
   Info,
   MapPin,
@@ -198,10 +197,7 @@ export default async function CommunityPage() {
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               <span>הצטרפות לערוץ הרשמי</span>
-              <ExternalLink
-                className="h-3.5 w-3.5 rtl:-scale-x-100"
-                aria-hidden="true"
-              />
+              <span className="sr-only"> (נפתח בחלון חדש)</span>
             </a>
           </div>
 
@@ -230,10 +226,11 @@ export default async function CommunityPage() {
                 className="inline-flex w-full sm:w-auto min-h-11 sm:min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-card px-4 text-sm font-bold text-primary transition hover:border-primary hover:bg-primary hover:text-primary-foreground"
               >
                 <span>לקהילת הפייסבוק</span>
-                <ExternalLink
-                  className="h-3.5 w-3.5 rtl:-scale-x-100"
+                <ArrowRight
+                  className="h-3.5 w-3.5 rtl:rotate-180"
                   aria-hidden="true"
                 />
+                <span className="sr-only"> (נפתח בחלון חדש)</span>
               </a>
             </div>
 
@@ -489,10 +486,7 @@ export default async function CommunityPage() {
             >
               <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>ערוץ הוואטסאפ הרשמי</span>
-              <ExternalLink
-                className="h-3.5 w-3.5 shrink-0 rtl:-scale-x-100"
-                aria-hidden="true"
-              />
+              <span className="sr-only"> (נפתח בחלון חדש)</span>
             </a>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
@@ -503,10 +497,11 @@ export default async function CommunityPage() {
                 className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-primary hover:underline"
               >
                 <span>קהילת הפייסבוק</span>
-                <ExternalLink
-                  className="h-3.5 w-3.5 shrink-0 rtl:-scale-x-100"
+                <ArrowRight
+                  className="h-3.5 w-3.5 shrink-0 rtl:rotate-180"
                   aria-hidden="true"
                 />
+                <span className="sr-only"> (נפתח בחלון חדש)</span>
               </a>
 
               <Link

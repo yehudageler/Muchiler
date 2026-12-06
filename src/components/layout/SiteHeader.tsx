@@ -15,6 +15,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const { openSearch, prefetchSearchIndex } = useSearch();
   const [scrolled, setScrolled] = React.useState(false);
+  const [heroSearchVisible, setHeroSearchVisible] = React.useState(true);
 
   const [openState, setOpenState] = React.useState<{
     menu: NavPillarId;
@@ -70,6 +71,25 @@ export function SiteHeader() {
   }, [pathname]);
 
   React.useEffect(() => {
+    if (pathname !== "/") return;
+    const target = document.getElementById("hero-search-trigger");
+    if (!target || typeof IntersectionObserver === "undefined") {
+      const rafId = requestAnimationFrame(() => setHeroSearchVisible(false));
+      return () => cancelAnimationFrame(rafId);
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setHeroSearchVisible(entry.isIntersecting);
+      },
+      { rootMargin: "-64px 0px 0px 0px", threshold: 0 }
+    );
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [pathname]);
+
+  React.useEffect(() => {
     return () => {
       if (closeTimeoutRef.current) {
         clearTimeout(closeTimeoutRef.current);
@@ -122,6 +142,7 @@ export function SiteHeader() {
   };
 
   const isHomeTop = pathname === "/" && !scrolled;
+  const showHeaderSearch = pathname !== "/" || !heroSearchVisible;
 
   return (
     <>
@@ -145,7 +166,7 @@ export function SiteHeader() {
               height={126}
               fetchPriority="low"
               decoding="async"
-              className="h-9 sm:h-10.5 w-auto"
+              className="h-11 sm:h-[50px] w-auto"
             />
           </Link>
 
@@ -272,7 +293,13 @@ export function SiteHeader() {
               onMouseEnter={prefetchSearchIndex}
               onPointerDown={prefetchSearchIndex}
               aria-label="חיפוש מהיר באתר"
-              className="inline-flex h-11 w-11 justify-center md:h-10 md:w-auto md:px-3 items-center gap-2.5 whitespace-nowrap rounded-lg border border-border bg-muted/70 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              aria-hidden={!showHeaderSearch}
+              tabIndex={showHeaderSearch ? undefined : -1}
+              className={`inline-flex h-11 w-11 justify-center md:h-10 md:w-auto md:px-3 items-center gap-2.5 whitespace-nowrap rounded-lg border border-border bg-muted/70 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-[opacity,transform,background-color,color] duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                showHeaderSearch
+                  ? "opacity-100 translate-y-0"
+                  : "opacity-0 translate-y-1 pointer-events-none"
+              }`}
             >
               <Search
                 className="h-4 w-4 shrink-0 text-primary"
