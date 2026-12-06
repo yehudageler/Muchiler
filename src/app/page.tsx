@@ -261,7 +261,7 @@ export default async function HomePage() {
 
               <div className="space-y-2.5 text-start lg:col-span-5">
                 <div>
-                  <span className="inline-flex items-center rounded-md bg-nature-soft px-2.5 py-0.5 text-xs font-semibold text-nature-soft-foreground">
+                  <span className="inline-block rounded-md bg-nature-soft px-2.5 py-0.5 text-xs font-semibold text-nature-soft-foreground">
                     מדריך מלא · <Bdi>16</Bdi> נושאים
                   </span>
                 </div>
@@ -538,7 +538,7 @@ export default async function HomePage() {
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
                         <CreditCard className="h-4 w-4" aria-hidden="true" />
                       </div>
-                      <span className="inline-flex items-center rounded-md bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary-soft-foreground">
+                      <span className="inline-block rounded-md bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary-soft-foreground">
                         <Bdi>1%</Bdi> עמלה · <Bdi>0 ₪</Bdi>
                       </span>
                     </div>
@@ -587,7 +587,7 @@ export default async function HomePage() {
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
                         <Bus className="h-4 w-4" aria-hidden="true" />
                       </div>
-                      <span className="inline-flex items-center rounded-md bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary-soft-foreground">
+                      <span className="inline-block rounded-md bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary-soft-foreground">
                         <Bdi>10%</Bdi> הנחה
                       </span>
                     </div>
@@ -639,7 +639,7 @@ export default async function HomePage() {
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-nature text-nature-foreground">
                         <Stethoscope className="h-4 w-4" aria-hidden="true" />
                       </div>
-                      <span className="inline-flex items-center rounded-md bg-nature-soft px-2 py-0.5 text-xs font-semibold text-nature-soft-foreground">
+                      <span className="inline-block rounded-md bg-nature-soft px-2 py-0.5 text-xs font-semibold text-nature-soft-foreground">
                         זמינות <Bdi>24/7</Bdi>
                       </span>
                     </div>
