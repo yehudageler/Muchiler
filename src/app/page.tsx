@@ -83,7 +83,7 @@ export default async function HomePage() {
       },
       {
         "@type": "WebSite",
-        name: "מוצ׳ילר — דרום ומרכז אמריקה",
+        name: "מוצ׳ילר - דרום ומרכז אמריקה",
         url: siteUrl,
         inLanguage: "he-IL",
       },
@@ -444,7 +444,7 @@ export default async function HomePage() {
                           OMER COHEN
                         </div>
                         <div className="text-xs font-medium text-vip-foreground/70 tabular-nums">
-                          VALID 2026–2027
+                          VALID 2026-2027
                         </div>
                       </div>
                     </div>

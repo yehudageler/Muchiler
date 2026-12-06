@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "he_IL",
-    siteName: "מוצ׳ילר — דרום ומרכז אמריקה",
+    siteName: "מוצ׳ילר - דרום ומרכז אמריקה",
     title: "מוצ׳ילר | המדריך המלא לדרום ומרכז אמריקה ומועדון מוצ׳יקארד",
     description:
       "מדריכי עומק ל-27 מדינות, אינדקס חכם ל-800+ הטבות מוצ׳יקארד, הזמנת אוטובוסים ואטרקציות בעברית.",
@@ -91,7 +91,7 @@ export default function RootLayout({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="/images/muchiler-logo.webp"
-                    alt="מוצ׳ילר — דרום ומרכז אמריקה"
+                    alt="מוצ׳ילר - דרום ומרכז אמריקה"
                     width={254}
                     height={126}
                     loading="lazy"
@@ -143,7 +143,7 @@ export default function RootLayout({
                   <strong className="font-semibold text-foreground">
                     מוצ׳ילר (Muchiler)
                   </strong>{" "}
-                  • כל הזכויות שמורות <bdi dir="ltr">2011–2026</bdi> • דרום ומרכז אמריקה
+                  • כל הזכויות שמורות <bdi dir="ltr">2011-2026</bdi> • דרום ומרכז אמריקה
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-4">
                   <Link

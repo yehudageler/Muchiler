@@ -277,7 +277,7 @@ export default async function ToolsPage() {
     name: "ביטוח נסיעות לתרמילאים (Safe4You / פספורטקארד)",
     shortTitle: "ביטוח נסיעות",
     tagline:
-      "ביטוח מותאם לטרקים בגובה רב, ספורט אתגרי וחילוץ — עם מענה אנושי של סוכן אישי בוואטסאפ ומחשבון אונליין.",
+      "ביטוח מותאם לטרקים בגובה רב, ספורט אתגרי וחילוץ, עם מענה אנושי של סוכן אישי בוואטסאפ ומחשבון אונליין.",
     badge: "סוכן אישי בוואטסאפ",
     href: "https://www.muchiler.co.il/insurance.html",
     iconName: "ShieldCheck",
@@ -321,7 +321,7 @@ export default async function ToolsPage() {
             שירותים לדרך, קופונים ומחשבון מט״ח
           </h1>
           <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            כל מה שצריך לטיול מעודכן ל-<Bdi>2026–2027</Bdi>: הכנות לפני הטיסה,
+            כל מה שצריך לטיול מעודכן ל-<Bdi>2026-2027</Bdi>: הכנות לפני הטיסה,
             הזמנות והנחות כבר בשטח ומחשבון שערי חליפין חי ליבשת.
           </p>
         </div>

@@ -272,7 +272,7 @@ export async function downloadVipCardPng({
   ctx.fillText("VIP MEMBER CARD", rightX, 326);
 
   // Frosted pill: 800+ Discounts · 10%–25% OFF
-  const pillText = "800+ Discounts · 10%–25% OFF";
+  const pillText = "800+ Discounts · 10%-25% OFF";
   ctx.font = "800 21px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
   const pillTextW = ctx.measureText(pillText).width;
   const memberPillW = Math.min(rightW, pillTextW + 38);

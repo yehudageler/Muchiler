@@ -445,7 +445,7 @@ export function MuchicardSignupModal({
                 <strong className="font-bold">
                   אני מאשר/ת את מסירת הפרטים ותמונת הסלפי לצורך הנפקת כרטיס מוצ׳יקארד *
                 </strong>{" "}
-                — הפרטים והסלפי נשמרים באחסון פרטי ומאובטח (ניתן לבקש מחיקה בכל עת),
+                - הפרטים והסלפי נשמרים באחסון פרטי ומאובטח (ניתן לבקש מחיקה בכל עת),
                 והתשלום מועבר לעמוד הסליקה המאובטח של <Bdi>Grow</Bdi>, בהתאם ל
                 <Link
                   href="/privacy"
@@ -558,7 +558,7 @@ export function MuchicardSignupModal({
             <div className="flex items-start gap-2.5 rounded-xl border border-nature/25 bg-nature-soft p-3 text-xs leading-relaxed text-nature-soft-foreground">
               <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <p className="font-medium">
-                התשלום מתבצע בעמוד הסליקה המאובטח של <Bdi>Grow</Bdi> — האתר אינו
+                התשלום מתבצע בעמוד הסליקה המאובטח של <Bdi>Grow</Bdi>. האתר אינו
                 שומר פרטי אשראי.
               </p>
             </div>
@@ -686,7 +686,7 @@ export function MuchicardSignupModal({
                         <div className="inline-flex max-w-full flex-wrap items-center gap-x-1 rounded-md border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] font-bold text-vip-foreground sm:text-[11px]">
                           <span>800+ Discounts ·</span>
                           <span className="text-vip-gold whitespace-nowrap">
-                            10%–25% OFF
+                            10%-25% OFF
                           </span>
                         </div>
                       </div>

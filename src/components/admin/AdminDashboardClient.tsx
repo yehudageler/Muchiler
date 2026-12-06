@@ -747,7 +747,7 @@ export function AdminDashboardClient({
 
               {[
                 {
-                  name: "תכל׳ס פרו — סוכנות טיולים וטרקים",
+                  name: "תכל׳ס פרו - סוכנות טיולים וטרקים",
                   city: "קוסקו (פרו)",
                   discount: "30 סול לטרקים",
                   lang: "מענה בעברית",
@@ -834,7 +834,7 @@ export function AdminDashboardClient({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-base font-extrabold text-foreground">
-                  עורך מדריך מדינה בעברית (כמו מסמך וורד נקי — ללא{" "}
+                  עורך מדריך מדינה בעברית (כמו מסמך וורד נקי, ללא{" "}
                   <Bdi>HTML</Bdi> מסובך)
                 </h2>
                 <p className="text-xs text-muted-foreground">
@@ -857,7 +857,7 @@ export function AdminDashboardClient({
                 <input
                   id="admin-seo-title"
                   type="text"
-                  defaultValue="פרו — מפה, מסלולים, מזג אוויר, פירוט ערים ואטרקציות | מוצ׳ילר"
+                  defaultValue="פרו - מפה, מסלולים, מזג אוויר, פירוט ערים ואטרקציות | מוצ׳ילר"
                   className="h-10 w-full rounded-lg border border-border bg-background px-3 text-xs font-semibold"
                 />
               </div>
@@ -942,7 +942,7 @@ export function AdminDashboardClient({
               <ul className="space-y-1.5 text-xs text-danger-foreground/90 leading-relaxed">
                 <li>
                   • <strong>ללא תגית viewport:</strong> דחיסת דסקטופ על מסכי
-                  מובייל בניגוד להעדפת המובייל של גוגל (63%–73% מהגולשים בנייד).
+                  מובייל בניגוד להעדפת המובייל של גוגל (63%-73% מהגולשים בנייד).
                 </li>
                 <li>
                   • <strong>מערכת סוף-חיים (EOL מ-2012):</strong> סיכוני אבטחה
@@ -984,7 +984,7 @@ export function AdminDashboardClient({
                 </li>
                 <li>
                   • <strong>הפניות 301 אוטומטיות:</strong> שימור 100% מסמכות
-                  הדומיין ודירוגי <Bdi>#1–#3</Bdi> בגוגל.
+                  הדומיין ודירוגי <Bdi>#1-#3</Bdi> בגוגל.
                 </li>
               </ul>
             </Card>
@@ -1014,7 +1014,7 @@ export function AdminDashboardClient({
                   לפני ה-<Bdi>Cutover</Bdi> מייצאים מ-Google Search Console כל
                   כתובת שמביאה קליקים או קישורים חיצוניים: מאמרי ערים/טרקים
                   חזקים נשמרים כעמודי עומק (<Bdi>/countries/[slug]/[topic]</Bdi>
-                  ) עם <Bdi>Title</Bdi> ו-<Bdi>H1</Bdi> ייעודיים — ללא איחוד
+                  ) עם <Bdi>Title</Bdi> ו-<Bdi>H1</Bdi> ייעודיים, ללא איחוד
                   עיוור.
                 </p>
               </div>
@@ -1144,7 +1144,7 @@ export function AdminDashboardClient({
                 <div className="text-xs text-nature-soft-foreground/85">
                   מספר נקי:{" "}
                   <code dir="ltr" className="font-bold">
-                    {cleanedWaPreview.digits || "—"}
+                    {cleanedWaPreview.digits || "-"}
                   </code>{" "}
                   · כולל הודעת הטבה מקודדת בשפת העסק.
                 </div>

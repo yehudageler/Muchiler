@@ -73,7 +73,7 @@ export default function AccessibilityPage() {
           <span>נגישות ושוויון הזדמנויות</span>
         </div>
         <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-foreground">
-          הצהרת נגישות — תקן ישראלי ת״י 5568
+          הצהרת נגישות - תקן ישראלי ת״י 5568
         </h1>
         <p className="text-sm sm:text-base leading-relaxed text-muted-foreground">
           אנו בפורטל <strong className="text-foreground">מוצ׳ילר</strong> רואים
@@ -120,7 +120,7 @@ export default function AccessibilityPage() {
               id="code-accessibility-heading"
               className="font-heading text-lg sm:text-xl font-bold text-foreground"
             >
-              נגישות מובנית בקוד האתר — ללא הסתמכות בלעדית על תוסף צף
+              נגישות מובנית בקוד האתר, ללא הסתמכות בלעדית על תוסף צף
             </h2>
             <p className="text-sm leading-relaxed text-muted-foreground">
               בניגוד לפתרונות המסתמכים על ווידג׳ט חיצוני צף בלבד, הנגישות

@@ -225,7 +225,7 @@ export async function generateMetadata({
     `מדריך מוצ׳ילר ל${nameHe}: מסלולים, מזג אוויר, הוסטלים מומלצים, קהילות וואטסאפ והנחות מוצ׳יקארד.`;
 
   return {
-    title: `${nameHe} — מפה, מסלולים, מזג אוויר, ערים והמלצות לינה`,
+    title: `${nameHe} - מפה, מסלולים, מזג אוויר, ערים והמלצות לינה`,
     description,
     alternates: {
       canonical: `/countries/${slug}`,
@@ -314,7 +314,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
         <section className="relative h-52 overflow-hidden rounded-xl bg-vip-surface sm:h-72">
           <Image
             src={getCountryPhoto(unseeded.slug)}
-            alt={`${unseeded.nameHe} — ${unseeded.nameEn}`}
+            alt={`${unseeded.nameHe} - ${unseeded.nameEn}`}
             fill
             priority
             fetchPriority="high"
@@ -350,7 +350,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
             </h2>
             <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
               {unseeded.tagline ??
-                `תכנון טיול ל${unseeded.nameHe} (${unseeded.regionLabel}) — התייעצו עם מטיילים שכבר בשטח בקבוצות הוואטסאפ של מוצ׳ילר וגלו הנחות חברים ביבשת.`}
+                `תכנון טיול ל${unseeded.nameHe} (${unseeded.regionLabel}). התייעצו עם מטיילים שכבר בשטח בקבוצות הוואטסאפ של מוצ׳ילר וגלו הנחות חברים ביבשת.`}
             </p>
           </div>
 
@@ -456,7 +456,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
           name: "מתי העונה הכי טובה לטוס ולעשות טרקים בפרו?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "חודשי יוני–ספטמבר (החורף בהרים) הם העונה היבשה והמומלצת ביותר לטרקים בהווארז ובקוסקו.",
+            text: "חודשי יוני-ספטמבר (החורף בהרים) הם העונה היבשה והמומלצת ביותר לטרקים בהווארז ובקוסקו.",
           },
         },
         {
@@ -525,7 +525,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
       <section className="relative h-52 overflow-hidden rounded-xl bg-vip-surface sm:h-72">
         <Image
           src={getCountryPhoto(c.slug)}
-          alt={`${c.nameHe} — ${c.nameEn}`}
+          alt={`${c.nameHe} - ${c.nameEn}`}
           fill
           priority
           fetchPriority="high"

@@ -58,7 +58,7 @@ function CountryPhotoCard({ country }: { country: CountrySummary }) {
       >
         <Image
           src={getCountryPhoto(country.slug)}
-          alt={`${country.nameHe} — ${country.nameEn}`}
+          alt={`${country.nameHe} - ${country.nameEn}`}
           fill
           quality={75}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 368px"
@@ -315,7 +315,7 @@ export function CountriesDirectoryClient({
                 >
                   <Image
                     src={getCountryPhoto(peruFlagship.slug)}
-                    alt={`${peruFlagship.nameHe} — ${peruFlagship.nameEn}`}
+                    alt={`${peruFlagship.nameHe} - ${peruFlagship.nameEn}`}
                     fill
                     priority
                     quality={78}

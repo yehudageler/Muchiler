@@ -107,7 +107,7 @@ export default async function CommunityPage() {
             קבוצות, עדכוני שטח ומדריכים
           </h1>
           <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            קהילת המטיילים של מוצ׳ילר לעונת <Bdi>2026–2027</Bdi>: ערוץ העדכונים
+            קהילת המטיילים של מוצ׳ילר לעונת <Bdi>2026-2027</Bdi>: ערוץ העדכונים
             הרשמי בוואטסאפ, קהילת הפייסבוק, מבזקי אמת מהיבשת ומדריכי ההכנה
             המרכזיים.
           </p>
@@ -192,7 +192,7 @@ export default async function CommunityPage() {
                 </div>
                 <p className="text-xs leading-relaxed text-nature-soft-foreground sm:text-sm">
                   התראות מזג אוויר, שינויים במעברי גבול, אזהרות בטיחות ועדכוני
-                  קרנבל בזמן אמת — בלי רעש ובלי ספאם.
+                  קרנבל בזמן אמת, בלי רעש ובלי ספאם.
                 </p>
               </div>
             </div>
@@ -483,7 +483,7 @@ export default async function CommunityPage() {
             </div>
             <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
               מאז <Bdi>2011</Bdi> מוצ׳ילר מלווה מטיילים ישראלים ב-<Bdi>27</Bdi>{" "}
-              מדינות בדרום ובמרכז אמריקה — עם מדריכי עומק מהשטח, רשת של מעל{" "}
+              מדינות בדרום ובמרכז אמריקה, עם מדריכי עומק מהשטח, רשת של מעל{" "}
               <Bdi>800+</Bdi> הטבות מוצ׳יקארד מאומתות ו-<Bdi>0%</Bdi> עמלה מבתי
               העסק המקומיים, כך שכל ההנחה עוברת ישירות למטייל.
             </p>

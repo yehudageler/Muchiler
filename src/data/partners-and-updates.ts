@@ -8,7 +8,7 @@ import type {
 export const PARTNER_TOOLS_DATA: PartnerTool[] = [
   {
     id: "muchibus",
-    name: "MuchiBus — אוטובוסים ומעבורות",
+    name: "MuchiBus - אוטובוסים ומעבורות",
     shortTitle: "אוטובוסים (MuchiBus)",
     tagline:
       "הזמנת נסיעות ביבשת אונליין במיטות 180° עם תמיכה בוואטסאפ (בשיתוף Bookaway).",
@@ -21,7 +21,7 @@ export const PARTNER_TOOLS_DATA: PartnerTool[] = [
   },
   {
     id: "entrada",
-    name: "Entrada — אטרקציות וטרקים",
+    name: "Entrada - אטרקציות וטרקים",
     shortTitle: "אטרקציות (Entrada)",
     tagline:
       "שריון טיולים, טרקים וסיורים בדרום ומרכז אמריקה בעברית מלאה ועם ביטול חינם.",
@@ -33,10 +33,10 @@ export const PARTNER_TOOLS_DATA: PartnerTool[] = [
   },
   {
     id: "flyout",
-    name: "FlyOut — כרטיס יציאה בשניות",
+    name: "FlyOut - כרטיס יציאה בשניות",
     shortTitle: "כרטיס יציאה (FlyOut)",
     tagline:
-      "כרטיס טיסת יציאה תקין למעברי גבול ולצ׳ק-אין תוך דקות ישירות למייל — חינם לחברי מוצ׳יקארד (במקום 29 ₪).",
+      "כרטיס טיסת יציאה תקין למעברי גבול ולצ׳ק-אין תוך דקות ישירות למייל, חינם לחברי מוצ׳יקארד (במקום 29 ₪).",
     badge: "חינם לחברי מוצ׳יקארד!",
     href: "https://www.flyout.co.il/",
     iconName: "PlaneTakeoff",
@@ -57,10 +57,10 @@ export const PARTNER_TOOLS_DATA: PartnerTool[] = [
   },
   {
     id: "esim",
-    name: "Muchiler eSIM — גלישה בינלאומית",
+    name: "Muchiler eSIM - גלישה בינלאומית",
     shortTitle: "חבילת eSIM ליבשת",
     tagline:
-      "קוד קופון MUCHILER מעניק 15% ב-Airalo, 20% ב-eSimo (+ בונוס 1GB לחברי מוצ׳יקארד) ו-20% ב-VOYE — נוחתים מחוברים ללא החלפת סים.",
+      "קוד קופון MUCHILER מעניק 15% ב-Airalo, 20% ב-eSimo (+ בונוס 1GB לחברי מוצ׳יקארד) ו-20% ב-VOYE. נוחתים מחוברים ללא החלפת סים.",
     badge: "קוד קופון: MUCHILER",
     href: "https://www.muchiler.co.il/tech.html",
     couponCode: "MUCHILER",
@@ -82,7 +82,7 @@ export const PARTNER_TOOLS_DATA: PartnerTool[] = [
   },
   {
     id: "booking",
-    name: "Booking.com — מלונות והוסטלים",
+    name: "Booking.com - מלונות והוסטלים",
     shortTitle: "לינה (Booking.com)",
     tagline:
       "השוואת מחירים והזמנת לינה גמישה בכל דרום ומרכז אמריקה עם אפשרות ביטול חינם.",
@@ -136,7 +136,7 @@ export const HOT_UPDATES_DATA: HotUpdate[] = [
     tag: "עדכון שטח",
     title: "הזמנת כרטיסים למאצ׳ו פיצ׳ו ומסלולי הכניסה החדשים",
     summary:
-      "משרד התרבות הפרואני אוכף חלוקה למסלולים מוגדרים במסלולי כניסה 1–3. מומלץ לשריין כניסה מראש לפני ההגעה לקוסקו.",
+      "משרד התרבות הפרואני אוכף חלוקה למסלולים מוגדרים במסלולי כניסה 1-3. מומלץ לשריין כניסה מראש לפני ההגעה לקוסקו.",
     href: "/countries/peru#routes-cities",
   },
   {
@@ -165,7 +165,7 @@ export const COMMUNITY_GUIDES_DATA: CommunityGuideLink[] = [
     id: "carnival-2027",
     title: "ספיישל קרנבל 2027 בברזיל",
     subtitle:
-      "היערכות מוקדמת לריו, סלבדור, פלוריאנופוליס ומורו — לינה, סמבודרום והנחות חברים.",
+      "היערכות מוקדמת לריו, סלבדור, פלוריאנופוליס ומורו - לינה, סמבודרום והנחות חברים.",
     badge: "קרנבל 2027",
     href: "/countries/brazil#carnival",
     iconName: "Sparkles",

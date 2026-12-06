@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "מוצ׳ילר — דרום ומרכז אמריקה ומועדון מוצ׳יקארד";
+export const alt = "מוצ׳ילר - דרום ומרכז אמריקה ומועדון מוצ׳יקארד";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -106,7 +106,7 @@ export default function OpenGraphImage() {
             gap: 20,
           }}
         >
-          {["27 COUNTRIES", "800+ VIP DISCOUNTS", "2026–2027 GUIDES"].map(
+          {["27 COUNTRIES", "800+ VIP DISCOUNTS", "2026-2027 GUIDES"].map(
             (pill) => (
               <div
                 key={pill}

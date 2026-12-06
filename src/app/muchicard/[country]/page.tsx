@@ -50,8 +50,8 @@ export async function generateMetadata({
   const citySample = meta.cities.slice(0, 3).join(", ");
 
   return {
-    title: `מוצ׳יקארד ${meta.nameHe} — הנחות להוסטלים, טרקים ואטרקציות`,
-    description: `אינדקס ההטבות של מוצ׳יקארד ב${meta.nameHe}: ${meta.benefitCount} הטבות נבחרות ב-${meta.cityCount} ערים (${citySample}) מתוך 800+ הנחות במועדון — הוסטלים, טרקים ואטרקציות עם סינון מענה בעברית.`,
+    title: `מוצ׳יקארד ${meta.nameHe} - הנחות להוסטלים, טרקים ואטרקציות`,
+    description: `אינדקס ההטבות של מוצ׳יקארד ב${meta.nameHe}: ${meta.benefitCount} הטבות נבחרות ב-${meta.cityCount} ערים (${citySample}) מתוך 800+ הנחות במועדון - הוסטלים, טרקים ואטרקציות עם סינון מענה בעברית.`,
     alternates: {
       canonical: `/muchicard/${meta.slug}`,
     },
