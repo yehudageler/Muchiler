@@ -215,7 +215,7 @@ export default function PrivacyPage() {
 
         <div className="flex flex-wrap items-center gap-3 pt-1">
           <Link
-            href="/tools#contact"
+            href="/community#contact"
             className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <span>פנייה בנושאי פרטיות ומחיקת מידע</span>

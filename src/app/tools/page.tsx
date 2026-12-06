@@ -8,20 +8,14 @@ import {
   Compass,
   CreditCard,
   ExternalLink,
-  Flame,
-  Info,
   MessageCircle,
-  PhoneCall,
   PlaneTakeoff,
   Radio,
   ShieldCheck,
   Smartphone,
   Stethoscope,
 } from "lucide-react";
-import {
-  getHotUpdates,
-  getPartnerTools,
-} from "@/lib/data";
+import { getPartnerTools } from "@/lib/data";
 import { getLiveCurrencyRates } from "@/lib/rates";
 import { CouponCopyButton } from "@/components/home/CouponCopyButton";
 import { CurrencyCalculator } from "@/components/home/CurrencyCalculator";
@@ -31,9 +25,9 @@ import type { PartnerTool } from "@/types/muchiler";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "כלים וקודי הנחה למטיילים בדרום אמריקה",
+  title: "שירותים לדרך, קופונים ומחשבון מט״ח",
   description:
-    "כל השירותים הרשמיים למטיילים בדרום ומרכז אמריקה: לפני הטיסה (ביטוח, Max 1%, FlyOut, eSIM, Magnus), בשטח (MuchiBus, Booking, Entrada, רופא 24/7, מחשבון מט״ח) וקהילות וואטסאפ.",
+    "שירותי חובה וקודי הנחה למטיילים בדרום ומרכז אמריקה: לפני הטיסה (ביטוח, כרטיס Max 1%, FlyOut, eSIM, לוויין Magnus) ובשטח (MuchiBus, Booking, Entrada, רופא 24/7 ומחשבון מט״ח חי).",
   alternates: {
     canonical: "/tools",
   },
@@ -46,7 +40,6 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   PlaneTakeoff,
   Smartphone,
   Building2,
-  PhoneCall,
   Compass,
   Radio,
   Stethoscope,
@@ -139,11 +132,6 @@ function FlagshipToolCard({
           <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
             {tool.tagline}
           </p>
-          {isLegacyMuchiler && (
-            <p className="text-xs text-muted-foreground">
-              קישור חיצוני לאתר הקיים (<Bdi>muchiler.co.il</Bdi>) · העמוד המלא יעבור מיגרציה בשלב א׳
-            </p>
-          )}
         </div>
 
         {perks.length > 0 && (
@@ -241,11 +229,6 @@ function AiryToolRow({ tool }: { tool: PartnerTool }) {
           <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
             {tool.tagline}
           </p>
-          {isLegacyMuchiler && (
-            <p className="text-xs text-muted-foreground">
-              קישור חיצוני לאתר הקיים (<Bdi>muchiler.co.il</Bdi>) · העמוד המלא יעבור מיגרציה בשלב א׳
-            </p>
-          )}
         </div>
       </div>
 
@@ -282,10 +265,9 @@ function AiryToolRow({ tool }: { tool: PartnerTool }) {
 }
 
 export default async function ToolsPage() {
-  const [tools, liveRates, hotUpdates] = await Promise.all([
+  const [tools, liveRates] = await Promise.all([
     getPartnerTools(),
     getLiveCurrencyRates(),
-    getHotUpdates(),
   ]);
 
   const toolById = new Map(tools.map((t) => [t.id, t]));
@@ -302,8 +284,6 @@ export default async function ToolsPage() {
     featuredOnHome: false,
     category: "safety",
   };
-
-  const whatsappChannel = toolById.get("whatsapp-hub");
 
   const beforeFlightFlagship = [
     travelInsuranceTool,
@@ -338,11 +318,11 @@ export default async function ToolsPage() {
       <header className="bg-background pt-6 pb-5 sm:pt-9 sm:pb-6">
         <div className="mx-auto max-w-6xl space-y-3 px-4 sm:px-6">
           <h1 className="font-heading text-2xl font-extrabold leading-tight text-foreground sm:text-4xl">
-            כלים, שירותים וקהילות למטיילים ביבשת
+            שירותים לדרך, קופונים ומחשבון מט״ח
           </h1>
           <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            כל מה שצריך למסלול מעודכן ל-<Bdi>2026–2027</Bdi>: הכנות לפני הטיסה,
-            התנהלות חכמה בשטח, קהילות הוואטסאפ ומבזקי האמת.
+            כל מה שצריך לטיול מעודכן ל-<Bdi>2026–2027</Bdi>: הכנות לפני הטיסה,
+            הזמנות והנחות כבר בשטח ומחשבון שערי חליפין חי ליבשת.
           </p>
         </div>
       </header>
@@ -368,15 +348,9 @@ export default async function ToolsPage() {
             </a>
             <a
               href="#currency-calculator"
-              className="hidden sm:inline-flex min-h-10 shrink-0 items-center rounded-lg border border-border bg-card px-3.5 py-1.5 text-sm font-semibold text-foreground transition hover:border-primary/50 hover:bg-primary-soft/60 hover:text-primary-soft-foreground"
+              className="inline-flex min-h-10 shrink-0 items-center rounded-lg border border-border bg-card px-3.5 py-1.5 text-sm font-semibold text-foreground transition hover:border-primary/50 hover:bg-primary-soft/60 hover:text-primary-soft-foreground"
             >
               מחשבון מט״ח
-            </a>
-            <a
-              href="#community"
-              className="inline-flex min-h-10 shrink-0 items-center rounded-lg border border-border bg-card px-3.5 py-1.5 text-sm font-semibold text-foreground transition hover:border-nature/50 hover:bg-nature-soft hover:text-nature-soft-foreground"
-            >
-              קהילה ומידע
             </a>
           </nav>
         </div>
@@ -422,7 +396,7 @@ export default async function ToolsPage() {
       <section
         id="on-the-road"
         aria-labelledby="on-the-road-heading"
-        className="scroll-mt-28 border-y border-border bg-muted py-10 sm:py-14"
+        className="scroll-mt-28 border-t border-border bg-muted py-10 sm:py-14"
       >
         <FadeInSection className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6">
           <div className="space-y-1">
@@ -462,158 +436,6 @@ export default async function ToolsPage() {
               isLive={liveRates.isLive}
               updatedLabel={liveRates.updatedLabel}
             />
-          </div>
-        </FadeInSection>
-      </section>
-
-      {/* Band 3: Community & Info (Full-Bleed White) */}
-      <section
-        id="community"
-        aria-labelledby="community-heading"
-        className="scroll-mt-28 bg-background py-10 sm:py-14"
-      >
-        <FadeInSection className="mx-auto max-w-6xl space-y-8 px-4 sm:px-6">
-          <div className="space-y-1">
-            <h2
-              id="community-heading"
-              className="font-heading text-xl font-bold leading-snug text-foreground sm:text-2xl"
-            >
-              קהילה ומידע
-            </h2>
-            <p className="text-xs text-muted-foreground sm:text-sm">
-              ערוץ העדכונים הרשמי בוואטסאפ, מבזקי שטח חמים וצור קשר.
-            </p>
-          </div>
-
-          {/* WhatsApp Official Channel Anchor */}
-          <div id="whatsapp" className="scroll-mt-28 space-y-6">
-            {/* Full-Width Official WhatsApp Updates Banner */}
-            {whatsappChannel && (
-              <div className="flex flex-col gap-4 rounded-xl border border-nature/25 bg-nature-soft p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-                <div className="flex items-start gap-3.5 min-w-0">
-                  <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-nature text-nature-foreground">
-                    <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 space-y-1">
-                    <h3 className="font-heading text-base font-bold text-foreground sm:text-lg">
-                      ערוץ העדכונים הרשמי של מוצ׳ילר בוואטסאפ
-                    </h3>
-                    <p className="text-xs leading-relaxed text-nature-soft-foreground sm:text-sm">
-                      התראות מזג אוויר, שינויים במעברי גבול, אזהרות בטיחות ועדכוני
-                      קרנבל בזמן אמת — בלי רעש.
-                    </p>
-                  </div>
-                </div>
-
-                <a
-                  href={whatsappChannel.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex w-full sm:w-auto min-h-11 sm:min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-nature px-4 text-sm font-bold text-nature-foreground transition hover:bg-nature-hover"
-                >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  <span>הצטרפות לערוץ הרשמי</span>
-                  <ExternalLink
-                    className="h-3.5 w-3.5 rtl:-scale-x-100"
-                    aria-hidden="true"
-                  />
-                </a>
-              </div>
-            )}
-          </div>
-
-          {/* Field Updates & Contact Block */}
-          <div className="grid grid-cols-1 gap-6 pt-2 lg:grid-cols-12 lg:items-start">
-            <div id="updates" className="scroll-mt-28 space-y-3 lg:col-span-8">
-              <div className="flex items-center gap-2">
-                <Flame className="h-4 w-4 text-vip-gold" aria-hidden="true" />
-                <h3 className="font-heading text-base font-bold text-foreground sm:text-lg">
-                  מבזקי שטח ועדכונים חמים
-                </h3>
-              </div>
-
-              <div className="divide-y divide-border border-y border-border">
-                {hotUpdates.map((upd) => (
-                  <Link
-                    key={upd.id}
-                    href={upd.href}
-                    className="group flex items-start justify-between gap-3 py-3.5 hover:bg-muted/50 transition px-1"
-                  >
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                        <span
-                          className={`rounded-md px-2 py-0.5 font-semibold ${
-                            upd.tag === "חירום ובטיחות"
-                              ? "bg-danger-soft text-danger-foreground"
-                              : "bg-muted text-foreground"
-                          }`}
-                        >
-                          {upd.countryNameHe}
-                        </span>
-                        <span>{upd.dateLabel}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="font-semibold text-primary">
-                          {upd.tag}
-                        </span>
-                      </div>
-                      <div className="text-sm font-bold text-foreground transition-colors group-hover:text-primary">
-                        {upd.title}
-                      </div>
-                      <p className="text-xs leading-relaxed text-muted-foreground">
-                        {upd.summary}
-                      </p>
-                    </div>
-                    <ArrowRight
-                      className="mt-1 h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary rtl:rotate-180"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            <div
-              id="contact"
-              className="scroll-mt-28 flex flex-col justify-between space-y-5 rounded-xl border border-border bg-muted p-5 lg:col-span-4"
-            >
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <Info className="h-4 w-4 text-primary" aria-hidden="true" />
-                  <h3 className="font-heading text-base font-bold text-foreground">
-                    מידע כללי וצור קשר
-                  </h3>
-                </div>
-                <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                  צריכים עזרה דחופה בשטח, דיווח על עסק או שיתוף פעולה? צוות
-                  מוצ׳ילר זמין עבורכם בוואטסאפ ובקבוצות הפייסבוק של היבשת.
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <a
-                  href="https://www.facebook.com/muchiler.co.il"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex w-full sm:w-auto min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition hover:border-primary/40 hover:text-primary"
-                >
-                  <span>קהילת הפייסבוק של מוצ׳ילר</span>
-                  <ExternalLink
-                    className="h-3.5 w-3.5 rtl:-scale-x-100"
-                    aria-hidden="true"
-                  />
-                </a>
-                <Link
-                  href="/muchicard"
-                  className="flex w-full sm:w-auto min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover"
-                >
-                  <span>לאינדקס הטבות מוצ׳יקארד</span>
-                  <ArrowRight
-                    className="h-3.5 w-3.5 rtl:rotate-180"
-                    aria-hidden="true"
-                  />
-                </Link>
-              </div>
-            </div>
           </div>
         </FadeInSection>
       </section>

@@ -56,7 +56,7 @@ function resolvePatternRedirect(normalizedPath: string): string | null {
   }
 
   if (/^\/general\/[^/]+$/.test(normalizedPath)) {
-    return "/tools#community";
+    return "/community";
   }
 
   return null;

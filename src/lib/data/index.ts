@@ -6,12 +6,14 @@ import {
   SAFETY_WARNINGS_DATA,
 } from "@/data/muchicard";
 import {
+  COMMUNITY_GUIDES_DATA,
   CURRENCY_RATES_DATA,
   HOT_UPDATES_DATA,
   PARTNER_TOOLS_DATA,
 } from "@/data/partners-and-updates";
 import { CACHE_REVALIDATE_SECONDS, CACHE_TAGS } from "@/lib/cache";
 import type {
+  CommunityGuideLink,
   Country,
   CountrySummary,
   CurrencyRate,
@@ -134,6 +136,15 @@ export const getHotUpdates = unstable_cache(
   }
 );
 
+export const getCommunityGuides = unstable_cache(
+  async (): Promise<CommunityGuideLink[]> => COMMUNITY_GUIDES_DATA,
+  ["muchiler:community:guides"],
+  {
+    revalidate: CACHE_REVALIDATE_SECONDS,
+    tags: [CACHE_TAGS.tools, CACHE_TAGS.updates],
+  }
+);
+
 export const getCurrencyRates = unstable_cache(
   async (): Promise<CurrencyRate[]> => CURRENCY_RATES_DATA,
   ["muchiler:tools:rates"],
@@ -236,16 +247,33 @@ export const getQuickSearchIndex = unstable_cache(
     }
 
     for (const t of PARTNER_TOOLS_DATA) {
+      const toolHref =
+        t.id === "whatsapp-hub"
+          ? "/community#whatsapp"
+          : t.href.startsWith("http")
+            ? `/tools#${t.id}`
+            : t.href;
       items.push({
         id: `tool-${t.id}`,
         kind: "tool",
         title: t.name,
         subtitle: t.tagline,
         badge: t.badge,
-        href: t.href.startsWith("http") ? `/tools#${t.id}` : t.href,
+        href: toolHref,
         keywords: `${t.name} ${t.shortTitle} ${t.tagline} ${t.badge} ${t.couponCode ?? ""}`.trim(),
       });
     }
+
+    items.push({
+      id: "community-hub",
+      kind: "tool",
+      title: "קבוצות וואטסאפ, עדכוני שטח ומדריכים",
+      subtitle: "ערוץ העדכונים הרשמי, קהילת הפייסבוק, מבזקי שטח וצור קשר",
+      badge: "קהילה",
+      href: "/community",
+      keywords:
+        "קהילה קבוצות וואטסאפ פייסבוק מבזקים עדכונים מדריכים אודות צור קשר",
+    });
 
     return items;
   },

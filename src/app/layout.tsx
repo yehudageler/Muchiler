@@ -3,6 +3,7 @@ import { Heebo, Rubik } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
+import { NAV_PILLARS } from "@/data/navigation";
 import { MotionProvider } from "@/components/motion/MotionPrimitives";
 import { SearchProvider } from "@/components/search/SearchProvider";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -55,59 +56,6 @@ export const metadata: Metadata = {
   },
 };
 
-const FOOTER_PILLARS = [
-  {
-    title: "מדינות",
-    links: [
-      { href: "/countries/peru", label: "פרו" },
-      { href: "/countries/brazil", label: "ברזיל" },
-      { href: "/countries/argentina", label: "ארגנטינה" },
-      { href: "/countries/colombia", label: "קולומביה" },
-      { href: "/countries/mexico", label: "מקסיקו" },
-      { href: "/countries/nicaragua", label: "ניקרגואה" },
-      { href: "/countries", label: "לכל 27 המדינות" },
-    ],
-  },
-  {
-    title: "מוצ׳יקארד",
-    links: [
-      { href: "/muchicard", label: "כל ההנחות" },
-      { href: "/muchicard/peru", label: "פרו" },
-      { href: "/muchicard/brazil", label: "ברזיל" },
-      { href: "/muchicard/argentina", label: "ארגנטינה" },
-      { href: "/muchicard/colombia", label: "קולומביה" },
-      { href: "/muchicard?renew=1", label: "הארכת תוקף" },
-    ],
-  },
-  {
-    title: "לפני הטיסה",
-    links: [
-      { href: "/tools#travel-insurance", label: "ביטוח נסיעות" },
-      { href: "/tools#max-card", label: "Max 1%" },
-      { href: "/tools#flyout", label: "FlyOut" },
-      { href: "/tools#esim", label: "eSIM" },
-      { href: "/tools#magnus", label: "Magnus" },
-    ],
-  },
-  {
-    title: "בשטח",
-    links: [
-      { href: "/tools#muchibus", label: "MuchiBus" },
-      { href: "/tools#booking", label: "Booking & Entrada" },
-      { href: "/tools#doctor-insurance", label: "רופא עד ההוסטל" },
-      { href: "/tools#currency-calculator", label: "מחשבון מט״ח" },
-    ],
-  },
-  {
-    title: "קהילה",
-    links: [
-      { href: "/tools#whatsapp", label: "קבוצות וואטסאפ ופייסבוק" },
-      { href: "/tools#updates", label: "מבזקי שטח" },
-      { href: "/tools#contact", label: "אודות וצור קשר" },
-    ],
-  },
-];
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -158,27 +106,36 @@ export default function RootLayout({
 
               <nav
                 aria-label="מפת אתר"
-                className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-5"
+                className="grid grid-cols-2 gap-6 md:grid-cols-4"
               >
-                {FOOTER_PILLARS.map((pillar) => (
-                  <div key={pillar.title}>
-                    <p className="mb-2.5 text-xs font-bold text-foreground">
-                      {pillar.title}
-                    </p>
-                    <ul className="space-y-0.5 text-xs text-muted-foreground">
-                      {pillar.links.map((link) => (
-                        <li key={`${link.href}-${link.label}`}>
-                          <Link
-                            href={link.href}
-                            className="inline-flex min-h-9 md:min-h-7 items-center py-1 hover:text-primary transition-colors"
-                          >
-                            {link.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
+                {NAV_PILLARS.map((pillar) => {
+                  const groupLinks = pillar.groups.flatMap((g) => g.links);
+                  const links =
+                    pillar.footerLink &&
+                    !groupLinks.some((l) => l.href === pillar.footerLink!.href)
+                      ? [...groupLinks, pillar.footerLink]
+                      : groupLinks;
+
+                  return (
+                    <div key={pillar.id}>
+                      <p className="mb-2.5 text-xs font-bold text-foreground">
+                        {pillar.label}
+                      </p>
+                      <ul className="space-y-0.5 text-xs text-muted-foreground">
+                        {links.map((link) => (
+                          <li key={`${link.href}-${link.label}`}>
+                            <Link
+                              href={link.href}
+                              className="inline-flex min-h-9 md:min-h-7 items-center py-1 hover:text-primary transition-colors"
+                            >
+                              {link.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })}
               </nav>
 
               <div className="mt-8 flex flex-col sm:flex-row flex-wrap items-center justify-between gap-4 border-t border-border pt-5 text-xs text-muted-foreground text-center sm:text-start">

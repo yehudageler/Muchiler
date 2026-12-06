@@ -37,6 +37,7 @@ const ROUTES = [
   { path: "/muchicard", minMainText: 400, requireH1: true },
   { path: "/muchicard/peru", minMainText: 400, requireH1: true },
   { path: "/tools", minMainText: 500, requireH1: true },
+  { path: "/community", minMainText: 500, requireH1: true },
   { path: "/accessibility", minMainText: 400, requireH1: true },
   { path: "/privacy", minMainText: 400, requireH1: true },
 ];

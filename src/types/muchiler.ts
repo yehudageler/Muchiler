@@ -148,6 +148,15 @@ export interface HotUpdate {
   href: string;
 }
 
+export interface CommunityGuideLink {
+  id: string;
+  title: string;
+  subtitle: string;
+  badge: string;
+  href: string;
+  iconName: string;
+}
+
 export interface CurrencyRate {
   code: string;
   nameHe: string;

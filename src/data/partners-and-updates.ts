@@ -1,4 +1,5 @@
 import type {
+  CommunityGuideLink,
   CurrencyRate,
   HotUpdate,
   PartnerTool,
@@ -146,7 +147,46 @@ export const HOT_UPDATES_DATA: HotUpdate[] = [
     title: "חזרה מלאה לשגרה בפלאיה ונאו ועדכון תשתית החשמל בקובה",
     summary:
       "הוסטלי הגלישה בפלאיה ונאו חזרו לפעילות מלאה; למטיילים בקובה מומלץ להצטייד בסוללות גיבוי (Power Bank) חזקות.",
-    href: "/tools#community",
+    href: "/countries/panama",
+  },
+];
+
+export const COMMUNITY_GUIDES_DATA: CommunityGuideLink[] = [
+  {
+    id: "pre-trip",
+    title: "צ׳קליסט והכנות לפני הטיסה",
+    subtitle:
+      "ביטוח נסיעות לתרמילאים, כרטיס Max 1%, כרטיס יציאה FlyOut, חבילת eSIM ותקשורת לוויינית.",
+    badge: "לפני הטיסה",
+    href: "/tools#before-flight",
+    iconName: "PlaneTakeoff",
+  },
+  {
+    id: "carnival-2027",
+    title: "ספיישל קרנבל 2027 בברזיל",
+    subtitle:
+      "היערכות מוקדמת לריו, סלבדור, פלוריאנופוליס ומורו — לינה, סמבודרום והנחות חברים.",
+    badge: "קרנבל 2027",
+    href: "/countries/brazil#carnival",
+    iconName: "Sparkles",
+  },
+  {
+    id: "money-budget",
+    title: "תקציב, מט״ח וכספומטים ללא עמלה",
+    subtitle:
+      "ניהול כסף חכם בטיול, כספומטים פטורים מעמלה, ויזה וסלולר מקומי (מתוך מדריך פרו).",
+    badge: "תקציב וכסף",
+    href: "/countries/peru#logistics-money",
+    iconName: "Coins",
+  },
+  {
+    id: "gear-safety",
+    title: "ציוד, בטיחות בטרקים ורופא עד ההוסטל",
+    subtitle:
+      "היערכות לטרקים בגובה רב, כללי בטיחות בשטח וזמינות רופא 24/7 מוכר בביטוח.",
+    badge: "ציוד ובטיחות",
+    href: "/countries/peru#safety-medical",
+    iconName: "ShieldCheck",
   },
 ];
 

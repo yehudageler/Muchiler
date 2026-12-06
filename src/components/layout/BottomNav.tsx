@@ -3,18 +3,18 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CreditCard, Globe2, Home, Menu } from "lucide-react";
-import { MobileMenuDrawer } from "@/components/layout/MobileMenuDrawer";
+import { Compass, CreditCard, Globe2, Users, type LucideIcon } from "lucide-react";
+import { BOTTOM_NAV_TABS, type NavPillarId } from "@/data/navigation";
 
-const NAV_TABS = [
-  { href: "/", label: "ראשי", icon: Home },
-  { href: "/countries", label: "מדינות", icon: Globe2 },
-  { href: "/muchicard", label: "מוצ׳יקארד", icon: CreditCard },
-];
+const TAB_ICONS: Record<NavPillarId, LucideIcon> = {
+  countries: Globe2,
+  tools: Compass,
+  community: Users,
+  muchicard: CreditCard,
+};
 
 export function BottomNav() {
   const pathname = usePathname();
-  const [drawerOpen, setDrawerOpen] = React.useState(false);
   const [hidden, setHidden] = React.useState(false);
   const lastScrollY = React.useRef(0);
 
@@ -22,7 +22,7 @@ export function BottomNav() {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const onScroll = () => {
-      if (drawerOpen || mediaQuery.matches) {
+      if (mediaQuery.matches) {
         setHidden(false);
         return;
       }
@@ -44,94 +44,49 @@ export function BottomNav() {
     lastScrollY.current = window.scrollY;
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [drawerOpen]);
-
-  const isVisible = drawerOpen || !hidden;
-  const isMenuActive =
-    drawerOpen ||
-    pathname.startsWith("/tools") ||
-    pathname.startsWith("/admin");
+  }, []);
 
   return (
-    <>
-      <nav
-        aria-label="ניווט מובייל תחתון"
-        className={`fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 backdrop-blur transition-transform duration-200 motion-reduce:transition-none md:hidden pb-[env(safe-area-inset-bottom)] ${
-          isVisible
-            ? "translate-y-0"
-            : "translate-y-full pointer-events-none"
-        }`}
-      >
-        <ul className="mx-auto grid max-w-lg grid-cols-4 px-2">
-          {NAV_TABS.map((tab) => {
-            const Icon = tab.icon;
-            const isActive =
-              !drawerOpen &&
-              (tab.href === "/"
-                ? pathname === "/"
-                : pathname === tab.href || pathname.startsWith(`${tab.href}/`));
+    <nav
+      aria-label="ניווט מובייל תחתון"
+      className={`fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 backdrop-blur transition-transform duration-200 motion-reduce:transition-none md:hidden pb-[env(safe-area-inset-bottom)] ${
+        hidden ? "translate-y-full pointer-events-none" : "translate-y-0"
+      }`}
+    >
+      <ul className="mx-auto grid max-w-lg grid-cols-4 px-2">
+        {BOTTOM_NAV_TABS.map((tab) => {
+          const Icon = TAB_ICONS[tab.id];
+          const isActive =
+            pathname === tab.href || pathname.startsWith(`${tab.href}/`);
 
-            return (
-              <li key={tab.href} className="flex justify-center">
-                <Link
-                  href={tab.href}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`relative flex min-h-[54px] w-full flex-col items-center justify-center gap-1 py-2.5 text-xs transition-colors ${
-                    isActive
-                      ? "font-bold text-primary"
-                      : "font-medium text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-primary"
-                    />
-                  )}
-                  <Icon
-                    className="h-5 w-5"
-                    strokeWidth={isActive ? 2.25 : 1.75}
+          return (
+            <li key={tab.id} className="flex justify-center">
+              <Link
+                href={tab.href}
+                aria-current={isActive ? "page" : undefined}
+                className={`relative flex min-h-[54px] w-full flex-col items-center justify-center gap-1 py-2.5 text-xs whitespace-nowrap transition-colors ${
+                  isActive
+                    ? "font-bold text-primary"
+                    : "font-medium text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {isActive && (
+                  <span
                     aria-hidden="true"
+                    className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-primary"
                   />
-                  <span>{tab.label}</span>
-                </Link>
-              </li>
-            );
-          })}
-
-          <li className="flex justify-center">
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              aria-expanded={drawerOpen}
-              aria-haspopup="dialog"
-              className={`relative flex min-h-[54px] w-full flex-col items-center justify-center gap-1 py-2.5 text-xs transition-colors cursor-pointer ${
-                isMenuActive
-                  ? "font-bold text-primary"
-                  : "font-medium text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {isMenuActive && (
-                <span
+                )}
+                <Icon
+                  className="h-5 w-5"
+                  strokeWidth={isActive ? 2.25 : 1.75}
                   aria-hidden="true"
-                  className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-primary"
                 />
-              )}
-              <Menu
-                className="h-5 w-5"
-                strokeWidth={isMenuActive ? 2.25 : 1.75}
-                aria-hidden="true"
-              />
-              <span>תפריט</span>
-            </button>
-          </li>
-        </ul>
-      </nav>
-
-      <MobileMenuDrawer
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-      />
-    </>
+                <span>{tab.label}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }

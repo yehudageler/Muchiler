@@ -5,13 +5,16 @@ import Link from "next/link";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import {
+  ArrowRight,
+  Compass,
   CreditCard,
   Globe2,
-  PlaneTakeoff,
-  Route,
+  Home,
   Users,
   X,
+  type LucideIcon,
 } from "lucide-react";
+import { NAV_PILLARS, type NavPillarId } from "@/data/navigation";
 import { EASE_OUT } from "@/components/motion/MotionPrimitives";
 
 interface MobileMenuDrawerProps {
@@ -19,47 +22,12 @@ interface MobileMenuDrawerProps {
   onClose: () => void;
 }
 
-const SOUTH_AMERICA_COUNTRIES = [
-  { href: "/countries/peru", label: "פרו" },
-  { href: "/countries/brazil", label: "ברזיל" },
-  { href: "/countries/argentina", label: "ארגנטינה" },
-  { href: "/countries/colombia", label: "קולומביה" },
-];
-
-const CENTRAL_AMERICA_COUNTRIES = [
-  { href: "/countries/mexico", label: "מקסיקו" },
-  { href: "/countries/nicaragua", label: "ניקרגואה" },
-];
-
-const MUCHICARD_LINKS = [
-  { href: "/muchicard", label: "כל ההנחות" },
-  { href: "/muchicard/peru", label: "פרו" },
-  { href: "/muchicard/brazil", label: "ברזיל" },
-  { href: "/muchicard/argentina", label: "ארגנטינה" },
-  { href: "/muchicard/colombia", label: "קולומביה" },
-  { href: "/muchicard?renew=1", label: "הארכת תוקף" },
-];
-
-const BEFORE_FLIGHT_LINKS = [
-  { href: "/tools#travel-insurance", label: "ביטוח נסיעות" },
-  { href: "/tools#max-card", label: "Max 1%" },
-  { href: "/tools#flyout", label: "FlyOut" },
-  { href: "/tools#esim", label: "eSIM" },
-  { href: "/tools#magnus", label: "Magnus" },
-];
-
-const ON_THE_ROAD_LINKS = [
-  { href: "/tools#muchibus", label: "MuchiBus" },
-  { href: "/tools#booking", label: "Booking & Entrada" },
-  { href: "/tools#doctor-insurance", label: "רופא עד ההוסטל" },
-  { href: "/tools#currency-calculator", label: "מחשבון מט״ח" },
-];
-
-const COMMUNITY_LINKS = [
-  { href: "/tools#whatsapp", label: "קבוצות וואטסאפ ופייסבוק" },
-  { href: "/tools#updates", label: "מבזקי שטח" },
-  { href: "/tools#contact", label: "אודות וצור קשר" },
-];
+const PILLAR_ICONS: Record<NavPillarId, LucideIcon> = {
+  countries: Globe2,
+  tools: Compass,
+  community: Users,
+  muchicard: CreditCard,
+};
 
 export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
   const closeButtonRef = React.useRef<HTMLButtonElement>(null);
@@ -111,11 +79,11 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
             role="dialog"
             aria-modal="true"
             aria-label="תפריט ניווט ראשי"
-            initial={{ x: "100%" }}
+            initial={{ x: "-100%" }}
             animate={{ x: 0 }}
-            exit={{ x: "100%" }}
+            exit={{ x: "-100%" }}
             transition={{ duration: 0.26, ease: EASE_OUT }}
-            className="fixed inset-y-0 start-0 flex h-dvh w-full max-w-sm flex-col bg-white text-foreground shadow-2xl"
+            className="fixed inset-y-0 end-0 flex h-dvh w-full max-w-sm flex-col bg-white text-foreground shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
               <Link
@@ -139,7 +107,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                 type="button"
                 onClick={onClose}
                 aria-label="סגירת תפריט"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-muted/70 text-foreground hover:bg-muted transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-muted/70 text-foreground hover:bg-muted transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -149,167 +117,103 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
               aria-label="ניווט מובייל מלא"
               className="flex-1 overflow-y-auto px-4 py-4 space-y-5"
             >
-              {/* Pillar 1: מדינות */}
-              <section aria-labelledby="drawer-countries">
-                <h2
-                  id="drawer-countries"
-                  className="mb-2.5 flex items-center gap-2 text-xs font-bold tracking-normal text-primary"
-                >
-                  <Globe2 className="h-4 w-4" aria-hidden="true" />
-                  <span>מדינות ומדריכים</span>
-                </h2>
-                <div className="space-y-2.5 ps-1">
-                  <div>
-                    <div className="mb-1.5 text-xs font-semibold text-muted-foreground">
-                      דרום אמריקה
-                    </div>
-                    <div className="grid grid-cols-2 gap-1.5">
-                      {SOUTH_AMERICA_COUNTRIES.map((item) => (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          onClick={onClose}
-                          className="flex min-h-11 items-center rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-primary-soft hover:text-primary-soft-foreground transition-colors"
-                        >
-                          {item.label}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="mb-1.5 text-xs font-semibold text-muted-foreground">
-                      מרכז אמריקה
-                    </div>
-                    <div className="grid grid-cols-2 gap-1.5">
-                      {CENTRAL_AMERICA_COUNTRIES.map((item) => (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          onClick={onClose}
-                          className="flex min-h-11 items-center rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-primary-soft hover:text-primary-soft-foreground transition-colors"
-                        >
-                          {item.label}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                  <Link
-                    href="/countries"
-                    onClick={onClose}
-                    className="flex min-h-11 items-center justify-center rounded-lg bg-primary-soft px-3 py-2 text-center text-xs font-semibold text-primary-soft-foreground hover:opacity-90 transition-opacity"
+              <Link
+                href="/"
+                onClick={onClose}
+                className="flex min-h-11 items-center gap-2.5 rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm font-semibold text-foreground hover:bg-muted transition-colors"
+              >
+                <Home className="h-4 w-4 text-primary" aria-hidden="true" />
+                <span>דף הבית</span>
+              </Link>
+
+              {NAV_PILLARS.map((pillar) => {
+                const Icon = PILLAR_ICONS[pillar.id];
+                const isGridPillar =
+                  pillar.id === "countries" || pillar.id === "muchicard";
+
+                return (
+                  <section
+                    key={pillar.id}
+                    aria-labelledby={`drawer-${pillar.id}`}
+                    className="border-t border-border pt-4"
                   >
-                    לכל 27 המדינות
-                  </Link>
-                </div>
-              </section>
-
-              {/* Pillar 2: מוצ׳יקארד */}
-              <section
-                aria-labelledby="drawer-muchicard"
-                className="border-t border-border pt-4"
-              >
-                <h2
-                  id="drawer-muchicard"
-                  className="mb-2.5 flex items-center gap-2 text-xs font-bold tracking-normal text-primary"
-                >
-                  <CreditCard className="h-4 w-4" aria-hidden="true" />
-                  <span>מוצ׳יקארד</span>
-                </h2>
-                <div className="grid grid-cols-2 gap-1.5 ps-1">
-                  {MUCHICARD_LINKS.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={onClose}
-                      className="flex min-h-11 items-center rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-primary-soft hover:text-primary-soft-foreground transition-colors"
+                    <h2
+                      id={`drawer-${pillar.id}`}
+                      className="mb-2.5 flex items-center gap-2 text-xs font-bold tracking-normal text-primary"
                     >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              </section>
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      <span>{pillar.label}</span>
+                    </h2>
 
-              {/* Pillar 3: לפני הטיסה */}
-              <section
-                aria-labelledby="drawer-before-flight"
-                className="border-t border-border pt-4"
-              >
-                <h2
-                  id="drawer-before-flight"
-                  className="mb-2 flex items-center gap-2 text-xs font-bold tracking-normal text-primary"
-                >
-                  <PlaneTakeoff className="h-4 w-4" aria-hidden="true" />
-                  <span>לפני הטיסה</span>
-                </h2>
-                <ul className="space-y-0.5 ps-1">
-                  {BEFORE_FLIGHT_LINKS.map((item) => (
-                    <li key={item.label}>
-                      <Link
-                        href={item.href}
-                        onClick={onClose}
-                        className="flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+                    <div className="space-y-3 ps-1">
+                      {pillar.groups.map((group, idx) => (
+                        <div key={group.heading ?? idx}>
+                          {group.heading && (
+                            <div className="mb-1.5 text-xs font-semibold text-muted-foreground">
+                              {group.heading}
+                            </div>
+                          )}
 
-              {/* Pillar 4: בשטח */}
-              <section
-                aria-labelledby="drawer-on-the-road"
-                className="border-t border-border pt-4"
-              >
-                <h2
-                  id="drawer-on-the-road"
-                  className="mb-2 flex items-center gap-2 text-xs font-bold tracking-normal text-primary"
-                >
-                  <Route className="h-4 w-4" aria-hidden="true" />
-                  <span>בשטח</span>
-                </h2>
-                <ul className="space-y-0.5 ps-1">
-                  {ON_THE_ROAD_LINKS.map((item) => (
-                    <li key={item.label}>
-                      <Link
-                        href={item.href}
-                        onClick={onClose}
-                        className="flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+                          {isGridPillar ? (
+                            <div className="grid grid-cols-2 gap-1.5">
+                              {group.links.map((item) => (
+                                <Link
+                                  key={`${item.href}-${item.label}`}
+                                  href={item.href}
+                                  onClick={onClose}
+                                  className="flex min-h-11 items-center rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-primary-soft hover:text-primary-soft-foreground transition-colors"
+                                >
+                                  {item.label}
+                                </Link>
+                              ))}
+                            </div>
+                          ) : (
+                            <ul className="space-y-0.5">
+                              {group.links.map((item) => (
+                                <li key={`${item.href}-${item.label}`}>
+                                  <Link
+                                    href={item.href}
+                                    onClick={onClose}
+                                    className="flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+                                  >
+                                    {item.label}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      ))}
 
-              {/* Pillar 5: קהילה */}
-              <section
-                aria-labelledby="drawer-community"
-                className="border-t border-border pt-4"
-              >
-                <h2
-                  id="drawer-community"
-                  className="mb-2 flex items-center gap-2 text-xs font-bold tracking-normal text-primary"
-                >
-                  <Users className="h-4 w-4" aria-hidden="true" />
-                  <span>קהילה</span>
-                </h2>
-                <ul className="space-y-0.5 ps-1">
-                  {COMMUNITY_LINKS.map((item) => (
-                    <li key={item.label}>
-                      <Link
-                        href={item.href}
-                        onClick={onClose}
-                        className="flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+                      {pillar.footerLink && (
+                        <Link
+                          href={pillar.footerLink.href}
+                          onClick={onClose}
+                          className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-primary-soft px-3 py-2 text-center text-xs font-semibold text-primary-soft-foreground hover:opacity-90 transition-opacity"
+                        >
+                          <span>{pillar.footerLink.label}</span>
+                          <ArrowRight
+                            className="h-3.5 w-3.5 rtl:rotate-180"
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      )}
+                    </div>
+                  </section>
+                );
+              })}
             </nav>
+
+            <div className="shrink-0 border-t border-border bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+              <Link
+                href="/muchicard?join=1"
+                onClick={onClose}
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-vip-surface px-4 py-2.5 text-sm font-bold text-vip-gold hover:opacity-95 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                <CreditCard className="h-4 w-4" aria-hidden="true" />
+                <span>הצטרפות למועדון מוצ׳יקארד VIP</span>
+              </Link>
+            </div>
           </m.div>
         </div>
       )}

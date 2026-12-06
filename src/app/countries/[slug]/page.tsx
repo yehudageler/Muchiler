@@ -282,7 +282,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
     const highlights = unseeded.highlights ?? [];
 
     return (
-      <div className="mx-auto max-w-6xl space-y-6 px-4 py-5 sm:px-6 sm:py-8">
+      <div className="mx-auto max-w-6xl space-y-6 px-4 py-4 sm:px-6 sm:py-8">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
@@ -373,7 +373,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
-              href="/tools#community"
+              href="/community"
               className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-nature px-4 text-sm font-bold text-nature-foreground transition hover:bg-nature-hover sm:min-h-10 sm:w-auto"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
@@ -480,7 +480,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-5 sm:px-6 sm:py-8">
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-4 sm:px-6 sm:py-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -754,7 +754,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
               </Link>
 
               <Link
-                href="/tools#community"
+                href="/community"
                 className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-nature px-4 text-sm font-bold text-nature-foreground transition hover:bg-nature-hover sm:min-h-10 sm:w-auto"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
