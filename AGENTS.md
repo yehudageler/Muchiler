@@ -27,7 +27,7 @@ We are building a **production-ready POC** whose UI, routing, and `Data Layer` a
   - `Booking.com` -> `?aid=1902994`.
   - `Entrada` -> `https://www.entrada.co.il/`.
   - `FlyOut` (onward flight tickets) -> `https://www.flyout.co.il/`.
-  - `Max Muchiler` (1% FX card), Travel Insurance leads, `Muchiler eSIM` (coupon `MUCHILER`), `Magnus` satellite, and Hostel Doctor (`wa.me/51914348828`).
+  - `Max Muchiler` (1% FX card), Travel Insurance leads, `Muchiler eSIM` (coupon `MUCHILER`), `Magnus` satellite, and Hostel Doctor (`wa.me/51982861802`).
 - **MuchiCard Killer Upgrades**:
   - Filter by Country, City, Category, Free Search, AND **"מענה בעברית"** (`whatsappLang === 'he'`), generating pre-encoded Hebrew or English/Spanish `wa.me` messages.
   - **`דיס-המלצה` / Safety Warnings**: Displayed calmly in `/community#warnings` (while `getSafetyWarnings()` and `SAFETY_WARNINGS_DATA` keep `countrySlug` for future country-page integration).

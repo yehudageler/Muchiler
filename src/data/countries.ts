@@ -21,7 +21,7 @@ export const COUNTRIES_DATA: Country[] = [
     whatsappGroupUrl: "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
     benefitsCount: 85,
     isFullGuideReady: true,
-    lastUpdated: "נובמבר 2026",
+    lastUpdated: "דצמבר 2026",
     highlights: [
       "קוסקו ומאצ׳ו פיצ׳ו",
       "טרקים בהווארז (וואיוואש וסנטה קרוז)",
@@ -169,9 +169,9 @@ export const COUNTRIES_DATA: Country[] = [
               "איפה מושכים סול פרואני בלי עמלות כספומט מקומיות ואיך מקבלים 18% החזר מס.",
             bullets: [
               "סול פרואני (PEN): מומלץ להגיע עם שטרות דולר חדשים ונקיים לחלוטין מקמטים או קרעים (פרואנים קפדנים מאוד על מצב השטר).",
-              "כספומטים ללא עמלה מקומית: Banco de la Nación (MultiRed) ו-BanBif (בכפוף לתנאי הכרטיס מישראל).",
+              "כספומטים ללא עמלה מקומית: Banco de la Nación (MultiRed) ו-BanBif (ללא עמלה עד 700 סול לכרטיס ויזה, בכפוף לתנאי הכרטיס מישראל).",
               "חלפנים מורשים: ברחובות מיראפלורס וקוסקו תזהו חלפנים הלובשים אפודים רשמיים, לצד בתי המרה מסודרים (Casas de Cambio).",
-              "החזר מע״מ 18%: בקניות בחנויות המשתתפות ב-Global Blue ניתן לבקש טופס Tax Free ולקבל החזר בשדה התעופה בלימה.",
+              "החזר מע״מ 18%: בקניות בחנויות המשתתפות ב-Global Blue (תקף לשוהים עד 60 יום) ניתן לבקש טופס Tax Free ולקבל החזר בשדה התעופה בלימה.",
             ],
             actionCard: {
               title: "כרטיס אשראי Max מוצ׳ילר - 1% עמלת מט״ח בלבד",
@@ -190,8 +190,8 @@ export const COUNTRIES_DATA: Country[] = [
               "איזו חברת סלולר קולטת הכי טוב בהרים, ואילו אפליקציות להוריד לפני הנחיתה.",
             bullets: [
               "סלולר מקומי: Claro ו-Movistar מובילות בכיסוי בערים ובדרכים; Bitel ו-Entel מציעות חבילות זולות. לנחיתה בראש שקט מומלץ להפעיל eSIM מראש.",
-              "מוניות בטוחות: השתמשו ב-Uber, InDrive או Cabify (הימנעו מעצירת מוניות אקראיות ברחוב בלילה בלימה).",
-              "משלוחי אוכל וסופר: PedidosYa ו-Rappi פעילות בכל הערים הגדולות.",
+              "מוניות בטוחות: השתמשו ב-Uber, InDrive, Cabify או Yango (הימנעו מעצירת מוניות אקראיות ברחוב בלילה בלימה).",
+              "משלוחי אוכל וסופר: PedidosYa, Rappi ו-Didi Food פעילות בכל הערים הגדולות.",
               "דואר הביתה: שירות הדואר הממשלתי SERPOST זמין למשלוח ציוד עודף או מזכרות לישראל.",
             ],
           },
@@ -283,13 +283,25 @@ export const COUNTRIES_DATA: Country[] = [
               "רופא עד החדר: במקרה של חום, התייבשות או מחלת גבהים ניתן להזמין רופא מוסמך ישירות להוסטל בוואטסאפ עם קבלות מסודרות להחזר מלא מהביטוח.",
               "אזהרות קהילה: לפני הזמנת רופא פרטי בקוסקו בדקו ברשימת הדיס-המלצות המעודכנת שלנו.",
             ],
+            quickLinks: [
+              {
+                label: "שירות רפואי בפיסאק והווארז (וואטסאפ)",
+                href: "https://wa.me/51994332101",
+                isWhatsApp: true,
+              },
+              {
+                label: "רופא שיניים בלימה וקוסקו (וואטסאפ)",
+                href: "https://wa.me/51982218670",
+                isWhatsApp: true,
+              },
+            ],
             actionCard: {
               title: "אזהרת דיס-המלצה בקוסקו: ד״ר סנטיאגו",
               badge: "דיס-המלצה חמורה",
               description:
-                "הצטברו דיווחים חוזרים של מטיילים בקוסקו על התנהלות בעייתית וחיובים חריגים אצל ד״ר סנטיאגו. מומלץ להזמין רק דרך השירות הבדוק או מוקד חברת הביטוח שלכם.",
+                "הצטברו דיווחים חוזרים של מטיילים בקוסקו על התנהלות בעייתית וחיובים חריגים אצל ד״ר סנטיאגו. מומלץ להזמין רק דרך השירות הבדוק (לימה, קוסקו, מאצ׳ו פיצ׳ו, פונו וארקיפה) או מוקד חברת הביטוח שלכם.",
               ctaLabel: "הזמנת רופא בדוק בוואטסאפ",
-              href: "https://wa.me/51914348828",
+              href: "https://wa.me/51982861802",
               variant: "warning",
             },
           },
@@ -355,7 +367,7 @@ export const COUNTRIES_DATA: Country[] = [
     whatsappGroupUrl: "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
     benefitsCount: 110,
     isFullGuideReady: false,
-    lastUpdated: "נובמבר 2026",
+    lastUpdated: "דצמבר 2026",
     highlights: [
       "ריו דה ז׳נרו ומצעד המנצחות",
       "קרנבל 2027 בסלבדור, ריו ופלוריאנופוליס",
@@ -383,7 +395,7 @@ export const COUNTRIES_DATA: Country[] = [
     whatsappGroupUrl: "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
     benefitsCount: 95,
     isFullGuideReady: false,
-    lastUpdated: "נובמבר 2026",
+    lastUpdated: "דצמבר 2026",
     highlights: [
       "בואנוס איירס והוסטלים ישראליים",
       "ברילוצ׳ה והקארטרה אוסטרל (הנחות השכרת רכב)",
@@ -411,7 +423,7 @@ export const COUNTRIES_DATA: Country[] = [
     whatsappGroupUrl: "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
     benefitsCount: 90,
     isFullGuideReady: false,
-    lastUpdated: "נובמבר 2026",
+    lastUpdated: "דצמבר 2026",
     highlights: [
       "מדיין וגואטפה",
       "פארק טיירונה, פלומינו והעיר האבודה",
@@ -439,7 +451,7 @@ export const COUNTRIES_DATA: Country[] = [
     whatsappGroupUrl: "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
     benefitsCount: 65,
     isFullGuideReady: false,
-    lastUpdated: "נובמבר 2026",
+    lastUpdated: "דצמבר 2026",
     highlights: [
       "קנקון, איסלה מוחרס ופלאיה דל כרמן",
       "טולום, בקלאר והסנוטות",
@@ -467,7 +479,7 @@ export const COUNTRIES_DATA: Country[] = [
     whatsappGroupUrl: "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
     benefitsCount: 45,
     isFullGuideReady: false,
-    lastUpdated: "נובמבר 2026",
+    lastUpdated: "דצמבר 2026",
     highlights: [
       "ליאון וגלישת וולקנו בורדינג",
       "האי אומטפה",

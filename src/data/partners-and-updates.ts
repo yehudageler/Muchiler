@@ -60,9 +60,9 @@ export const PARTNER_TOOLS_DATA: PartnerTool[] = [
     name: "Muchiler eSIM - גלישה בינלאומית",
     shortTitle: "חבילת eSIM ליבשת",
     tagline:
-      "קוד קופון MUCHILER מעניק 15% ב-Airalo, 20% ב-eSimo (+ בונוס 1GB לחברי מוצ׳יקארד) ו-20% ב-VOYE. נוחתים מחוברים ללא החלפת סים.",
+      "חדש: TravelSim Muchiler — חבילות סים ו-eSIM במחיר סים מקומי (35GB לחודשיים + 100 דקות ב-65 ₪ לחודש, לפני עליית המחירים ב-1.1.27), לצד קופון MUCHILER (15% ב-Airalo, 20% ב-eSimo + בונוס 1GB למוצ׳יקארד, ו-20% ב-VOYE).",
     badge: "קוד קופון: MUCHILER",
-    href: "https://www.muchiler.co.il/tech.html",
+    href: "https://www.muchiler.co.il/muchicard-il/satellite.html",
     couponCode: "MUCHILER",
     iconName: "Smartphone",
     featuredOnHome: true,
@@ -75,7 +75,7 @@ export const PARTNER_TOOLS_DATA: PartnerTool[] = [
     tagline:
       "רופא בדוק שמגיע עד החדר בהוסטל (מוכר בביטוח) והצעות משתלמות לביטוח תרמילאים.",
     badge: "זמינות 24/7 בוואטסאפ",
-    href: "https://wa.me/51914348828",
+    href: "https://wa.me/51982861802",
     iconName: "Stethoscope",
     featuredOnHome: true,
     category: "safety",
@@ -122,17 +122,17 @@ export const HOT_UPDATES_DATA: HotUpdate[] = [
   {
     id: "upd-1",
     countryNameHe: "ברזיל",
-    dateLabel: "נובמבר 2026",
+    dateLabel: "דצמבר 2026",
     tag: "קרנבל 2027",
     title: "נפתחה ההיערכות לקרנבל 2027 בריו, סלבדור ופלוריאנופוליס",
     summary:
-      "המקומות בפוסאדות המבוקשות ובמצעד המנצחות אוזלים מוקדם. מדריכי הקרנבל והנחות הכרטיסים של מוצ׳יקארד באוויר.",
+      "הקרנבל בפתח — רשימת האירועים המרכזיים, הפסטיבלים, המסיבות ואמני הענק עודכנו באתר, לצד מדריכי הקרנבל והנחות הכרטיסים של מוצ׳יקארד.",
     href: "/muchicard/brazil?cat=carnival",
   },
   {
     id: "upd-2",
     countryNameHe: "פרו",
-    dateLabel: "נובמבר 2026",
+    dateLabel: "דצמבר 2026",
     tag: "עדכון שטח",
     title: "הזמנת כרטיסים למאצ׳ו פיצ׳ו ומסלולי הכניסה החדשים",
     summary:
@@ -141,13 +141,13 @@ export const HOT_UPDATES_DATA: HotUpdate[] = [
   },
   {
     id: "upd-3",
-    countryNameHe: "פנמה והקריביים",
-    dateLabel: "מבזק יבשת",
+    countryNameHe: "קובה",
+    dateLabel: "2.12.2026",
     tag: "חירום ובטיחות",
-    title: "חזרה מלאה לשגרה בפלאיה ונאו ועדכון תשתית החשמל בקובה",
+    title: "סטטוס מצב בקובה: המדינה עדיין חווה מחסור בחשמל",
     summary:
-      "הוסטלי הגלישה בפלאיה ונאו חזרו לפעילות מלאה; למטיילים בקובה מומלץ להצטייד בסוללות גיבוי (Power Bank) חזקות.",
-    href: "/countries/panama",
+      "חלק מהקאסות מצוידות בגנרטורים ופאנלים סולריים; למטיילים בקובה מומלץ לוודא זאת מראש ולהצטייד בסוללות גיבוי (Power Bank).",
+    href: "/countries/cuba",
   },
 ];
 
