@@ -32,11 +32,20 @@ export interface GuideQuickLink {
   isWhatsApp?: boolean;
 }
 
+export interface GuideCollapsibleItem {
+  id: string;
+  title: string;
+  body: string;
+}
+
 export interface GuideSubSection {
   id: string;
   originalHeading: string;
-  summary: string;
+  summary?: string;
+  paragraphs?: string[];
   bullets: string[];
+  collapsibleItems?: GuideCollapsibleItem[];
+  collapsibleLabel?: string;
   defaultOpen?: boolean;
   quickLinks?: GuideQuickLink[];
   actionCard?: EmbeddedActionCard;

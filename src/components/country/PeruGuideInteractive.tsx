@@ -7,10 +7,12 @@ import * as m from "motion/react-m";
 import {
   AlertTriangle,
   ArrowRight,
+  ChevronDown,
   CreditCard,
+  ExternalLink,
   MessageCircle,
 } from "lucide-react";
-import type { GuideChapter } from "@/types/muchiler";
+import type { GuideChapter, GuideCollapsibleItem } from "@/types/muchiler";
 import { CouponCopyButton } from "@/components/home/CouponCopyButton";
 import { Bdi } from "@/components/motion/MotionPrimitives";
 
@@ -22,23 +24,225 @@ interface PeruGuideInteractiveProps {
   whatsappGroupUrl?: string;
 }
 
-function renderFormattedBullet(text: string): React.ReactNode {
+const MARKDOWN_LINK_RE = /\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g;
+const INVISIBLE_BIDI_RE = /[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
+
+function sanitizeHref(href: string): string {
+  return href.replace(INVISIBLE_BIDI_RE, "").trim();
+}
+
+function renderInlineLinks(text: string, keyPrefix: string): React.ReactNode[] {
+  const nodes: React.ReactNode[] = [];
+  let lastIndex = 0;
+  let matchIdx = 0;
+
+  for (const match of text.matchAll(MARKDOWN_LINK_RE)) {
+    const fullMatch = match[0];
+    const label = match[1];
+    const href = sanitizeHref(match[2]);
+    const start = match.index ?? 0;
+
+    if (start > lastIndex) {
+      nodes.push(text.slice(lastIndex, start));
+    }
+
+    const isExternal = href.startsWith("http");
+    if (isExternal) {
+      nodes.push(
+        <a
+          key={`${keyPrefix}-lnk-${matchIdx}`}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-primary underline decoration-primary/40 underline-offset-2 transition hover:text-primary-hover hover:decoration-primary"
+        >
+          {label}
+        </a>
+      );
+    } else {
+      nodes.push(
+        <Link
+          key={`${keyPrefix}-lnk-${matchIdx}`}
+          href={href}
+          className="font-semibold text-primary underline decoration-primary/40 underline-offset-2 transition hover:text-primary-hover hover:decoration-primary"
+        >
+          {label}
+        </Link>
+      );
+    }
+
+    lastIndex = start + fullMatch.length;
+    matchIdx += 1;
+  }
+
+  if (lastIndex < text.length) {
+    nodes.push(text.slice(lastIndex));
+  }
+
+  return nodes;
+}
+
+function findTopLevelDash(text: string, maxIdx: number): number {
+  let depth = 0;
+  const limit = Math.min(text.length - 3, maxIdx);
+  for (let i = 0; i <= limit; i += 1) {
+    const ch = text[i];
+    if (ch === "(") {
+      depth += 1;
+    } else if (ch === ")" && depth > 0) {
+      depth -= 1;
+    } else if (depth === 0 && text.startsWith(" - ", i)) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function renderFormattedText(
+  text: string,
+  keyPrefix: string,
+  boldLead = true
+): React.ReactNode {
+  if (!boldLead) {
+    return renderInlineLinks(text, keyPrefix);
+  }
+
+  const firstLinkIdx = text.indexOf("[");
+  const dashIdx = findTopLevelDash(text, 96);
   const colonIdx = text.indexOf(":");
-  if (
+
+  const hasValidDash =
+    dashIdx > 0 && (firstLinkIdx === -1 || dashIdx < firstLinkIdx);
+  const hasValidColon =
     colonIdx > 0 &&
     colonIdx <= 36 &&
-    !text.slice(0, colonIdx).toLowerCase().startsWith("http")
-  ) {
+    !text.slice(0, colonIdx).toLowerCase().includes("http") &&
+    (firstLinkIdx === -1 || colonIdx < firstLinkIdx);
+
+  // Prefer ":" when it clearly introduces a bullet before any top-level " - " (e.g., "מסלול מרכזי: לימה - ...")
+  if (hasValidColon && (!hasValidDash || colonIdx < dashIdx)) {
     const lead = text.slice(0, colonIdx + 1);
     const rest = text.slice(colonIdx + 1);
     return (
       <>
         <strong className="font-bold text-foreground">{lead}</strong>
-        {rest}
+        {renderInlineLinks(rest, `${keyPrefix}-r`)}
       </>
     );
   }
-  return text;
+
+  // Otherwise bold the lead before the first top-level " - " (ignoring ranges inside parentheses like "(דצמבר - פברואר)")
+  if (hasValidDash) {
+    const lead = text.slice(0, dashIdx);
+    const rest = text.slice(dashIdx);
+    return (
+      <>
+        <strong className="font-bold text-foreground">{lead}</strong>
+        {renderInlineLinks(rest, `${keyPrefix}-r`)}
+      </>
+    );
+  }
+
+  return renderInlineLinks(text, keyPrefix);
+}
+
+function CollapsibleDestinationList({
+  items,
+  label,
+}: {
+  items: GuideCollapsibleItem[];
+  label?: string;
+}) {
+  const [openIds, setOpenIds] = React.useState<Set<string>>(() => new Set());
+
+  const allOpen = openIds.size === items.length && items.length > 0;
+
+  const toggleAll = () => {
+    if (allOpen) {
+      setOpenIds(new Set());
+    } else {
+      setOpenIds(new Set(items.map((item) => item.id)));
+    }
+  };
+
+  const toggleOne = (id: string) => {
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
+
+  return (
+    <div className="space-y-2.5 pt-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="font-medium text-muted-foreground">
+          <Bdi>{items.length}</Bdi> {label ?? "יעדים באזור"} · לחצו לפתיחת
+          הפירוט המלא
+        </span>
+        <button
+          type="button"
+          onClick={toggleAll}
+          aria-expanded={allOpen}
+          className="cursor-pointer rounded font-bold text-primary transition hover:text-primary-hover hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          {allOpen ? "כווץ הכול" : "פתח את כל היעדים"}
+        </button>
+      </div>
+
+      <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+        {items.map((item) => {
+          const isOpen = openIds.has(item.id);
+          return (
+            <details
+              key={item.id}
+              open={isOpen}
+              onToggle={(e) => {
+                const nativeOpen = e.currentTarget.open;
+                setOpenIds((prev) => {
+                  if (prev.has(item.id) === nativeOpen) return prev;
+                  const next = new Set(prev);
+                  if (nativeOpen) {
+                    next.add(item.id);
+                  } else {
+                    next.delete(item.id);
+                  }
+                  return next;
+                });
+              }}
+              className="group"
+            >
+              <summary
+                onClick={(e) => {
+                  if ((e.target as HTMLElement).closest("a")) return;
+                  e.preventDefault();
+                  toggleOne(item.id);
+                }}
+                className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-bold text-foreground transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:text-base [&::-webkit-details-marker]:hidden"
+              >
+                <span className="leading-snug">
+                  {renderInlineLinks(item.title, `${item.id}-t`)}
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 ${
+                    isOpen ? "rotate-180 text-primary" : ""
+                  }`}
+                  aria-hidden="true"
+                />
+              </summary>
+              <div className="break-words border-t border-border/60 bg-muted/25 px-4 py-3.5 text-sm leading-relaxed text-foreground sm:text-base">
+                {renderInlineLinks(item.body, `${item.id}-b`)}
+              </div>
+            </details>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 function normalizeInternalHref(href: string): string {
@@ -264,9 +468,11 @@ export function PeruGuideInteractive({
                   <h2 className="text-xl font-bold leading-snug text-foreground sm:text-2xl">
                     {chapter.title}
                   </h2>
-                  <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                    {chapter.intro}
-                  </p>
+                  {chapter.intro && (
+                    <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                      {chapter.intro}
+                    </p>
+                  )}
                 </div>
               </header>
 
@@ -287,25 +493,60 @@ export function PeruGuideInteractive({
                         <h3 className="text-base font-bold leading-snug text-foreground sm:text-lg">
                           {sub.originalHeading}
                         </h3>
-                        <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                          {sub.summary}
-                        </p>
+                        {sub.summary && (
+                          <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                            {sub.summary}
+                          </p>
+                        )}
                       </div>
 
-                      <ul className="space-y-2.5">
-                        {sub.bullets.map((bullet, idx) => (
-                          <li
-                            key={idx}
-                            className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground sm:text-base"
-                          >
-                            <span
-                              className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
-                              aria-hidden="true"
-                            />
-                            <span>{renderFormattedBullet(bullet)}</span>
-                          </li>
-                        ))}
-                      </ul>
+                      {sub.paragraphs && sub.paragraphs.length > 0 && (
+                        <div className="space-y-2.5">
+                          {sub.paragraphs.map((para, pIdx) => (
+                            <p
+                              key={pIdx}
+                              className="break-words text-sm leading-relaxed text-foreground sm:text-base"
+                            >
+                              {renderFormattedText(
+                                para,
+                                `${sub.id}-p-${pIdx}`,
+                                false
+                              )}
+                            </p>
+                          ))}
+                        </div>
+                      )}
+
+                      {sub.bullets.length > 0 && (
+                        <ul className="space-y-2.5">
+                          {sub.bullets.map((bullet, idx) => (
+                            <li
+                              key={idx}
+                              className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground sm:text-base"
+                            >
+                              <span
+                                className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                                aria-hidden="true"
+                              />
+                              <span className="min-w-0 break-words">
+                                {renderFormattedText(
+                                  bullet,
+                                  `${sub.id}-b-${idx}`,
+                                  true
+                                )}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
+                      {sub.collapsibleItems &&
+                        sub.collapsibleItems.length > 0 && (
+                          <CollapsibleDestinationList
+                            items={sub.collapsibleItems}
+                            label={sub.collapsibleLabel}
+                          />
+                        )}
 
                       {sub.quickLinks && sub.quickLinks.length > 0 && (
                         <div className="flex flex-wrap gap-2 pt-1">
@@ -328,13 +569,10 @@ export function PeruGuideInteractive({
                                 />
                               )}
                               <span>{ql.label}</span>
-                              {!ql.isWhatsApp && (
-                                <ArrowRight
-                                  className="h-3.5 w-3.5 shrink-0 opacity-80 rtl:rotate-180"
-                                  aria-hidden="true"
-                                />
-                              )}
-                              <span className="sr-only"> (נפתח בחלון חדש)</span>
+                              <ExternalLink
+                                className="h-3 w-3 shrink-0 opacity-80 rtl:-scale-x-100"
+                                aria-hidden="true"
+                              />
                             </a>
                           ))}
                         </div>
@@ -360,15 +598,15 @@ export function PeruGuideInteractive({
                               )}
                               <span>{sub.actionCard.title}</span>
                             </div>
-                            {sub.actionCard.variant === "warning" ? (
-                              <span className="rounded-md bg-danger/10 px-2 py-0.5 text-xs font-semibold text-danger-foreground">
-                                {sub.actionCard.badge}
-                              </span>
-                            ) : (
-                              <span className="text-sm font-medium text-muted-foreground">
-                                {sub.actionCard.badge}
-                              </span>
-                            )}
+                            <span
+                              className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
+                                sub.actionCard.variant === "warning"
+                                  ? "bg-danger/10 text-danger-foreground"
+                                  : "border border-border bg-card text-muted-foreground"
+                              }`}
+                            >
+                              {sub.actionCard.badge}
+                            </span>
                           </div>
 
                           <p
@@ -400,11 +638,10 @@ export function PeruGuideInteractive({
                                 }`}
                               >
                                 <span>{sub.actionCard.ctaLabel}</span>
-                                <ArrowRight
-                                  className="h-3.5 w-3.5 rtl:rotate-180"
+                                <ExternalLink
+                                  className="h-3.5 w-3.5 rtl:-scale-x-100"
                                   aria-hidden="true"
                                 />
-                                <span className="sr-only"> (נפתח בחלון חדש)</span>
                               </a>
                             ) : (
                               <Link
@@ -512,11 +749,10 @@ export function PeruGuideInteractive({
                     <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{`קבוצות וואטסאפ ${countryNameHe}`}</span>
                   </span>
-                  <ArrowRight
-                    className="h-3.5 w-3.5 shrink-0 opacity-90 rtl:rotate-180"
+                  <ExternalLink
+                    className="h-3.5 w-3.5 shrink-0 opacity-90 rtl:-scale-x-100"
                     aria-hidden="true"
                   />
-                  <span className="sr-only"> (נפתח בחלון חדש)</span>
                 </a>
 
                 <Link

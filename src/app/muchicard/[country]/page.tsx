@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight } from "lucide-react";
 import { getMuchicardBenefits } from "@/lib/data";
 import { MUCHICARD_FAQ_JSON_LD } from "@/data/muchicard";
 import { SITE_URL } from "@/lib/site";
@@ -93,7 +91,7 @@ export default async function MuchicardCountryPage({
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-3 px-4 py-4 sm:px-6 sm:py-8">
+    <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -109,30 +107,6 @@ export default async function MuchicardCountryPage({
           ),
         }}
       />
-
-      {/* Visible RTL Breadcrumbs */}
-      <nav
-        aria-label="פירורי לחם"
-        className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"
-      >
-        <Link href="/" className="hover:text-foreground transition">
-          ראשי
-        </Link>
-        <ChevronRight
-          className="h-3.5 w-3.5 shrink-0 rtl:rotate-180"
-          aria-hidden="true"
-        />
-        <Link href="/muchicard" className="hover:text-foreground transition">
-          מוצ׳יקארד
-        </Link>
-        <ChevronRight
-          className="h-3.5 w-3.5 shrink-0 rtl:rotate-180"
-          aria-hidden="true"
-        />
-        <span className="font-bold text-foreground" aria-current="page">
-          {meta.nameHe}
-        </span>
-      </nav>
 
       <MuchicardExplorer
         benefits={benefits}

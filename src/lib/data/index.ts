@@ -181,15 +181,24 @@ export const getQuickSearchIndex = unstable_cache(
       });
 
       for (const chapter of country.chapters) {
+        const subHeadingKeywords = chapter.subSections.map(
+          (s) => s.originalHeading
+        );
+        const collapsibleKeywords = chapter.subSections.flatMap((s) =>
+          (s.collapsibleItems ?? []).map((item) =>
+            item.title
+              .replace(/\(\s*\[[^\]]+\]\([^)]+\)\s*\)/g, "")
+              .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+              .trim()
+          )
+        );
         items.push({
           id: `guide-${country.slug}-${chapter.id}`,
           kind: "guide",
           title: chapter.title,
           subtitle: `מדריך ${country.nameHe} • ${chapter.shortLabel}`,
           href: `/countries/${country.slug}#${chapter.id}`,
-          keywords: `${country.nameHe} ${country.nameEn} ${chapter.title} ${chapter.shortLabel} ${chapter.subSections
-            .map((s) => s.originalHeading)
-            .join(" ")}`,
+          keywords: `${country.nameHe} ${country.nameEn} ${chapter.title} ${chapter.shortLabel} ${subHeadingKeywords.join(" ")} ${collapsibleKeywords.join(" ")}`.trim(),
           countrySlug: country.slug,
           countryNameHe: country.nameHe,
         });
