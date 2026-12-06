@@ -5,7 +5,8 @@
 
 ## 1. ההחלטה הארכיטקטונית
 
-- **בחירה:** `Payload CMS v3` (`v3.73+`, תואם רשמית ל-`Next.js 16.4.6` ול-`React 19.3`) שמותקן ישירות בתוך פרויקט ה-`Next.js` הקיים ומחובר למסד הנתונים `Supabase PostgreSQL` (`@payloadcms/db-postgres`) ולאחסון `Supabase Storage` דרך `@payloadcms/storage-s3` (`forcePathStyle: true`).
+- **בחירה:** `Payload CMS v3` (`v3.94.2+`, תואם רשמית ל-`Next.js 16.5.0` (`>=16.4.5 <17`), ל-`React 19.3.1` (`^19.3.1`) ול-`Node.js 22.23.5+` או `24.22.3+`) שמותקן ישירות בתוך פרויקט ה-`Next.js` הקיים ומחובר למסד הנתונים `Supabase PostgreSQL` (`@payloadcms/db-postgres` עם `blocksAsJSON: true`) ולאחסון `Supabase Storage` דרך `@payloadcms/storage-s3` (`forcePathStyle: true`).
+- **תוספים רשמיים להתקנה (בשלב א׳ בפרודקשן בלבד):** `@payloadcms/storage-s3` (חובה — חיבור למדיה וסלפי ב-Supabase Storage), `@payloadcms/plugin-seo` (מומלץ — שדות כותרת, תיאור ותמונת שיתוף לגוגל/וואטסאפ במדריכים ובתתי-מאמרים), וכלי ייצוא/ייבוא `CSV` לעסקי מוצ׳יקארד במידה והצוות יבקש זאת בפגישה.
 - **למה לא פאנל בבנייה עצמית (`Supabase Auth + Tiptap`):** אתר עם 27 מדריכי מדינות, תתי-מאמרים, 800+ עסקי מוצ׳יקארד, עורך טקסט עשיר ב-RTL, ספריית מדיה, טיוטות והרשאות דורש שבועות של פיתוח ותחזוקה מיותרת. Payload מספק את כל אלו מהקופסה.
 - **למה Payload ולא Sanity:**
   - יושב בתוך אותו פרויקט `Next.js` ואותו `Vercel` deploy (אפס שירותי SaaS חיצוניים נוספים וללא עלות חודשית פר-עורך).
@@ -13,7 +14,8 @@
   - מסד נתונים אחד ב-`Supabase Pro` גם לתוכן הציבורי וגם לנתוני ההרשמות הפרטיים של מוצ׳יקארד (תאימות לתיקון 13 באחסון ובבקרת גישה).
   - קונפיגורציה מלאה בקובצי `TypeScript` שנוחה מאוד לעבודה ולבדיקות אוטומטיות.
 - **מגבלות ודגשים ידועים מראש (Trade-offs):**
-  - **ליטוש RTL משלים:** תרגום העברית הרשמי הופך את הממשק ל-RTL, אך נדרשת שכבת השלמה קטנה ב-`src/app/(payload)/custom.scss` לשדות LTR טכניים (`slug`, `fullNameEn`, `href`, `whatsappPhone`) ולסרגל כפתורי העורך ב-`Lexical`.
+  - **ליטוש RTL משלים ובאג רוחב ב-Lexical (`#19710`):** תרגום העברית הרשמי הופך את הממשק ל-RTL, אך ב-`Payload v3.94` קיים באג שבו תפריטים נסתרים בעורך `Lexical` מוזזים ל-`-10000px` ומותחים את עמוד הניהול ב-RTL ל-~11,000px (מסך לבן במובייל). חובה להוסיף ב-`src/app/(payload)/custom.scss` את השורה `html[dir='rtl'] .rich-text-lexical { overflow-x: clip; }` (יחד עם התאמות לשדות LTR טכניים כמו `slug`, `fullNameEn`, `href`, `whatsappPhone`). בנוסף, **לא** משתמשים ב-`convertLexicalToHTML` (משבשת יישור RTL, `#17784`) אלא מרנדרים את תוכן `Lexical` בקומפוננטות React בתוך עטיפת `dir="rtl"` עם מחלקות לוגיות (`text-start`, `text-end`).
+  - **ביצועי DB ומגבלת 250MB ב-Vercel Serverless:** מגדירים `blocksAsJSON: true` ב-`@payloadcms/db-postgres` מהיום הראשון (לפני המיגרציה הראשונה) כדי למנוע שאילתות Join כבדות וצריכת זיכרון גבוהה במדריכים ארוכים עתירי בלוקים. בנוסף, מחריגים את צילומי המיגרציות (`src/migrations/*.json`) מאריזת ה-Functions באמצעות `outputFileTracingExcludes` ב-`next.config.ts` (או ניקוי שלהם ב-prebuild לאחר ריצת `payload migrate`) כדי שלא לנפח את ה-Serverless Functions מעל 250MB.
   - **זמן עלייה קר (Cold Start) ב-`/admin`:** האתר הציבורי מוגש מ-`ISR` + `unstable_cache` ואינו מושפע; פתיחת `/admin` אחרי חוסר פעילות עלולה לקחת 1–2 שניות ראשונות (סביר לחלוטין על **Vercel Pro**).
 
 ## 2. ארכיטקטורת 4 השכבות והתאמות לקוד הקיים
@@ -33,7 +35,7 @@
    - כל `afterChange` / `afterDelete` hook ב-Payload קורא לפונקציה הקיימת `revalidateContent()` ב-`src/lib/cache.ts` (ולא רק ל-`revalidatePath`) כדי לנקות במקביל את תגיות המטמון `CACHE_TAGS` (כולל `searchIndex` עבור `/api/search`) ואת הנתיבים הרלוונטיים.
 5. **חיבור Pooler, מיגרציות ואבטחת Supabase (`PostgREST` / `RLS`):**
    - **מערכת Auth אחת:** Payload מנהל את אימות המנהלים והעורכים (`users`); לא משתמשים במקביל ב-`Supabase Auth` לפאנל.
-   - **ללא `push: true` בפרודקשן:** ניהול סכמה מתבצע אך ורק דרך `pnpm payload migrate` בשלב ה-Build/CI מול Session Pooler / Direct URL; בזמן ריצה על Vercel מתחברים דרך Supabase Connection Pooler כדי למנוע מיצוי חיבורים.
+   - **ללא `push: true` בפרודקשן והפרדת פורטים ב-Supabase:** בזמן ריצה רגילה על Vercel מתחברים דרך **Transaction Pooler (פורט `6543`)** כדי למנוע מיצוי חיבורים; ניהול סכמה מתבצע אך ורק דרך `pnpm payload migrate` בשלב ה-Build/CI מול **Direct / Session Pooler (פורט `5432`)**.
    - **סגירת חשיפת PostgREST:** מכיוון ש-Payload מתחבר ל-Postgres כמשתמש שרת ועוקף RLS בעוד Supabase חושף כברירת מחדל את סכמת `public` דרך `/rest/v1/`, מבודדים את טבלאות Payload בסכמת Postgres נפרדת (למשל `payload`) שאינה חשופה ל-PostgREST **או** מריצים סקריפט SQL לאחר מיגרציה שנועל את כל הטבלאות עם `ENABLE ROW LEVEL SECURITY` ואפס policies ל-`anon`/`authenticated`.
 6. **הפרדת מדיה ופרטיות תיקון 13 (`@payloadcms/storage-s3`):**
    - דלי ציבורי `media` למדריכים ועמודים: מוגדר עם `disablePayloadAccessControl: true` ו-`generateFileURL` המפנה ישירות ל-CDN הציבורי של Supabase Storage (יחד עם אישור הדומיין ב-`images.remotePatterns` ב-`next.config.ts`) כדי שתעבורת תמונות ציבורית לא תעבור דרך Vercel Functions.
@@ -78,3 +80,13 @@
    הרצת סקריפט ייבוא אידמפוטנטי (`legacyId`) של 27 המדינות, תתי-המאמרים ו-800+ עסקי מוצ׳יקארד לתוך הטבלאות של Payload במצב `Fact-Lock` (עם תצוגת `Diff` לאישור אנושי), והוספת ייצוא/ייבוא `CSV` לעסקים לפי דרישת הצוות.
 5. **שלב חמישי — בקרת איכות, SEO ו-Cutover:**
    הרצת `pnpm audit:seo` (`scripts/audit-site.mjs`) על 100% מכתובות `redirects.json`, בדיקת אבטחה ממוקדת על הרשאות Payload, סגירת PostgREST ודלי הסלפי הפרטי, מעבר ל-**Vercel Pro**, הגדרת `ALLOW_INDEXING=true` ו-`NEXT_PUBLIC_SITE_URL`, והחלפת DNS.
+
+## 6. כללי כתיבה להכנה חלקה לשדרוג עתידי ל-Payload v4 (אומת מול מדריך המעבר הרשמי)
+
+בפרודקשן עובדים על **Payload v3 היציב (`v3.94+`)**, ומקפידים על הכללים הבאים מהיום הראשון כדי שהשדרוג ל-v4 (כאשר יהפוך ליציב) יהיה חלק וללא שבירות שקטות:
+
+- **הגדרה מפורשת ב-Local API (`overrideAccess` ו-`depth`):** בכל קריאה ל-`payload.find` / `findByID` / `create` / `update` / `delete` מגדירים תמיד מפורשות `overrideAccess: false` (כשפועלים בשם משתמש עם `user`) או `overrideAccess: true` (לשליפות מערכת/מיגרציות), וכן `depth` מפורש (`depth: 1` או `depth: 2`) — ב-v4 ברירת המחדל של `overrideAccess` משתנה ל-`false` וברירת המחדל של `depth` יורדת מ-`2` ל-`1`.
+- **עורך `Lexical` בלבד:** משתמשים אך ורק ב-`@payloadcms/richtext-lexical` (עורך `Slate` מוסר לחלוטין ב-v4).
+- **העלאות ומדיה נקיות:** שומרים על הגדרת `upload` תקנית ללא hooks כבדים של `Sharp` בתוך הקולקציות, כדי להקל על המעבר ל-`@payloadcms/transformer-sharp` ב-v4.
+- **קשרים, הרשאות וגרסאות מפורשות:** מעדיפים שדות `relationship` רגילים (ולא `@payloadcms/plugin-nested-docs`, שמוחלף ב-Hierarchies מובנים ב-v4), מגדירים `access` מפורש לכל קולקציה ו-Global, ומציינים במפורש `versions: { drafts: true }` או `versions: false` (ב-v4 היסטוריית גרסאות מופעלת כברירת מחדל).
+- **טיפוסי TypeScript ו-Hooks מודולריים:** מייבאים תמיד טיפוסים מהקובץ האוטומטי `payload-types.ts`, ושומרים `hooks` כפונקציות עצמאיות בקבצים נפרדים ולא כפונקציות אנונימיות בתוך הגדרת הקולקציה.
