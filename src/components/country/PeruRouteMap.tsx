@@ -2,7 +2,17 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, Compass, MapPin } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowLeftRight,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Compass,
+  MapPin,
+  Mountain,
+} from "lucide-react";
 import type {
   CountryMapData,
   CountryMapRouteId,
@@ -57,6 +67,58 @@ function coordsToSvgPath(
   );
 }
 
+function coordsToSmoothOpenPath(
+  coords: [number, number][],
+  project: (lon: number, lat: number) => ProjectedPoint
+): string {
+  if (coords.length < 2) return "";
+  const pts = coords.map(([lon, lat]) => project(lon, lat));
+  if (pts.length === 2) {
+    return `M${pts[0].x},${pts[0].y} L${pts[1].x},${pts[1].y}`;
+  }
+  const commands = [`M${pts[0].x},${pts[0].y}`];
+  for (let i = 1; i < pts.length - 1; i += 1) {
+    const midX = Number(((pts[i].x + pts[i + 1].x) / 2).toFixed(1));
+    const midY = Number(((pts[i].y + pts[i + 1].y) / 2).toFixed(1));
+    commands.push(`Q${pts[i].x},${pts[i].y} ${midX},${midY}`);
+  }
+  const last = pts[pts.length - 1];
+  commands.push(`L${last.x},${last.y}`);
+  return commands.join(" ");
+}
+
+function pointsToCurvedPath(points: ProjectedPoint[], bend = 0.11): string {
+  if (points.length === 0) return "";
+  if (points.length === 1) return `M${points[0].x},${points[0].y}`;
+  const commands = [`M${points[0].x},${points[0].y}`];
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const p0 = points[i];
+    const p1 = points[i + 1];
+    const dx = p1.x - p0.x;
+    const dy = p1.y - p0.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 1) {
+      commands.push(`L${p1.x},${p1.y}`);
+      continue;
+    }
+    const mx = (p0.x + p1.x) / 2;
+    const my = (p0.y + p1.y) / 2;
+    const dir = i % 2 === 0 ? 1 : -1;
+    const offset = Math.min(9, dist * bend) * dir;
+    const cx = Number((mx + (-dy / dist) * offset).toFixed(1));
+    const cy = Number((my + (dx / dist) * offset).toFixed(1));
+    commands.push(`Q${cx},${cy} ${p1.x},${p1.y}`);
+  }
+  return commands.join(" ");
+}
+
+function renderWithBdiNumbers(text: string): React.ReactNode {
+  const parts = text.split(/(\d[\d,.\-–]*)/g);
+  return parts.map((part, idx) =>
+    /^\d/.test(part) ? <Bdi key={idx}>{part}</Bdi> : part
+  );
+}
+
 function getLabelProps(stop: CountryMapStop) {
   const dxExtra = stop.labelDx ?? 0;
   const dyExtra = stop.labelDy ?? 0;
@@ -105,6 +167,65 @@ export function PeruRouteMap({
     () => coordsToSvgPath(mapData.outlineCoords, project),
     [mapData.outlineCoords, project]
   );
+
+  const continentPath = React.useMemo(
+    () =>
+      mapData.continentBackdropCoords
+        ? coordsToSvgPath(mapData.continentBackdropCoords, project)
+        : "",
+    [mapData.continentBackdropCoords, project]
+  );
+
+  const amazonZonePath = React.useMemo(
+    () =>
+      mapData.amazonZoneCoords
+        ? coordsToSvgPath(mapData.amazonZoneCoords, project)
+        : "",
+    [mapData.amazonZoneCoords, project]
+  );
+
+  const andesSpinePath = React.useMemo(
+    () =>
+      mapData.andesSpineCoords
+        ? coordsToSvgPath(mapData.andesSpineCoords, project)
+        : "",
+    [mapData.andesSpineCoords, project]
+  );
+
+  const riverPaths = React.useMemo(
+    () =>
+      (mapData.rivers ?? []).map((coords) =>
+        coordsToSmoothOpenPath(coords, project)
+      ),
+    [mapData.rivers, project]
+  );
+
+  const neighborBorderPaths = React.useMemo(
+    () =>
+      (mapData.neighborBorders ?? []).map((coords) =>
+        coordsToSmoothOpenPath(coords, project)
+      ),
+    [mapData.neighborBorders, project]
+  );
+
+  const peakPoints = React.useMemo(
+    () => (mapData.mountainPeaks ?? []).map(([lon, lat]) => project(lon, lat)),
+    [mapData.mountainPeaks, project]
+  );
+
+  const graticuleLines = React.useMemo(() => {
+    const lons = [-80, -75, -70].map((lon) => ({
+      x: project(lon, 0).x,
+      y1: 0,
+      y2: mapData.viewBoxHeight,
+    }));
+    const lats = [-5, -10, -15].map((lat) => ({
+      y: project(-75, lat).y,
+      x1: 0,
+      x2: mapData.viewBoxWidth,
+    }));
+    return { lons, lats };
+  }, [mapData.viewBoxHeight, mapData.viewBoxWidth, project]);
 
   const lakesPaths = React.useMemo(
     () =>
@@ -177,6 +298,18 @@ export function PeruRouteMap({
     .filter(Boolean)
     .join(" · ");
 
+  const selectedStopIdx = filteredStops.findIndex(
+    (s) => s.id === selectedStop.id
+  );
+
+  const handleStepStop = (delta: -1 | 1) => {
+    if (filteredStops.length <= 1) return;
+    const baseIdx = selectedStopIdx >= 0 ? selectedStopIdx : 0;
+    const nextIdx =
+      (baseIdx + delta + filteredStops.length) % filteredStops.length;
+    setSelectedStopId(filteredStops[nextIdx].id);
+  };
+
   return (
     <section
       aria-labelledby="peru-route-map-heading"
@@ -247,16 +380,16 @@ export function PeruRouteMap({
       {/* Main Split: Interactive SVG Map + Selected Stop Detail Panel */}
       <div className="grid grid-cols-1 sm:grid-cols-12">
         {/* SVG Map Canvas */}
-        <div className="flex flex-col justify-between bg-primary-soft/55 p-3 sm:col-span-7 sm:p-4">
+        <div className="flex flex-col justify-between bg-primary-soft/75 p-2 sm:col-span-7 sm:p-4">
           <div
             dir="ltr"
-            className="mx-auto w-full max-w-[330px] sm:max-w-[360px]"
+            className="mx-auto w-full overflow-hidden rounded-lg border border-border/70 bg-primary-soft sm:max-w-[370px]"
           >
             <svg
               viewBox={`0 0 ${mapData.viewBoxWidth} ${mapData.viewBoxHeight}`}
               role="img"
               aria-label={mapData.title}
-              className="h-auto w-full select-none"
+              className="block h-auto w-full select-none"
             >
             <defs>
               <filter
@@ -271,10 +404,83 @@ export function PeruRouteMap({
                   dy="2"
                   stdDeviation="3"
                   floodColor="var(--foreground)"
-                  floodOpacity="0.06"
+                  floodOpacity="0.08"
                 />
               </filter>
+              <clipPath id="peru-land-clip">
+                <path d={outlinePath} />
+              </clipPath>
+              <marker
+                id="border-arrow"
+                viewBox="0 0 8 8"
+                refX="6"
+                refY="4"
+                markerWidth="5"
+                markerHeight="5"
+                orient="auto-start-reverse"
+              >
+                <path d="M1,1 L7,4 L1,7 Z" fill="var(--muted-foreground)" />
+              </marker>
             </defs>
+
+            {/* Classic Map Ocean Backdrop */}
+            <rect
+              width={mapData.viewBoxWidth}
+              height={mapData.viewBoxHeight}
+              fill="var(--primary)"
+              fillOpacity="0.14"
+              aria-hidden="true"
+            />
+
+            {/* Subtle Ocean & Map Graticule */}
+            <g
+              aria-hidden="true"
+              stroke="var(--primary)"
+              strokeOpacity="0.08"
+              strokeWidth="0.75"
+            >
+              {graticuleLines.lons.map((line, i) => (
+                <line
+                  key={`lon-${i}`}
+                  x1={line.x}
+                  y1={line.y1}
+                  x2={line.x}
+                  y2={line.y2}
+                />
+              ))}
+              {graticuleLines.lats.map((line, i) => (
+                <line
+                  key={`lat-${i}`}
+                  x1={line.x1}
+                  y1={line.y}
+                  x2={line.x2}
+                  y2={line.y}
+                />
+              ))}
+            </g>
+
+            {/* South America Neighboring Landmass Backdrop */}
+            {continentPath && (
+              <path
+                d={continentPath}
+                fill="var(--muted)"
+                stroke="var(--border)"
+                strokeWidth="1.25"
+                strokeLinejoin="round"
+              />
+            )}
+
+            {/* Subtle Neighbor International Borders */}
+            {neighborBorderPaths.map((d, idx) => (
+              <path
+                key={`nb-${idx}`}
+                d={d}
+                fill="none"
+                stroke="var(--border)"
+                strokeWidth="1.1"
+                strokeDasharray="3 3"
+              />
+            ))}
 
             {/* Peru Landmass Silhouette */}
             <path
@@ -286,18 +492,85 @@ export function PeruRouteMap({
               filter="url(#peru-land-shadow)"
             />
 
+            {/* Clipped Editorial Topography Inside Peru (Amazon Basin, Andes Corridor, Rivers, Peaks) */}
+            <g clipPath="url(#peru-land-clip)" aria-hidden="true">
+              {amazonZonePath && (
+                <path d={amazonZonePath} fill="var(--nature-soft)" opacity="0.82" />
+              )}
+              {andesSpinePath && (
+                <path d={andesSpinePath} fill="var(--muted)" opacity="0.58" />
+              )}
+              {riverPaths.map((d, idx) => (
+                <path
+                  key={`river-${idx}`}
+                  d={d}
+                  fill="none"
+                  stroke="var(--primary)"
+                  strokeOpacity="0.24"
+                  strokeWidth="1.35"
+                  strokeLinecap="round"
+                />
+              ))}
+              {peakPoints.map((pt, idx) => (
+                <path
+                  key={`peak-${idx}`}
+                  d={`M${pt.x - 4},${pt.y + 2} L${pt.x},${pt.y - 2.5} L${pt.x + 4},${pt.y + 2}`}
+                  fill="none"
+                  stroke="var(--muted-foreground)"
+                  strokeOpacity="0.3"
+                  strokeWidth="1.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              ))}
+            </g>
+
+            {/* Crisp Peru Border Highlight */}
+            <path
+              d={outlinePath}
+              fill="none"
+              stroke="var(--primary)"
+              strokeOpacity="0.25"
+              strokeWidth="1.25"
+              strokeLinejoin="round"
+            />
+
             {/* Lake Titicaca */}
             {lakesPaths.map((lake) => (
               <path
                 key={lake.nameHe}
                 d={lake.d}
-                fill="var(--primary-soft)"
+                fill="var(--primary)"
+                fillOpacity="0.22"
                 stroke="var(--primary)"
-                strokeOpacity="0.45"
+                strokeOpacity="0.55"
                 strokeWidth="1.2"
                 strokeLinejoin="round"
               />
             ))}
+
+            {/* Border Crossing Direction Arrows */}
+            {(mapData.borderCrossings ?? []).map((crossing, idx) => {
+              const fromPt = projectedStops.get(crossing.fromStopId);
+              if (!fromPt) return null;
+              const toPt = project(crossing.toLon, crossing.toLat);
+              const isMatched =
+                routeFilter === "all" || routeFilter === crossing.routeId;
+              const pathD = pointsToCurvedPath([fromPt, toPt], 0.08);
+              return (
+                <path
+                  key={`crossing-${idx}`}
+                  d={pathD}
+                  fill="none"
+                  stroke="var(--muted-foreground)"
+                  strokeWidth="1.25"
+                  strokeDasharray="2.5 2.5"
+                  strokeOpacity={isMatched ? 0.6 : 0.14}
+                  markerEnd="url(#border-arrow)"
+                  className="transition-opacity duration-200"
+                />
+              );
+            })}
 
             {/* Neighboring Countries & Pacific Ocean Labels */}
             {mapData.neighbors.map((neighbor) => {
@@ -314,8 +587,8 @@ export function PeruRouteMap({
                       ? "var(--primary-soft-foreground)"
                       : "var(--muted-foreground)"
                   }
-                  opacity={neighbor.isWater ? 0.55 : 0.72}
-                  fontSize="12"
+                  opacity={neighbor.isWater ? 0.72 : 0.78}
+                  fontSize="12.5"
                   fontWeight="500"
                   className="pointer-events-none"
                 >
@@ -324,13 +597,12 @@ export function PeruRouteMap({
               );
             })}
 
-            {/* Route Polylines */}
+            {/* Curved Route Paths */}
             {mapData.segments.map((seg, idx) => {
-              const points = seg.stopIds
+              const pts = seg.stopIds
                 .map((id) => projectedStops.get(id))
-                .filter((pt): pt is ProjectedPoint => Boolean(pt))
-                .map((pt) => `${pt.x},${pt.y}`)
-                .join(" ");
+                .filter((pt): pt is ProjectedPoint => Boolean(pt));
+              const pathD = pointsToCurvedPath(pts, 0.1);
 
               const isMatched =
                 routeFilter === "all" || routeFilter === seg.routeId;
@@ -340,13 +612,15 @@ export function PeruRouteMap({
                 (routeFilter === "all" || routeFilter !== seg.routeId);
 
               return (
-                <polyline
+                <path
                   key={`${seg.routeId}-${idx}`}
-                  points={points}
+                  d={pathD}
                   fill="none"
                   stroke={isAmazon ? "var(--nature)" : "var(--primary)"}
-                  strokeWidth={isMatched ? (seg.routeId === "main" ? 2.75 : 2.3) : 1.5}
-                  strokeOpacity={isMatched ? 0.88 : 0.16}
+                  strokeWidth={
+                    isMatched ? (seg.routeId === "main" ? 2.75 : 2.3) : 1.5
+                  }
+                  strokeOpacity={isMatched ? 0.9 : 0.16}
                   strokeDasharray={useDashed ? "5 4" : undefined}
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -419,7 +693,7 @@ export function PeruRouteMap({
                       y={labelProps.dy}
                       textAnchor={labelProps.textAnchor}
                       unicodeBidi="plaintext"
-                      fontSize={isSelected ? 14 : stop.isAnchor ? 13 : 12}
+                      fontSize={isSelected ? 15.5 : stop.isAnchor ? 14.5 : 13.5}
                       fontWeight={isSelected || stop.isAnchor ? 700 : 600}
                       fill={
                         isSelected
@@ -443,7 +717,7 @@ export function PeruRouteMap({
           </div>
 
           {/* Compact Map Legend */}
-          <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border-t border-border/70 pt-2.5 text-xs font-medium text-muted-foreground">
+          <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border-t border-border/70 pt-2.5 text-xs font-medium text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <span
                 className="h-0.5 w-4 rounded-full bg-primary"
@@ -465,6 +739,13 @@ export function PeruRouteMap({
               />
               <span>האמזונס</span>
             </span>
+            <span className="inline-flex items-center gap-1">
+              <ArrowLeftRight
+                className="h-3 w-3 shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <span>מעבר גבול</span>
+            </span>
           </div>
         </div>
 
@@ -485,6 +766,42 @@ export function PeruRouteMap({
             <p className="font-heading text-lg font-bold leading-snug text-foreground">
               {selectedStop.nameHe}
             </p>
+
+            {(selectedStop.elevationLabel ||
+              selectedStop.recommendedDays ||
+              selectedStop.borderCrossingNote) && (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-muted-foreground">
+                {selectedStop.recommendedDays && (
+                  <span className="inline-flex items-center gap-1">
+                    <Clock
+                      className="h-3.5 w-3.5 shrink-0 text-primary"
+                      aria-hidden="true"
+                    />
+                    <span>{renderWithBdiNumbers(selectedStop.recommendedDays)}</span>
+                  </span>
+                )}
+                {selectedStop.elevationLabel && (
+                  <span className="inline-flex items-center gap-1">
+                    <Mountain
+                      className="h-3.5 w-3.5 shrink-0 text-nature"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      גובה {renderWithBdiNumbers(selectedStop.elevationLabel)}
+                    </span>
+                  </span>
+                )}
+                {selectedStop.borderCrossingNote && (
+                  <span className="inline-flex items-center gap-1 text-foreground/80">
+                    <ArrowLeftRight
+                      className="h-3.5 w-3.5 shrink-0 text-primary"
+                      aria-hidden="true"
+                    />
+                    <span>{selectedStop.borderCrossingNote}</span>
+                  </span>
+                )}
+              </div>
+            )}
 
             <p className="text-sm leading-relaxed text-muted-foreground">
               {selectedStop.summary}
@@ -542,10 +859,32 @@ export function PeruRouteMap({
             </div>
           </div>
 
-          {/* Bottom: Accessible Stop Chips for Quick Switching */}
+          {/* Bottom: Accessible Stop Chips + Prev/Next Route Stepper */}
           <div className="space-y-2 border-t border-border pt-3.5">
-            <div className="text-xs font-semibold text-muted-foreground">
-              תחנות במסלול (<Bdi>{filteredStops.length}</Bdi>)
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-xs font-semibold text-muted-foreground">
+                תחנות במסלול (<Bdi>{filteredStops.length}</Bdi>)
+              </div>
+              {filteredStops.length > 1 && (
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    aria-label="התחנה הקודמת במסלול"
+                    onClick={() => handleStepStop(-1)}
+                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-muted/50 text-foreground transition-colors hover:bg-muted"
+                  >
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="התחנה הבאה במסלול"
+                    onClick={() => handleStepStop(1)}
+                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-muted/50 text-foreground transition-colors hover:bg-muted"
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {filteredStops.map((stop) => {

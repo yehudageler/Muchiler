@@ -75,6 +75,9 @@ export interface CountryMapStop {
   labelDx?: number;
   labelDy?: number;
   summary: string;
+  elevationLabel?: string;
+  recommendedDays?: string;
+  borderCrossingNote?: string;
   guideItemId: string;
   secondaryGuideItem?: { label: string; guideItemId: string };
   muchicardCityQuery?: string;
@@ -108,6 +111,18 @@ export interface CountryMapData {
     padY: number;
   };
   outlineCoords: [number, number][];
+  continentBackdropCoords?: [number, number][];
+  neighborBorders?: [number, number][][];
+  amazonZoneCoords?: [number, number][];
+  andesSpineCoords?: [number, number][];
+  mountainPeaks?: [number, number][];
+  rivers?: [number, number][][];
+  borderCrossings?: {
+    fromStopId: string;
+    toLon: number;
+    toLat: number;
+    routeId: CountryMapRouteId;
+  }[];
   lakes?: { nameHe: string; coords: [number, number][] }[];
   neighbors: CountryMapNeighborLabel[];
   routes: {
