@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowRight,
   Coins,
   CreditCard,
@@ -19,6 +20,7 @@ import {
   getCommunityGuides,
   getHotUpdates,
   getPartnerTools,
+  getSafetyWarnings,
 } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
 import { Bdi, FadeInSection } from "@/components/motion/MotionPrimitives";
@@ -28,7 +30,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "קבוצות וואטסאפ, עדכוני שטח ומדריכים",
   description:
-    "ערוץ העדכונים הרשמי של מוצ׳ילר בוואטסאפ, קהילת הפייסבוק, מבזקי שטח בזמן אמת ומדריכים כלליים לתכנון הטיול בדרום ומרכז אמריקה.",
+    "ערוץ העדכונים הרשמי של מוצ׳ילר בוואטסאפ, קהילת הפייסבוק, מבזקי שטח בזמן אמת, אזהרות ודיס-המלצות מהשטח ומדריכים כלליים לתכנון הטיול בדרום ומרכז אמריקה.",
   alternates: {
     canonical: "/community",
   },
@@ -53,11 +55,13 @@ const ACTIVE_COUNTRY_LINKS = [
 ] as const;
 
 export default async function CommunityPage() {
-  const [hotUpdates, communityGuides, tools] = await Promise.all([
-    getHotUpdates(),
-    getCommunityGuides(),
-    getPartnerTools(),
-  ]);
+  const [hotUpdates, safetyWarnings, communityGuides, tools] =
+    await Promise.all([
+      getHotUpdates(),
+      getSafetyWarnings(),
+      getCommunityGuides(),
+      getPartnerTools(),
+    ]);
 
   const whatsappChannel = tools.find((t) => t.id === "whatsapp-hub");
   const whatsappHref =
@@ -83,7 +87,7 @@ export default async function CommunityPage() {
         "@type": "CollectionPage",
         name: "קבוצות וואטסאפ, עדכוני שטח ומדריכים",
         description:
-          "ערוץ העדכונים הרשמי של מוצ׳ילר בוואטסאפ, קהילת הפייסבוק, מבזקי שטח בזמן אמת ומדריכים כלליים לתכנון הטיול בדרום ומרכז אמריקה.",
+          "ערוץ העדכונים הרשמי של מוצ׳ילר בוואטסאפ, קהילת הפייסבוק, מבזקי שטח בזמן אמת, אזהרות ודיס-המלצות מהשטח ומדריכים כלליים לתכנון הטיול בדרום ומרכז אמריקה.",
         url: `${SITE_URL}/community`,
       },
     ],
@@ -128,6 +132,12 @@ export default async function CommunityPage() {
               className="inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-lg border border-border bg-card px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-foreground transition hover:border-primary/50 hover:bg-primary-soft/60 hover:text-primary-soft-foreground"
             >
               מבזקי שטח
+            </a>
+            <a
+              href="#warnings"
+              className="inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-lg border border-border bg-card px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-foreground transition hover:border-primary/50 hover:bg-primary-soft/60 hover:text-primary-soft-foreground"
+            >
+              אזהרות מהשטח
             </a>
             <a
               href="#guides"
@@ -221,7 +231,7 @@ export default async function CommunityPage() {
               </div>
 
               <a
-                href="https://www.facebook.com/muchiler.co.il"
+                href="https://www.facebook.com/groups/359722214216952/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex w-full sm:w-auto min-h-11 sm:min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-card px-4 text-sm font-bold text-primary transition hover:border-primary hover:bg-primary hover:text-primary-foreground"
@@ -324,11 +334,73 @@ export default async function CommunityPage() {
         </FadeInSection>
       </section>
 
-      {/* Band 3: General Backpacking Guides (Full-Bleed White) */}
+      {/* Band 3: Field Warnings & Blacklist Advisories (Full-Bleed White) */}
+      <section
+        id="warnings"
+        aria-labelledby="warnings-heading"
+        className="scroll-mt-28 bg-background py-10 sm:py-14"
+      >
+        <FadeInSection className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <AlertTriangle
+                className="h-5 w-5 text-danger"
+                aria-hidden="true"
+              />
+              <h2
+                id="warnings-heading"
+                className="font-heading text-xl font-bold leading-snug text-foreground sm:text-2xl"
+              >
+                אזהרות ודיס-המלצות מהשטח
+              </h2>
+            </div>
+            <p className="text-xs text-muted-foreground sm:text-sm">
+              דיווחים מאומתים של מטיילים מהשטח על ספקים, אטרקציות ומקומות שכדאי
+              להימנע מהם או לנהוג בהם במשנה זהירות.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {safetyWarnings.map((warn) => (
+              <article
+                key={warn.id}
+                className="flex flex-col gap-2.5 rounded-xl border border-border bg-card p-5 sm:p-6"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span
+                    className={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-bold ${
+                      warn.severity === "critical"
+                        ? "border-danger/25 bg-danger-soft text-danger-foreground"
+                        : "border-accent-soft-border bg-accent-soft text-accent-soft-foreground"
+                    }`}
+                  >
+                    {warn.severity === "critical"
+                      ? "אזהרה קריטית"
+                      : "דיס-המלצה"}
+                  </span>
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {warn.countryNameHe} · {warn.city}
+                  </span>
+                </div>
+
+                <h3 className="font-heading text-base font-bold leading-snug text-foreground">
+                  {warn.title}
+                </h3>
+
+                <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                  {warn.details}
+                </p>
+              </article>
+            ))}
+          </div>
+        </FadeInSection>
+      </section>
+
+      {/* Band 4: General Backpacking Guides (Full-Bleed Warm Stone) */}
       <section
         id="guides"
         aria-labelledby="guides-heading"
-        className="scroll-mt-28 bg-background py-10 sm:py-14"
+        className="scroll-mt-28 border-y border-border bg-muted py-10 sm:py-14"
       >
         <FadeInSection className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6">
           <div className="space-y-1">
@@ -392,11 +464,11 @@ export default async function CommunityPage() {
         </FadeInSection>
       </section>
 
-      {/* Band 4: About Muchiler & Contact (Full-Bleed Warm Stone) */}
+      {/* Band 5: About Muchiler & Contact (Full-Bleed White) */}
       <section
         id="contact"
         aria-labelledby="contact-heading"
-        className="scroll-mt-28 border-t border-border bg-muted py-10 sm:py-14"
+        className="scroll-mt-28 bg-background py-10 sm:py-14"
       >
         <FadeInSection className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6">
           <div className="space-y-2">
@@ -433,7 +505,7 @@ export default async function CommunityPage() {
             </a>
 
             <a
-              href="https://www.facebook.com/muchiler.co.il"
+              href="https://www.facebook.com/groups/359722214216952/"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-bold text-foreground transition hover:border-primary/40 hover:text-primary"

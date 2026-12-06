@@ -280,21 +280,17 @@ export function SiteHeader() {
               />
               <span className="hidden xl:inline">חיפוש יעד או הטבה...</span>
               <span className="hidden md:inline xl:hidden">חיפוש...</span>
-              <kbd
-                dir="ltr"
-                className="hidden lg:inline-flex ms-1 rounded border border-border bg-card px-1.5 py-0.5 text-xs font-sans font-semibold tabular-nums text-muted-foreground"
-              >
-                ⌘K
-              </kbd>
             </button>
 
-            <Link
-              href="/muchicard?join=1"
-              className="hidden md:inline-flex h-10 items-center gap-1.5 rounded-lg bg-vip-surface px-4 text-sm font-bold text-vip-gold hover:opacity-95 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
-              <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>הצטרפות למועדון</span>
-            </Link>
+            {!pathname.startsWith("/muchicard") && (
+              <Link
+                href="/muchicard?join=1"
+                className="hidden md:inline-flex h-10 items-center gap-1.5 rounded-lg bg-vip-surface px-4 text-sm font-bold text-vip-gold hover:opacity-95 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>הצטרפות למוצ׳יקארד</span>
+              </Link>
+            )}
 
             <button
               type="button"

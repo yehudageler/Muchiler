@@ -21,6 +21,7 @@ import { HomeSearchTrigger } from "@/components/home/HomeSearchTrigger";
 import { CurrencyCalculator } from "@/components/home/CurrencyCalculator";
 import { CouponCopyButton } from "@/components/home/CouponCopyButton";
 import { Bdi, FadeInSection } from "@/components/motion/MotionPrimitives";
+import heroAndes from "../../public/images/hero-andes.webp";
 
 export const revalidate = 3600;
 
@@ -104,11 +105,12 @@ export default async function HomePage() {
       <section className="relative -mt-[57px] sm:-mt-[65px] flex min-h-[340px] sm:min-h-[460px] lg:min-h-[500px] items-center justify-center bg-vip-surface">
         <div className="absolute inset-0 overflow-hidden">
           <Image
-            src="/images/hero-andes.webp"
+            src={heroAndes}
             alt="נוף הרי האנדים בדרום אמריקה"
             fill
             priority
             fetchPriority="high"
+            placeholder="blur"
             quality={78}
             sizes="100vw"
             className="object-cover object-center"
@@ -397,7 +399,7 @@ export default async function HomePage() {
                     href="/muchicard?join=1"
                     className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-vip-gold px-5 text-sm font-bold text-vip-gold-foreground transition hover:bg-vip-gold-hover"
                   >
-                    <span>להצטרפות למועדון</span>
+                    <span>להצטרפות למוצ׳יקארד</span>
                     <ArrowRight
                       className="h-4 w-4 rtl:rotate-180"
                       aria-hidden="true"

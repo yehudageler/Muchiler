@@ -211,7 +211,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                 className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-vip-surface px-4 py-2.5 text-sm font-bold text-vip-gold hover:opacity-95 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <CreditCard className="h-4 w-4" aria-hidden="true" />
-                <span>הצטרפות למועדון מוצ׳יקארד VIP</span>
+                <span>הצטרפות למוצ׳יקארד</span>
               </Link>
             </div>
           </m.div>

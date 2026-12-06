@@ -89,6 +89,7 @@ export const NAV_PILLARS: NavPillarConfig[] = [
         links: [
           { href: "/community#whatsapp", label: "ערוץ הוואטסאפ וקהילות" },
           { href: "/community#updates", label: "מבזקי שטח חמים" },
+          { href: "/community#warnings", label: "אזהרות ודיס-המלצות" },
           { href: "/community#guides", label: "מדריכים כלליים" },
           { href: "/community#contact", label: "אודות וצור קשר" },
         ],

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence } from "motion/react";
@@ -16,7 +15,6 @@ import {
   MapPin,
   MessageCircle,
   Search,
-  ShieldAlert,
   SlidersHorizontal,
   Star,
   X,
@@ -24,19 +22,17 @@ import {
 import type {
   BenefitCategory,
   MuchicardBenefit,
-  SafetyWarning,
   WhatsAppLanguage,
 } from "@/types/muchiler";
+import { MUCHICARD_FAQ_ITEMS } from "@/data/muchicard";
 import { buildWhatsAppUrl } from "@/lib/utils";
 import { Bdi, EASE_OUT } from "@/components/motion/MotionPrimitives";
 import { MuchicardSignupModal } from "@/components/muchicard/MuchicardSignupModal";
 
 interface MuchicardExplorerProps {
   benefits: MuchicardBenefit[];
-  warnings: SafetyWarning[];
   initialCountry?: string;
   routeMode?: "query" | "path";
-  heroImageSrc?: string;
   countryGuideHref?: string;
 }
 
@@ -64,29 +60,6 @@ const WHATSAPP_LANG_LABELS: Record<WhatsAppLanguage, string> = {
   es: "ספרדית",
 };
 
-const FAQ_ITEMS = [
-  {
-    q: "אמנת המטיילים: 0% עמלה מהעסקים (אובייקטיביות מלאה)",
-    a: "מוצ׳ילר לא גובה עמלה או תשלום מבעלי הוסטלים, טרקים וסוכנויות כדי להיכלל באינדקס. כל עסק נבחר אך ורק על פי המלצות אמיתיות של מטיילים והתחייבות להטבה הוגנת לחברי המועדון.",
-  },
-  {
-    q: "האם ההנחה תקפה בהזמנה דרך Booking, Airbnb, Hostelworld או בחגים וקרנבל?",
-    a: "לא. הנחות מוצ׳יקארד תקפות אך ורק בהזמנה ישירה מול בית העסק (בוואטסאפ או בקבלה בהצגת הכרטיס) ואינן תקפות דרך פלטפורמות תיווך כמו Booking, Hostelworld, Airbnb או Entrada. בנוסף, בתקופות שיא כגון סילבסטר, קרנבל וחגים מקומיים ייתכנו החרגות — מומלץ לוודא מראש בוואטסאפ.",
-  },
-  {
-    q: "שימוש אופליין בהרים וללא קליטה סלולרית",
-    a: "מיד עם הנפקת הכרטיס הדיגיטלי באשף ההצטרפות תוכלו להוריד אותו כקובץ PNG ברזולוציה מלאה לגלריית התמונות בטלפון — ולהציג בקבלה גם כשאין אינטרנט.",
-  },
-  {
-    q: "כרטיסי יציאה חינם דרך שירות FlyOut",
-    a: "כל חבר מועדון מוצ׳יקארד בתוקף זכאי להפקת כרטיסי יציאה חוקיים לצ׳ק-אין בטיסות ומעברי גבול דרך FlyOut בחינם (במקום 29 ₪ לכרטיס).",
-  },
-  {
-    q: "איך מאריכים את תוקף הכרטיס לשנה נוספת?",
-    a: "הכרטיס תקף ל-12 חודשים מיום ההנפקה. לקראת סיום השנה או לקראת טיול חדש ניתן להאריך את התוקף ישירות אונליין באותה עלות שנתית של 149 ₪.",
-  },
-];
-
 function MuchicardSearchParamsSync({
   onSync,
 }: {
@@ -104,10 +77,8 @@ function MuchicardSearchParamsSync({
 
 export function MuchicardExplorer({
   benefits,
-  warnings,
   initialCountry = "all",
   routeMode = "query",
-  heroImageSrc,
   countryGuideHref,
 }: MuchicardExplorerProps) {
   const router = useRouter();
@@ -153,7 +124,6 @@ export function MuchicardExplorer({
   const [manualModalMode, setManualModalMode] = React.useState<
     "new" | "renew" | null
   >(null);
-  const [manualWarningsOpen, setManualWarningsOpen] = React.useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
   const [chipsHidden, setChipsHidden] = React.useState(false);
   const lastScrollY = React.useRef(0);
@@ -288,30 +258,6 @@ export function MuchicardExplorer({
     q,
   ]);
 
-  const filteredWarnings = React.useMemo(() => {
-    return warnings.filter((w) => {
-      if (selectedCountry !== "all" && w.countrySlug !== selectedCountry) {
-        return false;
-      }
-      if (selectedCity !== "all" && w.city !== selectedCity) {
-        return false;
-      }
-      return true;
-    });
-  }, [warnings, selectedCountry, selectedCity]);
-
-  const warningMatchesQuery = React.useMemo(() => {
-    if (!q) return false;
-    return filteredWarnings.some(
-      (w) =>
-        w.title.toLowerCase().includes(q) ||
-        w.city.toLowerCase().includes(q) ||
-        w.details.toLowerCase().includes(q)
-    );
-  }, [filteredWarnings, q]);
-
-  const warningsOpen = warningMatchesQuery || manualWarningsOpen;
-
   const mobileFilterActiveCount =
     (selectedCategory !== "all" ? 1 : 0) + (selectedCity !== "all" ? 1 : 0);
 
@@ -343,21 +289,6 @@ export function MuchicardExplorer({
     }
     return Array.from(map.entries()).map(([city, items]) => ({ city, items }));
   }, [filteredBenefits, selectedCountry, selectedCity, q]);
-
-  const criticalWarning =
-    selectedCountry !== "all"
-      ? filteredWarnings.find((w) => w.severity === "critical")
-      : undefined;
-
-  const warningSummaryText = criticalWarning
-    ? filteredWarnings.length === 1
-      ? `${criticalWarning.title} · ${warningsOpen ? "הסתר אזהרות" : "לחץ לפרטים"}`
-      : filteredWarnings.length === 2
-      ? `${criticalWarning.title} · ועוד אזהרה באזור · ${warningsOpen ? "הסתר אזהרות" : "לפרטים"}`
-      : `${criticalWarning.title} · ועוד ${filteredWarnings.length - 1} אזהרות · ${warningsOpen ? "הסתר אזהרות" : "לפרטים"}`
-    : filteredWarnings.length === 1
-    ? `אזהרת בטיחות ודיס-המלצה אחת באזור זה · ${warningsOpen ? "הסתר אזהרות" : "לחץ לפתיחה"}`
-    : `${filteredWarnings.length} אזהרות בטיחות ודיס-המלצות באזור זה · ${warningsOpen ? "הסתר אזהרות" : "לחץ לפתיחה"}`;
 
   const clearAllFilters = () => {
     setQueryOverride(null);
@@ -535,39 +466,33 @@ export function MuchicardExplorer({
       <React.Suspense fallback={null}>
         <MuchicardSearchParamsSync onSync={setQueryString} />
       </React.Suspense>
-      {/* Differentiated VIP Header: Atmospheric country photo on /muchicard/[country] vs compact calm navy on /muchicard */}
-      {heroImageSrc ? (
-        <header className="relative overflow-hidden rounded-xl bg-vip-surface px-4 py-3.5 text-vip-foreground sm:px-7 sm:py-5">
-          <Image
-            src={heroImageSrc}
-            alt=""
-            aria-hidden="true"
-            fill
-            priority
-            quality={78}
-            sizes="(max-width: 1152px) 100vw, 1152px"
-            className="pointer-events-none object-cover"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-linear-to-l from-vip-surface/95 via-vip-surface/85 to-vip-surface/65"
-          />
-
-          <div className="relative z-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1">
-              <div className="text-xs font-semibold text-vip-gold">
-                עסקים לא יכולים לשלם כדי להיכנס · 0% עמלה · <Bdi>₪149</Bdi> לשנה
-              </div>
-              <h1 className="text-2xl font-extrabold leading-tight sm:text-3xl">
-                {headingTitle}
-              </h1>
-              <p className="text-xs text-vip-foreground/85 sm:text-sm">
-                הטבות מאומתות בהוסטלים, אטרקציות וטרקים (מתוך מעל{" "}
-                <Bdi>800</Bdi> במועדון)
-              </p>
+      {/* Unified Calm Navy VIP Header across /muchicard and /muchicard/[country] */}
+      <header className="rounded-xl bg-vip-surface px-4 py-3.5 text-vip-foreground sm:px-7 sm:py-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-0.5 sm:space-y-1">
+            <div className="text-xs font-semibold text-vip-gold">
+              עסקים לא יכולים לשלם כדי להיכנס · 0% עמלה · <Bdi>₪149</Bdi> לשנה
             </div>
+            <h1 className="text-xl font-extrabold leading-tight sm:text-3xl">
+              {headingTitle}
+            </h1>
+            <p className="text-xs text-vip-foreground/80 sm:text-sm">
+              {selectedCountry !== "all" ? (
+                <>
+                  הטבות מאומתות בהוסטלים, אטרקציות וטרקים (מתוך מעל{" "}
+                  <Bdi>800</Bdi> במועדון)
+                </>
+              ) : (
+                <>
+                  מעל <Bdi>800</Bdi> הנחות מאומתות בהוסטלים, אטרקציות, טרקים
+                  וטיסות ביבשת
+                </>
+              )}
+            </p>
+          </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 shrink-0">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setManualModalMode("new")}
@@ -580,7 +505,7 @@ export function MuchicardExplorer({
               {countryGuideHref && selectedCountryObj && (
                 <Link
                   href={countryGuideHref}
-                  className="inline-flex min-h-11 sm:min-h-10 items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3.5 text-sm font-semibold text-white backdrop-blur-xs transition hover:bg-white/20 whitespace-nowrap"
+                  className="inline-flex min-h-11 sm:min-h-10 items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3.5 text-sm font-semibold text-white transition hover:bg-white/20 whitespace-nowrap"
                 >
                   <span>למדריך המלא של {selectedCountryObj.label}</span>
                   <ArrowRight
@@ -589,65 +514,29 @@ export function MuchicardExplorer({
                   />
                 </Link>
               )}
+            </div>
 
+            <div className="flex items-center gap-3 text-xs font-medium text-vip-foreground/80">
+              <a
+                href="#muchicard-faq-heading"
+                className="inline-flex min-h-10 items-center transition hover:text-vip-foreground whitespace-nowrap"
+              >
+                איך זה עובד?
+              </a>
+              <span aria-hidden="true" className="text-vip-foreground/30">
+                ·
+              </span>
               <button
                 type="button"
                 onClick={() => setManualModalMode("renew")}
-                className="inline-flex min-h-10 cursor-pointer items-center px-1 text-xs font-medium text-vip-foreground/80 transition hover:text-vip-foreground whitespace-nowrap"
+                className="inline-flex min-h-10 cursor-pointer items-center transition hover:text-vip-foreground whitespace-nowrap"
               >
                 הארכת תוקף
               </button>
             </div>
           </div>
-        </header>
-      ) : (
-        <header className="rounded-xl bg-vip-surface px-4 py-3.5 text-vip-foreground sm:px-7 sm:py-5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-0.5 sm:space-y-1">
-              <div className="text-xs font-semibold text-vip-gold">
-                עסקים לא יכולים לשלם כדי להיכנס · 0% עמלה · <Bdi>₪149</Bdi> לשנה
-              </div>
-              <h1 className="text-xl font-extrabold leading-tight sm:text-3xl">
-                {headingTitle}
-              </h1>
-              <p className="text-xs text-vip-foreground/80 sm:text-sm">
-                מעל <Bdi>800</Bdi> הנחות מאומתות בהוסטלים, אטרקציות, טרקים
-                וטיסות ביבשת
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={() => setManualModalMode("new")}
-                className="inline-flex min-h-11 sm:min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-vip-gold px-3.5 sm:px-4 text-sm font-bold text-vip-gold-foreground transition hover:bg-vip-gold-hover whitespace-nowrap"
-              >
-                <CreditCard className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>להצטרפות</span>
-              </button>
-
-              <div className="flex items-center gap-3 text-xs font-medium text-vip-foreground/80">
-                <a
-                  href="#muchicard-faq-heading"
-                  className="inline-flex min-h-10 items-center transition hover:text-vip-foreground whitespace-nowrap"
-                >
-                  איך זה עובד?
-                </a>
-                <span aria-hidden="true" className="text-vip-foreground/30">
-                  ·
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setManualModalMode("renew")}
-                  className="inline-flex min-h-10 cursor-pointer items-center transition hover:text-vip-foreground whitespace-nowrap"
-                >
-                  הארכת תוקף
-                </button>
-              </div>
-            </div>
-          </div>
-        </header>
-      )}
+        </div>
+      </header>
 
       {/* Airbnb / AllTrails Hybrid Sticky 2-Row Filter Bar */}
       <div className="sticky top-14 sm:top-16 z-20 -mx-4 border-b border-border bg-background/95 px-4 py-2.5 backdrop-blur-md sm:mx-0 sm:px-0">
@@ -974,78 +863,6 @@ export function MuchicardExplorer({
         </AnimatePresence>
       </div>
 
-      {/* Contextual Safety & Blacklist Warnings (דיס-המלצות) with Smooth AnimatePresence */}
-      {filteredWarnings.length > 0 && (
-        <div className="overflow-hidden rounded-xl border border-danger/30 bg-danger-soft">
-          <button
-            type="button"
-            aria-expanded={warningsOpen}
-            aria-controls="safety-warnings-panel"
-            onClick={() => setManualWarningsOpen((prev) => !prev)}
-            className="flex w-full cursor-pointer items-center justify-between gap-2 px-4 py-2.5 text-start text-danger-foreground select-none"
-          >
-            <span className="flex items-center gap-2 text-xs font-bold sm:text-sm">
-              <ShieldAlert
-                className="h-4 w-4 shrink-0 text-danger"
-                aria-hidden="true"
-              />
-              <span>{warningSummaryText}</span>
-            </span>
-            <ChevronDown
-              className={`h-4 w-4 shrink-0 text-danger transition-transform duration-200 ${
-                warningsOpen ? "rotate-180" : ""
-              }`}
-              aria-hidden="true"
-            />
-          </button>
-
-          <AnimatePresence initial={false}>
-            {warningsOpen && (
-              <m.div
-                id="safety-warnings-panel"
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.22, ease: EASE_OUT }}
-                className="overflow-hidden"
-              >
-                <div className="border-t border-danger/20 p-3.5 sm:p-4">
-                  <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
-                    {filteredWarnings.map((warn, idx) => (
-                      <div
-                        key={warn.id}
-                        className={`space-y-1 rounded-lg border border-danger/20 bg-card p-3 ${
-                          filteredWarnings.length % 2 === 1 &&
-                          idx === filteredWarnings.length - 1
-                            ? "md:col-span-2"
-                            : ""
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <span className="flex items-center gap-1.5 text-xs font-bold text-danger-foreground">
-                            <AlertTriangle
-                              className="h-3.5 w-3.5 shrink-0 text-danger"
-                              aria-hidden="true"
-                            />
-                            <span>{warn.title}</span>
-                          </span>
-                          <span className="shrink-0 text-xs font-medium text-danger">
-                            {warn.countryNameHe} · {warn.city}
-                          </span>
-                        </div>
-                        <p className="text-xs leading-relaxed text-foreground/85">
-                          {warn.details}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </m.div>
-            )}
-          </AnimatePresence>
-        </div>
-      )}
-
       {/* Results Count */}
       <div className="flex items-center justify-between gap-2 px-0.5">
         <div className="text-xs font-semibold text-foreground sm:text-sm">
@@ -1174,16 +991,16 @@ export function MuchicardExplorer({
         </div>
       </div>
 
-      {/* Traveler Charter & FAQ */}
+      {/* How It Works & FAQ */}
       <section aria-labelledby="muchicard-faq-heading" className="space-y-3 pt-2">
         <h2
           id="muchicard-faq-heading"
-          className="text-xl font-bold text-foreground"
+          className="scroll-mt-40 md:scroll-mt-48 text-xl font-bold text-foreground"
         >
-          אמנת המטיילים ושאלות נפוצות
+          איך זה עובד? שאלות נפוצות
         </h2>
         <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-          {FAQ_ITEMS.map((item) => (
+          {MUCHICARD_FAQ_ITEMS.map((item) => (
             <details key={item.q} className="guide-disclosure group">
               <summary className="flex cursor-pointer items-center justify-between gap-2 p-4 text-sm font-bold text-foreground transition hover:bg-muted/60 select-none">
                 <span>{item.q}</span>

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
-import { getMuchicardBenefits, getSafetyWarnings } from "@/lib/data";
+import { getMuchicardBenefits } from "@/lib/data";
+import { MUCHICARD_FAQ_JSON_LD } from "@/data/muchicard";
 import { SITE_URL } from "@/lib/site";
 import { MuchicardExplorer } from "@/components/muchicard/MuchicardExplorer";
 
@@ -11,62 +12,6 @@ export const revalidate = 3600;
 interface MuchicardCountryPageProps {
   params: Promise<{ country: string }>;
 }
-
-const COUNTRY_HERO_IMAGES: Record<string, string> = {
-  peru: "/images/country-peru.webp",
-  colombia: "/images/country-colombia.webp",
-  argentina: "/images/country-argentina.webp",
-  brazil: "/images/country-brazil.webp",
-  mexico: "/images/country-mexico.webp",
-  nicaragua: "/images/country-nicaragua.webp",
-};
-
-const FAQ_JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: [
-    {
-      "@type": "Question",
-      name: "האם מוצ׳ילר גובה עמלה מבעלי העסקים ברשימת ההטבות?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "לא. מוצ׳ילר גובה 0% עמלה מהעסקים במועדון — כל עסק נבחר אך ורק על פי המלצות אמיתיות של מטיילים והתחייבות להטבה הוגנת לחברי המועדון.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "האם ההנחה תקפה בהזמנה דרך Booking, Airbnb, Hostelworld או בחגים וקרנבל?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "לא. הנחות מוצ׳יקארד תקפות אך ורק בהזמנה ישירה מול בית העסק (בוואטסאפ או בקבלה בהצגת הכרטיס) ואינן תקפות דרך פלטפורמות תיווך כמו Booking, Hostelworld, Airbnb או Entrada. בנוסף, בתקופות שיא כגון סילבסטר, קרנבל וחגים מקומיים ייתכנו החרגות — מומלץ לוודא מראש בוואטסאפ.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "איך משתמשים בכרטיס מוצ׳יקארד ללא קליטה סלולרית בהרים?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "מיד עם הנפקת הכרטיס הדיגיטלי באשף ההצטרפות ניתן להוריד אותו כקובץ PNG ברזולוציה מלאה לגלריית התמונות בטלפון ולהציג בקבלה גם ללא אינטרנט.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "האם כרטיסי היציאה של FlyOut כלולים בחברות במוצ׳יקארד?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "כן. כל חבר מועדון מוצ׳יקארד בתוקף זכאי להפקת כרטיסי יציאה חוקיים לצ׳ק-אין בטיסות ומעברי גבול דרך FlyOut בחינם.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "איך מאריכים את תוקף הכרטיס לשנה נוספת?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "הכרטיס תקף ל-12 חודשים מיום ההנפקה. ניתן להאריך את התוקף ישירות אונליין באותה עלות שנתית של 149 ₪.",
-      },
-    },
-  ],
-};
 
 async function getCountryMeta(countrySlug: string) {
   const benefits = await getMuchicardBenefits();
@@ -123,10 +68,7 @@ export default async function MuchicardCountryPage({
     notFound();
   }
 
-  const [benefits, warnings] = await Promise.all([
-    getMuchicardBenefits(),
-    getSafetyWarnings(),
-  ]);
+  const benefits = await getMuchicardBenefits();
 
   const siteUrl = SITE_URL;
 
@@ -150,9 +92,6 @@ export default async function MuchicardCountryPage({
     ],
   };
 
-  const heroImageSrc =
-    COUNTRY_HERO_IMAGES[meta.slug] ?? "/images/hero-andes.webp";
-
   return (
     <div className="mx-auto max-w-6xl space-y-3 px-4 py-4 sm:px-6 sm:py-8">
       <script
@@ -164,7 +103,10 @@ export default async function MuchicardCountryPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(FAQ_JSON_LD).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(MUCHICARD_FAQ_JSON_LD).replace(
+            /</g,
+            "\\u003c"
+          ),
         }}
       />
 
@@ -194,10 +136,8 @@ export default async function MuchicardCountryPage({
 
       <MuchicardExplorer
         benefits={benefits}
-        warnings={warnings}
         initialCountry={meta.slug}
         routeMode="path"
-        heroImageSrc={heroImageSrc}
         countryGuideHref={`/countries/${meta.slug}`}
       />
     </div>

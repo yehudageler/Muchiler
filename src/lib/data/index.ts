@@ -238,7 +238,7 @@ export const getQuickSearchIndex = unstable_cache(
         title: w.title,
         subtitle: `אזהרת בטיחות • ${w.countryNameHe} • ${w.city}`,
         badge: w.severity === "critical" ? "אזהרה קריטית" : "דיס-המלצה",
-        href: `/muchicard/${w.countrySlug}?q=${encodeURIComponent(w.city)}`,
+        href: "/community#warnings",
         keywords: `${w.title} ${w.city} ${w.countryNameHe} אזהרה דיס המלצה בטיחות להזהר`,
         countrySlug: w.countrySlug,
         countryNameHe: w.countryNameHe,
@@ -268,11 +268,12 @@ export const getQuickSearchIndex = unstable_cache(
       id: "community-hub",
       kind: "tool",
       title: "קבוצות וואטסאפ, עדכוני שטח ומדריכים",
-      subtitle: "ערוץ העדכונים הרשמי, קהילת הפייסבוק, מבזקי שטח וצור קשר",
+      subtitle:
+        "ערוץ העדכונים הרשמי, קהילת הפייסבוק, מבזקי שטח, אזהרות ודיס-המלצות וצור קשר",
       badge: "קהילה",
       href: "/community",
       keywords:
-        "קהילה קבוצות וואטסאפ פייסבוק מבזקים עדכונים מדריכים אודות צור קשר",
+        "קהילה קבוצות וואטסאפ פייסבוק מבזקים עדכונים אזהרות דיס-המלצות מדריכים אודות צור קשר",
     });
 
     return items;

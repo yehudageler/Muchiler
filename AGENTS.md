@@ -30,7 +30,7 @@ We are building a **production-ready POC** whose UI, routing, and `Data Layer` a
   - `Max Muchiler` (1% FX card), Travel Insurance leads, `Muchiler eSIM` (coupon `MUCHILER`), `Magnus` satellite, and Hostel Doctor (`wa.me/51914348828`).
 - **MuchiCard Killer Upgrades**:
   - Filter by Country, City, Category, Free Search, AND **"מענה בעברית"** (`whatsappLang === 'he'`), generating pre-encoded Hebrew or English/Spanish `wa.me` messages.
-  - Prominent red **`דיס-המלצה` / Safety Warning** cards per country/city.
+  - **`דיס-המלצה` / Safety Warnings**: Displayed calmly in `/community#warnings` (while `getSafetyWarnings()` and `SAFETY_WARNINGS_DATA` keep `countrySlug` for future country-page integration).
   - Registration flow (`Stage 4.12`) mirrors their exact fields (Email, Phone, English Passport Name, Insurance Lead Checkbox, Selfie Upload without hat/glasses, unchecked Amendment 13 consent) -> redirect summary to `Grow` (no credit card stored on site) -> confirmation (`up to 2 business days`) + live **`MUCHI Card — VIP MEMBER CARD`** preview faithful to their royal-blue & gold `CardSample.jpg`.
 
 ## 4. Workflow Rules
