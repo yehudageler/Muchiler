@@ -380,7 +380,7 @@ export function PeruRouteMap({
       {/* Main Split: Interactive SVG Map + Selected Stop Detail Panel */}
       <div className="grid grid-cols-1 sm:grid-cols-12">
         {/* SVG Map Canvas */}
-        <div className="flex flex-col justify-between bg-primary-soft/75 p-2 sm:col-span-7 sm:p-4">
+        <div className="flex flex-col justify-center bg-primary-soft/75 p-2 sm:col-span-7 sm:p-4">
           <div
             dir="ltr"
             className="mx-auto w-full overflow-hidden rounded-lg border border-border/70 bg-primary-soft sm:max-w-[370px]"
@@ -749,9 +749,8 @@ export function PeruRouteMap({
           </div>
         </div>
 
-        {/* Selected Stop Details + Route Stops Quick Switcher */}
-        <div className="flex flex-col justify-between gap-5 border-t border-border bg-card p-4 sm:col-span-5 sm:border-s sm:border-t-0 sm:p-5">
-          {/* Top: Selected Destination Card */}
+        {/* Selected Stop Details */}
+        <div className="flex flex-col justify-center border-t border-border bg-card p-4 sm:col-span-5 sm:border-s sm:border-t-0 sm:p-5">
           <div className="space-y-3">
             <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
               <MapPin
@@ -858,59 +857,59 @@ export function PeruRouteMap({
               )}
             </div>
           </div>
+        </div>
+      </div>
 
-          {/* Bottom: Accessible Stop Chips + Prev/Next Route Stepper */}
-          <div className="space-y-2 border-t border-border pt-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="text-xs font-semibold text-muted-foreground">
-                תחנות במסלול (<Bdi>{filteredStops.length}</Bdi>)
-              </div>
-              {filteredStops.length > 1 && (
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    aria-label="התחנה הקודמת במסלול"
-                    onClick={() => handleStepStop(-1)}
-                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-muted/50 text-foreground transition-colors hover:bg-muted"
-                  >
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="התחנה הבאה במסלול"
-                    onClick={() => handleStepStop(1)}
-                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-muted/50 text-foreground transition-colors hover:bg-muted"
-                  >
-                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              )}
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {filteredStops.map((stop) => {
-                const isSelected = stop.id === selectedStop.id;
-                const isAmazonOnly =
-                  stop.routes.length === 1 && stop.routes[0] === "amazon";
-                return (
-                  <button
-                    key={stop.id}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => setSelectedStopId(stop.id)}
-                    className={`cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-                      isSelected
-                        ? isAmazonOnly
-                          ? "border-nature/40 bg-nature-soft text-nature-soft-foreground"
-                          : "border-primary/40 bg-primary-soft text-primary-soft-foreground"
-                        : "border-border bg-muted/50 text-foreground hover:bg-muted"
-                    }`}
-                  >
-                    {stop.shortLabel ?? stop.nameHe}
-                  </button>
-                );
-              })}
-            </div>
+      {/* Full-Width Footer Strip: Accessible Stop Chips + Prev/Next Route Stepper */}
+      <div className="space-y-2.5 border-t border-border bg-muted/40 px-4 py-3.5 sm:px-5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="text-xs font-semibold text-muted-foreground">
+            תחנות במסלול (<Bdi>{filteredStops.length}</Bdi>)
           </div>
+          {filteredStops.length > 1 && (
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                aria-label="התחנה הקודמת במסלול"
+                onClick={() => handleStepStop(-1)}
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted"
+              >
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label="התחנה הבאה במסלול"
+                onClick={() => handleStepStop(1)}
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted"
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {filteredStops.map((stop) => {
+            const isSelected = stop.id === selectedStop.id;
+            const isAmazonOnly =
+              stop.routes.length === 1 && stop.routes[0] === "amazon";
+            return (
+              <button
+                key={stop.id}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => setSelectedStopId(stop.id)}
+                className={`cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                  isSelected
+                    ? isAmazonOnly
+                      ? "border-nature/40 bg-nature-soft text-nature-soft-foreground"
+                      : "border-primary/40 bg-primary-soft text-primary-soft-foreground"
+                    : "border-border bg-card text-foreground hover:bg-muted"
+                }`}
+              >
+                {stop.shortLabel ?? stop.nameHe}
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>
