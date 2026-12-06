@@ -446,7 +446,7 @@ export function SearchOverlay({
                   setActiveIndex(-1);
                 }}
                 onKeyDown={handleInputKeyDown}
-                placeholder="חפש מדינה, טרק, כספומט, מוצ׳יקארד או כלי..."
+                placeholder="חיפוש מדינה, טרק, כספומט, מוצ׳יקארד או כלי..."
                 aria-label="שורת חיפוש"
                 className="h-14 w-full rounded-xl border border-primary bg-background ps-11 pe-11 text-base font-medium text-foreground shadow-xs ring-2 ring-primary/15 placeholder:text-muted-foreground focus:outline-none focus:ring-primary/25"
               />
@@ -568,7 +568,7 @@ export function SearchOverlay({
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground hover:bg-primary-hover transition-colors cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                <span>נסה שוב</span>
+                <span>נסו שוב</span>
               </button>
             </div>
           ) : !hasQuery ? (

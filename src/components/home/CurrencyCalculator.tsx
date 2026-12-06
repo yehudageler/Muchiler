@@ -174,7 +174,7 @@ export function CurrencyCalculator({
               htmlFor="fx-amount-input"
               className="text-xs font-semibold text-muted-foreground"
             >
-              אתה ממיר
+              סכום להמרה
             </label>
             <Bdi className="rounded-md bg-muted px-2 py-0.5 text-xs font-bold text-foreground">
               {activeCode}
@@ -223,7 +223,7 @@ export function CurrencyCalculator({
         <div className="flex flex-col justify-between rounded-xl border border-border bg-muted px-3.5 py-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-muted-foreground">
-              מקבל בערך
+              יוצא בערך
             </span>
             <Bdi className="rounded-md bg-primary-soft px-2 py-0.5 text-xs font-bold text-primary-soft-foreground">
               {resultCode}

@@ -13,7 +13,7 @@ export default function NotFound() {
 
         <div className="space-y-2">
           <h1 className="text-2xl font-extrabold text-foreground sm:text-3xl text-balance">
-            העמוד שביקשת יצא לטרק ולא נמצא
+            העמוד שביקשתם יצא לטרק ולא נמצא
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             ייתכן שהקישור שגוי או שהעמוד עבר למקום חדש. אפשר להמשיך מכאן ישירות
@@ -23,7 +23,7 @@ export default function NotFound() {
 
         <Card className="p-4 text-start space-y-3">
           <div className="text-xs font-bold text-muted-foreground">
-            לאן תרצה להמשיך?
+            לאן תרצו להמשיך?
           </div>
           <div className="grid grid-cols-2 gap-2">
             <Link

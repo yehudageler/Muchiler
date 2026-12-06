@@ -350,7 +350,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
             </h2>
             <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
               {unseeded.tagline ??
-                `תכנון טיול ל${unseeded.nameHe} (${unseeded.regionLabel}). התייעצו עם מטיילים שכבר בשטח בקבוצות הוואטסאפ של מוצ׳ילר וגלו הנחות חברים ביבשת.`}
+                `תכנון טיול ל${unseeded.nameHe} (${unseeded.regionLabel}). התייעצו עם מטיילים שכבר בשטח בקבוצות הוואטסאפ של מוצ׳ילר ובדקו אילו הנחות מוצ׳יקארד פעילות ביבשת.`}
             </p>
           </div>
 
@@ -683,8 +683,8 @@ export default async function CountryPage({ params }: CountryPageProps) {
             <p className="text-xs leading-relaxed text-foreground/90 sm:text-sm">
               ההכנות לקרנבל 2027 כבר בעיצומן: החדרים בפוסאדות הישראליות
               וכרטיסי הסמבודרום למצעד המנצחות בריו נחטפים חודשים מראש. חברי
-              מוצ׳יקארד נהנים מהנחה של <Bdi>₪60</Bdi> לכרטיסי הקרנבל והנחות
-              לינה מובילות.
+              מוצ׳יקארד מקבלים <Bdi>₪60</Bdi> הנחה לכרטיסי הקרנבל והנחות גם
+              בהוסטלים ובפוסאדות.
             </p>
             <div className="flex flex-wrap gap-2.5 pt-1">
               <Link

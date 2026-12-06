@@ -273,7 +273,7 @@ export function MuchicardSignupModal({
       open={open}
       onClose={handleClose}
       title={modalTitle}
-      subtitle="חיסכון של אלפי שקלים במעל 800 הוסטלים, טרקים, השכרת רכב וכרטיסי יציאה"
+      subtitle="מעל 800 הנחות בהוסטלים, טרקים, השכרת רכב וכרטיסי יציאה חינם"
       headerExtra={stepProgressBar}
       footer={stickyFooter}
     >
@@ -410,7 +410,7 @@ export function MuchicardSignupModal({
                     <span>
                       {selfiePreviewUrl
                         ? "החלפת תמונת סלפי"
-                        : "בחר סלפי מהטלפון / מצלמה"}
+                        : "בחירת סלפי מהטלפון / מצלמה"}
                     </span>
                     <input
                       type="file"
@@ -581,11 +581,11 @@ export function MuchicardSignupModal({
                 <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
               </div>
               <h3 className="font-heading text-lg font-extrabold text-foreground">
-                הבקשה התקבלה! הכרטיס בדרך אליך
+                הבקשה התקבלה! הכרטיס בדרך אליכם
               </h3>
               <p className="text-xs leading-relaxed text-foreground/85 sm:text-sm">
                 לאחר אימות הסלפי והתשלום על ידי צוות מוצ׳ילר, הכרטיס הדיגיטלי
-                יישלח ישירות למייל שלך תוך עד <Bdi>2</Bdi> ימי עסקים.
+                יישלח ישירות למייל שלכם תוך עד <Bdi>2</Bdi> ימי עסקים.
               </p>
             </div>
 

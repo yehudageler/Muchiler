@@ -201,7 +201,7 @@ export function CountriesDirectoryClient({
             בחרו יעד מתוך <Bdi>{totalCount}</Bdi> מדינות, איים וטריטוריות ביבשת
             לצפייה במסלולים, עונות מומלצות, אשרות כניסה והטבות מוצ׳יקארד.{" "}
             <strong className="font-semibold text-foreground">מדריך פרו</strong>{" "}
-            זמין במתכונת המלאה עם כל הפרקים הרציפים המותאמים לשטח ולנייד.
+            כבר פתוח במלואו עם מסלולים, אוטובוסים, כספומטים, בתי חב״ד והמלצות מהשטח.
           </p>
         </header>
 
@@ -286,7 +286,7 @@ export function CountriesDirectoryClient({
               onClick={resetFilters}
               className="inline-flex h-10 cursor-pointer items-center rounded-lg bg-primary px-4 text-xs font-bold text-primary-foreground transition hover:bg-primary-hover"
             >
-              הצג את כל היעדים
+              הצגת כל היעדים
             </button>
           </div>
         )}

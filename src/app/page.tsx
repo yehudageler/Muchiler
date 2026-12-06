@@ -128,7 +128,7 @@ export default async function HomePage() {
             </h1>
 
             <p className="mx-auto max-w-2xl text-sm font-medium text-white/95 sm:text-lg">
-              מדריכי עומק ל-<Bdi>27</Bdi> מדינות, מעל <Bdi>800</Bdi> הנחות מוצ׳יקארד, אוטובוסים ואזהרות שטח בזמן אמת.
+              מדריכים ל-<Bdi>27</Bdi> מדינות, מעל <Bdi>800</Bdi> הנחות מוצ׳יקארד, אוטובוסים ואזהרות מהשטח.
             </p>
 
             <div className="pt-1 sm:pt-2">
@@ -221,7 +221,7 @@ export default async function HomePage() {
                 יעדים מובילים ביבשת
               </h2>
               <p className="text-xs text-muted-foreground sm:text-sm">
-                מדריך פרו פעיל במלואו · שאר היעדים מחוברים לאינדקס ההטבות
+                המדריך המלא לפרו כבר באוויר · לשאר המדינות יש מידע שימושי והטבות מוצ׳יקארד
               </p>
             </div>
             <Link
@@ -478,7 +478,7 @@ export default async function HomePage() {
                 שירותים לדרך ומחשבון מט״ח
               </h2>
               <p className="text-xs text-muted-foreground sm:text-sm">
-                הכלים המרכזיים לטיול ללא עמלות תיווך
+                שירותים וקופונים לטיול, בלי עמלות תיווך
               </p>
             </div>
             <Link

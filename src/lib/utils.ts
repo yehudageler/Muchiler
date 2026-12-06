@@ -21,11 +21,11 @@ export function buildWhatsAppUrl(
 
   let message = "";
   if (lang === "he") {
-    message = `היי ${businessName}, הגעתי דרך מועדון מוצ׳יקארד (Muchiler) ואשמח לממש את ההטבה שלכם (${discountBadgeHe}) ולבדוק זמינות!`;
+    message = `היי ${businessName}, הגעתי דרך מוצ׳ילר (מוצ׳יקארד) ואשמח לבדוק זמינות לגבי ההנחה (${discountBadgeHe})`;
   } else if (lang === "es") {
-    message = `Hola ${businessName}, vengo del club MuchiCard (Muchiler) y me gustaría consultar disponibilidad con el beneficio (${discountBadgeEn}). ¡Gracias!`;
+    message = `Hola ${businessName}, los encontré en Muchiler (MuchiCard) y quería consultar disponibilidad con el descuento (${discountBadgeEn}). ¡Gracias!`;
   } else {
-    message = `Hi ${businessName}, I arrived via the MuchiCard club (Muchiler) and would love to check availability with the member benefit (${discountBadgeEn}). Thanks!`;
+    message = `Hi ${businessName}, I found you on Muchiler (MuchiCard) and wanted to check availability with the member discount (${discountBadgeEn}). Thanks!`;
   }
 
   return `https://wa.me/${cleanDigits}?text=${encodeURIComponent(message)}`;

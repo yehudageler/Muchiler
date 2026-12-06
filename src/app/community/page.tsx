@@ -108,7 +108,7 @@ export default async function CommunityPage() {
           </h1>
           <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             קהילת המטיילים של מוצ׳ילר לעונת <Bdi>2026-2027</Bdi>: ערוץ העדכונים
-            הרשמי בוואטסאפ, קהילת הפייסבוק, מבזקי אמת מהיבשת ומדריכי ההכנה
+            הרשמי בוואטסאפ, קהילת הפייסבוק, עדכונים שוטפים מהשטח ומדריכי ההכנה
             המרכזיים.
           </p>
         </div>
@@ -224,8 +224,8 @@ export default async function CommunityPage() {
                     קהילת הפייסבוק של מוצ׳ילר
                   </h3>
                   <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                    התייעצות עם מטיילים וותיקים, מציאת שותפים לטרקים ולמסלולים,
-                    ודיווחי אמת מהוסטלים ומעברי גבול ביבשת.
+                    התייעצות עם מטיילים ותיקים, מציאת שותפים לטרקים ולמסלולים
+                    ועדכונים שוטפים מהוסטלים ומעברי גבול.
                   </p>
                 </div>
               </div>
@@ -411,8 +411,8 @@ export default async function CommunityPage() {
               מדריכים כלליים לתרמילאים
             </h2>
             <p className="text-xs text-muted-foreground sm:text-sm">
-              מדריכי רוחב חיוניים לפני ההמראה ובמהלך הטיול: ציוד, כסף, בטיחות
-              וספיישל קרנבל.
+              מדריכים כלליים שיעזרו לכם לפני הטיסה ובדרך: ציוד, כסף, בטיחות
+              וקרנבל.
             </p>
           </div>
 
@@ -483,9 +483,9 @@ export default async function CommunityPage() {
             </div>
             <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
               מאז <Bdi>2011</Bdi> מוצ׳ילר מלווה מטיילים ישראלים ב-<Bdi>27</Bdi>{" "}
-              מדינות בדרום ובמרכז אמריקה, עם מדריכי עומק מהשטח, רשת של מעל{" "}
-              <Bdi>800+</Bdi> הטבות מוצ׳יקארד מאומתות ו-<Bdi>0%</Bdi> עמלה מבתי
-              העסק המקומיים, כך שכל ההנחה עוברת ישירות למטייל.
+              מדינות בדרום ובמרכז אמריקה, עם מדריכים מהשטח ומעל <Bdi>800</Bdi>{" "}
+              הנחות מוצ׳יקארד בדוקות. אנחנו לוקחים <Bdi>0%</Bdi> עמלה מבתי
+              העסק, כך שכל ההנחה עוברת ישירות אליכם.
             </p>
           </div>
 

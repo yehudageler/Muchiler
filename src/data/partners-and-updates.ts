@@ -60,7 +60,7 @@ export const PARTNER_TOOLS_DATA: PartnerTool[] = [
     name: "Muchiler eSIM - גלישה בינלאומית",
     shortTitle: "חבילת eSIM ליבשת",
     tagline:
-      "חדש: TravelSim Muchiler — חבילות סים ו-eSIM במחיר סים מקומי (35GB לחודשיים + 100 דקות ב-65 ₪ לחודש, לפני עליית המחירים ב-1.1.27), לצד קופון MUCHILER (15% ב-Airalo, 20% ב-eSimo + בונוס 1GB למוצ׳יקארד, ו-20% ב-VOYE).",
+      "חדש: TravelSim Muchiler - חבילות סים ו-eSIM במחיר סים מקומי (35GB לחודשיים + 100 דקות ב-65 ₪ לחודש, לפני עליית המחירים ב-1.1.27), לצד קופון MUCHILER (15% ב-Airalo, 20% ב-eSimo + בונוס 1GB למוצ׳יקארד, ו-20% ב-VOYE).",
     badge: "קוד קופון: MUCHILER",
     href: "https://www.muchiler.co.il/muchicard-il/satellite.html",
     couponCode: "MUCHILER",
@@ -126,7 +126,7 @@ export const HOT_UPDATES_DATA: HotUpdate[] = [
     tag: "קרנבל 2027",
     title: "נפתחה ההיערכות לקרנבל 2027 בריו, סלבדור ופלוריאנופוליס",
     summary:
-      "הקרנבל בפתח — רשימת האירועים המרכזיים, הפסטיבלים, המסיבות ואמני הענק עודכנו באתר, לצד מדריכי הקרנבל והנחות הכרטיסים של מוצ׳יקארד.",
+      "עדכנו באתר את רשימת האירועים, המסיבות וההופעות לקרנבל 2027, יחד עם המדריכים והנחות מוצ׳יקארד לכרטיסים.",
     href: "/muchicard/brazil?cat=carnival",
   },
   {
@@ -174,7 +174,7 @@ export const COMMUNITY_GUIDES_DATA: CommunityGuideLink[] = [
     id: "money-budget",
     title: "תקציב, מט״ח וכספומטים ללא עמלה",
     subtitle:
-      "ניהול כסף חכם בטיול, כספומטים פטורים מעמלה, ויזה וסלולר מקומי (מתוך מדריך פרו).",
+      "איך להתנהל עם כסף בטיול, איפה מושכים מזומן בלי עמלה, ויזה וסלולר מקומי (מתוך מדריך פרו).",
     badge: "תקציב וכסף",
     href: "/countries/peru#logistics-money",
     iconName: "Coins",

@@ -854,7 +854,7 @@ export function MuchicardExplorer({
                     onClick={() => setMobileFiltersOpen(false)}
                     className="inline-flex w-full sm:w-auto justify-center items-center min-h-11 sm:min-h-10 cursor-pointer rounded-lg bg-primary px-3.5 text-sm font-bold text-primary-foreground"
                   >
-                    הצג <Bdi>{filteredBenefits.length}</Bdi> תוצאות
+                    הצגת <Bdi>{filteredBenefits.length}</Bdi> תוצאות
                   </button>
                 </div>
               </div>
@@ -875,7 +875,7 @@ export function MuchicardExplorer({
             onClick={clearAllFilters}
             className="cursor-pointer text-xs font-bold text-primary hover:underline whitespace-nowrap"
           >
-            נקה סינונים
+            ניקוי סינונים
           </button>
         )}
       </div>
@@ -909,7 +909,7 @@ export function MuchicardExplorer({
             לא נמצאו עסקים התואמים לסינון הנוכחי
           </div>
           <p className="text-xs text-muted-foreground">
-            נסה לכבות את מתג &quot;מענה בעברית&quot; או לבחור &quot;כל הערים&quot;.
+            נסו לכבות את מתג &quot;מענה בעברית&quot; או לבחור &quot;כל הערים&quot;.
           </p>
           {hasActiveFilters && (
             <button
@@ -917,7 +917,7 @@ export function MuchicardExplorer({
               onClick={clearAllFilters}
               className="inline-flex h-9 cursor-pointer items-center rounded-lg bg-primary px-4 text-xs font-bold text-primary-foreground transition hover:bg-primary-hover"
             >
-              הצג את כל העסקים
+              הצגת כל העסקים
             </button>
           )}
         </div>
@@ -966,11 +966,11 @@ export function MuchicardExplorer({
       <div className="flex flex-col items-center justify-between gap-4 rounded-xl border border-border bg-muted p-5 sm:flex-row">
         <div className="space-y-1 text-center sm:text-start">
           <div className="text-sm font-bold text-foreground">
-            עדיין אין לך כרטיס מוצ׳יקארד בתוקף?
+            עדיין אין לכם כרטיס מוצ׳יקארד בתוקף?
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            הצטרף עכשיו ב-<Bdi>₪149</Bdi> לשנה (כולל כרטיסי יציאה חינם ב-FlyOut)
-            והנפק כרטיס דיגיטלי אישי מוכן להצגה גם ללא קליטה בהרים.
+            הצטרפו עכשיו ב-<Bdi>₪149</Bdi> לשנה (כולל כרטיסי יציאה חינם ב-FlyOut)
+            וקבלו כרטיס דיגיטלי אישי שמוכן להצגה גם ללא קליטה בהרים.
           </p>
         </div>
         <div className="flex w-full sm:w-auto flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 shrink-0">

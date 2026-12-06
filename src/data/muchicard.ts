@@ -90,7 +90,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     discountBadge: "20 סול הנחה",
     discountBadgeEn: "20 PEN discount",
     description:
-      "שייט חווייתי לאיי פאלומינו ושחייה בטבע עם מאות אריות ים מול חופי לימה.",
+      "שייט לאיי פאלומינו ושחייה בטבע עם מאות אריות ים מול חופי לימה.",
     whatsappPhone: "51931430105",
     whatsappLang: "en",
   },
@@ -196,7 +196,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     discountBadge: "15,000 פסו הנחה ללילה",
     discountBadgeEn: "15,000 COP discount per night",
     description:
-      "בקתות פסטורליות על שפת האגם בגואטפה בבעלות ישראלית חמה ומפנקת.",
+      "בקתות שקטות על האגם בגואטפה, בבעלות ישראלית.",
     whatsappPhone: "573205479874",
     whatsappLang: "es",
     isIsraeliFriendly: true,
@@ -230,7 +230,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     discountBadge: "10% הנחה לסיורים",
     discountBadgeEn: "10% tour discount",
     description:
-      "סיורי יום מודרכים בעברית להר הגעש נבאדו דל רואיס ולחוות הקפה האותנטיות של אזור הקפה.",
+      "סיורי יום בעברית להר הגעש נבאדו דל רואיס ולחוות הקפה באזור.",
     whatsappPhone: "573004303004",
     whatsappLang: "he",
     isIsraeliFriendly: true,
@@ -302,7 +302,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     discountBadge: "10% הנחה לצניחה",
     discountBadgeEn: "10% skydiving discount",
     description:
-      "צניחת טנדם מרהיבה עם מדריכים מוסמכים וצילום מלא באחת הנקודות הפופולריות ביבשת.",
+      "צניחת טנדם עם מדריכים מוסמכים וצילום מלא באחד האתרים המוכרים ביבשת.",
     whatsappPhone: "5491159556060",
     whatsappLang: "en",
     entradaUrl: "https://www.entrada.co.il/",
@@ -319,7 +319,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     discountBadge: "15% הנחה על הלינה",
     discountBadgeEn: "15% accommodation discount",
     description:
-      "הוסטל מטיילים חמים בלב עמק אל בולסון בפטגוניה, נקודת יציאה מושלמת לטרק הקרחון הכחול ולרפוחיוס.",
+      "הוסטל נעים בלב עמק אל בולסון בפטגוניה, בסיס נוח לטרק הקרחון הכחול ולרפוחיוס.",
     whatsappPhone: "5492945908745",
     whatsappLang: "en",
   },
@@ -354,7 +354,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     discountBadge: "30-40 ריאל הנחה לאדם",
     discountBadgeEn: "30-40 BRL discount per person",
     description:
-      "סיור הדגל המודרך בעברית בכל אתרי החובה של ריו דה ז׳נרו או טיסת מסוק עוצרת נשימה מעל פסל ישו.",
+      "סיור מודרך בעברית באתרים המרכזיים של ריו דה ז׳נרו, או טיסת מסוק מעל פסל ישו והעיר.",
     whatsappPhone: "5521997696097",
     whatsappLang: "he",
     isIsraeliFriendly: true,
@@ -408,7 +408,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     discountBadge: "10% הנחה על הלינה",
     discountBadgeEn: "10% accommodation discount",
     description:
-      "אירוח ישראלי מפנק בחוף השלישי של האי מורו דה סאו פאולו, דקות הליכה מהמסיבות והשקיעות.",
+      "פוסאדה בבעלות ישראלית בחוף השלישי של האי מורו דה סאו פאולו, דקות הליכה מהמסיבות והשקיעות.",
     whatsappPhone: "557599476840",
     whatsappLang: "he",
     isIsraeliFriendly: true,
@@ -623,7 +623,7 @@ export const MUCHICARD_FAQ_ITEMS: MuchicardFaqItem[] = [
   },
   {
     q: "איך משתמשים בכרטיס מוצ׳יקארד ללא קליטה סלולרית בהרים?",
-    a: "מיד עם הנפקת הכרטיס הדיגיטלי באשף ההצטרפות תוכלו להוריד אותו כקובץ PNG ברזולוציה מלאה לגלריית התמונות בטלפון, ולהציג בקבלה גם כשאין אינטרנט.",
+    a: "ברגע שתקבלו את הכרטיס הדיגיטלי למייל, תוכלו לשמור אותו כתמונה בגלריה בטלפון ולהציג אותו בקבלה גם כשאין אינטרנט.",
   },
   {
     q: "האם כרטיסי היציאה של FlyOut כלולים בחברות במוצ׳יקארד?",
