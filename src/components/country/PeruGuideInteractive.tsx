@@ -155,45 +155,26 @@ function renderFormattedText(
 function CollapsibleDestinationList({
   items,
   label,
-  requestedOpenItem,
+  openIds,
+  onToggleItem,
+  onSetItemOpen,
+  onSetManyOpen,
 }: {
   items: GuideCollapsibleItem[];
   label?: string;
-  requestedOpenItem?: { id: string; nonce: number } | null;
+  openIds: Set<string>;
+  onToggleItem: (id: string) => void;
+  onSetItemOpen: (id: string, isOpen: boolean) => void;
+  onSetManyOpen: (ids: string[], isOpen: boolean) => void;
 }) {
-  const [openIds, setOpenIds] = React.useState<Set<string>>(() => new Set());
-
-  React.useEffect(() => {
-    if (!requestedOpenItem) return;
-    if (!items.some((item) => item.id === requestedOpenItem.id)) return;
-    setOpenIds((prev) => {
-      if (prev.has(requestedOpenItem.id)) return prev;
-      const next = new Set(prev);
-      next.add(requestedOpenItem.id);
-      return next;
-    });
-  }, [items, requestedOpenItem]);
-
-  const allOpen = openIds.size === items.length && items.length > 0;
+  const allOpen =
+    items.length > 0 && items.every((item) => openIds.has(item.id));
 
   const toggleAll = () => {
-    if (allOpen) {
-      setOpenIds(new Set());
-    } else {
-      setOpenIds(new Set(items.map((item) => item.id)));
-    }
-  };
-
-  const toggleOne = (id: string) => {
-    setOpenIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
-      return next;
-    });
+    onSetManyOpen(
+      items.map((item) => item.id),
+      !allOpen
+    );
   };
 
   return (
@@ -222,17 +203,7 @@ function CollapsibleDestinationList({
               id={`guide-item-${item.id}`}
               open={isOpen}
               onToggle={(e) => {
-                const nativeOpen = e.currentTarget.open;
-                setOpenIds((prev) => {
-                  if (prev.has(item.id) === nativeOpen) return prev;
-                  const next = new Set(prev);
-                  if (nativeOpen) {
-                    next.add(item.id);
-                  } else {
-                    next.delete(item.id);
-                  }
-                  return next;
-                });
+                onSetItemOpen(item.id, e.currentTarget.open);
               }}
               className="group scroll-mt-36 lg:scroll-mt-28"
             >
@@ -240,7 +211,7 @@ function CollapsibleDestinationList({
                 onClick={(e) => {
                   if ((e.target as HTMLElement).closest("a")) return;
                   e.preventDefault();
-                  toggleOne(item.id);
+                  onToggleItem(item.id);
                 }}
                 className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-bold text-foreground transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:text-base [&::-webkit-details-marker]:hidden"
               >
@@ -288,10 +259,7 @@ export function PeruGuideInteractive({
   const firstChapterId = chapters[0]?.id ?? "";
   const [activeChapterId, setActiveChapterId] =
     React.useState<string>(firstChapterId);
-  const [requestedOpenItem, setRequestedOpenItem] = React.useState<{
-    id: string;
-    nonce: number;
-  } | null>(null);
+  const [openIds, setOpenIds] = React.useState<Set<string>>(() => new Set());
 
   const navRef = React.useRef<HTMLElement>(null);
   const pillRefs = React.useRef<Record<string, HTMLAnchorElement | null>>({});
@@ -396,29 +364,77 @@ export function PeruGuideInteractive({
     };
   }, [chapters, firstChapterId]);
 
-  const handleJumpToGuideItem = React.useCallback((guideItemId: string) => {
-    setRequestedOpenItem({ id: guideItemId, nonce: Date.now() });
-
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        const targetEl = document.getElementById(`guide-item-${guideItemId}`);
-        if (targetEl) {
-          targetEl.scrollIntoView({
-            behavior: prefersReducedMotion ? "auto" : "smooth",
-            block: "start",
-          });
-          const summaryEl = targetEl.querySelector("summary");
-          if (summaryEl instanceof HTMLElement) {
-            summaryEl.focus({ preventScroll: true });
-          }
-        }
-      });
+  const handleToggleGuideItem = React.useCallback((id: string) => {
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
     });
   }, []);
+
+  const handleSetGuideItemOpen = React.useCallback(
+    (id: string, isOpen: boolean) => {
+      setOpenIds((prev) => {
+        if (prev.has(id) === isOpen) return prev;
+        const next = new Set(prev);
+        if (isOpen) {
+          next.add(id);
+        } else {
+          next.delete(id);
+        }
+        return next;
+      });
+    },
+    []
+  );
+
+  const handleSetManyGuideItemsOpen = React.useCallback(
+    (ids: string[], isOpen: boolean) => {
+      setOpenIds((prev) => {
+        const next = new Set(prev);
+        for (const id of ids) {
+          if (isOpen) {
+            next.add(id);
+          } else {
+            next.delete(id);
+          }
+        }
+        return next;
+      });
+    },
+    []
+  );
+
+  const handleJumpToGuideItem = React.useCallback(
+    (guideItemId: string) => {
+      handleSetGuideItemOpen(guideItemId, true);
+
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const targetEl = document.getElementById(`guide-item-${guideItemId}`);
+          if (targetEl) {
+            targetEl.scrollIntoView({
+              behavior: prefersReducedMotion ? "auto" : "smooth",
+              block: "start",
+            });
+            const summaryEl = targetEl.querySelector("summary");
+            if (summaryEl instanceof HTMLElement) {
+              summaryEl.focus({ preventScroll: true });
+            }
+          }
+        });
+      });
+    },
+    [handleSetGuideItemOpen]
+  );
 
   const handleAnchorJump = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -603,7 +619,10 @@ export function PeruGuideInteractive({
                           <CollapsibleDestinationList
                             items={sub.collapsibleItems}
                             label={sub.collapsibleLabel}
-                            requestedOpenItem={requestedOpenItem}
+                            openIds={openIds}
+                            onToggleItem={handleToggleGuideItem}
+                            onSetItemOpen={handleSetGuideItemOpen}
+                            onSetManyOpen={handleSetManyGuideItemsOpen}
                           />
                         )}
 
