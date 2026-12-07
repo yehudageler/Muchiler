@@ -6,25 +6,13 @@ import Link from "next/link";
 import { ArrowRight, Globe2, MapPin, Search, X } from "lucide-react";
 import type { CountrySummary, UnseededCountryMeta } from "@/types/muchiler";
 import { Bdi } from "@/components/motion/MotionPrimitives";
+import { getCountryImage } from "@/lib/country-images";
 
 type RegionFilter = "all" | "south-america" | "central-america";
 
 interface CountriesDirectoryClientProps {
   countries: CountrySummary[];
   additionalDestinations: UnseededCountryMeta[];
-}
-
-const COUNTRY_PHOTO_MAP: Record<string, string> = {
-  peru: "/images/country-peru.webp",
-  brazil: "/images/country-brazil.webp",
-  argentina: "/images/country-argentina.webp",
-  colombia: "/images/country-colombia.webp",
-  mexico: "/images/country-mexico.webp",
-  nicaragua: "/images/country-nicaragua.webp",
-};
-
-function getCountryPhoto(slug: string): string {
-  return COUNTRY_PHOTO_MAP[slug] ?? "/images/hero-andes.webp";
 }
 
 function getSeasonLabel(country: CountrySummary): string {
@@ -49,6 +37,7 @@ function matchesQuery(
 
 function CountryPhotoCard({ country }: { country: CountrySummary }) {
   const seasonLabel = getSeasonLabel(country);
+  const photo = getCountryImage(country.slug, country.nameHe);
 
   return (
     <article className="group flex flex-col space-y-3">
@@ -57,9 +46,10 @@ function CountryPhotoCard({ country }: { country: CountrySummary }) {
         className="relative block aspect-[16/10] overflow-hidden rounded-xl bg-muted"
       >
         <Image
-          src={getCountryPhoto(country.slug)}
-          alt={`${country.nameHe} - ${country.nameEn}`}
+          src={photo.src}
+          alt={photo.alt}
           fill
+          placeholder="blur"
           quality={75}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 368px"
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
@@ -313,18 +303,24 @@ export function CountriesDirectoryClient({
             </div>
 
             {/* Wide Flagship Horizontal Spotlight for Peru */}
-            {peruFlagship && (
+            {peruFlagship && (() => {
+              const peruPhoto = getCountryImage(
+                peruFlagship.slug,
+                peruFlagship.nameHe
+              );
+              return (
               <article className="group grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
                 <Link
                   href={`/countries/${peruFlagship.slug}`}
                   className="relative block aspect-[16/10] overflow-hidden rounded-xl bg-muted lg:col-span-7"
                 >
                   <Image
-                    src={getCountryPhoto(peruFlagship.slug)}
-                    alt={`${peruFlagship.nameHe} - ${peruFlagship.nameEn}`}
+                    src={peruPhoto.src}
+                    alt={peruPhoto.alt}
                     fill
-                    priority
-                    quality={78}
+                    preload
+                    placeholder="blur"
+                    quality={75}
                     sizes="(max-width: 1024px) 100vw, 660px"
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                   />
@@ -390,7 +386,8 @@ export function CountriesDirectoryClient({
                   </div>
                 </div>
               </article>
-            )}
+              );
+            })()}
 
             {/* Balanced 3-Column Row for Brazil, Argentina, Colombia (Zero Orphan!) */}
             {otherSouthAmerica.length > 0 && (

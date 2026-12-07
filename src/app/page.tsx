@@ -18,40 +18,13 @@ import { CurrencyCalculator } from "@/components/home/CurrencyCalculator";
 import { CouponCopyButton } from "@/components/home/CouponCopyButton";
 import { PartnerBrandMark } from "@/components/tools/PartnerBrandMark";
 import { Bdi, FadeInSection } from "@/components/motion/MotionPrimitives";
-import heroAndes from "../../public/images/hero-andes.webp";
+import { HERO_ANDES_IMAGE, getCountryImage } from "@/lib/country-images";
 
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
   alternates: {
     canonical: "/",
-  },
-};
-
-const COUNTRY_IMAGES: Record<string, { src: string; alt: string }> = {
-  peru: {
-    src: "/images/country-peru.webp",
-    alt: "נוף הרי האנדים ומאצ׳ו פיצ׳ו בפרו",
-  },
-  brazil: {
-    src: "/images/country-brazil.webp",
-    alt: "קו החוף והנוף הטרופי של ריו דה ז׳ניירו בברזיל",
-  },
-  argentina: {
-    src: "/images/country-argentina.webp",
-    alt: "פסגות פטגוניה והקרחונים בארגנטינה",
-  },
-  colombia: {
-    src: "/images/country-colombia.webp",
-    alt: "נופי ההרים והרחובות הצבעוניים בקולומביה",
-  },
-  mexico: {
-    src: "/images/country-mexico.webp",
-    alt: "חופי הטורקיז והאתרים העתיקים במקסיקו",
-  },
-  nicaragua: {
-    src: "/images/country-nicaragua.webp",
-    alt: "הרי געש ונופי טבע בניקרגואה",
   },
 };
 
@@ -102,13 +75,13 @@ export default async function HomePage() {
       <section className="relative -mt-[57px] sm:-mt-[65px] flex min-h-[340px] sm:min-h-[460px] lg:min-h-[500px] items-center justify-center bg-vip-surface">
         <div className="absolute inset-0 overflow-hidden">
           <Image
-            src={heroAndes}
-            alt="נוף הרי האנדים בדרום אמריקה"
+            src={HERO_ANDES_IMAGE.src}
+            alt={HERO_ANDES_IMAGE.alt}
             fill
-            priority
+            preload
             fetchPriority="high"
             placeholder="blur"
-            quality={78}
+            quality={75}
             sizes="100vw"
             className="object-cover object-center"
           />
@@ -236,68 +209,65 @@ export default async function HomePage() {
           </div>
 
           {/* Flagship Spotlight: Peru (Borderless photo + bare sharp typography) */}
-          {peru && (
-            <Link
-              href={`/countries/${peru.slug}`}
-              className="group grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-center lg:gap-8"
-            >
-              <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-muted sm:aspect-[21/10] lg:col-span-7 lg:aspect-[16/10]">
-                <Image
-                  src={
-                    COUNTRY_IMAGES[peru.slug]?.src ?? "/images/country-peru.webp"
-                  }
-                  alt={
-                    COUNTRY_IMAGES[peru.slug]?.alt ?? `נופי ${peru.nameHe}`
-                  }
-                  fill
-                  quality={75}
-                  sizes="(max-width: 1024px) 100vw, 58vw"
-                  className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                />
-              </div>
-
-              <div className="space-y-2.5 text-start lg:col-span-5">
-                <p className="text-sm font-semibold text-nature">
-                  מדריך מלא · <Bdi>16</Bdi> נושאים
-                </p>
-
-                <h3 className="font-heading text-2xl font-bold leading-tight text-foreground transition group-hover:text-primary sm:text-3xl">
-                  {peru.nameHe}
-                </h3>
-
-                <p className="text-sm leading-relaxed text-muted-foreground line-clamp-2 sm:text-base">
-                  {peru.tagline}
-                </p>
-
-                <p className="text-sm font-medium text-muted-foreground">
-                  עונה מומלצת:{" "}
-                  {peru.shortSeason ?? peru.bestSeason.split("•")[0].trim()} ·
-                  מטבע: <Bdi>{peru.currencyCode}</Bdi>
-                </p>
-
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-sm font-bold text-primary">
-                  <span>
-                    <Bdi>{peru.benefitsCount}+</Bdi> הטבות מוצ׳יקארד
-                  </span>
-                  <span className="inline-flex items-center gap-1 group-hover:underline">
-                    <span>למדריך המלא</span>
-                    <ArrowRight
-                      className="h-4 w-4 rtl:rotate-180"
-                      aria-hidden="true"
-                    />
-                  </span>
+          {peru && (() => {
+            const peruImg = getCountryImage(peru.slug, peru.nameHe);
+            return (
+              <Link
+                href={`/countries/${peru.slug}`}
+                className="group grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-center lg:gap-8"
+              >
+                <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-muted sm:aspect-[21/10] lg:col-span-7 lg:aspect-[16/10]">
+                  <Image
+                    src={peruImg.src}
+                    alt={peruImg.alt}
+                    fill
+                    placeholder="blur"
+                    quality={75}
+                    sizes="(max-width: 1024px) 100vw, 58vw"
+                    className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                  />
                 </div>
-              </div>
-            </Link>
-          )}
+
+                <div className="space-y-2.5 text-start lg:col-span-5">
+                  <p className="text-sm font-semibold text-nature">
+                    מדריך מלא · <Bdi>16</Bdi> נושאים
+                  </p>
+
+                  <h3 className="font-heading text-2xl font-bold leading-tight text-foreground transition group-hover:text-primary sm:text-3xl">
+                    {peru.nameHe}
+                  </h3>
+
+                  <p className="text-sm leading-relaxed text-muted-foreground line-clamp-2 sm:text-base">
+                    {peru.tagline}
+                  </p>
+
+                  <p className="text-sm font-medium text-muted-foreground">
+                    עונה מומלצת:{" "}
+                    {peru.shortSeason ?? peru.bestSeason.split("•")[0].trim()} ·
+                    מטבע: <Bdi>{peru.currencyCode}</Bdi>
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-sm">
+                    <span className="font-medium text-muted-foreground">
+                      מעל <Bdi>{peru.benefitsCount}</Bdi> הטבות מוצ׳יקארד
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-bold text-primary group-hover:underline">
+                      <span>למדריך המלא</span>
+                      <ArrowRight
+                        className="h-4 w-4 rtl:rotate-180"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            );
+          })()}
 
           {/* Other Top Countries: Borderless photo + 2-3 tight bare typography lines */}
-          <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto no-scrollbar scroll-fade-end scroll-fade-end-mobile-only px-4 pb-1 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-5 lg:gap-5 lg:overflow-visible lg:pb-0">
+          <div className="-mx-4 flex snap-x snap-proximity gap-4 overflow-x-auto no-scrollbar scroll-fade-end scroll-fade-end-mobile-only px-4 scroll-px-4 pb-1 sm:mx-0 sm:px-0 sm:scroll-px-0 lg:grid lg:grid-cols-5 lg:gap-5 lg:overflow-visible lg:pb-0">
             {otherCountries.map((country) => {
-              const img = COUNTRY_IMAGES[country.slug] ?? {
-                src: "/images/hero-andes.webp",
-                alt: `נופי ${country.nameHe}`,
-              };
+              const img = getCountryImage(country.slug, country.nameHe);
               return (
                 <Link
                   key={country.slug}
@@ -309,6 +279,7 @@ export default async function HomePage() {
                       src={img.src}
                       alt={img.alt}
                       fill
+                      placeholder="blur"
                       quality={75}
                       sizes="(max-width: 1024px) 45vw, 20vw"
                       className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
@@ -322,7 +293,7 @@ export default async function HomePage() {
                       {country.shortSeason ?? country.highlights[0]}
                     </p>
                     <p className="text-sm font-semibold text-primary">
-                      <Bdi>{country.benefitsCount}+</Bdi> הטבות
+                      מעל <Bdi>{country.benefitsCount}</Bdi> הטבות
                     </p>
                   </div>
                 </Link>
@@ -338,16 +309,21 @@ export default async function HomePage() {
         className="bg-background pb-9 sm:pb-14"
       >
         <FadeInSection className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="overflow-hidden rounded-xl bg-vip-surface p-5 text-vip-foreground sm:p-8 lg:px-10 lg:py-9">
+          <div className="overflow-hidden rounded-xl bg-vip-surface px-5 py-6 text-vip-foreground sm:p-8 lg:px-10 lg:py-9">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
               {/* Copy + 3 Crisp Value Cues + CTAs */}
               <div className="space-y-3.5 text-start sm:space-y-4">
-                <h2
-                  id="muchicard-promo-heading"
-                  className="font-heading text-2xl font-extrabold leading-snug text-vip-foreground sm:text-3xl text-balance"
-                >
-                  מעל <Bdi>800</Bdi> הנחות מוצ׳יקארד ביבשת · <Bdi>₪149</Bdi> לשנה
-                </h2>
+                <div className="space-y-1.5">
+                  <h2
+                    id="muchicard-promo-heading"
+                    className="font-heading text-2xl font-extrabold leading-snug text-vip-foreground sm:text-3xl text-balance"
+                  >
+                    מעל <Bdi>800</Bdi> הנחות מוצ׳יקארד ביבשת
+                  </h2>
+                  <p className="text-base font-bold text-vip-gold sm:text-lg">
+                    <Bdi>149</Bdi>{"\u00A0"}₪ לשנה
+                  </p>
+                </div>
 
                 {/* 3 Crisp Value Cues */}
                 <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-vip-foreground/90">

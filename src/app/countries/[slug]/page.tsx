@@ -21,25 +21,13 @@ import {
 } from "@/lib/data";
 import { PeruGuideInteractive } from "@/components/country/PeruGuideInteractive";
 import { Bdi } from "@/components/motion/MotionPrimitives";
+import { getCountryImage, getCountryImageOrNull } from "@/lib/country-images";
 import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 3600;
 
 interface CountryPageProps {
   params: Promise<{ slug: string }>;
-}
-
-const COUNTRY_PHOTO_MAP: Record<string, string> = {
-  peru: "/images/country-peru.webp",
-  brazil: "/images/country-brazil.webp",
-  argentina: "/images/country-argentina.webp",
-  colombia: "/images/country-colombia.webp",
-  mexico: "/images/country-mexico.webp",
-  nicaragua: "/images/country-nicaragua.webp",
-};
-
-function getCountryPhoto(slug: string): string {
-  return COUNTRY_PHOTO_MAP[slug] ?? "/images/hero-andes.webp";
 }
 
 const NEIGHBORING_SLUGS: Record<string, string[]> = {
@@ -280,7 +268,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
     };
 
     const highlights = unseeded.highlights ?? [];
-    const unseededPhoto = COUNTRY_PHOTO_MAP[unseeded.slug];
+    const unseededPhoto = getCountryImageOrNull(unseeded.slug);
 
     return (
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-4 sm:px-6 sm:py-8">
@@ -315,12 +303,14 @@ export default async function CountryPage({ params }: CountryPageProps) {
         {unseededPhoto ? (
           <section className="relative h-52 overflow-hidden rounded-xl bg-vip-surface sm:h-72">
             <Image
-              src={unseededPhoto}
-              alt={`${unseeded.nameHe} - ${unseeded.nameEn}`}
+              src={unseededPhoto.src}
+              alt={unseededPhoto.alt}
               fill
-              priority
+              preload
               fetchPriority="high"
-              quality={78}
+              placeholder="blur"
+              decoding="sync"
+              quality={75}
               sizes="(max-width: 1152px) 100vw, 1152px"
               className="object-cover"
             />
@@ -550,17 +540,22 @@ export default async function CountryPage({ params }: CountryPageProps) {
       </div>
 
       {/* Real Country Photo Hero */}
-      <section className="relative h-52 overflow-hidden rounded-xl bg-vip-surface sm:h-72">
-        <Image
-          src={getCountryPhoto(c.slug)}
-          alt={`${c.nameHe} - ${c.nameEn}`}
-          fill
-          priority
-          fetchPriority="high"
-          quality={78}
-          sizes="(max-width: 1152px) 100vw, 1152px"
-          className="object-cover"
-        />
+      {(() => {
+        const heroPhoto = getCountryImage(c.slug, c.nameHe);
+        return (
+          <section className="relative h-52 overflow-hidden rounded-xl bg-vip-surface sm:h-72">
+            <Image
+              src={heroPhoto.src}
+              alt={heroPhoto.alt}
+              fill
+              preload
+              fetchPriority="high"
+              placeholder="blur"
+              decoding="sync"
+              quality={75}
+              sizes="(max-width: 1152px) 100vw, 1152px"
+              className="object-cover"
+            />
         <div
           className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent"
           aria-hidden="true"
@@ -574,6 +569,8 @@ export default async function CountryPage({ params }: CountryPageProps) {
           </p>
         </div>
       </section>
+        );
+      })()}
 
       {/* Lonely Planet 4-Column Quick-Facts Strip + Clean Field Actions */}
       <section
@@ -711,7 +708,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
             <p className="text-xs leading-relaxed text-foreground/90 sm:text-sm">
               ההכנות לקרנבל 2027 כבר בעיצומן: החדרים בפוסאדות הישראליות
               וכרטיסי הסמבודרום למצעד המנצחות בריו נחטפים חודשים מראש. חברי
-              מוצ׳יקארד מקבלים <Bdi>₪60</Bdi> הנחה לכרטיסי הקרנבל והנחות גם
+              מוצ׳יקארד מקבלים <Bdi>60</Bdi>{"\u00A0"}₪ הנחה לכרטיסי הקרנבל והנחות גם
               בהוסטלים ובפוסאדות.
             </p>
             <div className="flex flex-wrap gap-2.5 pt-1">

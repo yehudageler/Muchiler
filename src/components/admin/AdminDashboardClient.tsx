@@ -292,7 +292,7 @@ export function AdminDashboardClient({
             <Bdi>{approvedCount}</Bdi>
           </div>
           <div className="text-xs text-vip-foreground/80">
-            מתוך <Bdi>800+</Bdi> חברי מועדון פעילים
+            למעלה מ-<Bdi>800</Bdi> חברי מועדון פעילים
           </div>
         </div>
 
@@ -382,7 +382,7 @@ export function AdminDashboardClient({
                 aria-hidden="true"
               />
               <strong>אוטומציה מלאה מול Grow (משולם):</strong> ברגע שמטייל משלם{" "}
-              <Bdi>₪149</Bdi>, מתקבלת הודעת <code dir="ltr">Webhook</code>{" "}
+              <Bdi>149</Bdi>{"\u00A0"}₪, מתקבלת הודעת <code dir="ltr">Webhook</code>{" "}
               אוטומטית שמצמידה את אישור התשלום לתמונת הסלפי שלו (בדלי פרטי
               מוגן ב-<Bdi>Supabase Storage</Bdi>). לחיצה אחת על{" "}
               <strong>&quot;אשר ושלח כרטיס&quot;</strong> מייצרת ושולחת את
@@ -477,7 +477,7 @@ export function AdminDashboardClient({
                           סטטוס <Bdi>Grow</Bdi>:
                         </span>
                         <span className="font-bold text-nature">
-                          שולם <Bdi>₪149</Bdi> (
+                          שולם <Bdi>149</Bdi>{"\u00A0"}₪ (
                           <Bdi>{app.growTransactionId}</Bdi>)
                         </span>
                       </div>
@@ -722,7 +722,7 @@ export function AdminDashboardClient({
                 בג׳ומלה)
               </h2>
               <p className="text-xs text-muted-foreground">
-                כל <Bdi>800+</Bdi> העסקים מיובאים אוטומטית מהאתר הקיים לטבלה
+                מעל <Bdi>800</Bdi> עסקים מיובאים אוטומטית מהאתר הקיים לטבלה
                 נקייה שניתנת לחיפוש, עריכה או כיבוי בלחיצת כפתור:
               </p>
             </div>

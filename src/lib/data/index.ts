@@ -171,7 +171,7 @@ export const getQuickSearchIndex = unstable_cache(
         title: `מדריך ${country.nameHe}`,
         subtitle: country.isFullGuideReady
           ? "מדריך מלא חי • 6 פרקים"
-          : `${country.benefitsCount}+ הטבות • ${country.regionLabel}`,
+          : `מעל ${country.benefitsCount} הטבות • ${country.regionLabel}`,
         badge: country.isFullGuideReady ? "מדריך מלא" : "יעד מרכזי",
         href: `/countries/${country.slug}`,
         keywords: `${country.nameHe} ${country.nameEn} ${country.regionLabel} ${country.highlights.join(" ")}`,

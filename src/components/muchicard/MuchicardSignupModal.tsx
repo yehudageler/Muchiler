@@ -159,8 +159,8 @@ export function MuchicardSignupModal({
 
   const modalTitle =
     mode === "renew"
-      ? "הארכת תוקף מוצ׳יקארד (₪149 לשנה)"
-      : "הצטרפות למועדון מוצ׳יקארד (₪149 לשנה)";
+      ? "הארכת תוקף מוצ׳יקארד (149 ₪ לשנה)"
+      : "הצטרפות למועדון מוצ׳יקארד (149 ₪ לשנה)";
 
   const stepProgressBar = (
     <div
@@ -207,7 +207,7 @@ export function MuchicardSignupModal({
         className="w-full min-h-11 font-extrabold"
       >
         <span>
-          המשך למעבר לתשלום (<Bdi>₪149</Bdi>)
+          המשך למעבר לתשלום (<Bdi>149</Bdi>{"\u00A0"}₪)
         </span>
         <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
       </Button>
@@ -230,7 +230,7 @@ export function MuchicardSignupModal({
         >
           <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
-            מעבר לתשלום מאובטח ב-<Bdi>Grow</Bdi> (<Bdi>₪149</Bdi>)
+            מעבר לתשלום מאובטח ב-<Bdi>Grow</Bdi> (<Bdi>149</Bdi>{"\u00A0"}₪)
           </span>
           <ArrowRight
             className="h-4 w-4 shrink-0 rtl:rotate-180"
@@ -498,9 +498,9 @@ export function MuchicardSignupModal({
                     תשלום חד-פעמי · ללא חידוש אוטומטי
                   </div>
                 </div>
-                <Bdi className="shrink-0 text-2xl font-extrabold text-primary">
-                  ₪149
-                </Bdi>
+                <span className="shrink-0 whitespace-nowrap text-2xl font-extrabold text-primary tabular-nums">
+                  <Bdi>149</Bdi>{"\u00A0"}₪
+                </span>
               </div>
 
               <div className="space-y-2 text-xs">

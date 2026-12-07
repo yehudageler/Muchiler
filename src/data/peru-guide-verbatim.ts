@@ -454,7 +454,7 @@ export const PERU_GUIDE_CHAPTERS: GuideChapter[] = [
         ],
         "actionCard": {
           "title": "פתחו את רשימת ההנחות של פרו במוצ׳יקארד",
-          "badge": "85+ הטבות בפרו",
+          "badge": "מעל 85 הטבות בפרו",
           "description": "סננו לפי עיר (לימה, קוסקו, הווארז), בדקו אילו עסקים עונים בעברית ושלחו הודעת וואטסאפ מוכנה בלחיצה.",
           "ctaLabel": "לכל ההטבות בפרו",
           "href": "/muchicard?country=peru",
