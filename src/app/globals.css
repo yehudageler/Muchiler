@@ -11,9 +11,14 @@
   --foreground: #14191f;
   --card: #ffffff;
   --card-foreground: #14191f;
-  --muted: #f6f5f2;
+  --muted: #f4f7fa;
   --muted-foreground: #525e6b;
-  --border: #e6e3dc;
+  --border: #e2e8f0;
+  --surface: #f4f7fa;
+  --surface-chip: #eef2f6;
+  --border-card: #dfe5ec;
+  --elevation-card: 0 1px 2px rgba(20, 25, 31, 0.05), 0 1px 1px rgba(20, 25, 31, 0.03);
+  --elevation-card-hover: 0 4px 12px rgba(20, 25, 31, 0.07), 0 1px 2px rgba(20, 25, 31, 0.04);
 
   /* Brand Primary — Muchiler Blue */
   --primary: #0e5a8a;
@@ -72,6 +77,11 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-surface: var(--surface);
+  --color-surface-chip: var(--surface-chip);
+  --color-card-edge: var(--border-card);
+  --shadow-card: var(--elevation-card);
+  --shadow-card-hover: var(--elevation-card-hover);
 
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);

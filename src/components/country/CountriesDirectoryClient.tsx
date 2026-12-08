@@ -490,7 +490,7 @@ export function CountriesDirectoryClient({
                         <Link
                           key={dest.slug}
                           href={`/countries/${dest.slug}`}
-                          className="group flex flex-col justify-between gap-1 rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:border-primary/60"
+                          className="group flex flex-col justify-between gap-1 rounded-xl border border-card-edge bg-card px-4 py-3 shadow-card transition hover:border-primary/50 hover:shadow-card-hover"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-sm font-bold text-foreground transition-colors group-hover:text-primary">

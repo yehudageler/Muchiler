@@ -462,7 +462,7 @@ export default async function HomePage() {
             <div className="space-y-4 lg:col-span-6">
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 {/* Card 1: ביטוח נסיעות לתרמילאים */}
-                <div className="flex flex-col justify-between gap-3.5 rounded-xl border border-border bg-card p-4 shadow-xs">
+                <div className="flex flex-col justify-between gap-3.5 rounded-xl border border-card-edge bg-card p-4 shadow-card">
                   <div className="space-y-2.5 text-start">
                     <PartnerBrandMark
                       toolId="travel-insurance"
@@ -472,7 +472,7 @@ export default async function HomePage() {
                       <h3 className="font-heading text-sm font-bold leading-snug text-foreground sm:text-base">
                         ביטוח נסיעות לתרמילאים
                       </h3>
-                      <p className="text-sm leading-relaxed text-muted-foreground">
+                      <p className="text-sm leading-relaxed text-foreground/85">
                         כיסוי טרקים, ספורט אתגרי וחילוץ · סוכן אישי בוואטסאפ
                       </p>
                     </div>
@@ -492,14 +492,14 @@ export default async function HomePage() {
                 </div>
 
                 {/* Card 2: כרטיס Max מוצ׳ילר */}
-                <div className="flex flex-col justify-between gap-3.5 rounded-xl border border-border bg-card p-4 shadow-xs">
+                <div className="flex flex-col justify-between gap-3.5 rounded-xl border border-card-edge bg-card p-4 shadow-card">
                   <div className="space-y-2.5 text-start">
                     <PartnerBrandMark toolId="max-card" iconName="CreditCard" />
                     <div className="space-y-1">
                       <h3 className="font-heading text-sm font-bold leading-snug text-foreground sm:text-base">
                         כרטיס <Bdi>Max</Bdi> מוצ׳ילר
                       </h3>
-                      <p className="text-sm leading-relaxed text-muted-foreground">
+                      <p className="text-sm leading-relaxed text-foreground/85">
                         גיהוץ ומשיכה בחו״ל ב-<Bdi>1%</Bdi> עמלה, ללא דמי כרטיס וללא תפיסת מסגרת
                       </p>
                     </div>
@@ -535,7 +535,7 @@ export default async function HomePage() {
                 </div>
 
                 {/* Card 3: MuchiBus אוטובוסים */}
-                <div className="flex flex-col justify-between gap-3.5 rounded-xl border border-border bg-card p-4 shadow-xs">
+                <div className="flex flex-col justify-between gap-3.5 rounded-xl border border-card-edge bg-card p-4 shadow-card">
                   <div className="space-y-2.5 text-start">
                     <div className="flex items-center justify-between gap-2">
                       <PartnerBrandMark toolId="muchibus" iconName="Bus" />
@@ -547,7 +547,7 @@ export default async function HomePage() {
                       <h3 className="font-heading text-sm font-bold leading-snug text-foreground sm:text-base">
                         <Bdi>MuchiBus</Bdi> אוטובוסים
                       </h3>
-                      <p className="text-sm leading-relaxed text-muted-foreground">
+                      <p className="text-sm leading-relaxed text-foreground/85">
                         נסיעות ומעבורות במיטות <Bdi>180°</Bdi> עם תמיכה בוואטסאפ
                       </p>
                     </div>
@@ -586,7 +586,7 @@ export default async function HomePage() {
                 </div>
 
                 {/* Card 4: רופא עד ההוסטל 24/7 */}
-                <div className="flex flex-col justify-between gap-3.5 rounded-xl border border-border bg-card p-4 shadow-xs">
+                <div className="flex flex-col justify-between gap-3.5 rounded-xl border border-card-edge bg-card p-4 shadow-card">
                   <div className="space-y-2.5 text-start">
                     <div className="flex items-center justify-between gap-2">
                       <PartnerBrandMark
@@ -602,7 +602,7 @@ export default async function HomePage() {
                       <h3 className="font-heading text-sm font-bold leading-snug text-foreground sm:text-base">
                         רופא עד ההוסטל <Bdi>24/7</Bdi>
                       </h3>
-                      <p className="text-sm leading-relaxed text-muted-foreground">
+                      <p className="text-sm leading-relaxed text-foreground/85">
                         רופא בדוק שמגיע לחדר בהוסטל · מוכר להחזר בביטוח
                       </p>
                     </div>

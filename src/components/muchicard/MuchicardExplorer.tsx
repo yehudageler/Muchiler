@@ -333,129 +333,144 @@ export function MuchicardExplorer({
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.97 }}
         transition={{ duration: 0.2, ease: EASE_OUT }}
-        className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40 sm:p-5"
+        className="flex flex-col justify-between overflow-hidden rounded-xl border border-card-edge bg-card shadow-card transition-[border-color,box-shadow] hover:border-primary/45 hover:shadow-card-hover"
       >
-        <div className="space-y-2.5">
-          {/* Top row: prominent discount badge + quiet location/category metadata */}
-          <div className="flex items-start justify-between gap-2.5">
-            <span className="inline-flex items-center rounded-md border border-accent-soft-border bg-accent-soft px-2.5 py-1 text-xs font-bold text-accent-soft-foreground">
-              {b.discountBadge}
-            </span>
-            <div className="shrink-0 pt-0.5 text-end text-xs font-medium text-muted-foreground">
+        {/* Structured Top Header Bar: discount badge + location/category chip */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-card-edge/70 bg-surface/55 px-4 py-2.5 sm:px-5">
+          <span className="inline-flex items-center rounded-md border border-accent-soft-border bg-accent-soft px-2.5 py-0.5 text-xs font-bold text-accent-soft-foreground">
+            {b.discountBadge}
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-surface-chip px-2 py-0.5 text-xs font-semibold text-foreground/85">
+            <MapPin
+              className="h-3.5 w-3.5 shrink-0 text-primary/80"
+              aria-hidden="true"
+            />
+            <span>
               {locationLabel} · {b.categoryLabel}
-            </div>
-          </div>
-
-          {/* Business name + subtle inline Hebrew/kosher trust cues */}
-          <div className="space-y-1">
-            <h3 className="text-base font-bold leading-snug text-foreground sm:text-lg">
-              {b.nameHe}
-            </h3>
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
-              <Bdi className="font-medium text-muted-foreground">{b.nameEn}</Bdi>
-              {b.whatsappLang === "he" && (
-                <span className="inline-flex items-center gap-1.5 font-semibold text-nature">
-                  <span
-                    className="h-1.5 w-1.5 rounded-full bg-nature"
-                    aria-hidden="true"
-                  />
-                  <span>מענה בעברית</span>
-                </span>
-              )}
-              {b.isKosherFriendly && (
-                <span className="font-medium text-muted-foreground">
-                  · כשר / שבת
-                </span>
-              )}
-            </div>
-          </div>
-
-          <p className="text-sm leading-relaxed text-foreground/85">
-            {b.description}
-          </p>
-
-          {b.exclusionNote && (
-            <p className="inline-flex items-center gap-1.5 rounded-md border border-accent-soft-border bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent-soft-foreground">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{b.exclusionNote}</span>
-            </p>
-          )}
+            </span>
+          </span>
         </div>
 
-        {/* Balanced single-row action bar: 1 primary button + up to 2 quiet text+icon links */}
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border pt-3">
-          <a
-            href={waUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg border border-nature/30 bg-nature-soft px-3.5 text-sm font-bold text-nature-soft-foreground transition-colors hover:bg-nature hover:text-nature-foreground whitespace-nowrap"
-          >
-            <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>וואטסאפ · {WHATSAPP_LANG_LABELS[b.whatsappLang]}</span>
-          </a>
+        <div className="flex flex-1 flex-col justify-between gap-3.5 px-4 py-3.5 sm:px-5 sm:py-4">
+          <div className="space-y-2.5">
+            {/* Business name + subtle inline Hebrew/kosher trust cues */}
+            <div className="space-y-1">
+              <h3 className="text-base font-bold leading-snug text-foreground sm:text-lg">
+                {b.nameHe}
+              </h3>
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+                <Bdi className="font-medium text-muted-foreground">
+                  {b.nameEn}
+                </Bdi>
+                {b.whatsappLang === "he" && (
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-nature">
+                    <span
+                      className="h-1.5 w-1.5 rounded-full bg-nature"
+                      aria-hidden="true"
+                    />
+                    <span>מענה בעברית</span>
+                  </span>
+                )}
+                {b.isKosherFriendly && (
+                  <span className="font-medium text-muted-foreground">
+                    · כשר / שבת
+                  </span>
+                )}
+              </div>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
-            {secondaryWaUrl && (
-              <a
-                href={secondaryWaUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-nature whitespace-nowrap"
-              >
-                <MessageCircle
+            <p className="text-sm leading-relaxed text-foreground/90">
+              {b.description}
+            </p>
+
+            {b.exclusionNote && (
+              <p className="inline-flex items-center gap-1.5 rounded-md border border-accent-soft-border bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent-soft-foreground">
+                <AlertTriangle
                   className="h-3.5 w-3.5 shrink-0"
                   aria-hidden="true"
                 />
-                <span>{b.secondaryLabelHe || "וואטסאפ נוסף"}</span>
-              </a>
+                <span>{b.exclusionNote}</span>
+              </p>
             )}
+          </div>
 
-            {b.reviewsUrl && (
-              <a
-                href={b.reviewsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary whitespace-nowrap"
-              >
-                <Star
-                  className="h-3.5 w-3.5 shrink-0 text-vip-gold"
-                  aria-hidden="true"
-                />
-                <span>המלצות מטיילים</span>
-              </a>
-            )}
+          {/* Balanced single-row action bar: 1 primary button + up to 2 quiet text+icon links */}
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-card-edge/70 pt-3">
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg border border-nature/30 bg-nature-soft px-3.5 text-sm font-bold text-nature-soft-foreground transition-colors hover:bg-nature hover:text-nature-foreground whitespace-nowrap"
+            >
+              <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>וואטסאפ · {WHATSAPP_LANG_LABELS[b.whatsappLang]}</span>
+            </a>
 
-            {b.entradaUrl && !(secondaryWaUrl && b.reviewsUrl) && (
-              <a
-                href={b.entradaUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary whitespace-nowrap"
-              >
-                <span>Entrada</span>
-                <ArrowRight
-                  className="h-3 w-3 shrink-0 rtl:rotate-180"
-                  aria-hidden="true"
-                />
-                <span className="sr-only"> (נפתח בחלון חדש)</span>
-              </a>
-            )}
+            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
+              {secondaryWaUrl && (
+                <a
+                  href={secondaryWaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-nature whitespace-nowrap"
+                >
+                  <MessageCircle
+                    className="h-3.5 w-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{b.secondaryLabelHe || "וואטסאפ נוסף"}</span>
+                </a>
+              )}
 
-            {b.bookingUrl && !(secondaryWaUrl && b.reviewsUrl) && !(secondaryWaUrl && b.entradaUrl) && (
-              <a
-                href={b.bookingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary whitespace-nowrap"
-              >
-                <span>Booking</span>
-                <ArrowRight
-                  className="h-3 w-3 shrink-0 rtl:rotate-180"
-                  aria-hidden="true"
-                />
-                <span className="sr-only"> (נפתח בחלון חדש)</span>
-              </a>
-            )}
+              {b.reviewsUrl && (
+                <a
+                  href={b.reviewsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary whitespace-nowrap"
+                >
+                  <Star
+                    className="h-3.5 w-3.5 shrink-0 text-vip-gold"
+                    aria-hidden="true"
+                  />
+                  <span>המלצות מטיילים</span>
+                </a>
+              )}
+
+              {b.entradaUrl && !(secondaryWaUrl && b.reviewsUrl) && (
+                <a
+                  href={b.entradaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary whitespace-nowrap"
+                >
+                  <span>Entrada</span>
+                  <ArrowRight
+                    className="h-3 w-3 shrink-0 rtl:rotate-180"
+                    aria-hidden="true"
+                  />
+                  <span className="sr-only"> (נפתח בחלון חדש)</span>
+                </a>
+              )}
+
+              {b.bookingUrl &&
+                !(secondaryWaUrl && b.reviewsUrl) &&
+                !(secondaryWaUrl && b.entradaUrl) && (
+                  <a
+                    href={b.bookingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary whitespace-nowrap"
+                  >
+                    <span>Booking</span>
+                    <ArrowRight
+                      className="h-3 w-3 shrink-0 rtl:rotate-180"
+                      aria-hidden="true"
+                    />
+                    <span className="sr-only"> (נפתח בחלון חדש)</span>
+                  </a>
+                )}
+            </div>
           </div>
         </div>
       </m.article>
@@ -463,12 +478,14 @@ export function MuchicardExplorer({
   };
 
   return (
-    <div className="space-y-5">
+    <div>
       <React.Suspense fallback={null}>
         <MuchicardSearchParamsSync onSync={setQueryString} />
       </React.Suspense>
+
       {/* Unified Calm Navy VIP Header across /muchicard and /muchicard/[country] */}
-      <header className="rounded-xl bg-vip-surface px-4 py-3.5 text-vip-foreground sm:px-7 sm:py-5">
+      <div className="mx-auto max-w-6xl px-4 pt-3.5 sm:px-6 sm:pt-6">
+        <header className="rounded-xl bg-vip-surface px-4 py-3.5 text-vip-foreground sm:px-7 sm:py-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-0.5 sm:space-y-1">
             <h1 className="text-xl font-extrabold leading-tight sm:text-3xl">
@@ -535,9 +552,11 @@ export function MuchicardExplorer({
           </div>
         </div>
       </header>
+      </div>
 
       {/* Airbnb / AllTrails Hybrid Sticky 2-Row Filter Bar */}
-      <div className="sticky top-14 sm:top-16 z-20 -mx-4 border-b border-border bg-background/95 px-4 py-2.5 backdrop-blur-md sm:mx-0 sm:px-0">
+      <div className="sticky top-14 sm:top-16 z-20 mt-3 border-b border-border bg-background/95 backdrop-blur-md">
+        <div className="mx-auto max-w-6xl px-4 py-2.5 sm:px-6">
         {/* Row 1: Compact Search + Mobile Filter Toggle + Desktop Inline Controls */}
         <div className="flex items-center gap-2">
           <div className="relative flex-1 min-w-0">
@@ -859,161 +878,169 @@ export function MuchicardExplorer({
             </m.div>
           )}
         </AnimatePresence>
+        </div>
       </div>
 
-      {/* Results Count */}
-      <div className="flex items-center justify-between gap-2 px-0.5">
-        <div className="text-xs font-semibold text-foreground sm:text-sm">
-          מציג <Bdi>{filteredBenefits.length}</Bdi> עסקים מומלצים (מתוך מעל{" "}
-          <Bdi>800</Bdi> במועדון)
-        </div>
-        {hasActiveFilters && (
-          <button
-            type="button"
-            onClick={clearAllFilters}
-            className="cursor-pointer text-xs font-bold text-primary hover:underline whitespace-nowrap"
-          >
-            ניקוי סינונים
-          </button>
-        )}
-      </div>
-
-      {/* Compact 1-line Redemption Rules & Exclusions Disclosure */}
-      <details className="guide-disclosure group rounded-lg border border-border bg-muted/60">
-        <summary className="flex cursor-pointer items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-semibold text-foreground select-none hover:bg-muted/80">
-          <span className="leading-snug">
-            תנאי מימוש חשובים: הזמנה ישירה בלבד (לא דרך אתרי תיווך) · החרגות בחגים
-          </span>
-          <ChevronDown
-            className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
-            aria-hidden="true"
-          />
-        </summary>
-        <div className="space-y-1 border-t border-border px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">
-          <p>
-            ההנחות תקפות בהזמנה ישירה מול בית העסק (בוואטסאפ או בקבלה בהצגת הכרטיס), ואינן תקפות בהזמנה דרך{" "}
-            <Bdi>Booking, Hostelworld, Airbnb</Bdi> או <Bdi>Entrada</Bdi>.
-          </p>
-          <p>
-            בתקופות שיא (סילבסטר, קרנבל וחגים מקומיים) ייתכנו החרגות בחלק מבתי העסק. מומלץ לוודא זמינות מראש בוואטסאפ.
-          </p>
-        </div>
-      </details>
-
-      {/* Benefits Grid — Grouped by City on specific country views, or flat grid */}
-      {filteredBenefits.length === 0 ? (
-        <div className="space-y-3 rounded-xl border border-border bg-card p-8 text-center">
-          <div className="text-base font-bold text-foreground">
-            לא נמצאו עסקים התואמים לסינון הנוכחי
+      {/* Full-Bleed Cool Slate Surface for Benefits Directory */}
+      <section className="border-b border-border bg-surface py-4 sm:py-7">
+        <div className="mx-auto max-w-6xl space-y-4 px-4 sm:px-6">
+          {/* Results Count */}
+          <div className="flex items-center justify-between gap-2 px-0.5">
+            <div className="text-xs font-semibold text-foreground sm:text-sm">
+              מציג <Bdi>{filteredBenefits.length}</Bdi> עסקים מומלצים (מתוך מעל{" "}
+              <Bdi>800</Bdi> במועדון)
+            </div>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={clearAllFilters}
+                className="cursor-pointer text-xs font-bold text-primary hover:underline whitespace-nowrap"
+              >
+                ניקוי סינונים
+              </button>
+            )}
           </div>
-          <p className="text-xs text-muted-foreground">
-            נסו לכבות את מתג &quot;מענה בעברית&quot; או לבחור &quot;כל הערים&quot;.
-          </p>
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={clearAllFilters}
-              className="inline-flex h-9 cursor-pointer items-center rounded-lg bg-primary px-4 text-xs font-bold text-primary-foreground transition hover:bg-primary-hover"
-            >
-              הצגת כל העסקים
-            </button>
+
+          {/* Compact 1-line Redemption Rules & Exclusions Disclosure */}
+          <details className="guide-disclosure group rounded-lg border border-card-edge bg-card/90">
+            <summary className="flex cursor-pointer items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-semibold text-foreground select-none hover:bg-card">
+              <span className="leading-snug">
+                תנאי מימוש חשובים: הזמנה ישירה בלבד (לא דרך אתרי תיווך) · החרגות בחגים
+              </span>
+              <ChevronDown
+                className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+                aria-hidden="true"
+              />
+            </summary>
+            <div className="space-y-1 border-t border-card-edge/70 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">
+              <p>
+                ההנחות תקפות בהזמנה ישירה מול בית העסק (בוואטסאפ או בקבלה בהצגת הכרטיס), ואינן תקפות דרך{" "}
+                <Bdi>Booking, Hostelworld, Airbnb</Bdi> או <Bdi>Entrada</Bdi>.
+              </p>
+              <p>
+                בתקופות שיא (סילבסטר, קרנבל וחגים מקומיים) ייתכנו החרגות בחלק מבתי העסק. מומלץ לוודא זמינות מראש בוואטסאפ.
+              </p>
+            </div>
+          </details>
+
+          {/* Benefits Grid — Grouped by City on specific country views, or flat grid */}
+          {filteredBenefits.length === 0 ? (
+            <div className="space-y-3 rounded-xl border border-card-edge bg-card p-8 text-center shadow-card">
+              <div className="text-base font-bold text-foreground">
+                לא נמצאו עסקים התואמים לסינון הנוכחי
+              </div>
+              <p className="text-xs text-muted-foreground">
+                נסו לכבות את מתג &quot;מענה בעברית&quot; או לבחור &quot;כל הערים&quot;.
+              </p>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={clearAllFilters}
+                  className="inline-flex h-9 cursor-pointer items-center rounded-lg bg-primary px-4 text-xs font-bold text-primary-foreground transition hover:bg-primary-hover"
+                >
+                  הצגת כל העסקים
+                </button>
+              )}
+            </div>
+          ) : groupedByCity ? (
+            <div className="space-y-7">
+              {groupedByCity.map((group) => (
+                <section key={group.city} className="space-y-3">
+                  <div className="flex items-center justify-between border-b border-card-edge pb-2">
+                    <h2 className="flex items-center gap-2 text-base font-bold text-foreground sm:text-lg">
+                      <MapPin
+                        className="h-4 w-4 shrink-0 text-primary"
+                        aria-hidden="true"
+                      />
+                      <span>{group.city}</span>
+                      <span className="text-xs font-semibold text-muted-foreground">
+                        (<Bdi>{group.items.length}</Bdi>)
+                      </span>
+                    </h2>
+                    {groupedByCity.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => updateSearchParams({ city: group.city })}
+                        className="cursor-pointer text-xs font-semibold text-primary hover:underline"
+                      >
+                        רק {group.city}
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <AnimatePresence initial={false} mode="popLayout">
+                      {group.items.map((b) => renderBenefitCard(b))}
+                    </AnimatePresence>
+                  </div>
+                </section>
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <AnimatePresence initial={false} mode="popLayout">
+                {filteredBenefits.map((b) => renderBenefitCard(b))}
+              </AnimatePresence>
+            </div>
           )}
         </div>
-      ) : groupedByCity ? (
-        <div className="space-y-7">
-          {groupedByCity.map((group) => (
-            <section key={group.city} className="space-y-3">
-              <div className="flex items-center justify-between border-b border-border pb-2">
-                <h2 className="flex items-center gap-2 text-base font-bold text-foreground sm:text-lg">
-                  <MapPin
-                    className="h-4 w-4 shrink-0 text-primary"
+      </section>
+
+      <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-10">
+        {/* Persistent Join Card CTA */}
+        <div className="flex flex-col items-center justify-between gap-4 rounded-xl border border-card-edge bg-surface p-5 sm:flex-row">
+          <div className="space-y-1 text-center sm:text-start">
+            <div className="text-sm font-bold text-foreground">
+              עדיין אין לכם כרטיס מוצ׳יקארד בתוקף?
+            </div>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              הצטרפו עכשיו ב-<Bdi>149</Bdi>{"\u00A0"}₪ לשנה (כולל כרטיסי יציאה חינם ב-FlyOut)
+              וקבלו כרטיס דיגיטלי אישי שמוכן להצגה גם ללא קליטה בהרים.
+            </p>
+          </div>
+          <div className="flex w-full sm:w-auto flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setManualModalMode("new")}
+              className="inline-flex w-full sm:w-auto justify-center min-h-11 sm:min-h-10 cursor-pointer items-center rounded-lg bg-vip-surface px-4 text-sm font-bold text-vip-gold transition hover:opacity-95 whitespace-nowrap"
+            >
+              הצטרפות והנפקת כרטיס VIP
+            </button>
+            <button
+              type="button"
+              onClick={() => setManualModalMode("renew")}
+              className="inline-flex w-full sm:w-auto justify-center min-h-11 sm:min-h-10 cursor-pointer items-center rounded-lg border border-card-edge bg-card px-4 text-sm font-semibold text-foreground transition hover:bg-background whitespace-nowrap"
+            >
+              הארכת תוקף כרטיס
+            </button>
+          </div>
+        </div>
+
+        {/* How It Works & FAQ */}
+        <section aria-labelledby="muchicard-faq-heading" className="space-y-3 pt-2">
+          <h2
+            id="muchicard-faq-heading"
+            className="scroll-mt-40 md:scroll-mt-48 text-xl font-bold text-foreground"
+          >
+            איך זה עובד? שאלות נפוצות
+          </h2>
+          <div className="divide-y divide-border overflow-hidden rounded-xl border border-card-edge bg-card shadow-card">
+            {MUCHICARD_FAQ_ITEMS.map((item) => (
+              <details key={item.q} className="guide-disclosure group">
+                <summary className="flex cursor-pointer items-center justify-between gap-2 p-4 text-sm font-bold text-foreground transition hover:bg-surface/60 select-none">
+                  <span>{item.q}</span>
+                  <ChevronDown
+                    className="h-4 w-4 shrink-0 text-primary transition-transform duration-200 group-open:rotate-180"
                     aria-hidden="true"
                   />
-                  <span>{group.city}</span>
-                  <span className="text-xs font-semibold text-muted-foreground">
-                    (<Bdi>{group.items.length}</Bdi>)
-                  </span>
-                </h2>
-                {groupedByCity.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => updateSearchParams({ city: group.city })}
-                    className="cursor-pointer text-xs font-semibold text-primary hover:underline"
-                  >
-                    רק {group.city}
-                  </button>
-                )}
-              </div>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <AnimatePresence initial={false} mode="popLayout">
-                  {group.items.map((b) => renderBenefitCard(b))}
-                </AnimatePresence>
-              </div>
-            </section>
-          ))}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <AnimatePresence initial={false} mode="popLayout">
-            {filteredBenefits.map((b) => renderBenefitCard(b))}
-          </AnimatePresence>
-        </div>
-      )}
-
-      {/* Persistent Join Card CTA */}
-      <div className="flex flex-col items-center justify-between gap-4 rounded-xl border border-border bg-muted p-5 sm:flex-row">
-        <div className="space-y-1 text-center sm:text-start">
-          <div className="text-sm font-bold text-foreground">
-            עדיין אין לכם כרטיס מוצ׳יקארד בתוקף?
+                </summary>
+                <div className="border-t border-border bg-surface/50 p-4 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                  {item.a}
+                </div>
+              </details>
+            ))}
           </div>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            הצטרפו עכשיו ב-<Bdi>149</Bdi>{"\u00A0"}₪ לשנה (כולל כרטיסי יציאה חינם ב-FlyOut)
-            וקבלו כרטיס דיגיטלי אישי שמוכן להצגה גם ללא קליטה בהרים.
-          </p>
-        </div>
-        <div className="flex w-full sm:w-auto flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => setManualModalMode("new")}
-            className="inline-flex w-full sm:w-auto justify-center min-h-11 sm:min-h-10 cursor-pointer items-center rounded-lg bg-vip-surface px-4 text-sm font-bold text-vip-gold transition hover:opacity-95 whitespace-nowrap"
-          >
-            הצטרפות והנפקת כרטיס VIP
-          </button>
-          <button
-            type="button"
-            onClick={() => setManualModalMode("renew")}
-            className="inline-flex w-full sm:w-auto justify-center min-h-11 sm:min-h-10 cursor-pointer items-center rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition hover:bg-background whitespace-nowrap"
-          >
-            הארכת תוקף כרטיס
-          </button>
-        </div>
+        </section>
       </div>
-
-      {/* How It Works & FAQ */}
-      <section aria-labelledby="muchicard-faq-heading" className="space-y-3 pt-2">
-        <h2
-          id="muchicard-faq-heading"
-          className="scroll-mt-40 md:scroll-mt-48 text-xl font-bold text-foreground"
-        >
-          איך זה עובד? שאלות נפוצות
-        </h2>
-        <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-          {MUCHICARD_FAQ_ITEMS.map((item) => (
-            <details key={item.q} className="guide-disclosure group">
-              <summary className="flex cursor-pointer items-center justify-between gap-2 p-4 text-sm font-bold text-foreground transition hover:bg-muted/60 select-none">
-                <span>{item.q}</span>
-                <ChevronDown
-                  className="h-4 w-4 shrink-0 text-primary transition-transform duration-200 group-open:rotate-180"
-                  aria-hidden="true"
-                />
-              </summary>
-              <div className="border-t border-border bg-muted/40 p-4 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                {item.a}
-              </div>
-            </details>
-          ))}
-        </div>
-      </section>
 
       <MuchicardSignupModal
         open={activeModalMode !== null}

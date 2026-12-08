@@ -64,11 +64,9 @@ const HIGHLIGHT_BADGE_IDS = new Set([
 function FlagshipToolCard({
   tool,
   tone = "primary",
-  surface = "white-band",
 }: {
   tool: PartnerTool;
   tone?: "primary" | "nature";
-  surface?: "white-band" | "muted-band";
 }) {
   const isExternal = tool.href.startsWith("http");
   const isLegacyMuchiler = isLegacyMuchilerUrl(tool.href);
@@ -80,104 +78,105 @@ function FlagshipToolCard({
   return (
     <article
       id={tool.id}
-      className={`scroll-mt-28 flex flex-col justify-between gap-5 rounded-xl border border-border/75 p-5 sm:p-6 ${
-        surface === "muted-band" ? "bg-card" : "bg-muted/45"
-      }`}
+      className="scroll-mt-28 flex flex-col justify-between overflow-hidden rounded-xl border border-card-edge bg-card shadow-card"
     >
-      <div className="space-y-3.5">
-        <div className="flex items-center justify-between gap-3">
-          <PartnerBrandMark
-            toolId={tool.id}
-            iconName={tool.iconName}
-            tone={tone}
-          />
+      {/* Structured Top Header Bar */}
+      <div className="flex items-center justify-between gap-3 border-b border-card-edge/70 bg-surface/55 px-4 py-3 sm:px-5">
+        <PartnerBrandMark
+          toolId={tool.id}
+          iconName={tool.iconName}
+          tone={tone}
+        />
 
-          {showBadge && (
-            <span
-              className={`inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold ${
-                isNature
-                  ? "bg-nature-soft text-nature-soft-foreground border border-nature/20"
-                  : "bg-accent-soft text-accent-soft-foreground"
-              }`}
-            >
-              {tool.badge}
-            </span>
-          )}
-        </div>
-
-        <div className="space-y-1.5">
-          <h3 className="font-heading text-base font-bold leading-snug text-foreground sm:text-lg">
-            {tool.name}
-          </h3>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            {tool.tagline}
-          </p>
-        </div>
-
-        {perks.length > 0 && (
-          <ul className="space-y-1.5 border-s-2 border-border ps-3 text-sm text-foreground/85">
-            {perks.map((perk) => (
-              <li key={perk} className="leading-relaxed">
-                {perk}
-              </li>
-            ))}
-          </ul>
+        {showBadge && (
+          <span
+            className={`inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold ${
+              isNature
+                ? "border border-nature/20 bg-nature-soft text-nature-soft-foreground"
+                : "bg-accent-soft text-accent-soft-foreground"
+            }`}
+          >
+            {tool.badge}
+          </span>
         )}
       </div>
 
-      <div className="space-y-2.5 pt-1">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          {isExternal ? (
-            <a
-              href={tool.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`inline-flex w-full sm:w-auto min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-bold transition ${
-                isNature
-                  ? "bg-nature text-nature-foreground hover:bg-nature-hover"
-                  : "bg-primary text-primary-foreground hover:bg-primary-hover"
-              }`}
-            >
-              {isNature ? (
-                <>
-                  <MessageCircle
-                    className="h-4 w-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span>{ctaLabel}</span>
-                </>
-              ) : (
-                <>
-                  <span>{ctaLabel}</span>
-                  <ArrowRight
-                    className="h-3.5 w-3.5 rtl:rotate-180"
-                    aria-hidden="true"
-                  />
-                </>
-              )}
-              <span className="sr-only"> (נפתח בחלון חדש)</span>
-            </a>
-          ) : (
-            <Link
-              href={tool.href}
-              className="inline-flex w-full sm:w-auto min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover"
-            >
-              <span>{ctaLabel}</span>
-              <ArrowRight
-                className="h-3.5 w-3.5 rtl:rotate-180"
-                aria-hidden="true"
-              />
-            </Link>
-          )}
+      <div className="flex flex-1 flex-col justify-between gap-4 px-4 py-4 sm:px-5">
+        <div className="space-y-3">
+          <div className="space-y-1.5">
+            <h3 className="font-heading text-base font-bold leading-snug text-foreground sm:text-lg">
+              {tool.name}
+            </h3>
+            <p className="text-sm leading-relaxed text-foreground/90">
+              {tool.tagline}
+            </p>
+          </div>
 
-          {tool.couponCode && <CouponCopyButton code={tool.couponCode} />}
+          {perks.length > 0 && (
+            <ul className="space-y-1.5 border-s-2 border-card-edge ps-3 text-sm text-foreground/85">
+              {perks.map((perk) => (
+                <li key={perk} className="leading-relaxed">
+                  {perk}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
-        {isLegacyMuchiler && (
-          <p className="text-xs text-muted-foreground">
-            קישור חיצוני לאתר הקיים (<Bdi>muchiler.co.il</Bdi>) · העמוד המלא יעבור מיגרציה בשלב א׳
-          </p>
-        )}
+        <div className="space-y-2.5 border-t border-card-edge/70 pt-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            {isExternal ? (
+              <a
+                href={tool.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-flex w-full sm:w-auto min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-bold transition ${
+                  isNature
+                    ? "bg-nature text-nature-foreground hover:bg-nature-hover"
+                    : "bg-primary text-primary-foreground hover:bg-primary-hover"
+                }`}
+              >
+                {isNature ? (
+                  <>
+                    <MessageCircle
+                      className="h-4 w-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{ctaLabel}</span>
+                  </>
+                ) : (
+                  <>
+                    <span>{ctaLabel}</span>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 rtl:rotate-180"
+                      aria-hidden="true"
+                    />
+                  </>
+                )}
+                <span className="sr-only"> (נפתח בחלון חדש)</span>
+              </a>
+            ) : (
+              <Link
+                href={tool.href}
+                className="inline-flex w-full sm:w-auto min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover"
+              >
+                <span>{ctaLabel}</span>
+                <ArrowRight
+                  className="h-3.5 w-3.5 rtl:rotate-180"
+                  aria-hidden="true"
+                />
+              </Link>
+            )}
+
+            {tool.couponCode && <CouponCopyButton code={tool.couponCode} />}
+          </div>
+
+          {isLegacyMuchiler && (
+            <p className="text-xs text-muted-foreground">
+              קישור חיצוני לאתר הקיים (<Bdi>muchiler.co.il</Bdi>) · העמוד המלא יעבור מיגרציה בשלב א׳
+            </p>
+          )}
+        </div>
       </div>
     </article>
   );
@@ -342,11 +341,11 @@ export default async function ToolsPage() {
         </div>
       </div>
 
-      {/* Band 1: Before Flight (Full-Bleed White) */}
+      {/* Band 1: Before Flight (Cool Slate Surface) */}
       <section
         id="before-flight"
         aria-labelledby="before-flight-heading"
-        className="scroll-mt-28 bg-background py-10 sm:py-14"
+        className="scroll-mt-28 border-b border-border bg-surface py-10 sm:py-14"
       >
         <div className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6">
           <div className="space-y-1">
@@ -365,16 +364,12 @@ export default async function ToolsPage() {
           {/* 2 Flagship Cards */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {beforeFlightFlagship.map((tool) => (
-              <FlagshipToolCard
-                key={tool.id}
-                tool={tool}
-                surface="white-band"
-              />
+              <FlagshipToolCard key={tool.id} tool={tool} />
             ))}
           </div>
 
-          {/* Remaining Tools as Airy Divided Rows */}
-          <div className="divide-y divide-border border-y border-border">
+          {/* Remaining Tools as Divided Rows in Crisp White Container */}
+          <div className="divide-y divide-border rounded-xl border border-card-edge bg-card px-4 shadow-card sm:px-5">
             {beforeFlightRows.map((tool) => (
               <AiryToolRow key={tool.id} tool={tool} />
             ))}
@@ -382,11 +377,11 @@ export default async function ToolsPage() {
         </div>
       </section>
 
-      {/* Band 2: On The Road (Full-Bleed Warm Stone — zero box-inside-box) */}
+      {/* Band 2: On The Road (Cool Slate Surface) */}
       <section
         id="on-the-road"
         aria-labelledby="on-the-road-heading"
-        className="scroll-mt-28 border-t border-border bg-muted py-10 sm:py-14"
+        className="scroll-mt-28 border-b border-border bg-surface py-10 sm:py-14"
       >
         <FadeInSection className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6">
           <div className="space-y-1">
@@ -402,39 +397,37 @@ export default async function ToolsPage() {
             </p>
           </div>
 
-          {/* 2 Flagship Cards: MuchiBus + Doctor 24/7 (Clean Editorial Cards) */}
+          {/* 2 Flagship Cards: MuchiBus + Doctor 24/7 */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {muchibusTool && (
-              <FlagshipToolCard
-                tool={muchibusTool}
-                tone="primary"
-                surface="muted-band"
-              />
+              <FlagshipToolCard tool={muchibusTool} tone="primary" />
             )}
             {doctorTool && (
-              <FlagshipToolCard
-                tool={doctorTool}
-                tone="nature"
-                surface="muted-band"
-              />
+              <FlagshipToolCard tool={doctorTool} tone="nature" />
             )}
           </div>
 
-          {/* Booking & Entrada as Airy Divided Rows directly on Warm Stone */}
-          <div className="divide-y divide-border border-y border-border">
+          {/* Booking & Entrada as Divided Rows in Crisp White Container */}
+          <div className="divide-y divide-border rounded-xl border border-card-edge bg-card px-4 shadow-card sm:px-5">
             {onTheRoadRows.map((tool) => (
               <AiryToolRow key={tool.id} tool={tool} />
             ))}
           </div>
+        </FadeInSection>
+      </section>
 
-          {/* Live Wise-style Currency Calculator */}
-          <div id="currency-calculator" className="scroll-mt-28 pt-2">
-            <CurrencyCalculator
-              rates={liveRates.rates}
-              isLive={liveRates.isLive}
-              updatedLabel={liveRates.updatedLabel}
-            />
-          </div>
+      {/* Band 3: Currency Calculator (Clean White Band above Dark Footer) */}
+      <section
+        id="currency-calculator"
+        aria-label="מחשבון מט״ח"
+        className="scroll-mt-28 bg-background py-10 sm:py-14"
+      >
+        <FadeInSection className="mx-auto max-w-6xl px-4 sm:px-6">
+          <CurrencyCalculator
+            rates={liveRates.rates}
+            isLive={liveRates.isLive}
+            updatedLabel={liveRates.updatedLabel}
+          />
         </FadeInSection>
       </section>
     </div>

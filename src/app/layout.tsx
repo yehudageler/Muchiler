@@ -81,12 +81,12 @@ export default function RootLayout({
             <main id="main-content" className="flex-1 pb-6">
               {children}
             </main>
-          <footer className="border-t border-border bg-muted pt-10 pb-20 md:pb-10">
+          <footer className="border-t border-white/10 bg-vip-surface pt-10 pb-20 text-vip-foreground md:pb-10">
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
-              <div className="mb-8 flex flex-col gap-2.5 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mb-8 flex flex-col gap-3 border-b border-white/15 pb-6 sm:flex-row sm:items-center sm:justify-between">
                 <Link
                   href="/"
-                  className="inline-flex w-fit items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  className="inline-flex w-fit items-center rounded-lg bg-white px-2.5 py-1.5 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vip-gold"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -96,10 +96,10 @@ export default function RootLayout({
                     height={126}
                     loading="lazy"
                     decoding="async"
-                    className="h-9 w-auto"
+                    className="h-8 w-auto"
                   />
                 </Link>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-white/75">
                   פורטל התרמילאים המוביל לדרום ומרכז אמריקה מאז 2011
                 </p>
               </div>
@@ -118,15 +118,15 @@ export default function RootLayout({
 
                   return (
                     <div key={pillar.id}>
-                      <p className="mb-2.5 text-xs font-bold text-foreground">
+                      <p className="mb-2.5 text-xs font-bold text-white">
                         {pillar.label}
                       </p>
-                      <ul className="space-y-0.5 text-xs text-muted-foreground">
+                      <ul className="space-y-0.5 text-xs text-white/75">
                         {links.map((link) => (
                           <li key={`${link.href}-${link.label}`}>
                             <Link
                               href={link.href}
-                              className="inline-flex min-h-9 md:min-h-7 items-center py-1 hover:text-primary transition-colors"
+                              className="inline-flex min-h-9 md:min-h-7 items-center py-1 transition-colors hover:text-vip-gold"
                             >
                               {link.label}
                             </Link>
@@ -138,9 +138,9 @@ export default function RootLayout({
                 })}
               </nav>
 
-              <div className="mt-8 flex flex-col sm:flex-row flex-wrap items-center justify-between gap-4 border-t border-border pt-5 text-xs text-muted-foreground text-center sm:text-start">
+              <div className="mt-8 flex flex-col sm:flex-row flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5 text-xs text-white/70 text-center sm:text-start">
                 <div>
-                  <strong className="font-semibold text-foreground">
+                  <strong className="font-semibold text-white">
                     מוצ׳ילר (Muchiler)
                   </strong>{" "}
                   • כל הזכויות שמורות <bdi dir="ltr">2011-2026</bdi> • דרום ומרכז אמריקה
@@ -148,16 +148,16 @@ export default function RootLayout({
                 <div className="flex flex-wrap items-center justify-center gap-4">
                   <Link
                     href="/accessibility"
-                    className="inline-flex min-h-9 md:min-h-7 items-center py-1 hover:text-primary transition-colors"
+                    className="inline-flex min-h-9 md:min-h-7 items-center py-1 transition-colors hover:text-white"
                   >
                     הצהרת נגישות
                   </Link>
-                  <span aria-hidden="true" className="text-border">
+                  <span aria-hidden="true" className="text-white/25">
                     ·
                   </span>
                   <Link
                     href="/privacy"
-                    className="inline-flex min-h-9 md:min-h-7 items-center py-1 hover:text-primary transition-colors"
+                    className="inline-flex min-h-9 md:min-h-7 items-center py-1 transition-colors hover:text-white"
                   >
                     מדיניות פרטיות
                   </Link>

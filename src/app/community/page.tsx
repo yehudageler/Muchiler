@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { Fragment } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -9,6 +11,7 @@ import {
   MapPin,
   MessageCircle,
   PlaneTakeoff,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
   Users,
@@ -20,6 +23,11 @@ import {
   getSafetyWarnings,
 } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
+import {
+  COUNTRY_IMAGES,
+  HERO_ANDES_IMAGE,
+  type CountryImageAsset,
+} from "@/lib/country-images";
 import { Bdi, FadeInSection } from "@/components/motion/MotionPrimitives";
 
 export const revalidate = 3600;
@@ -43,6 +51,13 @@ const GUIDE_ICON_MAP: Record<
   ShieldCheck,
 };
 
+const GUIDE_IMAGE_MAP: Record<string, CountryImageAsset> = {
+  "pre-trip": HERO_ANDES_IMAGE,
+  "carnival-2027": COUNTRY_IMAGES.brazil,
+  "money-budget": COUNTRY_IMAGES.colombia,
+  "gear-safety": COUNTRY_IMAGES.peru,
+};
+
 const ACTIVE_COUNTRY_LINKS = [
   { slug: "peru", nameHe: "פרו" },
   { slug: "brazil", nameHe: "ברזיל" },
@@ -50,6 +65,33 @@ const ACTIVE_COUNTRY_LINKS = [
   { slug: "colombia", nameHe: "קולומביה" },
   { slug: "mexico", nameHe: "מקסיקו" },
 ] as const;
+
+function formatWarningTitle(title: string): string {
+  return title
+    .replace(/^סכנת חיים:\s*/, "")
+    .replace(/^דיס-המלצה[^:]*:\s*/, "");
+}
+
+function formatWarningLocation(countryNameHe: string, city: string): string {
+  return city === "כללי" ? countryNameHe : `${countryNameHe} · ${city}`;
+}
+
+const BIDI_LTR_SEGMENT_RE =
+  /([A-Za-z][A-Za-z0-9]*(?:\s+[A-Za-z0-9]+)*|\d{1,2}\.\d{1,2}\.\d{2,4})/g;
+
+function renderBidiText(text: string): React.ReactNode {
+  const parts = text.split(BIDI_LTR_SEGMENT_RE);
+  if (parts.length === 1) return text;
+  return parts.map((part, idx) =>
+    idx % 2 === 1 ? (
+      <bdi key={idx} dir="ltr">
+        {part}
+      </bdi>
+    ) : (
+      <Fragment key={idx}>{part}</Fragment>
+    )
+  );
+}
 
 export default async function CommunityPage() {
   const [hotUpdates, safetyWarnings, communityGuides, tools] =
@@ -64,6 +106,13 @@ export default async function CommunityPage() {
   const whatsappHref =
     whatsappChannel?.href ??
     "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04";
+
+  const criticalWarnings = safetyWarnings.filter(
+    (w) => w.severity === "critical"
+  );
+  const standardWarnings = safetyWarnings.filter(
+    (w) => w.severity !== "critical"
+  );
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -99,7 +148,7 @@ export default async function CommunityPage() {
 
       {/* Page Header Band */}
       <header className="bg-background pt-6 pb-5 sm:pt-9 sm:pb-6">
-        <div className="mx-auto max-w-6xl space-y-3 px-4 sm:px-6">
+        <div className="mx-auto max-w-6xl space-y-2.5 px-4 sm:px-6">
           <h1 className="font-heading text-2xl font-extrabold leading-tight text-foreground sm:text-4xl">
             קבוצות, עדכוני שטח ומדריכים
           </h1>
@@ -173,16 +222,16 @@ export default async function CommunityPage() {
           </div>
 
           {/* Official WhatsApp Updates Channel Banner */}
-          <div className="flex flex-col gap-4 rounded-xl border border-nature/25 bg-nature-soft p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="flex flex-col gap-4 rounded-xl bg-nature p-5 text-white shadow-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div className="flex min-w-0 items-start gap-3.5">
-              <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-nature text-nature-foreground">
+              <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/15 text-white">
                 <MessageCircle className="h-5 w-5" aria-hidden="true" />
               </span>
               <div className="min-w-0 space-y-1">
-                <h3 className="font-heading text-base font-bold text-foreground sm:text-lg">
+                <h3 className="font-heading text-base font-bold text-white sm:text-lg">
                   ערוץ העדכונים הרשמי של מוצ׳ילר בוואטסאפ
                 </h3>
-                <p className="text-sm leading-relaxed text-nature-soft-foreground">
+                <p className="text-sm leading-relaxed text-white/85">
                   התראות מזג אוויר, שינויים במעברי גבול, אזהרות בטיחות ועדכוני
                   קרנבל בזמן אמת, בלי רעש ובלי ספאם.
                 </p>
@@ -193,7 +242,7 @@ export default async function CommunityPage() {
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-full sm:w-auto min-h-11 sm:min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-nature px-4 text-sm font-bold text-nature-foreground transition hover:bg-nature-hover"
+              className="inline-flex w-full sm:w-auto min-h-11 sm:min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-white px-4 text-sm font-bold text-nature shadow-sm transition hover:bg-white/90"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               <span>הצטרפות לערוץ הרשמי</span>
@@ -202,7 +251,7 @@ export default async function CommunityPage() {
           </div>
 
           {/* Facebook Community Companion Card + Active Country Guides Strip */}
-          <div className="flex flex-col gap-5 rounded-xl border border-border bg-card p-5 sm:p-6">
+          <div className="flex flex-col gap-5 rounded-xl border border-card-edge bg-surface/55 p-5 sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-start gap-3.5">
                 <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
@@ -259,11 +308,11 @@ export default async function CommunityPage() {
         </div>
       </section>
 
-      {/* Band 2: Live Field Updates (Full-Bleed Warm Stone) */}
+      {/* Band 2: Live Field Updates (Editorial Divided List on White) */}
       <section
         id="updates"
         aria-labelledby="updates-heading"
-        className="scroll-mt-28 border-y border-border bg-muted py-10 sm:py-14"
+        className="scroll-mt-28 border-t border-border bg-background py-10 sm:py-14"
       >
         <FadeInSection className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6">
           <div className="space-y-1">
@@ -287,7 +336,7 @@ export default async function CommunityPage() {
               <Link
                 key={upd.id}
                 href={upd.href}
-                className="group flex items-start justify-between gap-4 px-2 py-4 transition hover:bg-background/70 sm:px-3"
+                className="group flex items-start justify-between gap-4 px-2 py-4 transition hover:bg-muted/70 sm:px-3"
               >
                 <div className="min-w-0 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
@@ -324,11 +373,11 @@ export default async function CommunityPage() {
         </FadeInSection>
       </section>
 
-      {/* Band 3: Field Warnings & Blacklist Advisories (Full-Bleed White) */}
+      {/* Band 3: Field Warnings & Blacklist Advisories (Card Canvas Surface) */}
       <section
         id="warnings"
         aria-labelledby="warnings-heading"
-        className="scroll-mt-28 bg-background py-10 sm:py-14"
+        className="scroll-mt-28 border-y border-border bg-surface py-10 sm:py-14"
       >
         <FadeInSection className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6">
           <div className="space-y-1">
@@ -350,45 +399,86 @@ export default async function CommunityPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {safetyWarnings.map((warn) => (
+          {criticalWarnings.length > 0 && (
+            <div className="space-y-4">
+              {criticalWarnings.map((warn) => (
+                <article
+                  key={warn.id}
+                  className="overflow-hidden rounded-xl border border-danger/35 bg-card shadow-card"
+                >
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 border-b border-danger/15 bg-danger-soft/75 px-4 py-2.5 sm:px-5">
+                    <span className="inline-flex items-center gap-2 text-xs font-bold text-danger-foreground">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-danger text-white">
+                        <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                      <span>סכנת חיים · אזהרה קריטית</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-md bg-white/80 px-2 py-0.5 text-xs font-semibold text-danger-foreground">
+                      <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>
+                        {formatWarningLocation(warn.countryNameHe, warn.city)}
+                      </span>
+                    </span>
+                  </div>
+
+                  <div className="space-y-1.5 px-4 py-4 sm:px-5">
+                    <h3 className="font-heading text-base font-extrabold leading-snug text-foreground sm:text-lg">
+                      {renderBidiText(formatWarningTitle(warn.title))}
+                    </h3>
+                    <p className="max-w-4xl text-sm leading-relaxed text-foreground/90">
+                      {renderBidiText(warn.details)}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 gap-3.5 sm:gap-4 md:grid-cols-2">
+            {standardWarnings.map((warn) => (
               <article
                 key={warn.id}
-                className="flex flex-col gap-2.5 rounded-xl border border-border bg-card p-5 sm:p-6"
+                className="flex flex-col overflow-hidden rounded-xl border border-card-edge bg-card shadow-card"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  {warn.severity === "critical" ? (
-                    <span className="inline-flex items-center rounded-md border border-danger/25 bg-danger-soft px-2.5 py-0.5 text-xs font-bold text-danger-foreground">
-                      אזהרה קריטית
+                <div className="flex flex-wrap items-center gap-2 border-b border-card-edge/70 bg-surface/55 px-4 py-2.5 sm:px-5">
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-surface-chip px-2 py-0.5 text-xs font-semibold text-foreground/85">
+                    <MapPin
+                      className="h-3.5 w-3.5 shrink-0 text-primary/80"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {formatWarningLocation(warn.countryNameHe, warn.city)}
                     </span>
-                  ) : (
-                    <span className="text-sm font-semibold text-muted-foreground">
-                      דיס-המלצה
-                    </span>
-                  )}
-                  <span className="text-xs font-medium text-muted-foreground">
-                    {warn.countryNameHe} · {warn.city}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent-soft-foreground">
+                    <AlertTriangle
+                      className="h-3.5 w-3.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>דיס-המלצה</span>
                   </span>
                 </div>
 
-                <h3 className="font-heading text-base font-bold leading-snug text-foreground">
-                  {warn.title}
-                </h3>
+                <div className="space-y-1.5 px-4 py-3.5 sm:px-5 sm:py-4">
+                  <h3 className="font-heading text-base font-bold leading-snug text-foreground">
+                    {renderBidiText(formatWarningTitle(warn.title))}
+                  </h3>
 
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {warn.details}
-                </p>
+                  <p className="text-sm leading-relaxed text-foreground/90">
+                    {renderBidiText(warn.details)}
+                  </p>
+                </div>
               </article>
             ))}
           </div>
         </FadeInSection>
       </section>
 
-      {/* Band 4: General Backpacking Guides (Full-Bleed Warm Stone) */}
+      {/* Band 4: General Backpacking Guides (Borderless Photography Cards on White) */}
       <section
         id="guides"
         aria-labelledby="guides-heading"
-        className="scroll-mt-28 border-y border-border bg-muted py-10 sm:py-14"
+        className="scroll-mt-28 bg-background py-10 sm:py-14"
       >
         <FadeInSection className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6">
           <div className="space-y-1">
@@ -404,59 +494,69 @@ export default async function CommunityPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2">
             {communityGuides.map((guide) => {
               const Icon = GUIDE_ICON_MAP[guide.iconName] ?? Sparkles;
+              const guideImage = GUIDE_IMAGE_MAP[guide.id] ?? HERO_ANDES_IMAGE;
 
               return (
-                <article
+                <Link
                   key={guide.id}
-                  className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5 transition hover:border-primary/35 sm:p-6"
+                  href={guide.href}
+                  className="group flex flex-col space-y-3"
                 >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                      <span className="text-sm font-semibold text-muted-foreground">
-                        {guide.badge}
-                      </span>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <h3 className="font-heading text-base font-bold leading-snug text-foreground sm:text-lg">
-                        {guide.title}
-                      </h3>
-                      <p className="text-sm leading-relaxed text-muted-foreground">
-                        {guide.subtitle}
-                      </p>
-                    </div>
+                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-muted">
+                    <Image
+                      src={guideImage.src}
+                      alt={guideImage.alt}
+                      fill
+                      placeholder="blur"
+                      quality={75}
+                      sizes="(max-width: 640px) 100vw, 50vw"
+                      className="object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
                   </div>
 
-                  <div className="border-t border-border/80 pt-3.5">
-                    <Link
-                      href={guide.href}
-                      className="inline-flex min-h-10 items-center gap-1.5 text-sm font-bold text-primary transition hover:text-primary-hover"
-                    >
+                  <div className="flex flex-1 flex-col justify-between space-y-2.5">
+                    <div className="space-y-2">
+                      <span className="inline-flex w-fit items-center gap-1.5 rounded-md bg-surface-chip px-2 py-0.5 text-xs font-semibold text-foreground/85">
+                        <Icon
+                          className="h-3.5 w-3.5 shrink-0 text-primary"
+                          aria-hidden="true"
+                        />
+                        <span>{guide.badge}</span>
+                      </span>
+
+                      <div className="space-y-1">
+                        <h3 className="font-heading text-base font-bold leading-snug text-foreground transition-colors group-hover:text-primary sm:text-lg">
+                          {guide.title}
+                        </h3>
+                        <p className="text-sm leading-relaxed text-muted-foreground">
+                          {guide.subtitle}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span className="inline-flex items-center gap-1.5 pt-0.5 text-sm font-bold text-primary group-hover:underline">
                       <span>לקריאת המדריך</span>
                       <ArrowRight
                         className="h-3.5 w-3.5 rtl:rotate-180"
                         aria-hidden="true"
                       />
-                    </Link>
+                    </span>
                   </div>
-                </article>
+                </Link>
               );
             })}
           </div>
         </FadeInSection>
       </section>
 
-      {/* Band 5: About Muchiler & Contact (Full-Bleed White) */}
+      {/* Band 5: About Muchiler & Contact (Cool Slate Surface) */}
       <section
         id="contact"
         aria-labelledby="contact-heading"
-        className="scroll-mt-28 bg-background py-10 sm:py-14"
+        className="scroll-mt-28 border-t border-border bg-surface py-10 sm:py-14"
       >
         <FadeInSection className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6">
           <div className="space-y-2">

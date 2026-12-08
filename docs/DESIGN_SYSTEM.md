@@ -14,8 +14,13 @@ All design tokens live in `src/app/globals.css` (`:root` + `@theme inline`). **N
 | :--- | :--- | :--- | :--- |
 | Page Canvas | `--background` | `#ffffff` | `bg-background` |
 | Card / Elevated | `--card` | `#ffffff` | `bg-card`, `text-card-foreground` |
-| Warm Stone Band | `--muted` | `#f6f5f2` | `bg-muted` |
-| Hairline Border | `--border` | `#e6e3dc` | `border-border` |
+| Cool Slate Muted | `--muted` | `#f4f7fa` | `bg-muted` |
+| Card Canvas Band | `--surface` | `#f4f7fa` | `bg-surface` |
+| Card Meta Chip | `--surface-chip` | `#eef2f6` | `bg-surface-chip` |
+| Hairline Border | `--border` | `#e2e8f0` | `border-border` |
+| Card Edge Border | `--border-card` | `#dfe5ec` | `border-card-edge` |
+| Card Micro-Elevation | `--elevation-card` | `0 1px 2px ...` | `shadow-card` |
+| Interactive Card Hover | `--elevation-card-hover` | `0 4px 12px ...` | `hover:shadow-card-hover` |
 | Primary Ink | `--foreground` | `#14191f` | `text-foreground` |
 | Secondary Ink | `--muted-foreground` | `#525e6b` | `text-muted-foreground` |
 
@@ -92,11 +97,23 @@ Loaded in `src/app/layout.tsx` via `next/font/google`:
    - `rounded-lg` (`8px`): Buttons, inputs, search bars, dropdown triggers, filter chips, menu items, inline tags.
    - `rounded-xl` (`12px`): Photography frames, content cards, dropdown panels, dialogs/modals.
    - Avoid bubbly `rounded-2xl` / `rounded-3xl` boxes and `rounded-full` pill buttons (reserve `rounded-full` strictly for tiny status dots or circular avatars).
-4. **Section Rhythm & Hairlines:**
-   - Alternate crisp white bands (`bg-background`) with warm stone bands (`bg-muted` `#f6f5f2`) separated by `1px` `border-border` hairlines instead of boxing every element in cards.
+4. **Never White-on-White (Content-Driven Surface Pairing & Page Headers):**
+   - **Page Headers:** Content hubs (`/community`, `/tools`, `/countries`, `/accessibility`, `/privacy`) use clean white headers (`bg-background`) with sharp dark typography; destination guides (`/` and `/countries/[slug]`) lead with real photography; and `bg-vip-surface` (`#0e2436`) is reserved strictly for `/muchicard` club headers and the global dark footer.
+   - White cards (`bg-card` + `border-card-edge` + `shadow-card`) must **ALWAYS** sit on `bg-surface` (`#f4f7fa`), never directly on `bg-background` (`#ffffff`).
+   - Reserve `bg-background` (`#ffffff`) for page headers, borderless photography grids (`/` destinations, `/countries`, `/community#guides`), open editorial prose, and `divide-y` divided lists, separated from `bg-surface` sections by `1px` `border-border` hairlines.
    - Use generous whitespace (`py-10 sm:py-14`, `gap-5 sm:gap-6`) and keep mobile `390x844` scannable with zero horizontal overflow.
-5. **Brand Logo Usage:**
-   - Always render the real transparent WebP logo `<img src="/images/muchiler-logo.webp" alt="מוצ׳ילר" />` directly on clean white (`bg-white`) or warm stone (`bg-muted`) surfaces — never inside a colored box or border.
+5. **Standard Info-Card Anatomy (RTL):**
+   - Use uniform `1px` borders (`border-card-edge`, `overflow-hidden`) with zero thick side stripes (`border-s-4` / `border-s-[3px]`) wrapping rounded corners.
+   - **Header Strip / Eyebrow:** Structured compact top bar (`border-b border-card-edge/70 bg-surface/55 px-4 py-2.5 sm:px-5`) anchored to `inline-start` (right in RTL — avoid `justify-between` scattering), pairing a `bg-surface-chip` (`#eef2f6`) `MapPin` location chip (`lucide-react` `h-3.5 w-3.5`) with quiet status metadata, never repeating words already in the title.
+   - **Core:** Compact body (`space-y-1.5 px-4 py-3.5 sm:px-5 sm:py-4`) with crisp `h3` (`font-heading text-base font-bold leading-snug text-foreground`) + readable body (`text-sm leading-relaxed text-foreground/90`, never faded `text-muted-foreground` for main card copy) and `<bdi dir="ltr">` around inline Latin names/dates so RTL punctuation stays clean.
+   - **Optional Footer:** Only when a CTA, coupon, or link exists, separated by `border-t border-border/80 pt-3`.
+6. **3-Tier Severity Ladder & Page Rhythm:**
+   - **Tier 0 (Neutral Info Card):** `bg-card`, `border-card-edge`, `shadow-card`, neutral/primary icon.
+   - **Tier 1 (Caution / Dis-recommendation):** Uniform `1px` `border-card-edge` white card (`bg-card shadow-card overflow-hidden`) with a compact `bg-surface/55` header strip containing a `bg-surface-chip` (`#eef2f6`) `MapPin` location chip and quiet amber `AlertTriangle` (`text-accent-soft-foreground`) status label.
+   - **Tier 2 (Critical / Life-Safety):** Breaks out of the regular grid into a full-width featured alert block with a uniform `1px` `border-danger/35` frame (`bg-card shadow-card overflow-hidden`), tinted `bg-danger-soft/75` header strip, solid `bg-danger text-white` `ShieldAlert` badge, `"סכנת חיים · אזהרה קריטית"` label, and clean location chip.
+   - **Layout Variety:** Text-heavy pages mix at least 2 of 3 patterns (Featured Callout, Scannable Card Grid on `bg-surface`, Editorial Divided List on `bg-background`) rather than repeating identical 2-column grids back to back.
+7. **Brand Logo Usage:**
+   - Always render the real transparent WebP logo `<img src="/images/muchiler-logo.webp" alt="מוצ׳ילר" />` directly on clean white (`bg-white`) or cool slate (`bg-muted` / `bg-surface`) surfaces — or inside a clean `bg-white` badge plate when placed on the dark `bg-vip-surface` footer.
 
 ---
 

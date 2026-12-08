@@ -107,7 +107,7 @@ export function CurrencyCalculator({
   };
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-3.5">
+    <div className="rounded-xl border border-card-edge bg-card p-4 sm:p-5 shadow-card space-y-3.5">
       {/* Header + Live Status */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
