@@ -6,6 +6,10 @@ import countryArgentina from "../../public/images/country-argentina.webp";
 import countryColombia from "../../public/images/country-colombia.webp";
 import countryMexico from "../../public/images/country-mexico.webp";
 import countryNicaragua from "../../public/images/country-nicaragua.webp";
+import guidePreTrip from "../../public/images/guide-pre-trip.webp";
+import guideCarnival from "../../public/images/guide-carnival.webp";
+import guideMoneyBudget from "../../public/images/guide-money-budget.webp";
+import guideGearSafety from "../../public/images/guide-gear-safety.webp";
 
 export interface CountryImageAsset {
   src: StaticImageData;
@@ -41,6 +45,25 @@ export const COUNTRY_IMAGES: Record<string, CountryImageAsset> = {
   nicaragua: {
     src: countryNicaragua,
     alt: "הרי געש ונופי טבע בניקרגואה",
+  },
+};
+
+export const GUIDE_IMAGES: Record<string, CountryImageAsset> = {
+  "pre-trip": {
+    src: guidePreTrip,
+    alt: "מפת עולם, מצפן, דרכון וכובע קש לתכנון הטיול לפני הטיסה",
+  },
+  "carnival-2027": {
+    src: guideCarnival,
+    alt: "קהל חוגגים צבעוני ברחובות במהלך הקרנבל בברזיל",
+  },
+  "money-budget": {
+    src: guideMoneyBudget,
+    alt: "ארנק עם כרטיסי אשראי ושטרות דולרים לצד דרכון לניהול תקציב בטיול",
+  },
+  "gear-safety": {
+    src: guideGearSafety,
+    alt: "תרמילאי עם תיק גב מטפס בשביל הרים מול פסגות מושלגות",
   },
 };
 

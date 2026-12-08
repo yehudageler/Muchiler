@@ -24,7 +24,7 @@ import {
 } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
 import {
-  COUNTRY_IMAGES,
+  GUIDE_IMAGES,
   HERO_ANDES_IMAGE,
   type CountryImageAsset,
 } from "@/lib/country-images";
@@ -51,12 +51,7 @@ const GUIDE_ICON_MAP: Record<
   ShieldCheck,
 };
 
-const GUIDE_IMAGE_MAP: Record<string, CountryImageAsset> = {
-  "pre-trip": HERO_ANDES_IMAGE,
-  "carnival-2027": COUNTRY_IMAGES.brazil,
-  "money-budget": COUNTRY_IMAGES.colombia,
-  "gear-safety": COUNTRY_IMAGES.peru,
-};
+const GUIDE_IMAGE_MAP: Record<string, CountryImageAsset> = GUIDE_IMAGES;
 
 const ACTIVE_COUNTRY_LINKS = [
   { slug: "peru", nameHe: "פרו" },
