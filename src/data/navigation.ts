@@ -3,6 +3,7 @@ export type NavPillarId = "countries" | "tools" | "community" | "muchicard";
 export interface NavLinkItem {
   href: string;
   label: string;
+  countrySlug?: string;
 }
 
 export interface NavDropdownGroup {
@@ -13,6 +14,7 @@ export interface NavDropdownGroup {
 export interface NavPillarConfig {
   id: NavPillarId;
   label: string;
+  hint: string;
   href: string;
   matchPrefix: string;
   groups: NavDropdownGroup[];
@@ -29,23 +31,24 @@ export const NAV_PILLARS: NavPillarConfig[] = [
   {
     id: "countries",
     label: "מדינות",
+    hint: "פרו, ברזיל, ארגנטינה, קולומביה ועוד",
     href: "/countries",
     matchPrefix: "/countries",
     groups: [
       {
         heading: "דרום אמריקה",
         links: [
-          { href: "/countries/peru", label: "פרו" },
-          { href: "/countries/brazil", label: "ברזיל" },
-          { href: "/countries/argentina", label: "ארגנטינה" },
-          { href: "/countries/colombia", label: "קולומביה" },
+          { href: "/countries/peru", label: "פרו", countrySlug: "peru" },
+          { href: "/countries/brazil", label: "ברזיל", countrySlug: "brazil" },
+          { href: "/countries/argentina", label: "ארגנטינה", countrySlug: "argentina" },
+          { href: "/countries/colombia", label: "קולומביה", countrySlug: "colombia" },
         ],
       },
       {
         heading: "מרכז אמריקה",
         links: [
-          { href: "/countries/mexico", label: "מקסיקו" },
-          { href: "/countries/nicaragua", label: "ניקרגואה" },
+          { href: "/countries/mexico", label: "מקסיקו", countrySlug: "mexico" },
+          { href: "/countries/nicaragua", label: "ניקרגואה", countrySlug: "nicaragua" },
         ],
       },
     ],
@@ -54,6 +57,7 @@ export const NAV_PILLARS: NavPillarConfig[] = [
   {
     id: "tools",
     label: "שירותים לדרך",
+    hint: "ביטוח, eSIM, מחשבון מט״ח, רופא",
     href: "/tools",
     matchPrefix: "/tools",
     groups: [
@@ -82,6 +86,7 @@ export const NAV_PILLARS: NavPillarConfig[] = [
   {
     id: "community",
     label: "קבוצות ומדריכים",
+    hint: "וואטסאפ, מבזקי שטח, אזהרות",
     href: "/community",
     matchPrefix: "/community",
     groups: [
@@ -99,16 +104,17 @@ export const NAV_PILLARS: NavPillarConfig[] = [
   {
     id: "muchicard",
     label: "מוצ׳יקארד",
+    hint: "800+ הנחות, הארכת תוקף",
     href: "/muchicard",
     matchPrefix: "/muchicard",
     groups: [
       {
         links: [
           { href: "/muchicard", label: "כל ההנחות" },
-          { href: "/muchicard/peru", label: "פרו" },
-          { href: "/muchicard/brazil", label: "ברזיל" },
-          { href: "/muchicard/argentina", label: "ארגנטינה" },
-          { href: "/muchicard/colombia", label: "קולומביה" },
+          { href: "/muchicard/peru", label: "פרו", countrySlug: "peru" },
+          { href: "/muchicard/brazil", label: "ברזיל", countrySlug: "brazil" },
+          { href: "/muchicard/argentina", label: "ארגנטינה", countrySlug: "argentina" },
+          { href: "/muchicard/colombia", label: "קולומביה", countrySlug: "colombia" },
           { href: "/muchicard?renew=1", label: "הארכת תוקף" },
         ],
       },

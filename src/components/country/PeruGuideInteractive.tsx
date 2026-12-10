@@ -5,11 +5,8 @@ import Link from "next/link";
 import { useScroll, useSpring } from "motion/react";
 import * as m from "motion/react-m";
 import {
-  AlertTriangle,
-  ArrowRight,
   ChevronDown,
-  CreditCard,
-  ExternalLink,
+  ChevronLeft,
   MessageCircle,
 } from "lucide-react";
 import type {
@@ -20,6 +17,9 @@ import type {
 import { CouponCopyButton } from "@/components/home/CouponCopyButton";
 import { Bdi } from "@/components/motion/MotionPrimitives";
 import { PeruRouteMap } from "@/components/country/PeruRouteMap";
+import { SectionBand } from "@/components/ui/section-band";
+import { InfoCard } from "@/components/ui/info-card";
+import { ActionBanner } from "@/components/ui/action-banner";
 
 interface PeruGuideInteractiveProps {
   chapters: GuideChapter[];
@@ -28,6 +28,7 @@ interface PeruGuideInteractiveProps {
   muchicardHref?: string;
   benefitsCount?: number;
   whatsappGroupUrl?: string;
+  hasWarnings?: boolean;
 }
 
 const MARKDOWN_LINK_RE = /\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g;
@@ -194,7 +195,7 @@ function CollapsibleDestinationList({
         </button>
       </div>
 
-      <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+      <div className="divide-y divide-border overflow-hidden rounded-xl border border-card-edge bg-card shadow-card">
         {items.map((item) => {
           const isOpen = openIds.has(item.id);
           return (
@@ -205,7 +206,7 @@ function CollapsibleDestinationList({
               onToggle={(e) => {
                 onSetItemOpen(item.id, e.currentTarget.open);
               }}
-              className="group scroll-mt-36 lg:scroll-mt-28"
+              className="group scroll-mt-36"
             >
               <summary
                 onClick={(e) => {
@@ -213,7 +214,7 @@ function CollapsibleDestinationList({
                   e.preventDefault();
                   onToggleItem(item.id);
                 }}
-                className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-bold text-foreground transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:text-base [&::-webkit-details-marker]:hidden"
+                className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-bold text-heading transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:text-base [&::-webkit-details-marker]:hidden"
               >
                 <span className="leading-snug">
                   {renderInlineLinks(item.title, `${item.id}-t`)}
@@ -255,6 +256,7 @@ export function PeruGuideInteractive({
   muchicardHref = "/muchicard/peru",
   benefitsCount = 85,
   whatsappGroupUrl = "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
+  hasWarnings = false,
 }: PeruGuideInteractiveProps) {
   const firstChapterId = chapters[0]?.id ?? "";
   const [activeChapterId, setActiveChapterId] =
@@ -461,398 +463,366 @@ export function PeruGuideInteractive({
   };
 
   return (
-    <div className="space-y-6 lg:space-y-0">
-      {/* Desktop 2px Reading Progress Bar pinned cleanly under the sticky SiteHeader */}
-      <m.div
-        aria-hidden="true"
-        style={{ scaleX: progressScaleX, transformOrigin: "right center" }}
-        className="pointer-events-none fixed inset-x-0 top-16 z-30 hidden h-0.5 origin-right bg-primary lg:block"
-      />
+    <div>
+      {/* Unified Sticky Underline Tab Bar (Mobile + Desktop) */}
+      <div className="sticky top-14 md:top-16 z-30 w-full bg-background border-b border-card-edge">
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
+          <nav
+            ref={navRef}
+            aria-label={`ניווט מהיר בפרקי מדריך ${countryNameHe}`}
+            className="flex items-center gap-5 md:gap-8 overflow-x-auto no-scrollbar"
+          >
+            {chapters.map((ch) => {
+              const isCurrent = activeChapterId === ch.id;
+              return (
+                <a
+                  key={ch.id}
+                  ref={(el) => {
+                    pillRefs.current[ch.id] = el;
+                  }}
+                  href={`#${ch.id}`}
+                  aria-current={isCurrent ? "true" : undefined}
+                  onClick={(e) => handleAnchorJump(e, ch)}
+                  className={`py-3 md:py-3.5 border-b-2 text-sm whitespace-nowrap shrink-0 transition-colors ${
+                    isCurrent
+                      ? "border-primary font-bold text-primary"
+                      : "border-transparent font-medium text-muted-foreground hover:text-heading"
+                  }`}
+                >
+                  {ch.shortLabel}
+                </a>
+              );
+            })}
 
-      {/* Mobile Sticky Horizontal Anchor Bar (<lg) with Trailing-Edge RTL Fade & 2px Progress Bar */}
-      <div className="sticky top-14 z-30 -mx-4 border-b border-border bg-background/95 px-4 py-2.5 backdrop-blur sm:top-16 sm:mx-0 sm:rounded-xl sm:border lg:hidden">
-        <nav
-          ref={navRef}
-          aria-label={`ניווט מהיר בפרקי מדריך ${countryNameHe}`}
-          className="scroll-fade-end flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 pe-6"
-        >
-          {chapters.map((ch) => {
-            const isCurrent = activeChapterId === ch.id;
-            return (
+            {hasWarnings && (
               <a
-                key={ch.id}
-                ref={(el) => {
-                  pillRefs.current[ch.id] = el;
-                }}
-                href={`#${ch.id}`}
-                aria-current={isCurrent ? "true" : undefined}
-                onClick={(e) => handleAnchorJump(e, ch)}
-                className={`relative inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-lg px-3.5 py-2 text-sm transition-colors ${
-                  isCurrent
-                    ? "bg-primary font-bold text-primary-foreground shadow-xs"
-                    : "bg-muted font-medium text-foreground hover:bg-border/60"
-                }`}
+                href="#country-warnings"
+                className="py-3 md:py-3.5 border-b-2 border-transparent text-sm font-medium text-muted-foreground whitespace-nowrap shrink-0 hover:text-heading transition-colors"
               >
-                <span>{ch.shortLabel}</span>
+                אזהרות שטח
               </a>
-            );
-          })}
-        </nav>
+            )}
 
-        {/* Mobile 2px Reading Progress Bar along bottom edge of sticky anchor bar */}
-        <m.div
-          aria-hidden="true"
-          style={{ scaleX: progressScaleX, transformOrigin: "right center" }}
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-right bg-primary"
-        />
+            <Link
+              href={muchicardHref}
+              className="py-3 md:py-3.5 border-b-2 border-transparent text-sm font-semibold text-primary whitespace-nowrap shrink-0 hover:border-primary/40 transition-colors"
+            >
+              הטבות מוצ׳יקארד
+            </Link>
+          </nav>
+
+          <m.div
+            aria-hidden="true"
+            style={{ scaleX: progressScaleX, transformOrigin: "right center" }}
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-right bg-primary"
+          />
+        </div>
       </div>
 
-      {/* 2-Column Editorial Desktop Layout: 8-col Reading Article + 4-col Sticky TOC & Field Actions */}
-      <div className="lg:grid lg:grid-cols-12 lg:gap-10">
-        {/* Main Continuous Editorial Article */}
-        <article className="w-full min-w-0 max-w-[68ch] space-y-12 lg:col-span-8">
-          {chapters.map((chapter, chapterIdx) => (
-            <section
-              key={chapter.id}
-              id={chapter.id}
-              tabIndex={-1}
-              className={`scroll-mt-36 space-y-6 focus:outline-none lg:scroll-mt-28 ${
-                chapterIdx > 0 ? "border-t border-border pt-10" : ""
-              }`}
-            >
-              {/* Editorial 01–06 Chapter Header */}
-              <header className="flex items-start gap-3.5">
-                <span
-                  dir="ltr"
-                  aria-hidden="true"
-                  className="shrink-0 select-none pt-0.5 font-heading text-2xl font-extrabold leading-none text-primary/80 tabular-nums sm:text-3xl"
-                >
-                  {formatChapterNum(chapterIdx)}
-                </span>
-                <div className="space-y-1.5">
-                  <h2 className="text-xl font-bold leading-snug text-foreground sm:text-2xl">
-                    {chapter.title}
-                  </h2>
-                  {chapter.intro && (
-                    <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                      {chapter.intro}
-                    </p>
-                  )}
-                </div>
-              </header>
+      {/* 2-Column Editorial Layout on Open White Canvas */}
+      <SectionBand surface="white" bordered={false} padding="none" className="py-6 sm:py-12">
+        <div className="lg:grid lg:grid-cols-12 lg:gap-10">
+          {/* Main Continuous Editorial Article */}
+          <article className="w-full min-w-0 max-w-[68ch] space-y-12 lg:col-span-8">
+            {chapters.map((chapter, chapterIdx) => (
+              <section
+                key={chapter.id}
+                id={chapter.id}
+                tabIndex={-1}
+                className={`scroll-mt-32 space-y-6 focus:outline-none md:scroll-mt-36 ${
+                  chapterIdx > 0 ? "border-t border-card-edge pt-10" : ""
+                }`}
+              >
+                {/* Editorial 01–06 Chapter Header */}
+                <header className="flex items-start gap-3.5">
+                  <span
+                    dir="ltr"
+                    aria-hidden="true"
+                    className="shrink-0 select-none pt-0.5 font-heading text-2xl font-extrabold leading-none text-primary/80 tabular-nums sm:text-3xl"
+                  >
+                    {formatChapterNum(chapterIdx)}
+                  </span>
+                  <div className="space-y-1.5">
+                    <h2 className="text-xl font-bold leading-snug text-heading sm:text-2xl">
+                      {chapter.title}
+                    </h2>
+                    {chapter.intro && (
+                      <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                        {chapter.intro}
+                      </p>
+                    )}
+                  </div>
+                </header>
 
-              {/* Interactive Country Route Map in Routes & Cities Chapter */}
-              {mapData && chapter.id === "routes-cities" && (
-                <PeruRouteMap
-                  mapData={mapData}
-                  muchicardHref={muchicardHref}
-                  onJumpToGuideItem={handleJumpToGuideItem}
-                />
-              )}
+                {/* Interactive Country Route Map in Routes & Cities Chapter */}
+                {mapData && chapter.id === "routes-cities" && (
+                  <PeruRouteMap
+                    mapData={mapData}
+                    muchicardHref={muchicardHref}
+                    onJumpToGuideItem={handleJumpToGuideItem}
+                  />
+                )}
 
-              {/* Open Editorial Sub-sections (ps-0 clean alignment) */}
-              <div className="space-y-8 ps-0">
-                {chapter.subSections.map((sub) => {
-                  const actionHref = sub.actionCard
-                    ? normalizeInternalHref(sub.actionCard.href)
-                    : "";
+                {/* Open Editorial Sub-sections */}
+                <div className="space-y-8 ps-0">
+                  {chapter.subSections.map((sub) => {
+                    const actionHref = sub.actionCard
+                      ? normalizeInternalHref(sub.actionCard.href)
+                      : "";
 
-                  return (
-                    <div
-                      key={sub.id}
-                      id={sub.id}
-                      className="scroll-mt-36 space-y-3 lg:scroll-mt-28"
-                    >
-                      <div className="space-y-1">
-                        <h3 className="text-base font-bold leading-snug text-foreground sm:text-lg">
-                          {sub.originalHeading}
-                        </h3>
-                        {sub.summary && (
-                          <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                            {sub.summary}
-                          </p>
-                        )}
-                      </div>
-
-                      {sub.paragraphs && sub.paragraphs.length > 0 && (
-                        <div className="space-y-2.5">
-                          {sub.paragraphs.map((para, pIdx) => (
-                            <p
-                              key={pIdx}
-                              className="break-words text-sm leading-relaxed text-foreground sm:text-base"
-                            >
-                              {renderFormattedText(
-                                para,
-                                `${sub.id}-p-${pIdx}`,
-                                false
-                              )}
+                    return (
+                      <div
+                        key={sub.id}
+                        id={sub.id}
+                        className="scroll-mt-32 space-y-3 md:scroll-mt-36"
+                      >
+                        <div className="space-y-1">
+                          <h3 className="text-base font-bold leading-snug text-heading sm:text-lg">
+                            {sub.originalHeading}
+                          </h3>
+                          {sub.summary && (
+                            <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                              {sub.summary}
                             </p>
-                          ))}
+                          )}
                         </div>
-                      )}
 
-                      {sub.bullets.length > 0 && (
-                        <ul className="space-y-2.5">
-                          {sub.bullets.map((bullet, idx) => (
-                            <li
-                              key={idx}
-                              className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground sm:text-base"
-                            >
-                              <span
-                                className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
-                                aria-hidden="true"
-                              />
-                              <span className="min-w-0 break-words">
+                        {sub.paragraphs && sub.paragraphs.length > 0 && (
+                          <div className="space-y-2.5">
+                            {sub.paragraphs.map((para, pIdx) => (
+                              <p
+                                key={pIdx}
+                                className="break-words text-sm leading-relaxed text-foreground sm:text-base"
+                              >
                                 {renderFormattedText(
-                                  bullet,
-                                  `${sub.id}-b-${idx}`,
-                                  true
+                                  para,
+                                  `${sub.id}-p-${pIdx}`,
+                                  false
                                 )}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-
-                      {sub.collapsibleItems &&
-                        sub.collapsibleItems.length > 0 && (
-                          <CollapsibleDestinationList
-                            items={sub.collapsibleItems}
-                            label={sub.collapsibleLabel}
-                            openIds={openIds}
-                            onToggleItem={handleToggleGuideItem}
-                            onSetItemOpen={handleSetGuideItemOpen}
-                            onSetManyOpen={handleSetManyGuideItemsOpen}
-                          />
+                              </p>
+                            ))}
+                          </div>
                         )}
 
-                      {sub.quickLinks && sub.quickLinks.length > 0 && (
-                        <div className="flex flex-wrap gap-2 pt-1">
-                          {sub.quickLinks.map((ql) => (
-                            <a
-                              key={ql.href + ql.label}
-                              href={ql.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={
-                                ql.isWhatsApp
-                                  ? "inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-nature px-3.5 py-2 text-sm font-bold text-nature-foreground transition hover:bg-nature-hover"
-                                  : "inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-sm font-semibold text-foreground transition hover:bg-muted"
-                              }
-                            >
-                              {ql.isWhatsApp && (
-                                <MessageCircle
-                                  className="h-3.5 w-3.5 shrink-0"
+                        {sub.bullets.length > 0 && (
+                          <ul className="space-y-2.5">
+                            {sub.bullets.map((bullet, idx) => (
+                              <li
+                                key={idx}
+                                className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground sm:text-base"
+                              >
+                                <span
+                                  className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
                                   aria-hidden="true"
                                 />
-                              )}
-                              <span>{ql.label}</span>
-                              <ExternalLink
-                                className="h-3 w-3 shrink-0 opacity-80 rtl:-scale-x-100"
-                                aria-hidden="true"
-                              />
-                            </a>
-                          ))}
-                        </div>
-                      )}
+                                <span className="min-w-0 break-words">
+                                  {renderFormattedText(
+                                    bullet,
+                                    `${sub.id}-b-${idx}`,
+                                    true
+                                  )}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
 
-                      {sub.actionCard && (
-                        <aside
-                          className={`mt-3 space-y-2 rounded-e-xl border-s-4 px-4 py-3.5 ${
-                            sub.actionCard.variant === "warning"
-                              ? "border-danger bg-danger-soft text-danger-foreground"
-                              : sub.actionCard.variant === "muchicard"
-                              ? "border-vip-gold bg-muted text-foreground"
-                              : "border-primary bg-muted text-foreground"
-                          }`}
-                        >
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-1.5 text-sm font-bold">
-                              {sub.actionCard.variant === "warning" && (
-                                <AlertTriangle
-                                  className="h-4 w-4 shrink-0 text-danger"
-                                  aria-hidden="true"
-                                />
-                              )}
-                              <span>{sub.actionCard.title}</span>
-                            </div>
-                            <span
-                              className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
-                                sub.actionCard.variant === "warning"
-                                  ? "bg-danger/10 text-danger-foreground"
-                                  : "border border-border bg-card text-muted-foreground"
-                              }`}
-                            >
-                              {sub.actionCard.badge}
-                            </span>
-                          </div>
+                        {sub.collapsibleItems &&
+                          sub.collapsibleItems.length > 0 && (
+                            <CollapsibleDestinationList
+                              items={sub.collapsibleItems}
+                              label={sub.collapsibleLabel}
+                              openIds={openIds}
+                              onToggleItem={handleToggleGuideItem}
+                              onSetItemOpen={handleSetGuideItemOpen}
+                              onSetManyOpen={handleSetManyGuideItemsOpen}
+                            />
+                          )}
 
-                          <p
-                            className={`text-xs leading-relaxed sm:text-sm ${
-                              sub.actionCard.variant === "warning"
-                                ? "text-danger-foreground/90"
-                                : "text-muted-foreground"
-                            }`}
-                          >
-                            {sub.actionCard.description}
-                          </p>
-
-                          <div className="flex flex-wrap items-center gap-2 pt-1">
-                            {sub.actionCard.couponCode && (
-                              <CouponCopyButton
-                                code={sub.actionCard.couponCode}
-                              />
-                            )}
-
-                            {actionHref.startsWith("http") ? (
+                        {sub.quickLinks && sub.quickLinks.length > 0 && (
+                          <div className="flex flex-wrap gap-2 pt-1">
+                            {sub.quickLinks.map((ql) => (
                               <a
-                                href={actionHref}
+                                key={ql.href + ql.label}
+                                href={ql.href}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className={`inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-bold transition sm:w-auto ${
-                                  sub.actionCard.variant === "warning"
-                                    ? "bg-nature text-nature-foreground hover:bg-nature-hover"
-                                    : "bg-primary text-primary-foreground hover:bg-primary-hover"
-                                }`}
+                                className={
+                                  ql.isWhatsApp
+                                    ? "inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-nature px-3.5 py-2 text-sm font-bold text-nature-foreground transition hover:bg-nature-hover"
+                                    : "inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-card-edge bg-card px-3.5 py-2 text-sm font-semibold text-heading transition hover:bg-surface"
+                                }
                               >
-                                <span>{sub.actionCard.ctaLabel}</span>
-                                <ExternalLink
-                                  className="h-3.5 w-3.5 rtl:-scale-x-100"
+                                {ql.isWhatsApp && (
+                                  <MessageCircle
+                                    className="h-3.5 w-3.5 shrink-0"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                <span>{ql.label}</span>
+                                <ChevronLeft
+                                  className="h-3.5 w-3.5 shrink-0 opacity-85"
                                   aria-hidden="true"
                                 />
                               </a>
-                            ) : (
-                              <Link
-                                href={actionHref}
-                                className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-vip-surface px-3.5 py-2 text-sm font-bold text-vip-gold transition hover:opacity-95 sm:w-auto"
-                              >
-                                <span>{sub.actionCard.ctaLabel}</span>
-                                <ArrowRight
-                                  className="h-3.5 w-3.5 rtl:rotate-180"
-                                  aria-hidden="true"
-                                />
-                              </Link>
-                            )}
+                            ))}
                           </div>
-                        </aside>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          ))}
-        </article>
-
-        {/* Desktop Sticky TOC & Field-Action Sidebar */}
-        <aside
-          aria-label={`תוכן עניינים ופעולות מהירות למדריך ${countryNameHe}`}
-          className="hidden lg:col-span-4 lg:block"
-        >
-          <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto space-y-5 pe-1">
-            {/* Numbered Table of Contents (01–06) */}
-            <nav
-              aria-label="פרקי המדריך"
-              className="space-y-3 rounded-xl border border-border bg-card p-5"
-            >
-              <div className="flex items-center justify-between border-b border-border pb-3">
-                <h2 className="text-sm font-bold text-foreground">
-                  תוכן המדריך
-                </h2>
-                <span className="text-xs font-medium text-muted-foreground">
-                  <Bdi>{chapters.length}</Bdi> פרקים
-                </span>
-              </div>
-
-              <ol className="space-y-1">
-                {chapters.map((ch, idx) => {
-                  const isCurrent = activeChapterId === ch.id;
-                  return (
-                    <li key={ch.id}>
-                      <a
-                        href={`#${ch.id}`}
-                        aria-current={isCurrent ? "true" : undefined}
-                        onClick={(e) => handleAnchorJump(e, ch)}
-                        className={`relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
-                          isCurrent
-                            ? "font-bold text-primary-soft-foreground"
-                            : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-                        }`}
-                      >
-                        {isCurrent && (
-                          <span
-                            className="absolute inset-0 rounded-lg border-s-2 border-primary bg-primary-soft"
-                            aria-hidden="true"
-                          />
                         )}
-                        <span
-                          dir="ltr"
-                          className={`relative z-10 font-heading text-xs font-extrabold tabular-nums ${
+
+                        {sub.actionCard && (
+                          <div className="pt-2">
+                            <InfoCard
+                              tier={
+                                sub.actionCard.variant === "warning"
+                                  ? "danger"
+                                  : sub.actionCard.variant === "muchicard"
+                                    ? "caution"
+                                    : "neutral"
+                              }
+                              eyebrow={
+                                sub.actionCard.variant === "warning"
+                                  ? "אזהרת בטיחות"
+                                  : sub.actionCard.variant === "muchicard"
+                                    ? "שימו לב · הטבה"
+                                    : sub.actionCard.badge
+                              }
+                              location={
+                                sub.actionCard.variant !== "partner"
+                                  ? sub.actionCard.badge
+                                  : undefined
+                              }
+                              title={sub.actionCard.title}
+                            >
+                              <p>{sub.actionCard.description}</p>
+                              <div className="flex flex-wrap items-center gap-2 pt-3">
+                                {sub.actionCard.couponCode && (
+                                  <CouponCopyButton
+                                    code={sub.actionCard.couponCode}
+                                  />
+                                )}
+
+                                {actionHref.startsWith("http") ? (
+                                  <a
+                                    href={actionHref}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={`inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-bold transition sm:w-auto ${
+                                      sub.actionCard.variant === "warning"
+                                        ? "bg-nature text-nature-foreground hover:bg-nature-hover"
+                                        : "bg-primary text-primary-foreground hover:bg-primary-hover"
+                                    }`}
+                                  >
+                                    <span>{sub.actionCard.ctaLabel}</span>
+                                    <ChevronLeft
+                                      className="h-4 w-4 shrink-0"
+                                      aria-hidden="true"
+                                    />
+                                  </a>
+                                ) : (
+                                  <Link
+                                    href={actionHref}
+                                    className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-vip-surface px-4 py-2 text-sm font-bold text-vip-gold transition hover:opacity-95 sm:w-auto"
+                                  >
+                                    <span>{sub.actionCard.ctaLabel}</span>
+                                    <ChevronLeft
+                                      className="h-4 w-4 shrink-0"
+                                      aria-hidden="true"
+                                    />
+                                  </Link>
+                                )}
+                              </div>
+                            </InfoCard>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+          </article>
+
+          {/* Desktop Sticky TOC & Field-Action Sidebar */}
+          <aside
+            aria-label={`תוכן עניינים ופעולות מהירות למדריך ${countryNameHe}`}
+            className="hidden lg:col-span-4 lg:block"
+          >
+            <div className="sticky top-36 max-h-[calc(100dvh-10rem)] overflow-y-auto space-y-5 pe-1">
+              <nav
+                aria-label="פרקי המדריך"
+                className="space-y-3 rounded-xl border border-card-edge bg-card p-5 shadow-card"
+              >
+                <div className="flex items-center justify-between border-b border-card-edge pb-3">
+                  <h2 className="text-sm font-bold text-heading">
+                    תוכן המדריך
+                  </h2>
+                  <span className="text-xs font-medium text-muted-foreground">
+                    <Bdi>{chapters.length}</Bdi> פרקים
+                  </span>
+                </div>
+
+                <ol className="space-y-1">
+                  {chapters.map((ch, idx) => {
+                    const isCurrent = activeChapterId === ch.id;
+                    return (
+                      <li key={ch.id}>
+                        <a
+                          href={`#${ch.id}`}
+                          aria-current={isCurrent ? "true" : undefined}
+                          onClick={(e) => handleAnchorJump(e, ch)}
+                          className={`relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
                             isCurrent
-                              ? "text-primary"
-                              : "text-muted-foreground"
+                              ? "bg-primary-soft font-bold text-primary"
+                              : "font-medium text-muted-foreground hover:bg-surface hover:text-heading"
                           }`}
                         >
-                          {formatChapterNum(idx)}
-                        </span>
-                        <span className="relative z-10 truncate">
-                          {ch.shortLabel}
-                        </span>
-                      </a>
-                    </li>
-                  );
-                })}
-              </ol>
-            </nav>
+                          <span
+                            dir="ltr"
+                            className={`font-heading text-xs font-extrabold tabular-nums ${
+                              isCurrent
+                                ? "text-primary"
+                                : "text-muted-foreground"
+                            }`}
+                          >
+                            {formatChapterNum(idx)}
+                          </span>
+                          <span className="truncate">{ch.shortLabel}</span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </nav>
 
-            {/* Compact Field-Action Card */}
-            <div className="space-y-3 rounded-xl border border-border bg-muted p-5">
-              <div className="space-y-1">
-                <h3 className="text-sm font-bold text-foreground">
-                  {`כלים חיוניים לשטח ב${countryNameHe}`}
-                </h3>
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  {`עדכונים חיים ממטיילים ב${countryNameHe} והנחות בלעדיות לחברי המועדון.`}
-                </p>
-              </div>
+              <ActionBanner
+                variant="community"
+                headingLevel="h3"
+                title={`קבוצת הוואטסאפ של ${countryNameHe}`}
+                subtitle={`עדכוני שטח, שותפים לטרקים והמלצות בזמן אמת ממטיילים שנמצאים עכשיו ב${countryNameHe}.`}
+                ctaLabel="להצטרפות לקבוצה"
+                href={whatsappGroupUrl}
+              />
 
-              <div className="space-y-2">
-                <a
-                  href={whatsappGroupUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-10 w-full items-center justify-between gap-2 rounded-lg bg-nature px-3.5 text-xs font-bold text-nature-foreground transition hover:bg-nature-hover"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{`קבוצות וואטסאפ ${countryNameHe}`}</span>
-                  </span>
-                  <ExternalLink
-                    className="h-3.5 w-3.5 shrink-0 opacity-90 rtl:-scale-x-100"
-                    aria-hidden="true"
-                  />
-                </a>
-
-                <Link
-                  href={muchicardHref}
-                  className="flex h-10 w-full items-center justify-between gap-2 rounded-lg bg-vip-surface px-3.5 text-xs font-bold text-vip-gold transition hover:opacity-95"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <CreditCard className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>
-                      מעל <Bdi>{benefitsCount}</Bdi> {`הנחות מוצ׳יקארד ב${countryNameHe}`}
-                    </span>
-                  </span>
-                  <ArrowRight
-                    className="h-3.5 w-3.5 shrink-0 rtl:rotate-180"
-                    aria-hidden="true"
-                  />
-                </Link>
-              </div>
+              <ActionBanner
+                variant="vip"
+                layout="stacked"
+                headingLevel="h3"
+                title={`הנחות מוצ׳יקארד ב${countryNameHe}`}
+                subtitle={
+                  <>
+                    מעל <Bdi>{benefitsCount}</Bdi> הטבות מאומתות בהוסטלים,
+                    טרקים ואטרקציות.
+                  </>
+                }
+                primaryAction={{
+                  label: `לכל ההטבות ב${countryNameHe}`,
+                  href: muchicardHref,
+                }}
+              />
             </div>
-          </div>
-        </aside>
-      </div>
+          </aside>
+        </div>
+      </SectionBand>
     </div>
   );
 }

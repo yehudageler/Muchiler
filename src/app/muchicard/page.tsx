@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getMuchicardBenefits } from "@/lib/data";
 import { MUCHICARD_FAQ_JSON_LD } from "@/data/muchicard";
-import { MuchicardExplorer } from "@/components/muchicard/MuchicardExplorer";
+import { MuchicardHubClient } from "@/components/muchicard/MuchicardHubClient";
 
 export const revalidate = 3600;
 
@@ -28,7 +28,7 @@ export default async function MuchicardPage() {
           ),
         }}
       />
-      <MuchicardExplorer benefits={benefits} />
+      <MuchicardHubClient benefits={benefits} />
     </div>
   );
 }

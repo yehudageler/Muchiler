@@ -14,10 +14,11 @@
   --muted: #f4f7fa;
   --muted-foreground: #525e6b;
   --border: #e2e8f0;
-  --surface: #f4f7fa;
+  --surface: #eaf2f8;
   --surface-chip: #eef2f6;
-  --border-card: #dfe5ec;
-  --elevation-card: 0 1px 2px rgba(20, 25, 31, 0.05), 0 1px 1px rgba(20, 25, 31, 0.03);
+  --border-card: #d2e0ec;
+  --heading: #0e2436;
+  --elevation-card: 0 1px 3px rgba(14, 36, 54, 0.04);
   --elevation-card-hover: 0 4px 12px rgba(20, 25, 31, 0.07), 0 1px 2px rgba(20, 25, 31, 0.04);
 
   /* Brand Primary — Muchiler Blue */
@@ -26,6 +27,7 @@
   --primary-foreground: #ffffff;
   --primary-soft: #eef5fa;
   --primary-soft-foreground: #0b4a73;
+  --primary-soft-border: #bdd6ea;
 
   /* Field & Nature Accent — Andes Green (seasons, active guides, Hebrew support, WhatsApp) */
   --nature: #1b5e3f;
@@ -33,6 +35,9 @@
   --nature-foreground: #ffffff;
   --nature-soft: #ecf5f0;
   --nature-soft-foreground: #154b32;
+  --nature-soft-border: #cde3d7;
+  --nature-deep: #123524;
+  --nature-muted: #4a6356;
 
   /* MuchiCard VIP Surface — Calm Deep Navy + Refined Gold */
   --vip-surface: #0e2436;
@@ -56,6 +61,7 @@
   --danger: #c42b2b;
   --danger-soft: #fdf2f2;
   --danger-foreground: #961d1d;
+  --danger-soft-border: #f5c2c2;
 
   /* WhatsApp & Field CTA */
   --whatsapp: #1b5e3f;
@@ -80,6 +86,7 @@
   --color-surface: var(--surface);
   --color-surface-chip: var(--surface-chip);
   --color-card-edge: var(--border-card);
+  --color-heading: var(--heading);
   --shadow-card: var(--elevation-card);
   --shadow-card-hover: var(--elevation-card-hover);
 
@@ -88,12 +95,16 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
   --color-primary-soft-foreground: var(--primary-soft-foreground);
+  --color-primary-soft-border: var(--primary-soft-border);
 
   --color-nature: var(--nature);
   --color-nature-hover: var(--nature-hover);
   --color-nature-foreground: var(--nature-foreground);
   --color-nature-soft: var(--nature-soft);
   --color-nature-soft-foreground: var(--nature-soft-foreground);
+  --color-nature-soft-border: var(--nature-soft-border);
+  --color-nature-deep: var(--nature-deep);
+  --color-nature-muted: var(--nature-muted);
 
   --color-vip-surface: var(--vip-surface);
   --color-vip-surface-mid: var(--vip-surface-mid);
@@ -115,6 +126,7 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-danger-foreground: var(--danger-foreground);
+  --color-danger-soft-border: var(--danger-soft-border);
 
   --color-whatsapp: var(--whatsapp);
   --color-whatsapp-hover: var(--whatsapp-hover);

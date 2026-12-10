@@ -3,12 +3,19 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, CreditCard, Globe2, Users, type LucideIcon } from "lucide-react";
+import {
+  CreditCard,
+  Globe2,
+  Luggage,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { BOTTOM_NAV_TABS, type NavPillarId } from "@/data/navigation";
+import { cn } from "@/lib/utils";
 
 const TAB_ICONS: Record<NavPillarId, LucideIcon> = {
   countries: Globe2,
-  tools: Compass,
+  tools: Luggage,
   community: Users,
   muchicard: CreditCard,
 };
@@ -49,35 +56,31 @@ export function BottomNav() {
   return (
     <nav
       aria-label="ניווט מובייל תחתון"
-      className={`fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 backdrop-blur transition-transform duration-200 motion-reduce:transition-none md:hidden pb-[env(safe-area-inset-bottom)] ${
+      className={cn(
+        "fixed inset-x-0 bottom-0 z-40 border-t border-card-edge bg-background/95 backdrop-blur transition-transform duration-200 motion-reduce:transition-none md:hidden pb-[env(safe-area-inset-bottom)]",
         hidden ? "translate-y-full pointer-events-none" : "translate-y-0"
-      }`}
+      )}
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-4 px-2">
+      <ul className="mx-auto grid max-w-lg grid-cols-4 gap-1 px-2 py-1.5">
         {BOTTOM_NAV_TABS.map((tab) => {
           const Icon = TAB_ICONS[tab.id];
           const isActive =
             pathname === tab.href || pathname.startsWith(`${tab.href}/`);
 
           return (
-            <li key={tab.id} className="flex justify-center">
+            <li key={tab.id}>
               <Link
                 href={tab.href}
                 aria-current={isActive ? "page" : undefined}
-                className={`relative flex min-h-[54px] w-full flex-col items-center justify-center gap-1 py-2.5 text-xs whitespace-nowrap transition-colors ${
+                className={cn(
+                  "flex min-h-[50px] w-full flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-xs whitespace-nowrap transition-all active:scale-95",
                   isActive
-                    ? "font-bold text-primary"
-                    : "font-medium text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-primary"
-                  />
+                    ? "bg-primary-soft font-bold text-primary"
+                    : "font-medium text-muted-foreground hover:bg-surface hover:text-heading"
                 )}
+              >
                 <Icon
-                  className="h-5 w-5"
+                  className="h-5 w-5 shrink-0"
                   strokeWidth={isActive ? 2.25 : 1.75}
                   aria-hidden="true"
                 />

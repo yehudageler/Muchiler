@@ -3,10 +3,12 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Globe2, MapPin, Search, X } from "lucide-react";
+import { ChevronLeft, Globe2, MapPin, Search, X } from "lucide-react";
 import type { CountrySummary, UnseededCountryMeta } from "@/types/muchiler";
 import { Bdi } from "@/components/motion/MotionPrimitives";
 import { getCountryImage } from "@/lib/country-images";
+import { SectionBand } from "@/components/ui/section-band";
+import { CountryFlag } from "@/components/ui/country-flag";
 
 type RegionFilter = "all" | "south-america" | "central-america";
 
@@ -43,7 +45,7 @@ function CountryPhotoCard({ country }: { country: CountrySummary }) {
     <article className="group flex flex-col space-y-3">
       <Link
         href={`/countries/${country.slug}`}
-        className="relative block aspect-[16/10] overflow-hidden rounded-xl bg-muted"
+        className="relative block aspect-[4/3] overflow-hidden rounded-xl bg-surface"
       >
         <Image
           src={photo.src}
@@ -61,7 +63,7 @@ function CountryPhotoCard({ country }: { country: CountrySummary }) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Link
               href={`/countries/${country.slug}`}
-              className="text-base font-bold leading-snug text-foreground transition-colors group-hover:text-primary sm:text-lg"
+              className="font-heading text-base font-bold leading-snug text-heading transition-colors group-hover:text-primary sm:text-lg"
             >
               {country.nameHe}
             </Link>
@@ -91,14 +93,11 @@ function CountryPhotoCard({ country }: { country: CountrySummary }) {
                 ? "למדריך המלא של פרו"
                 : "פרטי היעד והמדריך"}
             </span>
-            <ArrowRight
-              className="h-3.5 w-3.5 rtl:rotate-180"
-              aria-hidden="true"
-            />
+            <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
           </Link>
           <Link
             href={`/muchicard/${country.slug}`}
-            className="inline-flex min-h-10 items-center text-sm text-muted-foreground transition-colors hover:text-foreground"
+            className="inline-flex min-h-10 items-center text-sm text-muted-foreground transition-colors hover:text-heading"
           >
             <span>
               מעל <Bdi>{country.benefitsCount}</Bdi> הטבות
@@ -186,27 +185,27 @@ export function CountriesDirectoryClient({
   };
 
   return (
-    <div className="space-y-10 pb-6 sm:space-y-12">
+    <div className="bg-background">
       {/* Header + Interactive Region Filter & Search */}
-      <div className="mx-auto max-w-6xl space-y-6 px-4 pt-6 sm:px-6 sm:pt-10">
+      <div className="mx-auto max-w-6xl space-y-6 px-4 pt-6 pb-10 sm:px-6 sm:pt-10 sm:pb-12">
         <header className="space-y-2.5">
-          <h1 className="text-balance text-2xl font-extrabold leading-tight text-foreground sm:text-4xl">
+          <h1 className="font-heading text-balance text-2xl font-extrabold leading-tight text-heading sm:text-4xl">
             מדריכי המדינות של מוצ׳ילר
           </h1>
           <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             בחרו יעד מתוך <Bdi>{totalCount}</Bdi> מדינות, איים וטריטוריות ביבשת
             לצפייה במסלולים, עונות מומלצות, אשרות כניסה והטבות מוצ׳יקארד.{" "}
-            <strong className="font-semibold text-foreground">מדריך פרו</strong>{" "}
+            <strong className="font-semibold text-heading">מדריך פרו</strong>{" "}
             כבר פתוח במלואו עם מסלולים, אוטובוסים, כספומטים, בתי חב״ד והמלצות מהשטח.
           </p>
         </header>
 
-        <div className="flex flex-col gap-3 border-b border-border pb-6 md:flex-row md:items-center md:justify-between">
-          {/* Region Filter Tabs (RTL-safe wrap, zero fade clipping) */}
+        <div className="flex flex-col gap-3 border-b border-card-edge pb-6 md:flex-row md:items-center md:justify-between">
+          {/* Region Filter Tabs */}
           <div
             role="tablist"
             aria-label="סינון יעדים לפי אזור"
-            className="flex flex-wrap items-center gap-1.5 py-0.5"
+            className="flex flex-wrap items-center gap-2 py-0.5"
           >
             {regionTabs.map((tab) => {
               const isActive = regionFilter === tab.id;
@@ -217,10 +216,10 @@ export function CountriesDirectoryClient({
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setRegionFilter(tab.id)}
-                  className={`inline-flex min-h-10 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-bold transition-colors ${
+                  className={`inline-flex min-h-10 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border px-3.5 py-2 text-sm transition-colors ${
                     isActive
-                      ? "bg-primary text-primary-foreground shadow-xs"
-                      : "bg-muted text-foreground hover:bg-border/60"
+                      ? "border-primary bg-primary font-bold text-primary-foreground"
+                      : "border-card-edge bg-background font-medium text-muted-foreground hover:bg-surface hover:text-heading"
                   }`}
                 >
                   <span className="inline-flex items-center gap-1.5">
@@ -243,7 +242,7 @@ export function CountriesDirectoryClient({
           {/* Quick Country Search */}
           <div className="relative w-full md:w-72 lg:w-80">
             <Search
-              className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary"
               aria-hidden="true"
             />
             <input
@@ -252,14 +251,14 @@ export function CountriesDirectoryClient({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="חיפוש מדינה או יעד (פרו, בוליביה...)"
               aria-label="חיפוש מדינה או יעד"
-              className="h-11 w-full rounded-lg border border-border bg-card ps-9 pe-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 sm:h-10"
+              className="h-11 w-full rounded-lg border border-card-edge bg-card ps-9 pe-9 text-sm text-heading placeholder:text-muted-foreground focus:border-primary focus:outline-none sm:h-10"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label="ניקוי חיפוש"
-                className="absolute end-2 top-1/2 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                className="absolute end-2 top-1/2 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface hover:text-heading"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -269,8 +268,8 @@ export function CountriesDirectoryClient({
 
         {/* Empty State */}
         {totalMatches === 0 && (
-          <div className="rounded-xl border border-border bg-muted px-6 py-10 text-center space-y-3">
-            <p className="text-base font-bold text-foreground">
+          <div className="rounded-xl border border-card-edge bg-surface px-6 py-10 text-center space-y-3">
+            <p className="font-heading text-base font-bold text-heading">
               לא נמצאו יעדים עבור &ldquo;{query}&rdquo;
             </p>
             <p className="text-sm text-muted-foreground">
@@ -280,20 +279,20 @@ export function CountriesDirectoryClient({
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex h-10 cursor-pointer items-center rounded-lg bg-primary px-4 text-xs font-bold text-primary-foreground transition hover:bg-primary-hover"
+              className="inline-flex h-10 cursor-pointer items-center rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover"
             >
               הצגת כל היעדים
             </button>
           </div>
         )}
 
-        {/* South America — Zero-Orphan Layout: Peru Flagship Spotlight + Balanced 3-Column Row */}
+        {/* South America — Zero-Orphan Layout */}
         {southAmericaMain.length > 0 && (
           <section className="space-y-6" aria-labelledby="sa-main-heading">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2
                 id="sa-main-heading"
-                className="text-xl font-bold leading-snug text-foreground sm:text-2xl"
+                className="font-heading text-xl font-bold leading-snug text-heading sm:text-2xl"
               >
                 דרום אמריקה · יעדים מרכזיים
               </h2>
@@ -312,7 +311,7 @@ export function CountriesDirectoryClient({
               <article className="group grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
                 <Link
                   href={`/countries/${peruFlagship.slug}`}
-                  className="relative block aspect-[16/10] overflow-hidden rounded-xl bg-muted lg:col-span-7"
+                  className="relative block aspect-[16/10] overflow-hidden rounded-xl bg-surface lg:col-span-7"
                 >
                   <Image
                     src={peruPhoto.src}
@@ -329,7 +328,7 @@ export function CountriesDirectoryClient({
                 <div className="flex flex-col justify-center space-y-4 lg:col-span-5">
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="whitespace-nowrap text-sm font-semibold text-nature">
-                      מדריך מלא פעיל · 6 פרקים
+                      מדריך מלא פעיל · <Bdi>6</Bdi> פרקים
                     </span>
                     <span className="text-xs font-medium text-muted-foreground sm:text-sm">
                       {getSeasonLabel(peruFlagship)}
@@ -339,7 +338,7 @@ export function CountriesDirectoryClient({
                   <div className="space-y-2">
                     <Link
                       href={`/countries/${peruFlagship.slug}`}
-                      className="inline-block text-2xl font-extrabold leading-tight text-foreground transition-colors group-hover:text-primary sm:text-3xl"
+                      className="inline-block font-heading text-2xl font-extrabold leading-tight text-heading transition-colors group-hover:text-primary sm:text-3xl"
                     >
                       {peruFlagship.nameHe}
                     </Link>
@@ -352,7 +351,7 @@ export function CountriesDirectoryClient({
                     {peruFlagship.highlights.slice(0, 4).map((item) => (
                       <li
                         key={item}
-                        className="flex items-center gap-1.5 text-xs font-medium text-foreground"
+                        className="flex items-center gap-1.5 text-xs font-medium text-heading"
                       >
                         <MapPin
                           className="h-3.5 w-3.5 shrink-0 text-primary"
@@ -369,14 +368,11 @@ export function CountriesDirectoryClient({
                       className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover sm:min-h-10 sm:w-auto"
                     >
                       <span>למדריך המלא של פרו</span>
-                      <ArrowRight
-                        className="h-4 w-4 rtl:rotate-180"
-                        aria-hidden="true"
-                      />
+                      <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                     </Link>
                     <Link
                       href={`/muchicard/${peruFlagship.slug}`}
-                      className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-4 text-sm font-bold text-foreground transition hover:bg-muted sm:min-h-10 sm:w-auto"
+                      className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-card-edge bg-card px-4 text-sm font-bold text-heading transition hover:bg-surface sm:min-h-10 sm:w-auto"
                     >
                       <span>
                         מעל <Bdi>{peruFlagship.benefitsCount}</Bdi> הטבות
@@ -389,7 +385,7 @@ export function CountriesDirectoryClient({
               );
             })()}
 
-            {/* Balanced 3-Column Row for Brazil, Argentina, Colombia (Zero Orphan!) */}
+            {/* Balanced 3-Column Row for Brazil, Argentina, Colombia */}
             {otherSouthAmerica.length > 0 && (
               <div
                 className={`grid grid-cols-1 gap-x-6 gap-y-8 ${
@@ -406,18 +402,18 @@ export function CountriesDirectoryClient({
           </section>
         )}
 
-        {/* Central America — Balanced 2-Column Grid (Zero Empty 3rd Column!) */}
+        {/* Central America — Balanced 2-Column Grid */}
         {centralAmericaMain.length > 0 && (
           <section
             className={`space-y-6 ${
-              southAmericaMain.length > 0 ? "border-t border-border pt-10" : ""
+              southAmericaMain.length > 0 ? "border-t border-card-edge pt-10" : ""
             }`}
             aria-labelledby="ca-main-heading"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2
                 id="ca-main-heading"
-                className="text-xl font-bold leading-snug text-foreground sm:text-2xl"
+                className="font-heading text-xl font-bold leading-snug text-heading sm:text-2xl"
               >
                 מרכז אמריקה · יעדים מרכזיים
               </h2>
@@ -435,13 +431,13 @@ export function CountriesDirectoryClient({
         )}
       </div>
 
-      {/* Full-Bleed Warm Stone Band for the 21 Additional Destinations (No Box-Inside-Box!) */}
+      {/* Full-Bleed Sky-Slate Band (#eaf2f8) for the 21 Additional Destinations */}
       {filteredAdditional.length > 0 && (
-        <section
-          aria-labelledby="more-countries-heading"
-          className="border-y border-border bg-muted py-10 sm:py-14"
+        <SectionBand
+          surface="slate"
+          ariaLabelledBy="more-countries-heading"
         >
-          <div className="mx-auto max-w-6xl space-y-8 px-4 sm:px-6">
+          <div className="space-y-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <Globe2
@@ -450,7 +446,7 @@ export function CountriesDirectoryClient({
                 />
                 <h2
                   id="more-countries-heading"
-                  className="text-xl font-bold leading-snug text-foreground sm:text-2xl"
+                  className="font-heading text-xl font-bold leading-snug text-heading sm:text-2xl"
                 >
                   יעדים נוספים ביבשת (<Bdi>{filteredAdditional.length}</Bdi>)
                 </h2>
@@ -476,8 +472,8 @@ export function CountriesDirectoryClient({
                 .filter((group) => group.items.length > 0)
                 .map((group) => (
                   <div key={group.id} className="space-y-3.5">
-                    <div className="flex items-center justify-between border-b border-border pb-2">
-                      <h3 className="text-sm font-bold text-foreground sm:text-base">
+                    <div className="flex items-center justify-between border-b border-card-edge pb-2">
+                      <h3 className="font-heading text-sm font-bold text-heading sm:text-base">
                         {group.heading}
                       </h3>
                       <span className="text-xs font-medium text-muted-foreground">
@@ -490,14 +486,17 @@ export function CountriesDirectoryClient({
                         <Link
                           key={dest.slug}
                           href={`/countries/${dest.slug}`}
-                          className="group flex flex-col justify-between gap-1 rounded-xl border border-card-edge bg-card px-4 py-3 shadow-card transition hover:border-primary/50 hover:shadow-card-hover"
+                          className="group flex flex-col justify-between gap-1.5 rounded-xl border border-card-edge bg-card px-4 py-3.5 shadow-card transition hover:border-primary/50 hover:shadow-card-hover"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-sm font-bold text-foreground transition-colors group-hover:text-primary">
-                              {dest.nameHe}
-                            </span>
-                            <ArrowRight
-                              className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-primary rtl:rotate-180"
+                            <div className="flex items-center gap-2 min-w-0">
+                              <CountryFlag slug={dest.slug} label={dest.nameHe} />
+                              <span className="font-heading text-sm font-bold text-heading transition-colors group-hover:text-primary truncate">
+                                {dest.nameHe}
+                              </span>
+                            </div>
+                            <ChevronLeft
+                              className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:-translate-x-0.5"
                               aria-hidden="true"
                             />
                           </div>
@@ -511,7 +510,7 @@ export function CountriesDirectoryClient({
                 ))}
             </div>
           </div>
-        </section>
+        </SectionBand>
       )}
     </div>
   );

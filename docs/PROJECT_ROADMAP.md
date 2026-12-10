@@ -2,7 +2,23 @@
 
 מסמך זה נשמר קבוע בתיקיית הפרויקט כך שכל צ׳אט עתידי יוכל לראות בדיוק מה הושלם ומה השלב הבא.
 
-## שלב נוכחי: POC v4.1 מלוטש (Stage 1–4.20 הושלמו)
+## שלב נוכחי: Stage 3 הושלם במלואו (3A + 3B + 3C) — שפת Stitch הרוחבית ו-6 רכיבי הלגו (POC v4.4)
+- [x] **שלב 3A — עיצוב מחדש לפי Google Stitch ("שיטת וויקס", Stage 5.1):**
+  - עדכון טוקנים ב-`src/app/globals.css` וב-`docs/DESIGN_SYSTEM.md` (`--surface: #eaf2f8`, `--border-card: #d2e0ec`, `--heading: #0e2436`, גבולות רכים, והרחבת משקלי `Rubik`/`Heebo` ב-`layout.tsx`).
+  - חילוץ **6 רכיבי UI נעולים** ב-`src/components/ui/` (`PageHeader`, `SectionBand` + `SectionHeading`, `InfoCard` + `BusinessBenefitCard`, `PhotoCard`, `ActionBanner`, `BusinessDetailSheet` + `CountryFlag`).
+  - שדרוג הניווט והפוטר הגלובליים (`SiteHeader`, `BottomNav`, `MobileMenuDrawer`, והפרדת `SiteFooter` לנייבי `#0e2436` ב-4 עמודות RTL).
+  - פיצול `MuchicardExplorer.tsx` ויישום מלא של `/muchicard` (`MuchicardHubClient`) ו-`/muchicard/[country]` (`MuchicardCountryClient`) + `BusinessDetailSheet` גמיש במובייל ובדסקטופ.
+- [x] **שלב 3B — מדריכי מדינות (`/countries/[slug]`, Stage 5.2):**
+  - הטמעת `PageHeader` (`country-guide` — Hero נקי + שליף מהיר בירוק אנדים רך מתחת לתמונה במובייל ובצד שמאל בדסקטופ + Hero טיפוגרפי ליעדים משלימים) לכל 27 המדינות.
+  - שדרוג `PeruGuideInteractive.tsx` עם פס טאבים דביק בעל קו תחתון כחול + מד התקדמות קריאה, טקסט עריכתי פתוח על `#ffffff`, המרת בלוקי הקריאה הפנימיים ל-`InfoCard` אחיד (ללא פסי צד עבים), וסרגל צד דסקטופ עם `ActionBanner` וואטסאפ ומוצ׳יקארד.
+  - הוספת בנד `"חשוב לדעת לפני שיוצאים"` (`#eaf2f8`) עם אזהרות השטח והכספומטים של כל מדינה ב-`InfoCard` 3 רמות, ושדרוג `NextRouteSection` עם `<CountryFlag>` ו-`ChevronLeft`.
+- [x] **שלב 3C — פריסה רוחבית לכל שאר האתר (`/` | `/countries` | `/tools` | `/community`, Stage 5.3):**
+  - דף הבית (`/`): משטחי `#eaf2f8` לעדכונים ולשירותים, תגיות וחיצי `ChevronLeft`, ומיצג מוצ׳יקארד VIP עם סימן מים מצפן ותצוגת כרטיס VIP דיגיטלי בעברית בדסקטופ.
+  - אינדקס המדינות (`/countries`): צ׳יפי אזור תואמי Stitch, תמונות `aspect-[4/3]` נקיות, ובנד `#eaf2f8` ל-21 היעדים המשלימים עם `<CountryFlag>` ו-`ChevronLeft`.
+  - שירותים לדרך (`/tools`): פס טאבים דביק עם קו תחתון כחול, ותיקון קצב הבנדים (`slate` ↔ `white` ↔ `slate`) כולל שורות Booking ו-Entrada מחולקות על לבן.
+  - קהילה ומדריכים (`/community`): פס טאבים דביק עם קו תחתון, `ActionBanner` וואטסאפ + `<CountryFlag>` בקישורי המדינות, מבזקים על `#eaf2f8`, מדריכים ב-`PhotoCard`, ואזהרות/דיס-המלצות ב-`InfoCard` 3 רמות.
+
+## היסטוריית שלבים שהושלמו (POC v4.1: Stage 1–4.20)
 - [x] **שדרוג ואיחוד שפה עיצובית רוחבית (Stage 4.20):** החלפת הבז׳ הישן למשטח תכלת-אפור נקי (`--surface` / `--muted: #f4f7fa`, `--surface-chip: #eef2f6`, `--border-card: #dfe5ec` ו-`shadow-card`) בכל האתר; אחידות כותרות לבנות בעמודי תוכן (`bg-background`) ו-VIP כהה ל-`/muchicard` ולפוטר הגלובלי; פוטר כהה (`bg-vip-surface`) עם פלטת לוגו נקייה; באנר וואטסאפ מלא (`bg-nature`), אנטומיית כרטיסיית גג מובנית + תיקון Bidi ל-`#warnings`, וכרטיסיות צילום ללא מסגרת ל-`#guides` ב-`/community`; פריסת שפת הכרטיסיות והמשטח התכלת ל-`/muchicard`, `/muchicard/[country]`, `/tools`, דף הבית ו-`/countries`.
 - [x] **מפת מסלולים אינטראקטיבית לפרו (Stage 4.19):** הוספת רכיב מפת SVG וקטורית משלנו (`PeruRouteMap` + `src/data/peru-map.ts` וטיפוסים גנריים ב-`CountryMapData`) בראש פרק 02 בעמוד `/countries/peru`, עם סינון לפי 3 מסלולים (`המסלול המרכזי`, `צפון פרו`, `האמזונס`), תצוגת תקציר עיר וקפיצה + פתיחה אוטומטית של סעיף היעד במדריך.
 - [x] שלבי **Stage 1–4.15** הושלמו במלואם (כולל איחוד ניווט 4 עמודי תווך ב-`src/data/navigation.ts`, עמוד `/community` עצמאי, מיקוד `/tools`, דף בית מהודק עם פס עדכונים קומפקטי ו-4 שותפי דגל לצד מחשבון המט״ח, סרגל תחתון בן 4 טאבים ישירים, מגירת המבורגר בהדר, תשתית ISR ו-301, וביקורת SEO/SSR עם `0` שגיאות). פירוט היסטורי מלא שמור ב-`docs/CHANGELOG.md`.

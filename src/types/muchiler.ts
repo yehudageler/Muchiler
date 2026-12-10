@@ -199,6 +199,13 @@ export interface MuchicardBenefit {
   entradaUrl?: string;
   reviewsUrl?: string;
   exclusionNote?: string;
+  imageUrl?: string;
+  coverImageUrl?: string;
+  address?: string;
+  couponCode?: string;
+  instagramUrl?: string;
+  websiteUrl?: string;
+  discountItems?: string[];
 }
 
 export interface SafetyWarning {

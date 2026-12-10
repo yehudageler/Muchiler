@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
-import { ChevronDown, CreditCard, Menu, Search } from "lucide-react";
+import { ChevronDown, ChevronLeft, CreditCard, Menu, Search } from "lucide-react";
 import { NAV_PILLARS, type NavPillarId } from "@/data/navigation";
 import { EASE_OUT } from "@/components/motion/MotionPrimitives";
 import { useSearch } from "@/components/search/SearchProvider";
@@ -142,6 +142,8 @@ export function SiteHeader() {
   };
 
   const isHomeTop = pathname === "/" && !scrolled;
+  const isMuchicardRoute =
+    pathname === "/muchicard" || pathname.startsWith("/muchicard/");
   const showHeaderSearch = pathname !== "/" || !heroSearchVisible;
 
   return (
@@ -150,7 +152,7 @@ export function SiteHeader() {
         className={
           isHomeTop
             ? "sticky top-0 z-40 border-b border-transparent bg-white/75 backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-200"
-            : "sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur transition-[background-color,border-color,box-shadow] duration-200"
+            : "sticky top-0 z-40 border-b border-card-edge bg-background/95 backdrop-blur transition-[background-color,border-color,box-shadow] duration-200"
         }
       >
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6">
@@ -166,14 +168,14 @@ export function SiteHeader() {
               height={126}
               fetchPriority="low"
               decoding="async"
-              className="h-11 sm:h-[50px] w-auto"
+              className="h-10 sm:h-12 w-auto"
             />
           </Link>
 
           <nav
             ref={navRef}
             aria-label="ניווט ראשי"
-            className="hidden md:flex items-center gap-0.5"
+            className="hidden md:flex items-center gap-1"
           >
             {NAV_PILLARS.map((pillar) => {
               const isOpen = openMenu === pillar.id;
@@ -191,8 +193,8 @@ export function SiteHeader() {
                   <div
                     className={`inline-flex items-center whitespace-nowrap rounded-lg transition-colors ${
                       isActive || isOpen
-                        ? "bg-primary-soft font-semibold text-primary-soft-foreground"
-                        : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                        ? "bg-primary-soft font-bold text-primary"
+                        : "font-medium text-muted-foreground hover:bg-surface hover:text-heading"
                     }`}
                   >
                     <Link
@@ -233,48 +235,61 @@ export function SiteHeader() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -6 }}
                         transition={{ duration: 0.15, ease: EASE_OUT }}
-                        className="absolute start-0 top-full z-50 mt-1.5 min-w-56 rounded-xl border border-border bg-card p-2 shadow-lg"
+                        className="absolute start-0 top-full z-50 mt-2 min-w-64 overflow-hidden rounded-xl border border-card-edge bg-card shadow-[0_12px_32px_-8px_rgba(14,36,54,0.14)]"
                       >
-                        <div className="space-y-2.5">
-                          {pillar.groups.map((group, idx) => (
-                            <div
-                              key={group.heading ?? idx}
-                              className={
-                                pillar.groups.length > 1 && idx > 0
-                                  ? "border-t border-border pt-2.5"
-                                  : undefined
-                              }
-                            >
-                              {group.heading && (
-                                <div className="px-2.5 py-1 text-xs font-semibold text-muted-foreground">
-                                  {group.heading}
-                                </div>
-                              )}
-                              <ul className="space-y-0.5">
-                                {group.links.map((link) => (
-                                  <li key={`${link.href}-${link.label}`}>
-                                    <Link
-                                      href={link.href}
-                                      onClick={() => setOpenMenu(null)}
-                                      className="block rounded-lg px-2.5 py-1.5 text-sm font-medium text-foreground hover:bg-muted hover:text-primary transition-colors"
-                                    >
-                                      {link.label}
-                                    </Link>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          ))}
+                        <div className="p-3 space-y-3 text-start">
+                          {pillar.groups.map((group, idx) => {
+                            const useTwoColGrid =
+                              pillar.id === "countries" ||
+                              (pillar.id === "tools" && idx === 0);
+
+                            return (
+                              <div
+                                key={group.heading ?? idx}
+                                className={
+                                  pillar.groups.length > 1 && idx > 0
+                                    ? "border-t border-card-edge pt-2.5"
+                                    : undefined
+                                }
+                              >
+                                {group.heading && (
+                                  <div className="px-2 mb-1.5 text-xs font-bold text-muted-foreground">
+                                    {group.heading}
+                                  </div>
+                                )}
+                                <ul
+                                  className={
+                                    useTwoColGrid
+                                      ? "grid grid-cols-2 gap-1"
+                                      : "space-y-0.5"
+                                  }
+                                >
+                                  {group.links.map((link) => (
+                                    <li key={`${link.href}-${link.label}`}>
+                                      <Link
+                                        href={link.href}
+                                        onClick={() => setOpenMenu(null)}
+                                        className="block rounded-lg px-2.5 py-1.5 text-sm font-medium text-heading hover:bg-primary-soft hover:text-primary transition-colors"
+                                      >
+                                        {link.label}
+                                      </Link>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            );
+                          })}
                         </div>
 
                         {pillar.footerLink && (
-                          <div className="mt-2 border-t border-border pt-2">
+                          <div className="border-t border-card-edge bg-primary-soft p-2">
                             <Link
                               href={pillar.footerLink.href}
                               onClick={() => setOpenMenu(null)}
-                              className="block rounded-lg bg-primary-soft px-2.5 py-1.5 text-center text-xs font-semibold text-primary-soft-foreground hover:opacity-90 transition-opacity"
+                              className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-sm font-bold text-primary hover:bg-primary/10 transition-colors"
                             >
-                              {pillar.footerLink.label}
+                              <span>{pillar.footerLink.label}</span>
+                              <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                             </Link>
                           </div>
                         )}
@@ -287,6 +302,7 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-2">
+            {/* Search button: hidden on mobile inside /muchicard* to avoid duplicate search */}
             <button
               type="button"
               onClick={openSearch}
@@ -295,7 +311,11 @@ export function SiteHeader() {
               aria-label="חיפוש מהיר באתר"
               aria-hidden={!showHeaderSearch}
               tabIndex={showHeaderSearch ? undefined : -1}
-              className={`inline-flex h-11 w-11 justify-center md:h-10 md:w-auto md:px-3 items-center gap-2.5 whitespace-nowrap rounded-lg border border-border bg-muted/70 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-[opacity,transform,background-color,color] duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+              className={`h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-card-edge bg-muted/70 text-sm font-medium text-muted-foreground hover:bg-surface hover:text-heading transition-[opacity,transform,background-color,color] duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                isMuchicardRoute
+                  ? "hidden md:inline-flex md:px-3"
+                  : "inline-flex w-10 md:w-auto md:px-3"
+              } ${
                 showHeaderSearch
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-1 pointer-events-none"
@@ -305,11 +325,16 @@ export function SiteHeader() {
                 className="h-4 w-4 shrink-0 text-primary"
                 aria-hidden="true"
               />
-              <span className="hidden xl:inline">חיפוש יעד או הטבה...</span>
-              <span className="hidden md:inline xl:hidden">חיפוש...</span>
+              <span className="hidden md:inline">חיפוש...</span>
+              <kbd
+                dir="ltr"
+                className="hidden lg:inline-flex rounded border border-card-edge bg-background px-1.5 py-0.5 font-sans text-xs font-semibold text-muted-foreground"
+              >
+                ⌘K
+              </kbd>
             </button>
 
-            {!pathname.startsWith("/muchicard") && (
+            {!isMuchicardRoute && (
               <Link
                 href="/muchicard?join=1"
                 className="hidden md:inline-flex h-10 items-center gap-1.5 rounded-lg bg-vip-surface px-4 text-sm font-bold text-vip-gold hover:opacity-95 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -325,7 +350,7 @@ export function SiteHeader() {
               aria-expanded={mobileMenuOpen}
               aria-haspopup="dialog"
               aria-label="פתיחת תפריט ניווט"
-              className="inline-flex md:hidden h-11 w-11 items-center justify-center rounded-lg border border-border bg-muted/70 text-foreground hover:bg-muted transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="inline-flex md:hidden h-10 w-10 items-center justify-center rounded-lg border border-card-edge bg-muted/60 text-heading hover:bg-surface transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>

@@ -15,11 +15,12 @@ All design tokens live in `src/app/globals.css` (`:root` + `@theme inline`). **N
 | Page Canvas | `--background` | `#ffffff` | `bg-background` |
 | Card / Elevated | `--card` | `#ffffff` | `bg-card`, `text-card-foreground` |
 | Cool Slate Muted | `--muted` | `#f4f7fa` | `bg-muted` |
-| Card Canvas Band | `--surface` | `#f4f7fa` | `bg-surface` |
+| Card Canvas Band | `--surface` | `#eaf2f8` | `bg-surface` |
 | Card Meta Chip | `--surface-chip` | `#eef2f6` | `bg-surface-chip` |
 | Hairline Border | `--border` | `#e2e8f0` | `border-border` |
-| Card Edge Border | `--border-card` | `#dfe5ec` | `border-card-edge` |
-| Card Micro-Elevation | `--elevation-card` | `0 1px 2px ...` | `shadow-card` |
+| Card Edge Border | `--border-card` | `#d2e0ec` | `border-card-edge` |
+| Heading Ink | `--heading` | `#0e2436` | `text-heading` |
+| Card Micro-Elevation | `--elevation-card` | `0 1px 3px rgba(14, 36, 54, 0.04)` | `shadow-card` |
 | Interactive Card Hover | `--elevation-card-hover` | `0 4px 12px ...` | `hover:shadow-card-hover` |
 | Primary Ink | `--foreground` | `#14191f` | `text-foreground` |
 | Secondary Ink | `--muted-foreground` | `#525e6b` | `text-muted-foreground` |
@@ -33,9 +34,10 @@ Use for primary CTAs, active navigation indicators, links, and section accents.
 | Primary Ink | `--primary-foreground` | `#ffffff` | `text-primary-foreground` |
 | Soft Tint | `--primary-soft` | `#eef5fa` | `bg-primary-soft` |
 | Soft Ink | `--primary-soft-foreground` | `#0b4a73` | `text-primary-soft-foreground` |
+| Soft Border | `--primary-soft-border` | `#bdd6ea` | `border-primary-soft-border` |
 
 ### Field & Nature Accent (Andes Green)
-Use exclusively for field-verified signals: **recommended travel season**, **active guide status**, **'מענה בעברית'**, and **WhatsApp / field contact CTAs**.
+Use exclusively for field-verified signals: **recommended travel season**, **active guide status**, **'מענה בעברית'**, **cheat-sheet blocks**, and **WhatsApp / field contact CTAs**.
 | Role | CSS Variable | Hex | Tailwind Utility |
 | :--- | :--- | :--- | :--- |
 | Nature | `--nature` | `#1b5e3f` | `bg-nature`, `text-nature` |
@@ -43,6 +45,9 @@ Use exclusively for field-verified signals: **recommended travel season**, **act
 | Nature Ink | `--nature-foreground` | `#ffffff` | `text-nature-foreground` |
 | Nature Soft | `--nature-soft` | `#ecf5f0` | `bg-nature-soft` |
 | Nature Soft Ink | `--nature-soft-foreground` | `#154b32` | `text-nature-soft-foreground` |
+| Nature Soft Border | `--nature-soft-border` | `#cde3d7` | `border-nature-soft-border` |
+| Nature Deep Ink | `--nature-deep` | `#123524` | `text-nature-deep` |
+| Nature Muted Ink | `--nature-muted` | `#4a6356` | `text-nature-muted` |
 | WhatsApp CTA | `--whatsapp` / `--whatsapp-hover` | `#1b5e3f` / `#144930` | `bg-whatsapp`, `hover:bg-whatsapp-hover` |
 
 ### MuchiCard VIP Surface (Calm Deep Navy + Refined Gold)
@@ -60,7 +65,7 @@ Reserve for **MuchiCard membership**, VIP card previews, and club CTAs. Solid ca
 ### Semantic Status & Legacy Aliases
 - **Accent / Highlight:** `bg-accent` (`#e8bc4a`), `bg-accent-soft` (`#fdf7e6`), `text-accent-soft-foreground` (`#7a5607`), `border-accent-soft-border` (`#edd79b`).
 - **Success:** `bg-success` (`#1b5e3f`), `bg-success-soft` (`#ecf5f0`).
-- **Safety Warning / דיס-המלצה:** `bg-danger` (`#c42b2b`), `bg-danger-soft` (`#fdf2f2`), `text-danger-foreground` (`#961d1d`).
+- **Safety Warning / דיס-המלצה:** `bg-danger` (`#c42b2b`), `bg-danger-soft` (`#fdf2f2`), `text-danger-foreground` (`#961d1d`), `border-danger-soft-border` (`#f5c2c2`).
 - **Legacy Banner Tokens:** `--banner-from`, `--banner-via`, `--banner-to` all map to solid `#0e2436` (`--vip-surface`), and `--banner-cta` / `--banner-cta-foreground` map to `#e8bc4a` / `#0e2436`. Prefer `bg-vip-surface` directly on new code.
 
 ---
@@ -114,6 +119,21 @@ Loaded in `src/app/layout.tsx` via `next/font/google`:
    - **Layout Variety:** Text-heavy pages mix at least 2 of 3 patterns (Featured Callout, Scannable Card Grid on `bg-surface`, Editorial Divided List on `bg-background`) rather than repeating identical 2-column grids back to back.
 7. **Brand Logo Usage:**
    - Always render the real transparent WebP logo `<img src="/images/muchiler-logo.webp" alt="מוצ׳ילר" />` directly on clean white (`bg-white`) or cool slate (`bg-muted` / `bg-surface`) surfaces — or inside a clean `bg-white` badge plate when placed on the dark `bg-vip-surface` footer.
+
+### 3.1 The 6 Locked UI Lego Components (`src/components/ui/`)
+All pages assemble from 6 locked building blocks (plus `CountryFlag` SVG flags in `src/components/ui/country-flag.tsx`):
+1. **`PageHeader` (`src/components/ui/page-header.tsx`):** 3 variants — `muchicard-hub` (Navy VIP hero + mobile card + desktop VIP pass preview), `muchicard-country` (sticky white bar with `→` back link, `<CountryFlag>`, `<h1>`, single search toggle, and single category chip strip), and `country-guide` (clean photo Hero + Andes Green soft cheat-sheet card below on mobile / side on desktop + blue underline tab bar).
+2. **`SectionBand` & `SectionHeading` (`src/components/ui/section-band.tsx`):** Alternates `#ffffff` and `#eaf2f8` (`bg-surface`) with `border-t border-card-edge` (`#d2e0ec`), `max-w-6xl` container, and consistent heading + optional `endSlot` / `ChevronLeft` link.
+3. **`InfoCard` & `BusinessBenefitCard` (`src/components/ui/info-card.tsx`):** `InfoCard` implements the 3-tier guide ladder (`neutral`, `caution`, `danger`) with uniform `1px` borders; `BusinessBenefitCard` renders the clickable MuchiCard list card (`84×84` image/icon start, title + `✓ עברית` center, `36×36` `#eef5fa` `ChevronLeft` box end, and full-width gold discount strip at bottom).
+4. **`PhotoCard` (`src/components/ui/photo-card.tsx`):** Borderless `aspect-[4/3]` `rounded-xl` image + bare bold title and muted subtitle underneath (`2` cols mobile, `4` cols desktop).
+5. **`ActionBanner` (`src/components/ui/action-banner.tsx`):** `vip` variant (`bg-vip-surface` + `bg-vip-gold` primary button + dark-glass secondary) and `community` variant (`bg-nature` + white full-width WhatsApp button).
+6. **`BusinessDetailSheet` (`src/components/ui/business-detail-sheet.tsx`):** Native `<dialog>` Bottom Sheet on mobile / centered `max-w-lg` modal on desktop, conditionally mounted when open, with conditional photo, copyable address, flexible vertical gold discount box (`1–4+` lines + coupon copy), flexible trust links, and sticky WhatsApp/website footer.
+
+### 3.2 Global Navigation & Footer Rules
+- **`SiteHeader`:** Sticky `bg-background/95` (`border-card-edge`), logo on start, 4 clean desktop dropdowns (`ChevronDown` only), `⌘K` search button + navy-gold `הצטרפות למוצ׳יקארד` CTA (hidden on `/muchicard*`), and single mobile hamburger (global search hidden on mobile `/muchicard*` to avoid duplicate search).
+- **`BottomNav`:** 4 equal tabs (`מדינות`, `שירותים`, `קהילה`, `מוצ׳יקארד`) at `text-xs` (`12px` floor), active tab highlighted with `bg-primary-soft text-primary font-bold rounded-lg`.
+- **`MobileMenuDrawer`:** Full-width white overlay with instant search trigger, `דף הבית`, 4 collapsed-by-default semantic accordions with hint subtitles and SVG `<CountryFlag>` grid, quiet utility links (`אודות · צור קשר · קבוצות וואטסאפ`), and sticky VIP mini-card footer.
+- **`SiteFooter`:** Dark `bg-vip-surface`, `muchiler-logo.webp` on `bg-white rounded-lg` plate, 4 RTL columns (`<p>` titles for SEO), WhatsApp + Instagram links, and legal row.
 
 ---
 

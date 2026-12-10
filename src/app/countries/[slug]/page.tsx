@@ -1,28 +1,31 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ArrowRight,
   Calendar,
-  ChevronRight,
+  ChevronLeft,
   Coins,
   CreditCard,
   FileCheck2,
   MapPin,
-  MessageCircle,
 } from "lucide-react";
 import {
   getAllLatamDestinations,
   getCountries,
   getCountryBySlug,
   getMuchicardBenefits,
+  getSafetyWarnings,
   getUnseededCountryMeta,
 } from "@/lib/data";
 import { PeruGuideInteractive } from "@/components/country/PeruGuideInteractive";
 import { Bdi } from "@/components/motion/MotionPrimitives";
 import { getCountryImage, getCountryImageOrNull } from "@/lib/country-images";
 import { SITE_URL } from "@/lib/site";
+import { PageHeader } from "@/components/ui/page-header";
+import { SectionBand, SectionHeading } from "@/components/ui/section-band";
+import { InfoCard } from "@/components/ui/info-card";
+import { ActionBanner } from "@/components/ui/action-banner";
+import { CountryFlag } from "@/components/ui/country-flag";
 
 export const revalidate = 3600;
 
@@ -56,8 +59,19 @@ interface RelatedDestItem {
 function getRelatedDestinations(
   currentSlug: string,
   currentRegion: "south-america" | "central-america",
-  seeded: { slug: string; nameHe: string; region: "south-america" | "central-america"; regionLabel: string; isFullGuideReady: boolean }[],
-  unseededList: { slug: string; nameHe: string; region: "south-america" | "central-america"; regionLabel: string }[]
+  seeded: {
+    slug: string;
+    nameHe: string;
+    region: "south-america" | "central-america";
+    regionLabel: string;
+    isFullGuideReady: boolean;
+  }[],
+  unseededList: {
+    slug: string;
+    nameHe: string;
+    region: "south-america" | "central-america";
+    regionLabel: string;
+  }[]
 ): RelatedDestItem[] {
   const bySlug = new Map<string, RelatedDestItem>();
   for (const s of seeded) {
@@ -89,8 +103,12 @@ function getRelatedDestinations(
 
   if (results.length < 4) {
     const fallbackPool = [
-      ...seeded.filter((s) => s.region === currentRegion && s.slug !== currentSlug),
-      ...unseededList.filter((u) => u.region === currentRegion && u.slug !== currentSlug),
+      ...seeded.filter(
+        (s) => s.region === currentRegion && s.slug !== currentSlug
+      ),
+      ...unseededList.filter(
+        (u) => u.region === currentRegion && u.slug !== currentSlug
+      ),
       ...seeded.filter((s) => s.slug !== currentSlug),
     ];
     for (const candidate of fallbackPool) {
@@ -105,69 +123,10 @@ function getRelatedDestinations(
   return results.slice(0, 4);
 }
 
-function NextRouteSection({
-  currentNameHe,
-  items,
-}: {
-  currentNameHe: string;
-  items: RelatedDestItem[];
-}) {
-  if (items.length === 0) return null;
-  return (
-    <section
-      aria-labelledby="next-route-heading"
-      className="space-y-4 border-t border-border pt-8"
-    >
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div className="space-y-1">
-          <h2
-            id="next-route-heading"
-            className="text-lg font-bold text-foreground sm:text-xl"
-          >
-            היעד הבא במסלול {`מ${currentNameHe}`}
-          </h2>
-          <p className="text-xs text-muted-foreground sm:text-sm">
-            מדינות סמוכות ותחנות המשך נפוצות ביבשת
-          </p>
-        </div>
-        <Link
-          href="/countries"
-          className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
-        >
-          <span>לכל 27 המדינות</span>
-          <ArrowRight
-            className="h-3.5 w-3.5 rtl:rotate-180"
-            aria-hidden="true"
-          />
-        </Link>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {items.map((item) => (
-          <Link
-            key={item.slug}
-            href={`/countries/${item.slug}`}
-            className="group flex flex-col justify-between gap-2 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/60 hover:bg-muted/40"
-          >
-            <div className="space-y-1">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-bold text-foreground transition-colors group-hover:text-primary">
-                  {item.nameHe}
-                </span>
-                <ArrowRight
-                  className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-colors group-hover:text-primary rtl:rotate-180"
-                  aria-hidden="true"
-                />
-              </div>
-              <div className="text-xs text-muted-foreground">
-                {item.isFullGuideReady ? "מדריך מלא פעיל" : item.regionLabel}
-              </div>
-            </div>
-          </Link>
-        ))}
-      </div>
-    </section>
-  );
+function formatWarningTitle(title: string): string {
+  return title
+    .replace(/^סכנת חיים:\s*/, "")
+    .replace(/^דיס-המלצה[^:]*:\s*/, "");
 }
 
 function splitFactDetail(text: string): { primary: string; secondary?: string } {
@@ -180,6 +139,63 @@ function splitFactDetail(text: string): { primary: string; secondary?: string } 
     return { primary: first.trim(), secondary: rest.join(" + ").trim() };
   }
   return { primary: text };
+}
+
+function NextRouteSection({
+  currentNameHe,
+  items,
+  surface = "slate",
+  className,
+}: {
+  currentNameHe: string;
+  items: RelatedDestItem[];
+  surface?: "white" | "slate";
+  className?: string;
+}) {
+  if (items.length === 0) return null;
+
+  return (
+    <SectionBand
+      surface={surface}
+      ariaLabelledBy="next-route-heading"
+      className={className}
+    >
+      <div className="space-y-5 sm:space-y-6">
+        <SectionHeading
+          id="next-route-heading"
+          title={`היעד הבא במסלול מ${currentNameHe}`}
+          subtitle="מדינות סמוכות ותחנות המשך נפוצות ביבשת"
+          action={{ label: "לכל 27 המדינות", href: "/countries" }}
+        />
+
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {items.map((item) => (
+            <Link
+              key={item.slug}
+              href={`/countries/${item.slug}`}
+              className="group bg-card rounded-xl border border-card-edge p-3.5 sm:p-4 shadow-card flex items-center justify-between gap-2 hover:border-primary/50 active:scale-[0.98] transition-all"
+            >
+              <div className="min-w-0 text-start">
+                <div className="flex items-center gap-2">
+                  <CountryFlag slug={item.slug} label={item.nameHe} />
+                  <span className="font-heading text-sm sm:text-[15px] font-bold text-heading group-hover:text-primary truncate transition-colors">
+                    {item.nameHe}
+                  </span>
+                </div>
+                <div className="mt-1 text-xs text-muted-foreground">
+                  {item.isFullGuideReady ? "מדריך מלא פעיל" : item.regionLabel}
+                </div>
+              </div>
+              <ChevronLeft
+                className="h-4 w-4 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+            </Link>
+          ))}
+        </div>
+      </div>
+    </SectionBand>
+  );
 }
 
 export async function generateStaticParams() {
@@ -245,7 +261,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
 
   const siteUrl = SITE_URL;
 
-  // Traveler-first preview for additional LATAM & Caribbean destinations (e.g. Bolivia, Chile, Ecuador)
+  // 1. Additional LATAM & Caribbean destinations (21 destinations)
   if (!country && unseeded) {
     const breadcrumbLd = {
       "@context": "https://schema.org",
@@ -271,165 +287,105 @@ export default async function CountryPage({ params }: CountryPageProps) {
     const unseededPhoto = getCountryImageOrNull(unseeded.slug);
 
     return (
-      <div className="mx-auto max-w-6xl space-y-6 px-4 py-4 sm:px-6 sm:py-8">
+      <div className="bg-background">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
         />
 
-        <nav
-          aria-label="פירורי לחם"
-          className="flex items-center gap-1.5 text-xs text-muted-foreground"
+        <PageHeader
+          variant="country-guide"
+          title={unseeded.nameHe}
+          subtitle={unseeded.regionLabel}
+          heroImage={unseededPhoto}
+          breadcrumbs={[
+            { label: "מדינות", href: "/countries" },
+            { label: unseeded.regionLabel },
+            { label: unseeded.nameHe },
+          ]}
+        />
+
+        <SectionBand
+          surface="white"
+          bordered={!unseededPhoto}
+          ariaLabel={`מוקדי העניין המרכזיים ב${unseeded.nameHe}`}
         >
-          <Link href="/" className="hover:text-foreground">
-            ראשי
-          </Link>
-          <ChevronRight
-            className="h-3.5 w-3.5 rtl:rotate-180"
-            aria-hidden="true"
-          />
-          <Link href="/countries" className="hover:text-foreground">
-            מדינות
-          </Link>
-          <ChevronRight
-            className="h-3.5 w-3.5 rtl:rotate-180"
-            aria-hidden="true"
-          />
-          <span className="font-semibold text-foreground">
-            {unseeded.nameHe}
-          </span>
-        </nav>
-
-        {unseededPhoto ? (
-          <section className="relative h-52 overflow-hidden rounded-xl bg-vip-surface sm:h-72">
-            <Image
-              src={unseededPhoto.src}
-              alt={unseededPhoto.alt}
-              fill
-              preload
-              fetchPriority="high"
-              placeholder="blur"
-              decoding="sync"
-              quality={75}
-              sizes="(max-width: 1152px) 100vw, 1152px"
-              className="object-cover"
-            />
-            <div
-              className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent"
-              aria-hidden="true"
-            />
-            <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-7">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h1 className="text-balance text-2xl font-extrabold leading-tight sm:text-4xl">
-                  {unseeded.nameHe}
-                </h1>
-                <span className="text-xs font-medium text-white/80 sm:text-sm">
-                  {unseeded.regionLabel}
-                </span>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12 items-start">
+            <div className="space-y-6 lg:col-span-7 text-start">
+              <div className="space-y-2">
+                <h2 className="font-heading text-xl font-bold leading-snug text-heading sm:text-[28px]">
+                  {`מוקדי העניין המרכזיים ב${unseeded.nameHe}`}
+                </h2>
+                <p className="text-sm leading-relaxed text-foreground sm:text-base">
+                  {unseeded.tagline ??
+                    `תכנון טיול ל${unseeded.nameHe} (${unseeded.regionLabel}). התייעצו עם מטיילים שכבר בשטח בקבוצות הוואטסאפ של מוצ׳ילר ובדקו אילו הנחות מוצ׳יקארד פעילות ביבשת.`}
+                </p>
               </div>
-              {unseeded.tagline && (
-                <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-white/90 sm:text-sm">
-                  {unseeded.tagline}
-                </p>
-              )}
-            </div>
-          </section>
-        ) : (
-          <section className="relative overflow-hidden rounded-xl bg-vip-surface px-5 py-8 text-vip-foreground sm:px-8 sm:py-12">
-            <div
-              className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-vip-gold/10"
-              aria-hidden="true"
-            />
-            <div className="relative space-y-2">
-              <h1 className="text-balance text-3xl font-extrabold leading-tight sm:text-5xl">
-                {unseeded.nameHe}
-              </h1>
-              <p className="text-sm font-medium text-vip-foreground/75">
-                {unseeded.regionLabel} · <Bdi>{unseeded.nameEn}</Bdi>
-              </p>
-              {unseeded.tagline && (
-                <p className="max-w-3xl text-sm leading-relaxed text-vip-foreground/85 sm:text-base">
-                  {unseeded.tagline}
-                </p>
-              )}
-            </div>
-          </section>
-        )}
 
-        <section className="space-y-6 pt-2">
-          <div className="space-y-2">
-            <h2 className="text-xl font-bold leading-snug text-foreground sm:text-2xl">
-              {`מוקדי העניין המרכזיים ב${unseeded.nameHe}`}
-            </h2>
-            <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {unseeded.tagline ??
-                `תכנון טיול ל${unseeded.nameHe} (${unseeded.regionLabel}). התייעצו עם מטיילים שכבר בשטח בקבוצות הוואטסאפ של מוצ׳ילר ובדקו אילו הנחות מוצ׳יקארד פעילות ביבשת.`}
-            </p>
-          </div>
+              {highlights.length > 0 && (
+                <ul className="divide-y divide-border border-y border-border">
+                  {highlights.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-2.5 py-3 text-sm font-medium text-heading sm:text-base"
+                    >
+                      <MapPin
+                        className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
 
-          {highlights.length > 0 && (
-            <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-              {highlights.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-start gap-2.5 border-b border-border/70 py-2.5 text-sm font-medium text-foreground"
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1">
+                <Link
+                  href="/muchicard"
+                  className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-primary hover:underline"
                 >
-                  <MapPin
-                    className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-                    aria-hidden="true"
-                  />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          )}
+                  <span>לאינדקס הטבות מוצ׳יקארד</span>
+                  <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </Link>
 
-          <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
-            <Link
-              href="/community"
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-nature px-4 text-sm font-bold text-nature-foreground transition hover:bg-nature-hover sm:min-h-10 sm:w-auto"
-            >
-              <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              <span>קבוצות הוואטסאפ של היבשת</span>
-            </Link>
+                <Link
+                  href="/countries/peru"
+                  className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-primary hover:underline"
+                >
+                  <span>למדריך המלא של פרו</span>
+                  <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-              <Link
-                href="/muchicard"
-                className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-primary hover:underline"
-              >
-                <span>לאינדקס הטבות מוצ׳יקארד</span>
-                <ArrowRight
-                  className="h-3.5 w-3.5 rtl:rotate-180"
-                  aria-hidden="true"
-                />
-              </Link>
-
-              <Link
-                href="/countries/peru"
-                className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-primary hover:underline"
-              >
-                <span>למדריך המלא של פרו</span>
-                <ArrowRight
-                  className="h-3.5 w-3.5 rtl:rotate-180"
-                  aria-hidden="true"
-                />
-              </Link>
+            <div className="lg:col-span-5">
+              <ActionBanner
+                variant="community"
+                title="קבוצות הוואטסאפ של היבשת"
+                subtitle={`מתכננים את ${unseeded.nameHe}? התייעצו עם מטיילים שכבר בשטח וקבלו עדכונים בזמן אמת.`}
+                ctaLabel="לקהילת הוואטסאפ"
+                href="/community"
+              />
             </div>
           </div>
-        </section>
+        </SectionBand>
 
         <NextRouteSection
           currentNameHe={unseeded.nameHe}
           items={relatedDestinations}
+          surface="slate"
         />
       </div>
     );
   }
 
-  // Full seeded country (Peru or Brazil/Argentina/Colombia/Mexico/Nicaragua)
+  // 2. Full seeded country (Peru or Brazil/Argentina/Colombia/Mexico/Nicaragua)
   const c = country!;
-  const benefits = await getMuchicardBenefits();
+  const [benefits, countryWarnings] = await Promise.all([
+    getMuchicardBenefits(),
+    getSafetyWarnings(c.slug),
+  ]);
+
   const hasMuchicardBenefits = benefits.some((b) => b.countrySlug === c.slug);
   const muchicardHref = hasMuchicardBenefits
     ? `/muchicard/${c.slug}`
@@ -437,6 +393,43 @@ export default async function CountryPage({ params }: CountryPageProps) {
 
   const shortSeason = c.shortSeason ?? c.bestSeason.split("•")[0].trim();
   const visaParts = splitFactDetail(c.visaSummary);
+  const heroPhoto = getCountryImage(c.slug, c.nameHe);
+  const hasWarningsBand =
+    countryWarnings.length > 0 || Boolean(c.zeroFeeAtms?.length);
+
+  const cheatSheetItems = [
+    {
+      icon: <Calendar className="h-[18px] w-[18px] md:h-5 md:w-5" aria-hidden="true" />,
+      label: "עונה מומלצת",
+      value: shortSeason,
+    },
+    {
+      icon: <Coins className="h-[18px] w-[18px] md:h-5 md:w-5" aria-hidden="true" />,
+      label: "מטבע",
+      value: (
+        <>
+          {c.currencyName} (<Bdi>{c.currencyCode}</Bdi>)
+        </>
+      ),
+    },
+    {
+      icon: <FileCheck2 className="h-[18px] w-[18px] md:h-5 md:w-5" aria-hidden="true" />,
+      label: "ויזה לישראלים",
+      value: visaParts.primary,
+    },
+    {
+      icon: <CreditCard className="h-[18px] w-[18px] md:h-5 md:w-5" aria-hidden="true" />,
+      label: "הטבות מוצ׳יקארד",
+      value: (
+        <Link
+          href={muchicardHref}
+          className="underline decoration-nature/40 underline-offset-2 hover:text-primary"
+        >
+          מעל <Bdi>{c.benefitsCount}</Bdi> הטבות
+        </Link>
+      ),
+    },
+  ];
 
   const jsonLdGraph: Record<string, unknown>[] = [
     {
@@ -497,8 +490,132 @@ export default async function CountryPage({ params }: CountryPageProps) {
     });
   }
 
+  const warningsSection = hasWarningsBand && (
+    <SectionBand
+      id="country-warnings"
+      surface="slate"
+      ariaLabel="חשוב לדעת לפני שיוצאים"
+      className="scroll-mt-28"
+    >
+      <div className="space-y-5 sm:space-y-7">
+        <SectionHeading
+          title="חשוב לדעת לפני שיוצאים"
+          action={{ label: "לכל אזהרות השטח", href: "/community#warnings" }}
+        />
+
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {c.zeroFeeAtms && c.zeroFeeAtms.length > 0 && (
+            <InfoCard
+              tier="neutral"
+              eyebrow="טיפ שטח"
+              location={c.nameHe}
+              title="כספומטים ללא עמלה מקומית"
+            >
+              <p>
+                למשיכת מזומן מומלץ להעדיף כספומטים של{" "}
+                <Bdi>{c.zeroFeeAtms.join(", ")}</Bdi> הפטורים מעמלת שימוש מקומית.
+              </p>
+            </InfoCard>
+          )}
+
+          {countryWarnings.map((w) => (
+            <InfoCard
+              key={w.id}
+              tier={w.severity === "critical" ? "danger" : "caution"}
+              eyebrow={w.severity === "critical" ? "אזהרת בטיחות" : "שימו לב"}
+              location={w.city}
+              title={formatWarningTitle(w.title)}
+            >
+              <p>{w.details}</p>
+            </InfoCard>
+          ))}
+        </div>
+      </div>
+    </SectionBand>
+  );
+
+  // Full Guide Country (Peru)
+  if (c.isFullGuideReady) {
+    return (
+      <div className="bg-background">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": jsonLdGraph,
+            }),
+          }}
+        />
+
+        <PageHeader
+          variant="country-guide"
+          title={c.nameHe}
+          subtitle={`${c.regionLabel} · מדריך מלא למטייל הישראלי`}
+          lastUpdated={c.lastUpdated}
+          heroImage={heroPhoto}
+          breadcrumbs={[
+            { label: "מדינות", href: "/countries" },
+            { label: c.regionLabel },
+            { label: c.nameHe },
+          ]}
+          cheatSheetAriaLabel={`שליף מהיר על ${c.nameHe}`}
+          cheatSheetItems={cheatSheetItems}
+        />
+
+        <PeruGuideInteractive
+          chapters={c.chapters}
+          mapData={c.mapData}
+          countryNameHe={c.nameHe}
+          muchicardHref={muchicardHref}
+          benefitsCount={c.benefitsCount}
+          whatsappGroupUrl={c.whatsappGroupUrl}
+          hasWarnings={hasWarningsBand}
+        />
+
+        {warningsSection}
+
+        <SectionBand
+          surface="white"
+          ariaLabel={`קבוצת הוואטסאפ של ${c.nameHe}`}
+          className="lg:hidden"
+        >
+          <ActionBanner
+            variant="community"
+            title={`קבוצת הוואטסאפ של ${c.nameHe}`}
+            subtitle="עדכוני שטח, שותפים לטרקים והמלצות בזמן אמת."
+            ctaLabel="להצטרפות לקבוצה"
+            href={c.whatsappGroupUrl}
+          />
+        </SectionBand>
+
+        <NextRouteSection
+          currentNameHe={c.nameHe}
+          items={relatedDestinations}
+          surface="slate"
+          className="lg:bg-background"
+        />
+      </div>
+    );
+  }
+
+  // Seeded Country Preview (Brazil, Argentina, Colombia, Mexico, Nicaragua)
+  const previewTabs = [
+    { id: "highlights", label: "מוקדי עניין", href: "#highlights" },
+    ...(hasWarningsBand
+      ? [{ id: "warnings", label: "חשוב לדעת", href: "#country-warnings" }]
+      : []),
+    { id: "community", label: "קהילה", href: "#community-banner" },
+    {
+      id: "muchicard",
+      label: "הטבות מוצ׳יקארד",
+      href: muchicardHref,
+      isRoute: true,
+    },
+  ];
+
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-4 sm:px-6 sm:py-8">
+    <div className="bg-background">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -509,255 +626,49 @@ export default async function CountryPage({ params }: CountryPageProps) {
         }}
       />
 
-      {/* Breadcrumbs + Last Updated */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <nav
-          aria-label="פירורי לחם"
-          className="flex items-center gap-1.5 text-xs text-muted-foreground"
-        >
-          <Link href="/" className="hover:text-foreground">
-            ראשי
-          </Link>
-          <ChevronRight
-            className="h-3.5 w-3.5 rtl:rotate-180"
-            aria-hidden="true"
-          />
-          <Link href="/countries" className="hover:text-foreground">
-            מדינות
-          </Link>
-          <ChevronRight
-            className="h-3.5 w-3.5 rtl:rotate-180"
-            aria-hidden="true"
-          />
-          <span className="font-semibold text-foreground">{c.nameHe}</span>
-        </nav>
+      <PageHeader
+        variant="country-guide"
+        title={c.nameHe}
+        subtitle={`${c.regionLabel} · מדריך לתרמילאי הישראלי`}
+        lastUpdated={c.lastUpdated}
+        heroImage={heroPhoto}
+        breadcrumbs={[
+          { label: "מדינות", href: "/countries" },
+          { label: c.regionLabel },
+          { label: c.nameHe },
+        ]}
+        cheatSheetAriaLabel={`שליף מהיר על ${c.nameHe}`}
+        cheatSheetItems={cheatSheetItems}
+        tabs={previewTabs}
+        activeTabId="highlights"
+      />
 
-        {c.lastUpdated && (
-          <span className="text-xs font-medium text-muted-foreground">
-            עודכן: {c.lastUpdated}
-          </span>
-        )}
-      </div>
-
-      {/* Real Country Photo Hero */}
-      {(() => {
-        const heroPhoto = getCountryImage(c.slug, c.nameHe);
-        return (
-          <section className="relative h-52 overflow-hidden rounded-xl bg-vip-surface sm:h-72">
-            <Image
-              src={heroPhoto.src}
-              alt={heroPhoto.alt}
-              fill
-              preload
-              fetchPriority="high"
-              placeholder="blur"
-              decoding="sync"
-              quality={75}
-              sizes="(max-width: 1152px) 100vw, 1152px"
-              className="object-cover"
-            />
-        <div
-          className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent"
-          aria-hidden="true"
-        />
-        <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-7">
-          <h1 className="text-balance text-2xl font-extrabold leading-tight sm:text-4xl">
-            {`המדריך המלא ל${c.nameHe}`}
-          </h1>
-          <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-white/90 sm:text-sm">
-            {c.tagline}
-          </p>
-        </div>
-      </section>
-        );
-      })()}
-
-      {/* Lonely Planet 4-Column Quick-Facts Strip + Clean Field Actions */}
-      <section
-        aria-label={`נתוני מפתח ל${c.nameHe}`}
-        className="overflow-hidden rounded-xl border border-border bg-card"
+      <SectionBand
+        id="highlights"
+        surface="white"
+        bordered={false}
+        ariaLabel={`מוקדי העניין המרכזיים ב${c.nameHe}`}
+        className="scroll-mt-28"
       >
-        <div className="grid grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-border">
-          {/* 1. Best Season */}
-          <div className="space-y-1 border-b border-e border-border p-3 sm:space-y-1.5 sm:p-4 lg:border-b-0 lg:border-e-0">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-              <Calendar
-                className="h-3.5 w-3.5 shrink-0 text-nature"
-                aria-hidden="true"
-              />
-              <span>עונה מומלצת</span>
-            </div>
-            <div className="text-sm font-bold text-foreground">
-              {shortSeason}
-            </div>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              {c.bestSeason}
-            </p>
-          </div>
-
-          {/* 2. Currency & Zero-Fee ATMs */}
-          <div className="space-y-1 border-b border-border p-3 sm:space-y-1.5 sm:p-4 lg:border-b-0">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-              <Coins
-                className="h-3.5 w-3.5 shrink-0 text-primary"
-                aria-hidden="true"
-              />
-              <span>מטבע וכספומטים</span>
-            </div>
-            <div className="text-sm font-bold text-foreground">
-              {c.currencyName} (<Bdi>{c.currencyCode}</Bdi>)
-            </div>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              {c.zeroFeeAtms && c.zeroFeeAtms.length > 0
-                ? `ללא עמלה: ${c.zeroFeeAtms.join(", ")}`
-                : "מומלץ להשתמש בכרטיס עם עמלת מט״ח נמוכה"}
-            </p>
-          </div>
-
-          {/* 3. Visa & Entry */}
-          <div className="space-y-1 border-e border-border p-3 sm:space-y-1.5 sm:p-4 lg:border-e-0">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-              <FileCheck2
-                className="h-3.5 w-3.5 shrink-0 text-primary"
-                aria-hidden="true"
-              />
-              <span>ויזה וכניסה</span>
-            </div>
-            <div className="text-sm font-bold text-foreground">
-              {visaParts.primary}
-            </div>
-            {visaParts.secondary && (
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                {visaParts.secondary}
-              </p>
-            )}
-          </div>
-
-          {/* 4. MuchiCard Benefits */}
-          <div className="space-y-1 p-3 sm:space-y-1.5 sm:p-4">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-              <CreditCard
-                className="h-3.5 w-3.5 shrink-0 text-primary"
-                aria-hidden="true"
-              />
-              <span>הטבות מוצ׳יקארד</span>
-            </div>
-            <div className="text-sm font-bold text-foreground">
-              מעל <Bdi>{c.benefitsCount}</Bdi> עסקים
-            </div>
-            <Link
-              href={muchicardHref}
-              className="inline-flex min-h-9 items-center gap-1 text-sm font-semibold text-primary hover:underline"
-            >
-              <span>{`לכל ההנחות ב${c.nameHe}`}</span>
-              <ArrowRight
-                className="h-3.5 w-3.5 rtl:rotate-180"
-                aria-hidden="true"
-              />
-            </Link>
-          </div>
-        </div>
-
-        {/* Paired Field Actions Bar */}
-        <div className="flex flex-wrap items-center gap-2.5 border-t border-border bg-muted px-4 py-3 sm:px-5">
-          <a
-            href={c.whatsappGroupUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-nature px-4 text-sm font-bold text-nature-foreground transition hover:bg-nature-hover sm:min-h-10 sm:w-auto"
-          >
-            <MessageCircle className="h-4 w-4" aria-hidden="true" />
-            <span>הצטרפות לקבוצות הוואטסאפ של {c.nameHe}</span>
-          </a>
-
-          <Link
-            href={muchicardHref}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-bold text-foreground transition hover:bg-background sm:min-h-10 sm:w-auto"
-          >
-            <CreditCard
-              className="h-4 w-4 text-primary"
-              aria-hidden="true"
-            />
-            <span>
-              מעל <Bdi>{c.benefitsCount}</Bdi> {`הנחות מוצ׳יקארד ב${c.nameHe}`}
-            </span>
-            <ArrowRight
-              className="h-3.5 w-3.5 text-primary rtl:rotate-180"
-              aria-hidden="true"
-            />
-          </Link>
-        </div>
-      </section>
-
-      {/* Main Content Area */}
-      <div className="space-y-6">
-        {/* Brazil Carnival 2027 Spotlight */}
-        {c.slug === "brazil" && (
-          <div
-            id="carnival"
-            className="scroll-mt-28 space-y-3 rounded-xl border border-accent-soft-border bg-accent-soft p-5 sm:p-6"
-          >
-            <div className="space-y-1">
-              <h2 className="text-lg font-bold text-foreground sm:text-xl">
-                ספיישל קרנבל 2027 בברזיל: ריו, סלבדור, פלוריאנופוליס ומורו
-              </h2>
-              <p className="text-xs font-semibold text-accent-soft-foreground sm:text-sm">
-                העונה החמה: פברואר 2027 · 10 מדריכי קרנבל ייעודיים במוצ׳ילר
-              </p>
-            </div>
-            <p className="text-xs leading-relaxed text-foreground/90 sm:text-sm">
-              ההכנות לקרנבל 2027 כבר בעיצומן: החדרים בפוסאדות הישראליות
-              וכרטיסי הסמבודרום למצעד המנצחות בריו נחטפים חודשים מראש. חברי
-              מוצ׳יקארד מקבלים <Bdi>60</Bdi>{"\u00A0"}₪ הנחה לכרטיסי הקרנבל והנחות גם
-              בהוסטלים ובפוסאדות.
-            </p>
-            <div className="flex flex-wrap gap-2.5 pt-1">
-              <Link
-                href="/muchicard/brazil?cat=carnival"
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-vip-gold px-4 text-sm font-bold text-vip-gold-foreground transition hover:bg-vip-gold-hover sm:min-h-10 sm:w-auto"
-              >
-                <span>להטבות וכרטיסי קרנבל 2027 במוצ׳יקארד</span>
-                <ArrowRight
-                  className="h-3.5 w-3.5 rtl:rotate-180"
-                  aria-hidden="true"
-                />
-              </Link>
-              <Link
-                href="/muchicard/brazil?cat=hostels"
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition hover:bg-muted sm:min-h-10 sm:w-auto"
-              >
-                <span>הוסטלים ופוסאדות מומלצות בברזיל</span>
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {c.isFullGuideReady ? (
-          <PeruGuideInteractive
-            chapters={c.chapters}
-            mapData={c.mapData}
-            countryNameHe={c.nameHe}
-            muchicardHref={muchicardHref}
-            benefitsCount={c.benefitsCount}
-            whatsappGroupUrl={c.whatsappGroupUrl}
-          />
-        ) : (
-          <section className="space-y-6 pt-2">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12 items-start">
+          <div className="space-y-6 lg:col-span-7 text-start">
             <div className="space-y-2">
-              <h2 className="text-xl font-bold leading-snug text-foreground sm:text-2xl">
+              <h2 className="font-heading text-xl font-bold leading-snug text-heading sm:text-[28px]">
                 {`מוקדי העניין המרכזיים ב${c.nameHe}`}
               </h2>
-              <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                {c.tagline}{" "}
-                {`לפני שסוגרים טיסות ולינה, שווה לעבור על ההנחות הפעילות של מוצ׳יקארד ב${c.nameHe} ולהתעדכן בזמן אמת בקבוצות הוואטסאפ של המטיילים בשטח.`}
+              <p className="text-sm leading-relaxed text-foreground sm:text-base">
+                {c.tagline}
+              </p>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                עונה מומלצת: {c.bestSeason} · {c.visaSummary}
               </p>
             </div>
 
-            <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+            <ul className="divide-y divide-border border-y border-border">
               {c.highlights.map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-2.5 border-b border-border/70 py-2.5 text-sm font-medium text-foreground"
+                  className="flex items-start gap-2.5 py-3 text-sm font-medium text-heading sm:text-base"
                 >
                   <MapPin
                     className="mt-0.5 h-4 w-4 shrink-0 text-primary"
@@ -768,48 +679,87 @@ export default async function CountryPage({ params }: CountryPageProps) {
               ))}
             </ul>
 
-            <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
-              <Link
-                href={muchicardHref}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-vip-surface px-5 text-sm font-bold text-vip-gold transition hover:opacity-95 sm:min-h-10 sm:w-auto"
+            {c.slug === "brazil" && (
+              <InfoCard
+                tier="caution"
+                eyebrow="ספיישל פברואר 2027"
+                location="ריו · סלבדור · פלוריאנופוליס"
+                title="קרנבל 2027 בברזיל"
               >
-                <CreditCard className="h-4 w-4" aria-hidden="true" />
-                <span>
-                  מעל <Bdi>{c.benefitsCount}</Bdi> {`הנחות מוצ׳יקארד ב${c.nameHe}`}
-                </span>
+                <p>
+                  ההכנות לקרנבל <Bdi>2027</Bdi> כבר בעיצומן: החדרים בפוסאדות
+                  הישראליות וכרטיסי הסמבודרום למצעד המנצחות בריו נחטפים חודשים
+                  מראש. חברי מוצ׳יקארד מקבלים <Bdi>60</Bdi>{"\u00A0"}₪ הנחה
+                  לכרטיסי הקרנבל והנחות גם בהוסטלים ובפוסאדות.
+                </p>
+                <div className="flex flex-wrap items-center gap-2.5 pt-3">
+                  <Link
+                    href="/muchicard/brazil?cat=carnival"
+                    className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-vip-gold px-4 text-sm font-bold text-vip-gold-foreground transition hover:bg-vip-gold-hover sm:w-auto"
+                  >
+                    <span>
+                      להטבות וכרטיסי קרנבל <Bdi>2027</Bdi>
+                    </span>
+                    <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    href="/muchicard/brazil?cat=hostels"
+                    className="inline-flex min-h-10 w-full items-center justify-center rounded-lg border border-card-edge bg-card px-4 text-sm font-semibold text-heading transition hover:bg-surface sm:w-auto"
+                  >
+                    <span>הוסטלים ופוסאדות מומלצות</span>
+                  </Link>
+                </div>
+              </InfoCard>
+            )}
+
+            <div className="pt-1">
+              <Link
+                href="/countries/peru"
+                className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-primary hover:underline"
+              >
+                <span>מתכננים גם את פרו? למדריך המלא</span>
+                <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
               </Link>
-
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-                <Link
-                  href="/community"
-                  className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-primary hover:underline"
-                >
-                  <span>קהילות הוואטסאפ של היבשת</span>
-                  <ArrowRight
-                    className="h-3.5 w-3.5 rtl:rotate-180"
-                    aria-hidden="true"
-                  />
-                </Link>
-
-                <Link
-                  href="/countries/peru"
-                  className="inline-flex min-h-10 items-center gap-1 text-sm font-bold text-primary hover:underline"
-                >
-                  <span>מתכננים גם את פרו? למדריך המלא</span>
-                  <ArrowRight
-                    className="h-3.5 w-3.5 rtl:rotate-180"
-                    aria-hidden="true"
-                  />
-                </Link>
-              </div>
             </div>
-          </section>
-        )}
-      </div>
+          </div>
+
+          <div
+            id="community-banner"
+            className="space-y-4 lg:col-span-5 scroll-mt-28"
+          >
+            <ActionBanner
+              variant="community"
+              title={`קבוצת הוואטסאפ של ${c.nameHe}`}
+              subtitle="עדכוני שטח, שותפים לטיול והמלצות בזמן אמת."
+              ctaLabel="להצטרפות לקבוצה"
+              href={c.whatsappGroupUrl}
+            />
+
+            <ActionBanner
+              variant="vip"
+              layout="stacked"
+              title={`הטבות מוצ׳יקארד ב${c.nameHe}`}
+              subtitle={
+                <>
+                  מעל <Bdi>{c.benefitsCount}</Bdi> הנחות מאומתות בהוסטלים,
+                  אטרקציות וטרקים.
+                </>
+              }
+              primaryAction={{
+                label: `לכל ההנחות ב${c.nameHe}`,
+                href: muchicardHref,
+              }}
+            />
+          </div>
+        </div>
+      </SectionBand>
+
+      {warningsSection}
 
       <NextRouteSection
         currentNameHe={c.nameHe}
         items={relatedDestinations}
+        surface={hasWarningsBand ? "white" : "slate"}
       />
     </div>
   );

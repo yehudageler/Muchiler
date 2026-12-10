@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowRight,
+  Award,
   Check,
-  ShieldCheck,
+  ChevronLeft,
+  Compass,
+  WifiOff,
 } from "lucide-react";
 import {
   getCountries,
@@ -19,6 +21,7 @@ import { CouponCopyButton } from "@/components/home/CouponCopyButton";
 import { PartnerBrandMark } from "@/components/tools/PartnerBrandMark";
 import { Bdi, FadeInSection } from "@/components/motion/MotionPrimitives";
 import { HERO_ANDES_IMAGE, getCountryImage } from "@/lib/country-images";
+import { SectionBand, SectionHeading } from "@/components/ui/section-band";
 
 export const revalidate = 3600;
 
@@ -86,7 +89,7 @@ export default async function HomePage() {
             className="object-cover object-center"
           />
           <div
-            className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/45 to-black/25"
+            className="absolute inset-0 bg-gradient-to-t from-vip-surface/85 via-vip-surface/45 to-vip-surface/20"
             aria-hidden="true"
           />
         </div>
@@ -109,11 +112,13 @@ export default async function HomePage() {
       </section>
 
       {/* Band 2 (Section 1) — Ultra-Compact Live Field Updates Strip */}
-      <section
-        aria-labelledby="pulse-heading"
-        className="border-y border-border bg-muted py-4 sm:py-5"
+      <SectionBand
+        surface="slate"
+        padding="compact"
+        ariaLabelledBy="pulse-heading"
+        className="border-b border-card-edge"
       >
-        <div className="mx-auto max-w-6xl space-y-3 px-4 sm:px-6">
+        <div className="space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <span
@@ -122,7 +127,7 @@ export default async function HomePage() {
               />
               <h2
                 id="pulse-heading"
-                className="font-heading text-sm font-bold text-foreground sm:text-base"
+                className="font-heading text-sm font-bold text-heading sm:text-base"
               >
                 עדכונים מהשטח
               </h2>
@@ -133,14 +138,11 @@ export default async function HomePage() {
               className="inline-flex min-h-8 shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
             >
               <span>קבוצות ומדריכים</span>
-              <ArrowRight
-                className="h-3.5 w-3.5 rtl:rotate-180"
-                aria-hidden="true"
-              />
+              <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 divide-y divide-border lg:grid-cols-3 lg:divide-y-0 lg:divide-x lg:divide-border">
+          <div className="grid grid-cols-1 divide-y divide-card-edge lg:grid-cols-3 lg:divide-y-0 lg:divide-x lg:divide-card-edge">
             {hotUpdates.slice(0, 3).map((upd) => (
               <Link
                 key={upd.id}
@@ -153,7 +155,7 @@ export default async function HomePage() {
                       className={`inline-flex shrink-0 items-center text-xs font-semibold ${
                         upd.tag === "חירום ובטיחות"
                           ? "rounded-md bg-danger-soft px-2 py-0.5 text-danger-foreground"
-                          : "text-foreground"
+                          : "text-heading"
                       }`}
                     >
                       {upd.countryNameHe}
@@ -162,51 +164,33 @@ export default async function HomePage() {
                       {upd.dateLabel}
                     </span>
                   </div>
-                  <span className="block text-sm font-bold text-foreground transition group-hover:text-primary line-clamp-1">
+                  <span className="block text-sm font-bold text-heading transition group-hover:text-primary line-clamp-1">
                     {upd.title}
                   </span>
                 </div>
-                <ArrowRight
-                  className="h-4 w-4 shrink-0 text-muted-foreground transition group-hover:text-primary rtl:rotate-180"
+                <ChevronLeft
+                  className="h-4 w-4 shrink-0 text-muted-foreground transition group-hover:text-primary"
                   aria-hidden="true"
                 />
               </Link>
             ))}
           </div>
         </div>
-      </section>
+      </SectionBand>
 
       {/* Band 3 (Section 2) — Destinations (Airbnb / AllTrails clean photography) */}
-      <section
-        aria-labelledby="destinations-heading"
-        className="bg-background py-9 sm:py-14"
+      <SectionBand
+        surface="white"
+        bordered={false}
+        ariaLabelledBy="destinations-heading"
       >
-        <div className="mx-auto max-w-6xl space-y-8 px-4 sm:px-6">
-          <div className="flex items-end justify-between gap-4">
-            <div className="space-y-1">
-              <h2
-                id="destinations-heading"
-                className="font-heading text-xl font-bold leading-snug text-foreground sm:text-2xl"
-              >
-                יעדים מובילים ביבשת
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                המדריך המלא לפרו כבר באוויר · לשאר המדינות יש מידע שימושי והטבות מוצ׳יקארד
-              </p>
-            </div>
-            <Link
-              href="/countries"
-              className="inline-flex min-h-7 shrink-0 items-center gap-1 py-1 text-sm font-bold text-primary hover:underline"
-            >
-              <span>
-                לכל <Bdi>27</Bdi> המדינות
-              </span>
-              <ArrowRight
-                className="h-4 w-4 rtl:rotate-180"
-                aria-hidden="true"
-              />
-            </Link>
-          </div>
+        <div className="space-y-8">
+          <SectionHeading
+            id="destinations-heading"
+            title="יעדים מובילים ביבשת"
+            subtitle="המדריך המלא לפרו כבר באוויר · לשאר המדינות יש מידע שימושי והטבות מוצ׳יקארד"
+            action={{ label: "לכל 27 המדינות", href: "/countries" }}
+          />
 
           {/* Flagship Spotlight: Peru (Borderless photo + bare sharp typography) */}
           {peru && (() => {
@@ -216,7 +200,7 @@ export default async function HomePage() {
                 href={`/countries/${peru.slug}`}
                 className="group grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-center lg:gap-8"
               >
-                <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-muted sm:aspect-[21/10] lg:col-span-7 lg:aspect-[16/10]">
+                <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-surface sm:aspect-[21/10] lg:col-span-7 lg:aspect-[16/10]">
                   <Image
                     src={peruImg.src}
                     alt={peruImg.alt}
@@ -233,7 +217,7 @@ export default async function HomePage() {
                     מדריך מלא · <Bdi>16</Bdi> נושאים
                   </p>
 
-                  <h3 className="font-heading text-2xl font-bold leading-tight text-foreground transition group-hover:text-primary sm:text-3xl">
+                  <h3 className="font-heading text-2xl font-bold leading-tight text-heading transition group-hover:text-primary sm:text-3xl">
                     {peru.nameHe}
                   </h3>
 
@@ -253,10 +237,7 @@ export default async function HomePage() {
                     </span>
                     <span className="inline-flex items-center gap-1 font-bold text-primary group-hover:underline">
                       <span>למדריך המלא</span>
-                      <ArrowRight
-                        className="h-4 w-4 rtl:rotate-180"
-                        aria-hidden="true"
-                      />
+                      <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                     </span>
                   </div>
                 </div>
@@ -274,7 +255,7 @@ export default async function HomePage() {
                   href={`/countries/${country.slug}`}
                   className="group w-[42vw] min-w-[155px] max-w-[190px] shrink-0 snap-start lg:w-auto lg:min-w-0 lg:max-w-none"
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted">
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-surface">
                     <Image
                       src={img.src}
                       alt={img.alt}
@@ -286,7 +267,7 @@ export default async function HomePage() {
                     />
                   </div>
                   <div className="space-y-0.5 pt-2.5 text-start">
-                    <h3 className="font-heading text-base font-bold leading-snug text-foreground transition group-hover:text-primary">
+                    <h3 className="font-heading text-base font-bold leading-snug text-heading transition group-hover:text-primary">
                       {country.nameHe}
                     </h3>
                     <p className="text-sm text-muted-foreground line-clamp-1">
@@ -301,22 +282,35 @@ export default async function HomePage() {
             })}
           </div>
         </div>
-      </section>
+      </SectionBand>
 
-      {/* Band 4 (Section 3) — MuchiCard VIP Showcase */}
-      <section
-        aria-labelledby="muchicard-promo-heading"
-        className="bg-background pb-9 sm:pb-14"
+      {/* Band 4 (Section 3) — MuchiCard VIP Showcase (Stitch VIP Pass & Watermark) */}
+      <SectionBand
+        surface="white"
+        bordered={false}
+        padding="none"
+        ariaLabelledBy="muchicard-promo-heading"
+        className="pb-10 sm:pb-14"
       >
-        <FadeInSection className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="overflow-hidden rounded-xl bg-vip-surface px-5 py-6 text-vip-foreground sm:p-8 lg:px-10 lg:py-9">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
-              {/* Copy + 3 Crisp Value Cues + CTAs */}
+        <FadeInSection>
+          <div className="relative overflow-hidden rounded-xl bg-vip-surface border border-white/10 px-5 py-6 text-vip-foreground shadow-card sm:p-8 lg:px-10 lg:py-9">
+            <Compass
+              aria-hidden="true"
+              strokeWidth={1.25}
+              className="pointer-events-none absolute -top-6 -end-6 h-40 w-40 text-white/[0.04] lg:h-56 lg:w-56"
+            />
+
+            <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
               <div className="space-y-3.5 text-start sm:space-y-4">
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-vip-gold/30 bg-vip-gold/15 px-2.5 py-1 text-xs font-bold text-vip-gold">
+                  <Award className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>מועדון VIP</span>
+                </span>
+
                 <div className="space-y-1.5">
                   <h2
                     id="muchicard-promo-heading"
-                    className="font-heading text-2xl font-extrabold leading-snug text-vip-foreground sm:text-3xl text-balance"
+                    className="font-heading text-2xl font-extrabold leading-snug text-white sm:text-3xl text-balance"
                   >
                     מעל <Bdi>800</Bdi> הנחות מוצ׳יקארד ביבשת
                   </h2>
@@ -325,8 +319,7 @@ export default async function HomePage() {
                   </p>
                 </div>
 
-                {/* 3 Crisp Value Cues */}
-                <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-vip-foreground/90">
+                <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-white/90">
                   <li className="inline-flex items-center gap-1.5">
                     <Check
                       className="h-4 w-4 shrink-0 text-vip-gold"
@@ -350,112 +343,80 @@ export default async function HomePage() {
                       className="h-4 w-4 shrink-0 text-vip-gold"
                       aria-hidden="true"
                     />
-                    <span>שמירה אופליין בנייד</span>
+                    <span>עובד אופליין בנייד</span>
                   </li>
                 </ul>
 
-                <div className="flex flex-col items-stretch gap-3 pt-1 sm:flex-row sm:items-center sm:gap-5">
+                <div className="flex flex-col items-stretch gap-2.5 pt-1 sm:flex-row sm:items-center sm:gap-3">
                   <Link
                     href="/muchicard?join=1"
                     className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-vip-gold px-5 text-sm font-bold text-vip-gold-foreground transition hover:bg-vip-gold-hover"
                   >
                     <span>להצטרפות למוצ׳יקארד</span>
-                    <ArrowRight
-                      className="h-4 w-4 rtl:rotate-180"
-                      aria-hidden="true"
-                    />
+                    <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </Link>
                   <Link
                     href="/muchicard"
-                    className="inline-flex min-h-10 items-center justify-center gap-1 text-sm font-bold text-vip-foreground/90 transition hover:text-vip-foreground hover:underline sm:justify-start"
+                    className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-4 text-sm font-semibold text-white transition hover:bg-white/15"
                   >
                     <span>לעמוד מוצ׳יקארד המלא</span>
-                    <ArrowRight
-                      className="h-3.5 w-3.5 rtl:rotate-180"
-                      aria-hidden="true"
-                    />
+                    <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </Link>
                 </div>
               </div>
 
-              {/* Desktop Tilted Miniature MUCHI CARD Preview */}
+              {/* Desktop Hebrew Digital MuchiCard VIP Pass Preview */}
               <div
                 aria-hidden="true"
-                className="hidden shrink-0 items-center justify-center pe-2 lg:flex"
+                className="hidden shrink-0 lg:block lg:w-[360px]"
               >
-                <div
-                  dir="ltr"
-                  className="relative w-[276px] -rotate-2 rounded-xl border border-vip-gold/45 bg-vip-surface p-4 shadow-2xl ring-1 ring-white/10 transition-transform duration-300 hover:rotate-0"
-                >
-                  <div className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-br from-white/10 via-transparent to-vip-gold/15" />
-
-                  <div className="relative space-y-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="font-heading text-base font-extrabold tracking-tight text-vip-foreground">
-                        MUCHI <span className="text-vip-gold">CARD</span>
-                      </div>
-                      <span className="rounded-md border border-vip-gold/40 bg-vip-gold/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-vip-gold">
-                        VIP MEMBER
+                <div className="relative flex min-h-[196px] flex-col justify-between overflow-hidden rounded-xl border border-vip-gold/35 bg-gradient-to-br from-vip-surface-mid to-vip-surface-deep p-6 shadow-lg">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-white">
+                      <Compass className="h-5 w-5 text-vip-gold shrink-0" />
+                      <span className="font-heading text-base font-bold">
+                        מוצ׳יקארד
                       </span>
                     </div>
+                    <span className="rounded-lg border border-vip-gold/30 bg-vip-gold/15 px-2.5 py-0.5 text-xs font-bold text-vip-gold">
+                      VIP
+                    </span>
+                  </div>
 
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-vip-gold/35 bg-white/10 text-xs font-extrabold text-vip-gold">
-                        OC
-                      </div>
-                      <div className="min-w-0">
-                        <div className="truncate text-xs font-bold tracking-wider text-vip-foreground">
-                          OMER COHEN
-                        </div>
-                        <div className="text-xs font-medium text-vip-foreground/70 tabular-nums">
-                          VALID 2026-2027
-                        </div>
-                      </div>
+                  <div className="space-y-1 py-3 text-start">
+                    <div className="text-xs text-white/75">
+                      כרטיס חבר דיגיטלי אישי
                     </div>
+                    <div className="font-heading text-xl font-bold text-white">
+                      דרום ומרכז אמריקה
+                    </div>
+                  </div>
 
-                    <div className="flex items-center justify-between border-t border-white/15 pt-2.5 text-xs font-semibold">
-                      <span className="text-vip-gold tabular-nums">
-                        800+ DISCOUNTS · LATAM
-                      </span>
-                      <ShieldCheck className="h-3.5 w-3.5 text-vip-gold" />
-                    </div>
+                  <div className="flex items-center justify-between border-t border-white/10 pt-3 text-xs text-white/80">
+                    <span className="inline-flex items-center gap-1.5">
+                      <WifiOff className="h-4 w-4 text-vip-gold shrink-0" />
+                      <span>עובד אופליין</span>
+                    </span>
+                    <span>
+                      <Bdi>800+</Bdi> הטבות
+                    </span>
                   </div>
                 </div>
               </div>
             </div>
           </div>
         </FadeInSection>
-      </section>
+      </SectionBand>
 
       {/* Band 5 (Section 4) — 4 Visual Flagship Services + Currency Calculator */}
-      <section
-        aria-labelledby="services-heading"
-        className="border-t border-border bg-muted py-10 sm:py-14"
-      >
-        <FadeInSection className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6">
-          <div className="flex items-end justify-between gap-4">
-            <div className="space-y-1">
-              <h2
-                id="services-heading"
-                className="font-heading text-xl font-bold leading-snug text-foreground sm:text-2xl"
-              >
-                שירותים לדרך ומחשבון מט״ח
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                שירותים וקופונים לטיול, בלי עמלות תיווך
-              </p>
-            </div>
-            <Link
-              href="/tools"
-              className="inline-flex min-h-7 shrink-0 items-center gap-1 py-1 text-sm font-bold text-primary hover:underline"
-            >
-              <span>לכל השירותים והכלים</span>
-              <ArrowRight
-                className="h-4 w-4 rtl:rotate-180"
-                aria-hidden="true"
-              />
-            </Link>
-          </div>
+      <SectionBand surface="slate" ariaLabelledBy="services-heading">
+        <FadeInSection className="space-y-6">
+          <SectionHeading
+            id="services-heading"
+            title="שירותים לדרך ומחשבון מט״ח"
+            subtitle="שירותים וקופונים לטיול, בלי עמלות תיווך"
+            action={{ label: "לכל השירותים והכלים", href: "/tools" }}
+          />
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
             {/* Start Column: 4 Flagship Service Cards + Tools Hub CTA */}
@@ -469,7 +430,7 @@ export default async function HomePage() {
                       iconName="ShieldCheck"
                     />
                     <div className="space-y-1">
-                      <h3 className="font-heading text-sm font-bold leading-snug text-foreground sm:text-base">
+                      <h3 className="font-heading text-sm font-bold leading-snug text-heading sm:text-base">
                         ביטוח נסיעות לתרמילאים
                       </h3>
                       <p className="text-sm leading-relaxed text-foreground/85">
@@ -483,10 +444,7 @@ export default async function HomePage() {
                       className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-primary hover:underline"
                     >
                       <span>לפרטים והצעה</span>
-                      <ArrowRight
-                        className="h-3.5 w-3.5 rtl:rotate-180"
-                        aria-hidden="true"
-                      />
+                      <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                     </Link>
                   </div>
                 </div>
@@ -496,7 +454,7 @@ export default async function HomePage() {
                   <div className="space-y-2.5 text-start">
                     <PartnerBrandMark toolId="max-card" iconName="CreditCard" />
                     <div className="space-y-1">
-                      <h3 className="font-heading text-sm font-bold leading-snug text-foreground sm:text-base">
+                      <h3 className="font-heading text-sm font-bold leading-snug text-heading sm:text-base">
                         כרטיס <Bdi>Max</Bdi> מוצ׳ילר
                       </h3>
                       <p className="text-sm leading-relaxed text-foreground/85">
@@ -513,10 +471,7 @@ export default async function HomePage() {
                         className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-primary hover:underline"
                       >
                         <span>להזמנת הכרטיס</span>
-                        <ArrowRight
-                          className="h-3.5 w-3.5 rtl:rotate-180"
-                          aria-hidden="true"
-                        />
+                        <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span className="sr-only"> (נפתח בחלון חדש)</span>
                       </a>
                     ) : (
@@ -525,10 +480,7 @@ export default async function HomePage() {
                         className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-primary hover:underline"
                       >
                         <span>להזמנת הכרטיס</span>
-                        <ArrowRight
-                          className="h-3.5 w-3.5 rtl:rotate-180"
-                          aria-hidden="true"
-                        />
+                        <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                       </Link>
                     )}
                   </div>
@@ -544,7 +496,7 @@ export default async function HomePage() {
                       </span>
                     </div>
                     <div className="space-y-1">
-                      <h3 className="font-heading text-sm font-bold leading-snug text-foreground sm:text-base">
+                      <h3 className="font-heading text-sm font-bold leading-snug text-heading sm:text-base">
                         <Bdi>MuchiBus</Bdi> אוטובוסים
                       </h3>
                       <p className="text-sm leading-relaxed text-foreground/85">
@@ -564,10 +516,7 @@ export default async function HomePage() {
                         className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-primary hover:underline"
                       >
                         <span>להזמנה</span>
-                        <ArrowRight
-                          className="h-3.5 w-3.5 rtl:rotate-180"
-                          aria-hidden="true"
-                        />
+                        <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span className="sr-only"> (נפתח בחלון חדש)</span>
                       </a>
                     ) : (
@@ -576,10 +525,7 @@ export default async function HomePage() {
                         className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-primary hover:underline"
                       >
                         <span>להזמנה</span>
-                        <ArrowRight
-                          className="h-3.5 w-3.5 rtl:rotate-180"
-                          aria-hidden="true"
-                        />
+                        <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                       </Link>
                     )}
                   </div>
@@ -599,7 +545,7 @@ export default async function HomePage() {
                       </span>
                     </div>
                     <div className="space-y-1">
-                      <h3 className="font-heading text-sm font-bold leading-snug text-foreground sm:text-base">
+                      <h3 className="font-heading text-sm font-bold leading-snug text-heading sm:text-base">
                         רופא עד ההוסטל <Bdi>24/7</Bdi>
                       </h3>
                       <p className="text-sm leading-relaxed text-foreground/85">
@@ -616,10 +562,7 @@ export default async function HomePage() {
                         className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-nature hover:underline"
                       >
                         <span>פנייה בוואטסאפ</span>
-                        <ArrowRight
-                          className="h-3.5 w-3.5 rtl:rotate-180"
-                          aria-hidden="true"
-                        />
+                        <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span className="sr-only"> (נפתח בחלון חדש)</span>
                       </a>
                     ) : (
@@ -628,10 +571,7 @@ export default async function HomePage() {
                         className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-nature hover:underline"
                       >
                         <span>פנייה בוואטסאפ</span>
-                        <ArrowRight
-                          className="h-3.5 w-3.5 rtl:rotate-180"
-                          aria-hidden="true"
-                        />
+                        <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                       </Link>
                     )}
                   </div>
@@ -646,10 +586,7 @@ export default async function HomePage() {
                   <span>
                     לכל השירותים, הקופונים ו-<Bdi>eSIM</Bdi>
                   </span>
-                  <ArrowRight
-                    className="h-4 w-4 rtl:rotate-180"
-                    aria-hidden="true"
-                  />
+                  <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -664,7 +601,7 @@ export default async function HomePage() {
             </div>
           </div>
         </FadeInSection>
-      </section>
+      </SectionBand>
     </div>
   );
 }

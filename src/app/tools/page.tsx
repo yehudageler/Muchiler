@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, MessageCircle } from "lucide-react";
+import { ChevronLeft, MessageCircle } from "lucide-react";
 import { getPartnerTools } from "@/lib/data";
 import { getLiveCurrencyRates } from "@/lib/rates";
 import { CouponCopyButton } from "@/components/home/CouponCopyButton";
 import { CurrencyCalculator } from "@/components/home/CurrencyCalculator";
 import { PartnerBrandMark } from "@/components/tools/PartnerBrandMark";
 import { Bdi, FadeInSection } from "@/components/motion/MotionPrimitives";
+import { SectionBand, SectionHeading } from "@/components/ui/section-band";
 import type { PartnerTool } from "@/types/muchiler";
 
 export const revalidate = 3600;
@@ -81,7 +82,7 @@ function FlagshipToolCard({
       className="scroll-mt-28 flex flex-col justify-between overflow-hidden rounded-xl border border-card-edge bg-card shadow-card"
     >
       {/* Structured Top Header Bar */}
-      <div className="flex items-center justify-between gap-3 border-b border-card-edge/70 bg-surface/55 px-4 py-3 sm:px-5">
+      <div className="flex items-center justify-between gap-3 border-b border-card-edge bg-muted px-4 py-3 sm:px-5">
         <PartnerBrandMark
           toolId={tool.id}
           iconName={tool.iconName}
@@ -92,8 +93,8 @@ function FlagshipToolCard({
           <span
             className={`inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold ${
               isNature
-                ? "border border-nature/20 bg-nature-soft text-nature-soft-foreground"
-                : "bg-accent-soft text-accent-soft-foreground"
+                ? "border border-nature-soft-border bg-nature-soft text-nature-soft-foreground"
+                : "border border-accent-soft-border bg-accent-soft text-accent-soft-foreground"
             }`}
           >
             {tool.badge}
@@ -104,7 +105,7 @@ function FlagshipToolCard({
       <div className="flex flex-1 flex-col justify-between gap-4 px-4 py-4 sm:px-5">
         <div className="space-y-3">
           <div className="space-y-1.5">
-            <h3 className="font-heading text-base font-bold leading-snug text-foreground sm:text-lg">
+            <h3 className="font-heading text-base font-bold leading-snug text-heading sm:text-lg">
               {tool.name}
             </h3>
             <p className="text-sm leading-relaxed text-foreground/90">
@@ -147,10 +148,7 @@ function FlagshipToolCard({
                 ) : (
                   <>
                     <span>{ctaLabel}</span>
-                    <ArrowRight
-                      className="h-3.5 w-3.5 rtl:rotate-180"
-                      aria-hidden="true"
-                    />
+                    <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </>
                 )}
                 <span className="sr-only"> (נפתח בחלון חדש)</span>
@@ -161,10 +159,7 @@ function FlagshipToolCard({
                 className="inline-flex w-full sm:w-auto min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover"
               >
                 <span>{ctaLabel}</span>
-                <ArrowRight
-                  className="h-3.5 w-3.5 rtl:rotate-180"
-                  aria-hidden="true"
-                />
+                <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
               </Link>
             )}
 
@@ -197,11 +192,11 @@ function AiryToolRow({ tool }: { tool: PartnerTool }) {
         </div>
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-heading text-sm font-bold text-foreground sm:text-base">
+            <h3 className="font-heading text-sm font-bold text-heading sm:text-base">
               {tool.name}
             </h3>
             {HIGHLIGHT_BADGE_IDS.has(tool.id) ? (
-              <span className="rounded-md bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-soft-foreground">
+              <span className="rounded-md border border-accent-soft-border bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-soft-foreground">
                 {tool.badge}
               </span>
             ) : (
@@ -223,25 +218,19 @@ function AiryToolRow({ tool }: { tool: PartnerTool }) {
             href={tool.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex flex-1 sm:flex-initial min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-card px-3.5 text-sm font-bold text-primary transition hover:border-primary hover:bg-primary hover:text-primary-foreground"
+            className="inline-flex flex-1 sm:flex-initial min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg border border-card-edge bg-card px-3.5 text-sm font-bold text-primary transition hover:border-primary hover:bg-primary hover:text-primary-foreground"
           >
             <span>{ctaLabel}</span>
-            <ArrowRight
-              className="h-3.5 w-3.5 rtl:rotate-180"
-              aria-hidden="true"
-            />
+            <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="sr-only"> (נפתח בחלון חדש)</span>
           </a>
         ) : (
           <Link
             href={tool.href}
-            className="inline-flex flex-1 sm:flex-initial min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-card px-3.5 text-sm font-bold text-primary transition hover:border-primary hover:bg-primary hover:text-primary-foreground"
+            className="inline-flex flex-1 sm:flex-initial min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg border border-card-edge bg-card px-3.5 text-sm font-bold text-primary transition hover:border-primary hover:bg-primary hover:text-primary-foreground"
           >
             <span>{ctaLabel}</span>
-            <ArrowRight
-              className="h-3.5 w-3.5 rtl:rotate-180"
-              aria-hidden="true"
-            />
+            <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
           </Link>
         )}
       </div>
@@ -300,9 +289,9 @@ export default async function ToolsPage() {
   return (
     <div dir="rtl" lang="he" className="bg-background">
       {/* Page Header Band */}
-      <header className="bg-background pt-6 pb-5 sm:pt-9 sm:pb-6">
-        <div className="mx-auto max-w-6xl space-y-3 px-4 sm:px-6">
-          <h1 className="font-heading text-2xl font-extrabold leading-tight text-foreground sm:text-4xl">
+      <header className="bg-background pt-6 pb-4 sm:pt-9 sm:pb-5">
+        <div className="mx-auto max-w-6xl space-y-2.5 px-4 sm:px-6">
+          <h1 className="font-heading text-2xl font-extrabold leading-tight text-heading sm:text-4xl">
             שירותים לדרך, קופונים ומחשבון מט״ח
           </h1>
           <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
@@ -312,92 +301,76 @@ export default async function ToolsPage() {
         </div>
       </header>
 
-      {/* Sticky Top Anchor Bar */}
-      <div className="sticky top-14 sm:top-16 z-30 border-y border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto max-w-6xl px-4 py-2.5 sm:px-6">
-          <nav
-            aria-label="ניווט מהיר בארגז הכלים"
-            className="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-fade-end scroll-fade-end-mobile-only"
-          >
-            <a
-              href="#before-flight"
-              className="inline-flex min-h-10 shrink-0 items-center rounded-lg border border-border bg-card px-3.5 py-1.5 text-sm font-semibold text-foreground transition hover:border-primary/50 hover:bg-primary-soft/60 hover:text-primary-soft-foreground"
-            >
-              לפני הטיסה
-            </a>
-            <a
-              href="#on-the-road"
-              className="inline-flex min-h-10 shrink-0 items-center rounded-lg border border-border bg-card px-3.5 py-1.5 text-sm font-semibold text-foreground transition hover:border-primary/50 hover:bg-primary-soft/60 hover:text-primary-soft-foreground"
-            >
-              כבר בשטח
-            </a>
-            <a
-              href="#currency-calculator"
-              className="inline-flex min-h-10 shrink-0 items-center rounded-lg border border-border bg-card px-3.5 py-1.5 text-sm font-semibold text-foreground transition hover:border-primary/50 hover:bg-primary-soft/60 hover:text-primary-soft-foreground"
-            >
-              מחשבון מט״ח
-            </a>
-          </nav>
-        </div>
-      </div>
-
-      {/* Band 1: Before Flight (Cool Slate Surface) */}
-      <section
-        id="before-flight"
-        aria-labelledby="before-flight-heading"
-        className="scroll-mt-28 border-b border-border bg-surface py-10 sm:py-14"
+      {/* Sticky Stitch Underline Tab Bar */}
+      <nav
+        aria-label="ניווט מהיר בארגז הכלים"
+        className="sticky top-14 md:top-16 z-30 w-full border-y border-card-edge bg-background"
       >
-        <div className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6">
-          <div className="space-y-1">
-            <h2
-              id="before-flight-heading"
-              className="font-heading text-xl font-bold leading-snug text-foreground sm:text-2xl"
-            >
-              לפני הטיסה
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              ביטוח נסיעות, כרטיס אשראי <Bdi>1%</Bdi> עמלה, כרטיס יציאה
-              לצ׳ק-אין, <Bdi>eSIM</Bdi> ותקשורת לוויינית.
-            </p>
-          </div>
+        <div className="mx-auto flex max-w-6xl items-center gap-6 overflow-x-auto no-scrollbar px-4 sm:px-6 md:gap-8">
+          <a
+            href="#before-flight"
+            className="py-3 md:py-3.5 border-b-2 border-primary text-sm font-bold text-primary whitespace-nowrap shrink-0"
+          >
+            לפני הטיסה
+          </a>
+          <a
+            href="#on-the-road"
+            className="py-3 md:py-3.5 border-b-2 border-transparent text-sm font-medium text-muted-foreground whitespace-nowrap shrink-0 hover:text-heading transition-colors"
+          >
+            כבר בשטח
+          </a>
+          <a
+            href="#currency-calculator"
+            className="py-3 md:py-3.5 border-b-2 border-transparent text-sm font-medium text-muted-foreground whitespace-nowrap shrink-0 hover:text-heading transition-colors"
+          >
+            מחשבון מט״ח
+          </a>
+        </div>
+      </nav>
 
-          {/* 2 Flagship Cards */}
+      {/* Band 1: Before Flight (Sky-Slate Surface #eaf2f8) */}
+      <SectionBand
+        id="before-flight"
+        surface="slate"
+        bordered={false}
+        ariaLabelledBy="before-flight-heading"
+        className="scroll-mt-28"
+      >
+        <div className="space-y-6">
+          <SectionHeading
+            id="before-flight-heading"
+            title="לפני הטיסה"
+            subtitle="ביטוח נסיעות, כרטיס אשראי 1% עמלה, כרטיס יציאה לצ׳ק-אין, eSIM ותקשורת לוויינית."
+          />
+
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {beforeFlightFlagship.map((tool) => (
               <FlagshipToolCard key={tool.id} tool={tool} />
             ))}
           </div>
 
-          {/* Remaining Tools as Divided Rows in Crisp White Container */}
           <div className="divide-y divide-border rounded-xl border border-card-edge bg-card px-4 shadow-card sm:px-5">
             {beforeFlightRows.map((tool) => (
               <AiryToolRow key={tool.id} tool={tool} />
             ))}
           </div>
         </div>
-      </section>
+      </SectionBand>
 
-      {/* Band 2: On The Road (Cool Slate Surface) */}
-      <section
+      {/* Band 2: On The Road (Crisp White Surface #ffffff) */}
+      <SectionBand
         id="on-the-road"
-        aria-labelledby="on-the-road-heading"
-        className="scroll-mt-28 border-b border-border bg-surface py-10 sm:py-14"
+        surface="white"
+        ariaLabelledBy="on-the-road-heading"
+        className="scroll-mt-28"
       >
-        <FadeInSection className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6">
-          <div className="space-y-1">
-            <h2
-              id="on-the-road-heading"
-              className="font-heading text-xl font-bold leading-snug text-foreground sm:text-2xl"
-            >
-              כבר בשטח
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              אוטובוסים, רופא עד ההוסטל <Bdi>24/7</Bdi>, לינה, אטרקציות בעברית
-              ומחשבון מט״ח בשער חי.
-            </p>
-          </div>
+        <FadeInSection className="space-y-6">
+          <SectionHeading
+            id="on-the-road-heading"
+            title="כבר בשטח"
+            subtitle="אוטובוסים, רופא עד ההוסטל 24/7, לינה, אטרקציות בעברית ומחשבון מט״ח בשער חי."
+          />
 
-          {/* 2 Flagship Cards: MuchiBus + Doctor 24/7 */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {muchibusTool && (
               <FlagshipToolCard tool={muchibusTool} tone="primary" />
@@ -407,29 +380,29 @@ export default async function ToolsPage() {
             )}
           </div>
 
-          {/* Booking & Entrada as Divided Rows in Crisp White Container */}
-          <div className="divide-y divide-border rounded-xl border border-card-edge bg-card px-4 shadow-card sm:px-5">
+          <div className="divide-y divide-border border-y border-border">
             {onTheRoadRows.map((tool) => (
               <AiryToolRow key={tool.id} tool={tool} />
             ))}
           </div>
         </FadeInSection>
-      </section>
+      </SectionBand>
 
-      {/* Band 3: Currency Calculator (Clean White Band above Dark Footer) */}
-      <section
+      {/* Band 3: Currency Calculator (Sky-Slate Surface #eaf2f8 above Dark Footer) */}
+      <SectionBand
         id="currency-calculator"
-        aria-label="מחשבון מט״ח"
-        className="scroll-mt-28 bg-background py-10 sm:py-14"
+        surface="slate"
+        ariaLabel="מחשבון מט״ח"
+        className="scroll-mt-28"
       >
-        <FadeInSection className="mx-auto max-w-6xl px-4 sm:px-6">
+        <FadeInSection>
           <CurrencyCalculator
             rates={liveRates.rates}
             isLive={liveRates.isLive}
             updatedLabel={liveRates.updatedLabel}
           />
         </FadeInSection>
-      </section>
+      </SectionBand>
     </div>
   );
 }

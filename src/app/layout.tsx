@@ -1,24 +1,23 @@
 import type { Metadata, Viewport } from "next";
 import { Heebo, Rubik } from "next/font/google";
-import Link from "next/link";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
-import { NAV_PILLARS } from "@/data/navigation";
 import { MotionProvider } from "@/components/motion/MotionPrimitives";
 import { SearchProvider } from "@/components/search/SearchProvider";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 import { BottomNav } from "@/components/layout/BottomNav";
 
 const heebo = Heebo({
   variable: "--font-heebo",
-  weight: ["400", "500", "700"],
+  weight: ["400", "500", "600", "700"],
   subsets: ["hebrew", "latin"],
   display: "swap",
 });
 
 const rubik = Rubik({
   variable: "--font-rubik",
-  weight: ["700", "800"],
+  weight: ["600", "700", "800"],
   subsets: ["hebrew", "latin"],
   display: "swap",
 });
@@ -81,91 +80,8 @@ export default function RootLayout({
             <main id="main-content" className="flex-1 pb-6">
               {children}
             </main>
-          <footer className="border-t border-white/10 bg-vip-surface pt-10 pb-20 text-vip-foreground md:pb-10">
-            <div className="mx-auto max-w-6xl px-4 sm:px-6">
-              <div className="mb-8 flex flex-col gap-3 border-b border-white/15 pb-6 sm:flex-row sm:items-center sm:justify-between">
-                <Link
-                  href="/"
-                  className="inline-flex w-fit items-center rounded-lg bg-white px-2.5 py-1.5 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vip-gold"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/muchiler-logo.webp"
-                    alt="מוצ׳ילר - דרום ומרכז אמריקה"
-                    width={254}
-                    height={126}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-8 w-auto"
-                  />
-                </Link>
-                <p className="text-xs text-white/75">
-                  פורטל התרמילאים המוביל לדרום ומרכז אמריקה מאז 2011
-                </p>
-              </div>
-
-              <nav
-                aria-label="מפת אתר"
-                className="grid grid-cols-2 gap-6 md:grid-cols-4"
-              >
-                {NAV_PILLARS.map((pillar) => {
-                  const groupLinks = pillar.groups.flatMap((g) => g.links);
-                  const links =
-                    pillar.footerLink &&
-                    !groupLinks.some((l) => l.href === pillar.footerLink!.href)
-                      ? [...groupLinks, pillar.footerLink]
-                      : groupLinks;
-
-                  return (
-                    <div key={pillar.id}>
-                      <p className="mb-2.5 text-xs font-bold text-white">
-                        {pillar.label}
-                      </p>
-                      <ul className="space-y-0.5 text-xs text-white/75">
-                        {links.map((link) => (
-                          <li key={`${link.href}-${link.label}`}>
-                            <Link
-                              href={link.href}
-                              className="inline-flex min-h-9 md:min-h-7 items-center py-1 transition-colors hover:text-vip-gold"
-                            >
-                              {link.label}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  );
-                })}
-              </nav>
-
-              <div className="mt-8 flex flex-col sm:flex-row flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5 text-xs text-white/70 text-center sm:text-start">
-                <div>
-                  <strong className="font-semibold text-white">
-                    מוצ׳ילר (Muchiler)
-                  </strong>{" "}
-                  • כל הזכויות שמורות <bdi dir="ltr">2011-2026</bdi> • דרום ומרכז אמריקה
-                </div>
-                <div className="flex flex-wrap items-center justify-center gap-4">
-                  <Link
-                    href="/accessibility"
-                    className="inline-flex min-h-9 md:min-h-7 items-center py-1 transition-colors hover:text-white"
-                  >
-                    הצהרת נגישות
-                  </Link>
-                  <span aria-hidden="true" className="text-white/25">
-                    ·
-                  </span>
-                  <Link
-                    href="/privacy"
-                    className="inline-flex min-h-9 md:min-h-7 items-center py-1 transition-colors hover:text-white"
-                  >
-                    מדיניות פרטיות
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </footer>
-          <BottomNav />
+            <SiteFooter />
+            <BottomNav />
           </SearchProvider>
         </MotionProvider>
       </body>

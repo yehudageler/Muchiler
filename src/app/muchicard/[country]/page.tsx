@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getMuchicardBenefits } from "@/lib/data";
 import { MUCHICARD_FAQ_JSON_LD } from "@/data/muchicard";
 import { SITE_URL } from "@/lib/site";
-import { MuchicardExplorer } from "@/components/muchicard/MuchicardExplorer";
+import { MuchicardCountryClient } from "@/components/muchicard/MuchicardCountryClient";
 
 export const revalidate = 3600;
 
@@ -67,6 +67,7 @@ export default async function MuchicardCountryPage({
   }
 
   const benefits = await getMuchicardBenefits();
+  const countryBenefits = benefits.filter((b) => b.countrySlug === meta.slug);
 
   const siteUrl = SITE_URL;
 
@@ -108,10 +109,10 @@ export default async function MuchicardCountryPage({
         }}
       />
 
-      <MuchicardExplorer
-        benefits={benefits}
-        initialCountry={meta.slug}
-        routeMode="path"
+      <MuchicardCountryClient
+        countrySlug={meta.slug}
+        countryNameHe={meta.nameHe}
+        benefits={countryBenefits}
         countryGuideHref={`/countries/${meta.slug}`}
       />
     </div>
