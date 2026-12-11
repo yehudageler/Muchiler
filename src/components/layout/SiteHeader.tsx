@@ -204,7 +204,19 @@ export function SiteHeader() {
                       onClick={() => setOpenMenu(null)}
                       className="inline-flex min-h-9 items-center rounded-s-lg py-2 ps-3 pe-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
-                      {pillar.label}
+                      {pillar.label ? (
+                        <span className="grid">
+                          <span
+                            className="col-start-1 row-start-1 invisible font-bold select-none"
+                            aria-hidden="true"
+                          >
+                            {pillar.label}
+                          </span>
+                          <span className="col-start-1 row-start-1">
+                            {pillar.label}
+                          </span>
+                        </span>
+                      ) : null}
                     </Link>
                     <button
                       ref={(el) => {
@@ -328,23 +340,16 @@ export function SiteHeader() {
                 aria-hidden="true"
               />
               <span className="hidden md:inline">חיפוש...</span>
-              <kbd
-                dir="ltr"
-                className="hidden lg:inline-flex rounded border border-card-edge bg-background px-1.5 py-0.5 font-sans text-xs font-semibold text-muted-foreground"
-              >
-                ⌘K
-              </kbd>
             </button>
 
-            {!isMuchicardRoute && (
-              <Link
-                href="/muchicard?join=1"
-                className="hidden md:inline-flex h-10 items-center gap-1.5 rounded-lg bg-vip-surface px-4 text-sm font-bold text-vip-gold hover:opacity-95 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>הצטרפות למוצ׳יקארד</span>
-              </Link>
-            )}
+            <Link
+              href="/muchicard?join=1"
+              scroll={pathname !== "/muchicard"}
+              className="hidden md:inline-flex h-10 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg bg-vip-surface px-4 text-sm font-bold text-vip-gold hover:opacity-95 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>הצטרפות למוצ׳יקארד</span>
+            </Link>
 
             <button
               type="button"

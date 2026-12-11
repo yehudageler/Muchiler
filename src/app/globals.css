@@ -148,6 +148,10 @@
 }
 
 @layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
   :target {
     scroll-margin-top: 7.5rem;
   }
