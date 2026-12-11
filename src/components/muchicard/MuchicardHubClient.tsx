@@ -291,10 +291,11 @@ export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
       <PageHeader
         variant="muchicard-hub"
         title="מוצ׳יקארד"
+        badgeLabel="כרטיס ההנחות של מוצ׳ילר"
         subtitle={
           <>
-            מעל <Bdi>800</Bdi> הנחות בהוסטלים, אטרקציות וטרקים ·{" "}
-            <Bdi>149</Bdi>{"\u00A0"}₪ לשנה
+            כרטיס חבר דיגיטלי עם מעל <Bdi>800</Bdi> הנחות בהוסטלים, אטרקציות
+            וטרקים ביבשת.
           </>
         }
         onJoinClick={() => setManualModalMode("new")}
@@ -303,9 +304,9 @@ export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
       />
 
       {/* 2. Countries 6+4 Grid (or Live Search Results) on #eaf2f8 Surface */}
-      <SectionBand surface="slate" ariaLabel="בחרו מדינה">
+      <SectionBand surface="slate" ariaLabel="הנחות לפי מדינה">
         <div className="space-y-5 sm:space-y-8">
-          <SectionHeading title="בחרו מדינה" endSlot={desktopSearchBar} />
+          <SectionHeading title="הנחות לפי מדינה" endSlot={desktopSearchBar} />
 
           {q ? (
             <div className="space-y-4">
