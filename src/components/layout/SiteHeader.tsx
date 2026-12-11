@@ -144,6 +144,8 @@ export function SiteHeader() {
   const isHomeTop = pathname === "/" && !scrolled;
   const isMuchicardRoute =
     pathname === "/muchicard" || pathname.startsWith("/muchicard/");
+  const hideMobileHeaderSearch =
+    isMuchicardRoute || pathname === "/countries";
   const showHeaderSearch = pathname !== "/" || !heroSearchVisible;
 
   return (
@@ -302,7 +304,7 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-2">
-            {/* Search button: hidden on mobile inside /muchicard* to avoid duplicate search */}
+            {/* Search button: hidden on mobile inside /muchicard* and /countries to avoid duplicate search */}
             <button
               type="button"
               onClick={openSearch}
@@ -312,7 +314,7 @@ export function SiteHeader() {
               aria-hidden={!showHeaderSearch}
               tabIndex={showHeaderSearch ? undefined : -1}
               className={`h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-card-edge bg-muted/70 text-sm font-medium text-muted-foreground hover:bg-surface hover:text-heading transition-[opacity,transform,background-color,color] duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                isMuchicardRoute
+                hideMobileHeaderSearch
                   ? "hidden md:inline-flex md:px-3"
                   : "inline-flex w-10 md:w-auto md:px-3"
               } ${
