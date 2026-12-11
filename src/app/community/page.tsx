@@ -1,12 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Fragment } from "react";
-import {
-  ChevronLeft,
-  MapPin,
-  MessageCircle,
-  Users,
-} from "lucide-react";
+import { ChevronLeft, MessageCircle, Users } from "lucide-react";
 import {
   getCommunityGuides,
   getHotUpdates,
@@ -24,7 +19,8 @@ import { SectionBand, SectionHeading } from "@/components/ui/section-band";
 import { ActionBanner } from "@/components/ui/action-banner";
 import { PhotoCard } from "@/components/ui/photo-card";
 import { InfoCard } from "@/components/ui/info-card";
-import { CountryFlag } from "@/components/ui/country-flag";
+import { StickySectionTabs } from "@/components/ui/sticky-section-tabs";
+import { WarningsListClient } from "@/components/community/WarningsListClient";
 
 export const revalidate = 3600;
 
@@ -38,14 +34,6 @@ export const metadata: Metadata = {
 };
 
 const GUIDE_IMAGE_MAP: Record<string, CountryImageAsset> = GUIDE_IMAGES;
-
-const ACTIVE_COUNTRY_LINKS = [
-  { slug: "peru", nameHe: "פרו" },
-  { slug: "brazil", nameHe: "ברזיל" },
-  { slug: "argentina", nameHe: "ארגנטינה" },
-  { slug: "colombia", nameHe: "קולומביה" },
-  { slug: "mexico", nameHe: "מקסיקו" },
-] as const;
 
 function formatWarningTitle(title: string): string {
   return title
@@ -91,9 +79,14 @@ export default async function CommunityPage() {
   const criticalWarnings = safetyWarnings.filter(
     (w) => w.severity === "critical"
   );
-  const standardWarnings = safetyWarnings.filter(
-    (w) => w.severity !== "critical"
-  );
+  const standardWarnings = safetyWarnings
+    .filter((w) => w.severity !== "critical")
+    .map((w) => ({
+      id: w.id,
+      location: formatWarningLocation(w.countryNameHe, w.city),
+      title: formatWarningTitle(w.title),
+      details: w.details,
+    }));
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -127,58 +120,29 @@ export default async function CommunityPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Page Header Band */}
-      <header className="bg-background pt-6 pb-4 sm:pt-9 sm:pb-5">
-        <div className="mx-auto max-w-6xl space-y-2.5 px-4 sm:px-6">
+      {/* Compact Page Header Band */}
+      <header className="bg-background pt-4 pb-3 sm:pt-8 sm:pb-4">
+        <div className="mx-auto max-w-6xl space-y-1 px-4 sm:px-6">
           <h1 className="font-heading text-2xl font-extrabold leading-tight text-heading sm:text-4xl">
-            קבוצות, עדכוני שטח ומדריכים
+            קהילה, עדכונים ומדריכים
           </h1>
-          <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            קהילת המטיילים של מוצ׳ילר לעונת <Bdi>2026-2027</Bdi>: ערוץ העדכונים
-            הרשמי בוואטסאפ, קהילת הפייסבוק, עדכונים שוטפים מהשטח ומדריכי ההכנה
-            המרכזיים.
+          <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+            ערוצי וואטסאפ ופייסבוק, מבזקי שטח, מדריכי הכנה ואזהרות למטיילים.
           </p>
         </div>
       </header>
 
-      {/* Sticky Stitch Underline Tab Bar */}
-      <nav
-        aria-label="ניווט מהיר בקהילה ובמדריכים"
-        className="sticky top-14 md:top-16 z-30 w-full border-y border-card-edge bg-background"
-      >
-        <div className="mx-auto flex max-w-6xl items-center gap-6 overflow-x-auto no-scrollbar px-4 sm:px-6 md:gap-8">
-          <a
-            href="#whatsapp"
-            className="py-3 md:py-3.5 border-b-2 border-primary text-sm font-bold text-primary whitespace-nowrap shrink-0"
-          >
-            וואטסאפ ופייסבוק
-          </a>
-          <a
-            href="#updates"
-            className="py-3 md:py-3.5 border-b-2 border-transparent text-sm font-medium text-muted-foreground whitespace-nowrap shrink-0 hover:text-heading transition-colors"
-          >
-            מבזקי שטח
-          </a>
-          <a
-            href="#guides"
-            className="py-3 md:py-3.5 border-b-2 border-transparent text-sm font-medium text-muted-foreground whitespace-nowrap shrink-0 hover:text-heading transition-colors"
-          >
-            מדריכים
-          </a>
-          <a
-            href="#warnings"
-            className="py-3 md:py-3.5 border-b-2 border-transparent text-sm font-medium text-muted-foreground whitespace-nowrap shrink-0 hover:text-heading transition-colors"
-          >
-            אזהרות מהשטח
-          </a>
-          <a
-            href="#contact"
-            className="py-3 md:py-3.5 border-b-2 border-transparent text-sm font-medium text-muted-foreground whitespace-nowrap shrink-0 hover:text-heading transition-colors"
-          >
-            צור קשר
-          </a>
-        </div>
-      </nav>
+      {/* Sticky ScrollSpy Underline Tab Bar */}
+      <StickySectionTabs
+        ariaLabel="ניווט מהיר בקהילה ובמדריכים"
+        tabs={[
+          { id: "whatsapp", label: "קהילה" },
+          { id: "updates", label: "מבזקים" },
+          { id: "guides", label: "מדריכים" },
+          { id: "warnings", label: "אזהרות" },
+          { id: "contact", label: "צור קשר" },
+        ]}
+      />
 
       {/* Band 1: WhatsApp & Facebook Community (White) */}
       <SectionBand
@@ -195,7 +159,7 @@ export default async function CommunityPage() {
             subtitle="חיבור ישיר למטיילים שכבר בשטח, התראות בטיחות ועדכונים שוטפים מכל רחבי אמריקה הלטינית."
           />
 
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-stretch">
+          <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <ActionBanner
                 variant="community"
@@ -204,60 +168,37 @@ export default async function CommunityPage() {
                 subtitle="התראות מזג אוויר, שינויים במעברי גבול, אזהרות בטיחות ועדכוני קרנבל בזמן אמת, בלי רעש ובלי ספאם."
                 ctaLabel="הצטרפות לערוץ הרשמי"
                 href={whatsappHref}
-                className="h-full flex flex-col justify-between"
+                className="flex h-full flex-col justify-between"
               />
             </div>
 
-            <div className="lg:col-span-6 flex flex-col justify-between gap-5 rounded-xl border border-card-edge bg-surface p-5 shadow-card sm:p-7">
-              <div className="space-y-4">
-                <div className="flex items-start gap-3.5">
-                  <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-                    <Users className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 space-y-1">
-                    <h3 className="font-heading text-base font-bold text-heading sm:text-lg">
+            <div className="lg:col-span-6">
+              <div className="flex h-full flex-col justify-between gap-4 rounded-xl border border-card-edge bg-surface p-5 shadow-card sm:p-7 text-start">
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                      <Users className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <h3 className="font-heading text-lg sm:text-[22px] font-bold leading-snug text-heading">
                       קהילת הפייסבוק של מוצ׳ילר
                     </h3>
-                    <p className="text-sm leading-relaxed text-muted-foreground">
-                      התייעצות עם מטיילים ותיקים, מציאת שותפים לטרקים ולמסלולים
-                      ועדכונים שוטפים מהוסטלים ומעברי גבול.
-                    </p>
                   </div>
+                  <p className="text-sm sm:text-[15px] leading-relaxed text-muted-foreground">
+                    התייעצות עם מטיילים ותיקים, מציאת שותפים לטרקים ולמסלולים
+                    ועדכונים שוטפים מהוסטלים ומעברי גבול.
+                  </p>
                 </div>
 
                 <a
                   href="https://www.facebook.com/groups/359722214216952/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-11 w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg border border-card-edge bg-card px-4 text-sm font-bold text-primary transition hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                  className="flex h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-card-edge bg-card text-sm sm:text-[15px] font-bold text-primary transition-all hover:border-primary hover:bg-primary hover:text-primary-foreground active:scale-[0.98]"
                 >
                   <span>לקהילת הפייסבוק</span>
                   <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span className="sr-only"> (נפתח בחלון חדש)</span>
                 </a>
-              </div>
-
-              <div className="border-t border-card-edge pt-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-                    <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                    <span>מדריכי מדינות פעילים:</span>
-                  </span>
-                  {ACTIVE_COUNTRY_LINKS.map((country) => (
-                    <Link
-                      key={country.slug}
-                      href={`/countries/${country.slug}`}
-                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-card-edge bg-card px-3 py-1 text-xs font-semibold text-heading transition hover:border-primary/50 hover:bg-primary-soft hover:text-primary"
-                    >
-                      <CountryFlag slug={country.slug} />
-                      <span>{country.nameHe}</span>
-                      <ChevronLeft
-                        className="h-3.5 w-3.5 text-primary shrink-0"
-                        aria-hidden="true"
-                      />
-                    </Link>
-                  ))}
-                </div>
               </div>
             </div>
           </div>
@@ -381,19 +322,7 @@ export default async function CommunityPage() {
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {standardWarnings.map((warn) => (
-              <InfoCard
-                key={warn.id}
-                tier="caution"
-                eyebrow="שימו לב · דיס-המלצה"
-                location={formatWarningLocation(warn.countryNameHe, warn.city)}
-                title={formatWarningTitle(warn.title)}
-              >
-                <p>{renderBidiText(warn.details)}</p>
-              </InfoCard>
-            ))}
-          </div>
+          <WarningsListClient warnings={standardWarnings} />
         </FadeInSection>
       </SectionBand>
 

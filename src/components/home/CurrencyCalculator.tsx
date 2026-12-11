@@ -107,7 +107,7 @@ export function CurrencyCalculator({
   };
 
   return (
-    <div className="rounded-xl border border-card-edge bg-card p-4 sm:p-5 shadow-card space-y-3.5">
+    <div className="min-w-0 max-w-full overflow-hidden rounded-xl border border-card-edge bg-card p-4 sm:p-5 shadow-card space-y-3.5">
       {/* Header + Live Status */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -138,7 +138,7 @@ export function CurrencyCalculator({
       <div
         role="group"
         aria-label="בחירת מטבע יעד"
-        className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-fade-end scroll-fade-end-mobile-only sm:flex-wrap sm:overflow-visible pb-0.5"
+        className="flex min-w-0 items-center gap-1.5 overflow-x-auto no-scrollbar scroll-fade-end scroll-fade-end-mobile-only pe-6 sm:flex-wrap sm:overflow-visible sm:pe-0 pb-0.5"
       >
         {rates.map((rate) => {
           const active = rate.code === selectedCode;
@@ -168,7 +168,7 @@ export function CurrencyCalculator({
       {/* Wise-style 2 Balanced Conversion Panels + Tactile Swap Button */}
       <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-stretch gap-2">
         {/* Source Panel */}
-        <div className="rounded-xl border border-border bg-background px-3.5 py-3 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
+        <div className="min-w-0 rounded-xl border border-border bg-background px-3.5 py-3 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
           <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="fx-amount-input"
@@ -220,7 +220,7 @@ export function CurrencyCalculator({
         </div>
 
         {/* Target Panel */}
-        <div className="flex flex-col justify-between rounded-xl border border-border bg-muted px-3.5 py-3">
+        <div className="min-w-0 flex flex-col justify-between rounded-xl border border-border bg-muted px-3.5 py-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-muted-foreground">
               יוצא בערך
