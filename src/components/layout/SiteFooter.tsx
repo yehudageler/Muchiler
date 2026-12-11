@@ -66,52 +66,9 @@ export function SiteFooter() {
             </div>
           </div>
 
-          {/* Column 1: Site Navigation (using <p> for headings to preserve single-page SEO hierarchy) */}
+          {/* Column 1: Countries (using <p> for headings to preserve single-page SEO hierarchy) */}
           <div className="col-span-1 md:col-span-1 lg:col-span-2 space-y-3">
-            <p className="font-heading text-sm font-bold text-white">
-              ניווט באתר
-            </p>
-            <ul className="space-y-2 text-sm text-white/80">
-              <li>
-                <Link
-                  href="/countries"
-                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
-                >
-                  מדינות
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/tools"
-                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
-                >
-                  שירותים לדרך
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/community"
-                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
-                >
-                  קבוצות ומדריכים
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/muchicard"
-                  className="inline-block py-0.5 font-semibold text-white hover:text-vip-gold transition-colors"
-                >
-                  מוצ׳יקארד
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 2: Top Countries */}
-          <div className="col-span-1 md:col-span-1 lg:col-span-2 space-y-3">
-            <p className="font-heading text-sm font-bold text-white">
-              מדינות מובילות
-            </p>
+            <p className="font-heading text-sm font-bold text-white">מדינות</p>
             <ul className="space-y-2 text-sm text-white/80">
               <li>
                 <Link
@@ -164,26 +121,67 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          {/* Column 3: Useful on the Road */}
+          {/* Column 2: MuchiCard */}
           <div className="col-span-1 md:col-span-1 lg:col-span-2 space-y-3">
             <p className="font-heading text-sm font-bold text-white">
-              שימושי לדרך
+              מוצ׳יקארד
             </p>
             <ul className="space-y-2 text-sm text-white/80">
               <li>
                 <Link
-                  href="/tools#currency-calculator"
+                  href="/muchicard"
                   className="inline-block py-0.5 hover:text-vip-gold transition-colors"
                 >
-                  מחשבון מט״ח
+                  כל ההנחות
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/community#warnings"
+                  href="/muchicard?join=1"
                   className="inline-block py-0.5 hover:text-vip-gold transition-colors"
                 >
-                  אזהרות מהשטח
+                  הצטרפות למוצ׳יקארד
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/muchicard?renew=1"
+                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                >
+                  הארכת תוקף
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/muchicard#how-it-works"
+                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                >
+                  איך מממשים?
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 3: Tools */}
+          <div className="col-span-1 md:col-span-1 lg:col-span-2 space-y-3">
+            <p className="font-heading text-sm font-bold text-white">
+              שירותים לדרך
+            </p>
+            <ul className="space-y-2 text-sm text-white/80">
+              <li>
+                <Link
+                  href="/tools"
+                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                >
+                  כל השירותים והקופונים
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/tools#travel-insurance"
+                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                >
+                  ביטוח נסיעות
                 </Link>
               </li>
               <li>
@@ -196,21 +194,37 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link
-                  href="/muchicard?renew=1"
+                  href="/tools#currency-calculator"
                   className="inline-block py-0.5 hover:text-vip-gold transition-colors"
                 >
-                  הארכת מוצ׳יקארד
+                  מחשבון מט״ח
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Column 4: Info & Contact */}
+          {/* Column 4: Community & Info */}
           <div className="col-span-1 md:col-span-1 lg:col-span-2 space-y-3">
             <p className="font-heading text-sm font-bold text-white">
-              מידע ויצירת קשר
+              קהילה ומידע
             </p>
             <ul className="space-y-2 text-sm text-white/80">
+              <li>
+                <Link
+                  href="/community"
+                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                >
+                  קבוצות ומבזקי שטח
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/community#warnings"
+                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                >
+                  אזהרות ודיס-המלצות
+                </Link>
+              </li>
               <li>
                 <Link
                   href="/community#contact"
