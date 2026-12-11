@@ -184,15 +184,34 @@ export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
 
   const renderCountryCard = (country: { slug: string; nameHe: string }) => {
     const count = countsByCountry.get(country.slug) ?? 0;
-    const isActive = count > 0;
-    const href = isActive
-      ? `/muchicard/${country.slug}`
-      : `/countries/${country.slug}`;
+    const isActive = country.slug === "peru" && count > 0;
+
+    if (!isActive) {
+      return (
+        <div
+          key={country.slug}
+          aria-disabled="true"
+          className="bg-card/70 rounded-xl border border-card-edge/80 p-3 sm:px-4 sm:py-4 flex items-center justify-between gap-2 opacity-75 select-none"
+        >
+          <div className="min-w-0 text-start">
+            <div className="flex items-center gap-2">
+              <CountryFlag slug={country.slug} label={country.nameHe} />
+              <span className="font-heading text-sm sm:text-[15px] font-bold text-heading truncate">
+                {country.nameHe}
+              </span>
+            </div>
+            <div className="text-xs sm:text-[13px] text-muted-foreground mt-1">
+              <span className="font-semibold text-primary">בקרוב</span>
+            </div>
+          </div>
+        </div>
+      );
+    }
 
     return (
       <Link
         key={country.slug}
-        href={href}
+        href={`/muchicard/${country.slug}`}
         className="bg-card rounded-xl border border-card-edge p-3 sm:px-4 sm:py-4 shadow-card flex items-center justify-between gap-2 hover:border-primary/50 active:scale-[0.98] transition-all"
       >
         <div className="min-w-0 text-start">
@@ -203,13 +222,7 @@ export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
             </span>
           </div>
           <div className="text-xs sm:text-[13px] text-muted-foreground mt-1">
-            {isActive ? (
-              <>
-                <Bdi>{count}</Bdi> הטבות
-              </>
-            ) : (
-              <span className="font-semibold text-primary">בקרוב</span>
-            )}
+            <Bdi>{count}</Bdi> הטבות
           </div>
         </div>
         <ChevronLeft className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
