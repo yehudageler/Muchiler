@@ -308,9 +308,9 @@ export const PERU_MAP_DATA: CountryMapData = {
       lat: -9.53,
       labelPlacement: "right",
       elevationLabel: "3,000 מ׳",
-      recommendedDays: "4–6 ימים",
+      recommendedDays: "4-6 ימים",
       summary:
-        "בירת הטרקים של דרום אמריקה (3,000 מ׳) — וואיוואש, סנטה קרוז, אלפמאיו, קרחון פסטורורי ולגונה 69.",
+        "בירת הטרקים של דרום אמריקה (3,000 מ׳) - וואיוואש, סנטה קרוז, אלפמאיו, קרחון פסטורורי ולגונה 69.",
       guideItemId: "center-106",
       secondaryGuideItem: {
         label: "לרשימת הטרקים בהווארז",
@@ -326,7 +326,7 @@ export const PERU_MAP_DATA: CountryMapData = {
       lon: -77.04,
       lat: -12.05,
       labelPlacement: "left",
-      recommendedDays: "2–3 ימים",
+      recommendedDays: "2-3 ימים",
       summary:
         "עיר הבירה, שכונת מירהפלורס, מסעדות מהטופ העולמי ונקודת המוצא לטיסות ולמסלול המרכזי.",
       guideItemId: "center-94",
@@ -341,7 +341,7 @@ export const PERU_MAP_DATA: CountryMapData = {
       lat: -13.84,
       labelPlacement: "left",
       labelDy: -4,
-      recommendedDays: "1–2 ימים",
+      recommendedDays: "1-2 ימים",
       summary:
         "עיירת חוף חמימה, שמורת הטבע הלאומית ושייט לאיי באייסטס המכונים ״גלפגוס לעניים״.",
       guideItemId: "center-104",
@@ -356,7 +356,7 @@ export const PERU_MAP_DATA: CountryMapData = {
       lat: -14.07,
       labelPlacement: "right",
       labelDy: -2,
-      recommendedDays: "1–2 ימים",
+      recommendedDays: "1-2 ימים",
       summary:
         "לגונה מדברית מוקפת דיונות ענק בוואקאצ׳ינה, נסיעות באגי, סקי חולות וסיורי כרמים.",
       guideItemId: "center-101",
@@ -390,7 +390,7 @@ export const PERU_MAP_DATA: CountryMapData = {
       labelPlacement: "left",
       labelDy: 4,
       elevationLabel: "2,335 מ׳",
-      recommendedDays: "2–4 ימים",
+      recommendedDays: "2-4 ימים",
       summary:
         "״העיר הלבנה״, מנזר סנטה קטלינה, הרי הגעש ויציאה לטרקים וצפייה בקונדורים בקניון קולקה.",
       guideItemId: "south-113",
@@ -412,7 +412,7 @@ export const PERU_MAP_DATA: CountryMapData = {
       labelDx: -12,
       labelDy: -1,
       elevationLabel: "3,400 מ׳",
-      recommendedDays: "5–7 ימים",
+      recommendedDays: "5-7 ימים",
       summary:
         "בירת האינקה (3,400 מ׳), העמק הקדוש, הר הצבעים, האינקה טרייל ושער הכניסה למאצ׳ו פיצ׳ו.",
       guideItemId: "south-118",
@@ -434,7 +434,7 @@ export const PERU_MAP_DATA: CountryMapData = {
       labelDx: 8,
       labelDy: 2,
       elevationLabel: "3,827 מ׳",
-      recommendedDays: "1–2 ימים",
+      recommendedDays: "1-2 ימים",
       borderCrossingNote: "מעבר גבול יבשתי לבוליביה",
       summary:
         "אגם טיטיקקה והאיים הצפים (אורוס, אמנטאני וטקילה) ונקודת מעבר הגבול בין פרו לבוליביה.",
@@ -448,7 +448,7 @@ export const PERU_MAP_DATA: CountryMapData = {
       lon: -81.05,
       lat: -4.11,
       labelPlacement: "left",
-      recommendedDays: "2–4 ימים",
+      recommendedDays: "2-4 ימים",
       borderCrossingNote: "מעבר גבול יבשתי לאקוודור",
       summary:
         "עיירת חוף וגלישה חמימה בצפון, צפייה בלווייתנים בעונה ועצירת מעבר בדרך מאקוודור או אליה.",
@@ -462,7 +462,7 @@ export const PERU_MAP_DATA: CountryMapData = {
       lon: -79.03,
       lat: -8.11,
       labelPlacement: "left",
-      recommendedDays: "1–2 ימים",
+      recommendedDays: "1-2 ימים",
       summary:
         "עיר החוף ההיסטורית, עתיקות עיר הבוץ צ׳אן צ׳אן ונקודת מעבר לגל הארוך בעולם בצ׳יקאמה.",
       guideItemId: "north-130",
@@ -477,9 +477,9 @@ export const PERU_MAP_DATA: CountryMapData = {
       labelPlacement: "left",
       labelDy: -3,
       elevationLabel: "2,335 מ׳",
-      recommendedDays: "3–4 ימים",
+      recommendedDays: "3-4 ימים",
       summary:
-        "מצודת קואלפ (״מאצ׳ו פיצ׳ו החדש״) ומפל גוקטה המתנשא לגובה 771 מטר — השלישי בגובהו בעולם.",
+        "מצודת קואלפ (״מאצ׳ו פיצ׳ו החדש״) ומפל גוקטה המתנשא לגובה 771 מטר, השלישי בגובהו בעולם.",
       guideItemId: "north-138",
     },
     {
@@ -490,7 +490,7 @@ export const PERU_MAP_DATA: CountryMapData = {
       lon: -76.37,
       lat: -6.48,
       labelPlacement: "right",
-      recommendedDays: "2–3 ימים",
+      recommendedDays: "2-3 ימים",
       summary:
         "עיירה טרופית בגבול האמזונס עם מפלים, לגונה אזול ומעבר דרך יורימאגואס לשייט לאיקיטוס.",
       guideItemId: "north-133",
@@ -504,7 +504,7 @@ export const PERU_MAP_DATA: CountryMapData = {
       lon: -73.25,
       lat: -3.75,
       labelPlacement: "top",
-      recommendedDays: "3–4 ימים",
+      recommendedDays: "3-4 ימים",
       borderCrossingNote: "מעבר בשייט לקולומביה וברזיל",
       summary:
         "עיר מרכזית על נהר האמזונס (טיסה מלימה), סיורי ג׳ונגל ושמורת פקאיה סאמיריה (״ג׳ונגל המראות״).",
@@ -523,9 +523,9 @@ export const PERU_MAP_DATA: CountryMapData = {
       lat: -10.58,
       labelPlacement: "right",
       labelDy: -4,
-      recommendedDays: "2–3 ימים",
+      recommendedDays: "2-3 ימים",
       summary:
-        "האמזונס ההררי ושמורת הטבע יאנצ׳גה — שילוב של הרי האנדים וג׳ונגל, מפלים וסיורי קפה.",
+        "האמזונס ההררי ושמורת הטבע יאנצ׳גה - שילוב של הרי האנדים וג׳ונגל, מפלים וסיורי קפה.",
       guideItemId: "center-108",
     },
     {
@@ -536,9 +536,9 @@ export const PERU_MAP_DATA: CountryMapData = {
       lon: -71.25,
       lat: -12.25,
       labelPlacement: "top",
-      recommendedDays: "4–7 ימים",
+      recommendedDays: "4-7 ימים",
       summary:
-        "פנינת האמזונס בדרום — סיורי ג׳ונגל והישרדות של 4–7 ימים עמוק בשמורה, יציאה מקוסקו.",
+        "פנינת האמזונס בדרום - סיורי ג׳ונגל והישרדות של 4-7 ימים עמוק בשמורה, יציאה מקוסקו.",
       guideItemId: "south-127",
     },
     {
@@ -551,7 +551,7 @@ export const PERU_MAP_DATA: CountryMapData = {
       lat: -12.59,
       labelPlacement: "bottom",
       labelDx: -6,
-      recommendedDays: "1–3 ימים",
+      recommendedDays: "1-3 ימים",
       borderCrossingNote: "מעבר גבול יבשתי לברזיל ובוליביה",
       summary:
         "נקודת יציאה נגישה לשמורת טאמבופטה (תוכי מקאו) ומעבר הגבול היבשתי לברזיל ובוליביה.",

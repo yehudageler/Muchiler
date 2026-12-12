@@ -585,7 +585,7 @@ export function MuchicardCountryClient({
                 <span>עדיין אין לך מוצ׳יקארד?</span>
               </div>
               <p className="text-xs leading-relaxed text-white/90">
-                כרטיס דיגיטלי ב-<Bdi>149 ₪</Bdi> לשנה — מחזיר את עצמו כבר בטרק
+                כרטיס דיגיטלי ב-<Bdi>149 ₪</Bdi> לשנה, מחזיר את עצמו כבר בטרק
                 הראשון + <Bdi>FlyOut</Bdi> חינם.
               </p>
               <button
@@ -593,7 +593,7 @@ export function MuchicardCountryClient({
                 onClick={() => setSignupModalOpen(true)}
                 className="w-full h-10 rounded-lg bg-vip-gold text-vip-gold-foreground text-sm font-bold hover:bg-vip-gold-hover active:scale-[0.98] transition-all cursor-pointer"
               >
-                להצטרפות — <Bdi>149 ₪</Bdi>
+                להצטרפות - <Bdi>149 ₪</Bdi>
               </button>
             </div>
           </aside>

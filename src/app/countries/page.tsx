@@ -60,7 +60,7 @@ export default async function CountriesIndexPage() {
           <SectionHeading
             id="prep-guides-heading"
             title="מדריכי הכנה כלליים לתרמילאים"
-            subtitle="ציוד, תקציב וכספומטים, בטיחות בטרקים וקרנבל — כל מה שצריך לדעת לפני הטיסה ובדרך."
+            subtitle="ציוד, תקציב וכספומטים, בטיחות בטרקים וקרנבל - כל מה שצריך לדעת לפני הטיסה ובדרך."
           />
 
           <div className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4 lg:gap-6">

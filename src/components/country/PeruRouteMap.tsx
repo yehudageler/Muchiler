@@ -661,7 +661,7 @@ export function PeruRouteMap({
                   transform={`translate(${pt.x}, ${pt.y})`}
                   role="button"
                   tabIndex={isMatched ? 0 : -1}
-                  aria-label={`${stop.nameHe} — ${stop.regionLabel}`}
+                  aria-label={`${stop.nameHe} - ${stop.regionLabel}`}
                   aria-pressed={isSelected}
                   onClick={() => setSelectedStopId(stop.id)}
                   onKeyDown={(e) => {

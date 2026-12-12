@@ -153,7 +153,7 @@ export function PageHeader(props: PageHeaderProps) {
                     onClick={props.onJoinClick}
                     className="w-full sm:w-auto h-11 md:h-12 md:px-7 rounded-lg bg-vip-gold text-vip-gold-foreground text-[15px] font-bold hover:bg-vip-gold-hover active:scale-[0.98] transition-all text-center whitespace-nowrap cursor-pointer"
                   >
-                    להצטרפות — <Bdi>149 ₪</Bdi> לשנה
+                    להצטרפות - <Bdi>149 ₪</Bdi> לשנה
                   </button>
 
                   <a

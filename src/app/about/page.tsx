@@ -70,7 +70,7 @@ export default async function AboutPage() {
           </h1>
           <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
             מאז <Bdi>2011</Bdi> מוצ׳ילר מלווה עשרות אלפי תרמילאים ישראלים ב-
-            <Bdi>27</Bdi> מדינות בדרום ובמרכז אמריקה — עם מידע אמין מהשטח וקהילה
+            <Bdi>27</Bdi> מדינות בדרום ובמרכז אמריקה, עם מידע אמין מהשטח וקהילה
             שעוזרת בזמן אמת.
           </p>
         </div>
@@ -98,7 +98,7 @@ export default async function AboutPage() {
               </h3>
               <p className="text-sm leading-relaxed text-muted-foreground">
                 בתי עסק לא משלמים כדי להופיע במועדון. ההנחה שאתם מקבלים היא נטו
-                בשבילכם — והעסק נבחר רק לפי ביקורות אמיתיות של מטיילים.
+                בשבילכם, והעסק נבחר רק לפי ביקורות אמיתיות של מטיילים.
               </p>
             </article>
 

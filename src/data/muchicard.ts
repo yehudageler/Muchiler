@@ -228,7 +228,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     city: "לימה",
     category: "transport",
     categoryLabel: "תחבורה והסעות",
-    nameHe: "Peru Hop - אוטובוס הטיולים לימה–קוסקו",
+    nameHe: "Peru Hop - אוטובוס הטיולים לימה-קוסקו",
     nameEn: "Peru Hop",
     discountBadge: "10% הנחה על כרטיסי האוטובוס",
     discountBadgeEn: "10% discount on bus passes",
