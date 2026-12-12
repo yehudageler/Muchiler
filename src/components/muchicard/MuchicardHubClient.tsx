@@ -299,7 +299,7 @@ export function MuchicardHubClient({
       </div>
       <button
         type="submit"
-        className="hidden sm:inline-flex h-8 md:h-9 px-4 md:px-5 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:bg-primary-hover active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+        className="hidden sm:inline-flex items-center justify-center h-8 md:h-9 px-4 md:px-5 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:bg-primary-hover active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
       >
         חיפוש
       </button>

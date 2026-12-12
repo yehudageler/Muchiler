@@ -7,6 +7,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   Award,
+  BookOpen,
   ChevronDown,
   ChevronLeft,
   Search,
@@ -294,10 +295,10 @@ export function MuchicardCountryClient({
             <div className="flex items-center gap-2 shrink-0">
               <Link
                 href={countryGuideHref}
-                className="hidden sm:inline-flex h-9 items-center gap-1 rounded-lg border border-card-edge bg-muted/50 px-3 text-sm font-semibold text-primary hover:bg-primary-soft transition-colors"
+                className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-lg border border-card-edge bg-muted/50 px-3 text-sm font-semibold text-primary hover:bg-primary-soft transition-colors"
               >
+                <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>מדריך {countryNameHe}</span>
-                <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
               </Link>
               <button
                 type="button"
@@ -433,6 +434,53 @@ export function MuchicardCountryClient({
                 </div>
               </div>
 
+              {/* Quick Switches — directly below search so users don't scroll down */}
+              <div className="space-y-2 border-t border-border/70 pt-4">
+                <p className="text-xs font-bold text-muted-foreground">
+                  מאפייני שירות
+                </p>
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={hebrewOnly}
+                    onClick={() =>
+                      updateSearchParams({ he: hebrewOnly ? null : "1" })
+                    }
+                    className={cn(
+                      "flex w-full items-center justify-between rounded-lg border px-3 py-2 text-sm font-semibold transition-colors cursor-pointer",
+                      hebrewOnly
+                        ? "bg-nature border-nature text-nature-foreground"
+                        : "bg-background border-card-edge text-heading hover:bg-nature-soft"
+                    )}
+                  >
+                    <span>✓ מענה בעברית</span>
+                  </button>
+
+                  {hasKosher && (
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={kosherOnly}
+                      onClick={() =>
+                        updateSearchParams({ kosher: kosherOnly ? null : "1" })
+                      }
+                      className={cn(
+                        "flex w-full items-center justify-between rounded-lg border px-3 py-2 text-sm font-semibold transition-colors cursor-pointer",
+                        kosherOnly
+                          ? "bg-primary border-primary text-primary-foreground"
+                          : "bg-background border-card-edge text-heading hover:bg-primary-soft"
+                      )}
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>כשר / שבת</span>
+                      </span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
               {/* Categories */}
               <div className="space-y-2 border-t border-border/70 pt-4">
                 <p className="text-xs font-bold text-muted-foreground">קטגוריה</p>
@@ -519,53 +567,6 @@ export function MuchicardCountryClient({
                 </div>
               )}
 
-              {/* Quick Switches */}
-              <div className="space-y-2 border-t border-border/70 pt-4">
-                <p className="text-xs font-bold text-muted-foreground">
-                  מאפייני שירות
-                </p>
-                <div className="space-y-2">
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={hebrewOnly}
-                    onClick={() =>
-                      updateSearchParams({ he: hebrewOnly ? null : "1" })
-                    }
-                    className={cn(
-                      "flex w-full items-center justify-between rounded-lg border px-3 py-2 text-sm font-semibold transition-colors cursor-pointer",
-                      hebrewOnly
-                        ? "bg-nature border-nature text-nature-foreground"
-                        : "bg-background border-card-edge text-heading hover:bg-nature-soft"
-                    )}
-                  >
-                    <span>✓ מענה בעברית</span>
-                  </button>
-
-                  {hasKosher && (
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={kosherOnly}
-                      onClick={() =>
-                        updateSearchParams({ kosher: kosherOnly ? null : "1" })
-                      }
-                      className={cn(
-                        "flex w-full items-center justify-between rounded-lg border px-3 py-2 text-sm font-semibold transition-colors cursor-pointer",
-                        kosherOnly
-                          ? "bg-primary border-primary text-primary-foreground"
-                          : "bg-background border-card-edge text-heading hover:bg-primary-soft"
-                      )}
-                    >
-                      <span className="inline-flex items-center gap-1.5">
-                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>כשר / שבת</span>
-                      </span>
-                    </button>
-                  )}
-                </div>
-              </div>
-
               {hasActiveFilters && (
                 <button
                   type="button"
@@ -598,7 +599,7 @@ export function MuchicardCountryClient({
           </aside>
 
           {/* Main Directory Column */}
-          <div className="space-y-5">
+          <div className="space-y-5 lg:min-h-[680px]">
             {/* Top Results Bar + Mobile Secondary Controls */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-heading text-base sm:text-lg font-bold text-heading whitespace-nowrap">

@@ -7,9 +7,9 @@ import {
   ArrowDown,
   ArrowRight,
   Award,
-  ChevronLeft,
   Compass,
   PlaneTakeoff,
+  RefreshCw,
   Search,
   WifiOff,
   X,
@@ -163,24 +163,24 @@ export function PageHeader(props: PageHeaderProps) {
                     <span>איך מממשים?</span>
                     <ArrowDown className="h-4 w-4 text-white/90 shrink-0" aria-hidden="true" />
                   </a>
+
+                  <button
+                    type="button"
+                    onClick={props.onRenewClick}
+                    className="w-full sm:w-auto h-10 md:h-12 px-3.5 rounded-lg text-sm font-semibold text-white/90 hover:text-white hover:bg-white/10 inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5 text-vip-gold shrink-0" aria-hidden="true" />
+                    <span>הארכת תוקף</span>
+                  </button>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-xs text-white/90">
+                <div className="flex flex-wrap items-center justify-start gap-x-4 gap-y-1.5 text-xs text-white/90">
                   <span className="inline-flex items-center gap-1.5">
                     <PlaneTakeoff className="h-3.5 w-3.5 text-vip-gold shrink-0" aria-hidden="true" />
                     <span>
                       כולל <Bdi>FlyOut</Bdi> חינם (<Bdi>29 ₪</Bdi>) · מחזיר את עצמו בטרק הראשון
                     </span>
                   </span>
-
-                  <button
-                    type="button"
-                    onClick={props.onRenewClick}
-                    className="inline-flex items-center gap-0.5 font-bold text-vip-gold hover:underline cursor-pointer"
-                  >
-                    <span>כבר חבר? הארכת תוקף</span>
-                    <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </button>
                 </div>
               </div>
             </div>
