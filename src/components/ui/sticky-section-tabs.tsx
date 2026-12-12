@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { cn } from "@/lib/utils";
 
 export interface StickySectionTab {
   id: string;
@@ -10,6 +11,7 @@ export interface StickySectionTab {
 interface StickySectionTabsProps {
   tabs: StickySectionTab[];
   ariaLabel: string;
+  className?: string;
 }
 
 /**
@@ -19,6 +21,7 @@ interface StickySectionTabsProps {
 export function StickySectionTabs({
   tabs,
   ariaLabel,
+  className,
 }: StickySectionTabsProps) {
   const [activeId, setActiveId] = React.useState(tabs[0]?.id ?? "");
 
@@ -72,7 +75,10 @@ export function StickySectionTabs({
   return (
     <nav
       aria-label={ariaLabel}
-      className="sticky top-14 md:top-16 z-30 w-full border-y border-card-edge bg-background"
+      className={cn(
+        "sticky top-14 md:top-16 z-30 w-full border-y border-card-edge bg-background",
+        className
+      )}
     >
       <div className="mx-auto flex max-w-6xl items-center gap-5 overflow-x-auto no-scrollbar px-4 sm:px-6 md:gap-8">
         {tabs.map((tab) => {

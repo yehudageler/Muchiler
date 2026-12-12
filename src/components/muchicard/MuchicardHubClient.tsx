@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -14,42 +15,48 @@ import {
   WifiOff,
   X,
 } from "lucide-react";
-import type { MuchicardBenefit } from "@/types/muchiler";
-import { MUCHICARD_FAQ_ITEMS } from "@/data/muchicard";
+import type {
+  MuchicardBenefit,
+  MuchicardCountrySummary,
+} from "@/types/muchiler";
+import type { MuchicardFaqItem } from "@/data/muchicard";
 import { HERO_ANDES_IMAGE } from "@/lib/country-images";
-import { Bdi } from "@/components/motion/MotionPrimitives";
+import { Bdi, renderBidiText } from "@/components/ui/bdi";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionBand, SectionHeading } from "@/components/ui/section-band";
 import { CountryFlag } from "@/components/ui/country-flag";
 import { BusinessBenefitCard } from "@/components/ui/info-card";
 import { ActionBanner } from "@/components/ui/action-banner";
-import { BusinessDetailSheet } from "@/components/ui/business-detail-sheet";
-import { MuchicardSignupModal } from "@/components/muchicard/MuchicardSignupModal";
+
+const BusinessDetailSheet = dynamic(
+  () =>
+    import("@/components/ui/business-detail-sheet").then(
+      (mod) => mod.BusinessDetailSheet
+    ),
+  { ssr: false }
+);
+
+const MuchicardSignupModal = dynamic(
+  () =>
+    import("@/components/muchicard/MuchicardSignupModal").then(
+      (mod) => mod.MuchicardSignupModal
+    ),
+  { ssr: false }
+);
 
 interface MuchicardHubClientProps {
-  benefits: MuchicardBenefit[];
+  countrySummaries: MuchicardCountrySummary[];
+  faqItems: MuchicardFaqItem[];
 }
-
-const SOUTH_AMERICA_CARDS = [
-  { slug: "peru", nameHe: "פרו" },
-  { slug: "colombia", nameHe: "קולומביה" },
-  { slug: "brazil", nameHe: "ברזיל" },
-  { slug: "argentina", nameHe: "ארגנטינה" },
-  { slug: "chile", nameHe: "צ׳ילה" },
-  { slug: "ecuador", nameHe: "אקוודור" },
-] as const;
-
-const CENTRAL_AMERICA_CARDS = [
-  { slug: "mexico", nameHe: "מקסיקו" },
-  { slug: "nicaragua", nameHe: "ניקרגואה" },
-  { slug: "costa-rica", nameHe: "קוסטה ריקה" },
-  { slug: "guatemala", nameHe: "גואטמלה" },
-] as const;
 
 const HOW_IT_WORKS_STEPS = [
   {
     num: 1,
-    title: "מצטרפים ב-149 ₪ לשנה",
+    title: (
+      <>
+        מצטרפים ב-<Bdi>149 ₪</Bdi> לשנה
+      </>
+    ),
     description: "הרשמה קצרה ומהירה ללא התחייבות.",
   },
   {
@@ -60,7 +67,11 @@ const HOW_IT_WORKS_STEPS = [
   {
     num: 3,
     title: "שולחים וואטסאפ ומקבלים הנחה",
-    description: "הזמנה ישירה מול העסק · 0% עמלה מהעסקים.",
+    description: (
+      <>
+        הזמנה ישירה מול העסק · <Bdi>0%</Bdi> עמלה מהעסקים.
+      </>
+    ),
   },
 ] as const;
 
@@ -79,7 +90,10 @@ function MuchicardHubSearchParamsSync({
   return null;
 }
 
-export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
+export function MuchicardHubClient({
+  countrySummaries,
+  faqItems,
+}: MuchicardHubClientProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [queryString, setQueryString] = React.useState("");
@@ -103,6 +117,10 @@ export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
   >(null);
   const [selectedBenefit, setSelectedBenefit] =
     React.useState<MuchicardBenefit | null>(null);
+  const [searchResults, setSearchResults] = React.useState<MuchicardBenefit[]>(
+    []
+  );
+  const [isSearching, setIsSearching] = React.useState(false);
 
   const urlModalMode: "new" | "renew" | null =
     searchParams.get("renew") === "1"
@@ -140,31 +158,50 @@ export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
     }
   }, [searchParams, updateSearchParams]);
 
-  const countsByCountry = React.useMemo(() => {
-    const map = new Map<string, number>();
-    for (const b of benefits) {
-      map.set(b.countrySlug, (map.get(b.countrySlug) ?? 0) + 1);
-    }
-    return map;
-  }, [benefits]);
+  const q = searchQuery.trim();
 
-  const q = searchQuery.trim().toLowerCase();
-  const matchingBenefits = React.useMemo(() => {
-    if (!q) return [];
-    return benefits.filter((b) => {
-      const kosherMatch =
-        b.isKosherFriendly && (q.includes("כשר") || q.includes("שבת"));
-      return (
-        kosherMatch ||
-        b.nameHe.toLowerCase().includes(q) ||
-        b.nameEn.toLowerCase().includes(q) ||
-        b.city.toLowerCase().includes(q) ||
-        b.countryNameHe.toLowerCase().includes(q) ||
-        b.categoryLabel.toLowerCase().includes(q) ||
-        b.description.toLowerCase().includes(q)
-      );
-    });
-  }, [benefits, q]);
+  React.useEffect(() => {
+    if (!q) {
+      setSearchResults([]);
+      setIsSearching(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setIsSearching(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/api/muchicard?q=${encodeURIComponent(q)}`,
+          { signal: controller.signal }
+        );
+        if (res.ok) {
+          const data = (await res.json()) as { benefits?: MuchicardBenefit[] };
+          setSearchResults(data.benefits ?? []);
+        }
+      } catch (err) {
+        if (!(err instanceof DOMException && err.name === "AbortError")) {
+          setSearchResults([]);
+        }
+      } finally {
+        setIsSearching(false);
+      }
+    }, 150);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [q]);
+
+  const southAmericaCards = React.useMemo(
+    () => countrySummaries.filter((c) => c.region === "south-america"),
+    [countrySummaries]
+  );
+  const centralAmericaCards = React.useMemo(
+    () => countrySummaries.filter((c) => c.region === "central-america"),
+    [countrySummaries]
+  );
 
   const handleSearchInputChange = (val: string) => {
     if (val === "" && urlQuery !== "") {
@@ -182,9 +219,8 @@ export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
     }
   };
 
-  const renderCountryCard = (country: { slug: string; nameHe: string }) => {
-    const count = countsByCountry.get(country.slug) ?? 0;
-    const isActive = country.slug === "peru" && count > 0;
+  const renderCountryCard = (country: MuchicardCountrySummary) => {
+    const isActive = country.isMuchiCardLive && country.count > 0;
 
     if (!isActive) {
       return (
@@ -200,8 +236,8 @@ export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
                 {country.nameHe}
               </span>
             </div>
-            <div className="text-xs sm:text-[13px] text-muted-foreground mt-1">
-              <span className="font-semibold text-primary">בקרוב</span>
+            <div className="text-xs text-muted-foreground mt-1">
+              <span className="font-semibold text-primary">בקרוב · יוטען במיגרציה</span>
             </div>
           </div>
         </div>
@@ -222,7 +258,7 @@ export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
             </span>
           </div>
           <div className="text-xs sm:text-[13px] text-muted-foreground mt-1">
-            <Bdi>{count}</Bdi> הטבות
+            <Bdi>{country.count}</Bdi> הטבות פעילות
           </div>
         </div>
         <ChevronLeft className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
@@ -230,31 +266,7 @@ export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
     );
   };
 
-  const mobileSearchInput = (
-    <div className="relative flex items-center w-full h-11 bg-background rounded-lg border border-card-edge px-3 shadow-card focus-within:border-primary transition-colors">
-      <Search className="h-4 w-4 text-primary me-2.5 shrink-0" aria-hidden="true" />
-      <input
-        type="search"
-        value={searchQuery}
-        onChange={(e) => handleSearchInputChange(e.target.value)}
-        placeholder="חיפוש הוסטל, עיר, טרק או מדינה..."
-        aria-label="חיפוש הטבות מוצ׳יקארד"
-        className="w-full bg-transparent border-none p-0 text-sm text-heading placeholder:text-muted-foreground focus:ring-0 focus:outline-none"
-      />
-      {searchQuery && (
-        <button
-          type="button"
-          onClick={handleClearSearch}
-          aria-label="ניקוי חיפוש"
-          className="ms-1 rounded-md p-1 text-muted-foreground hover:text-heading cursor-pointer"
-        >
-          <X className="h-4 w-4" aria-hidden="true" />
-        </button>
-      )}
-    </div>
-  );
-
-  const desktopSearchBar = (
+  const unifiedSearchBar = (
     <form
       onSubmit={(e) => {
         e.preventDefault();
@@ -262,15 +274,15 @@ export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
         setQueryOverride(null);
         updateSearchParams({ q: trimmed || null });
       }}
-      className="hidden md:flex w-[420px] lg:w-[440px] h-12 bg-background rounded-xl border border-card-edge shadow-card ps-3.5 pe-1.5 items-center justify-between gap-2 focus-within:border-primary transition-colors"
+      className="flex w-full md:w-[400px] lg:w-[440px] h-11 md:h-12 bg-background rounded-xl border border-card-edge shadow-card ps-3.5 pe-1.5 items-center justify-between gap-2 focus-within:border-primary transition-colors"
     >
       <div className="flex items-center gap-2.5 flex-1 min-w-0">
-        <Search className="h-5 w-5 text-primary shrink-0" aria-hidden="true" />
+        <Search className="h-4 w-4 md:h-5 md:w-5 text-primary shrink-0" aria-hidden="true" />
         <input
           type="search"
           value={searchQuery}
           onChange={(e) => handleSearchInputChange(e.target.value)}
-          placeholder="חיפוש הוסטל, עיר, טרק או מדינה..."
+          placeholder="חיפוש הוסטל, עיר או טרק בהטבות..."
           aria-label="חיפוש הטבות מוצ׳יקארד"
           className="w-full bg-transparent border-none p-0 text-sm text-heading placeholder:text-muted-foreground focus:ring-0 focus:outline-none"
         />
@@ -287,7 +299,7 @@ export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
       </div>
       <button
         type="submit"
-        className="h-9 px-5 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:bg-primary-hover active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+        className="hidden sm:inline-flex h-8 md:h-9 px-4 md:px-5 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:bg-primary-hover active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
       >
         חיפוש
       </button>
@@ -313,19 +325,24 @@ export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
         }
         onJoinClick={() => setManualModalMode("new")}
         onRenewClick={() => setManualModalMode("renew")}
-        mobileSearchSlot={mobileSearchInput}
       />
 
-      {/* 2. Countries 6+4 Grid (or Live Search Results) on #eaf2f8 Surface */}
+      {/* 2. Countries Grid (or Live Search Results) on Surface */}
       <SectionBand surface="slate" ariaLabel="הנחות לפי מדינה">
         <div className="space-y-5 sm:space-y-8">
-          <SectionHeading title="הנחות לפי מדינה" endSlot={desktopSearchBar} />
+          <SectionHeading title="הנחות לפי מדינה" endSlot={unifiedSearchBar} />
 
           {q ? (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-heading text-sm sm:text-base font-bold text-heading">
-                  נמצאו <Bdi>{matchingBenefits.length}</Bdi> הטבות עבור &ldquo;{searchQuery.trim()}&rdquo;
+                  {isSearching ? (
+                    "מחפש הטבות..."
+                  ) : (
+                    <>
+                      נמצאו <Bdi>{searchResults.length}</Bdi> הטבות עבור &ldquo;{q}&rdquo;
+                    </>
+                  )}
                 </p>
                 <button
                   type="button"
@@ -337,9 +354,9 @@ export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
                 </button>
               </div>
 
-              {matchingBenefits.length > 0 ? (
+              {searchResults.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-                  {matchingBenefits.map((benefit) => (
+                  {searchResults.map((benefit) => (
                     <BusinessBenefitCard
                       key={benefit.id}
                       benefit={benefit}
@@ -348,10 +365,10 @@ export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
                     />
                   ))}
                 </div>
-              ) : (
+              ) : !isSearching ? (
                 <div className="rounded-xl border border-card-edge bg-card p-6 text-center space-y-3 shadow-card">
                   <p className="text-sm font-medium text-muted-foreground">
-                    לא נמצאו הטבות התואמות לחיפוש &ldquo;{searchQuery.trim()}&rdquo;.
+                    לא נמצאו הטבות התואמות לחיפוש &ldquo;{q}&rdquo;.
                   </p>
                   <button
                     type="button"
@@ -361,18 +378,18 @@ export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
                     הצגת כל המדינות
                   </button>
                 </div>
-              )}
+              ) : null}
             </div>
           ) : (
             <div className="space-y-5 sm:space-y-6">
               <div className="space-y-4 lg:space-y-0 lg:flex lg:items-stretch lg:gap-8">
-                {/* South America (6 cards) */}
+                {/* South America */}
                 <div className="lg:w-[57%] space-y-2.5 sm:space-y-3">
                   <h3 className="font-heading text-sm font-bold text-muted-foreground text-start">
                     דרום אמריקה
                   </h3>
                   <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
-                    {SOUTH_AMERICA_CARDS.map(renderCountryCard)}
+                    {southAmericaCards.map(renderCountryCard)}
                   </div>
                 </div>
 
@@ -382,13 +399,13 @@ export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
                   className="hidden lg:block w-px bg-card-edge shrink-0"
                 />
 
-                {/* Central America (4 cards) */}
+                {/* Central America */}
                 <div className="lg:flex-1 space-y-2.5 sm:space-y-3 pt-1 lg:pt-0">
                   <h3 className="font-heading text-sm font-bold text-muted-foreground text-start">
                     מרכז אמריקה
                   </h3>
                   <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                    {CENTRAL_AMERICA_CARDS.map(renderCountryCard)}
+                    {centralAmericaCards.map(renderCountryCard)}
                   </div>
                 </div>
               </div>
@@ -456,7 +473,7 @@ export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
         </div>
       </SectionBand>
 
-      {/* 4. How It Works (3 Steps + 3 Trust Badges) on #eaf2f8 Surface */}
+      {/* 4. How It Works */}
       <SectionBand
         id="how-it-works"
         surface="slate"
@@ -508,7 +525,7 @@ export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
         </div>
       </SectionBand>
 
-      {/* 5. FAQ + Bottom VIP ActionBanner (7/5 Desktop Split) on White Surface */}
+      {/* 5. FAQ + Bottom VIP ActionBanner */}
       <SectionBand surface="white" ariaLabel="שאלות נפוצות">
         <div className="space-y-5 md:space-y-6">
           <SectionHeading id="muchicard-faq-heading" title="שאלות נפוצות" />
@@ -516,7 +533,7 @@ export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-stretch">
             <div className="lg:col-span-7">
               <div className="bg-card rounded-xl border border-card-edge shadow-card divide-y divide-card-edge overflow-hidden h-full">
-                {MUCHICARD_FAQ_ITEMS.map((item, idx) => (
+                {faqItems.map((item, idx) => (
                   <details
                     key={item.q}
                     open={idx === 0}
@@ -532,7 +549,7 @@ export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
                       />
                     </summary>
                     <p className="px-4 pb-4 sm:px-5 sm:pb-5 text-sm text-muted-foreground leading-relaxed text-start">
-                      {item.a}
+                      {renderBidiText(item.a)}
                     </p>
                   </details>
                 ))}
@@ -565,6 +582,10 @@ export function MuchicardHubClient({ benefits }: MuchicardHubClientProps) {
         <BusinessDetailSheet
           benefit={selectedBenefit}
           onClose={() => setSelectedBenefit(null)}
+          onJoinMuchiCard={() => {
+            setSelectedBenefit(null);
+            setManualModalMode("new");
+          }}
         />
       )}
 

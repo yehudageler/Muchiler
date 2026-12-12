@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 interface NativeDialogProps {
   open: boolean;
   onClose: () => void;
-  title: string;
+  title: React.ReactNode;
   subtitle?: string;
   headerExtra?: React.ReactNode;
   footer?: React.ReactNode;

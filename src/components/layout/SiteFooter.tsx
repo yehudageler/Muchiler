@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bdi } from "@/components/motion/MotionPrimitives";
+import { Bdi } from "@/components/ui/bdi";
 
 const WHATSAPP_CHANNEL_URL =
   "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04";
@@ -227,7 +227,15 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link
-                  href="/community#contact"
+                  href="/countries#prep-guides"
+                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                >
+                  מדריכי הכנה לטיול
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/about"
                   className="inline-block py-0.5 hover:text-vip-gold transition-colors"
                 >
                   אודות וצור קשר

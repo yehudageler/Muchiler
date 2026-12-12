@@ -27,6 +27,8 @@ import {
 // Production Phase A: set NEXT_PUBLIC_GROW_PAYMENT_URL to Muchiler's live Grow payment page (e.g. "https://pay.grow.link/...").
 // In Production Phase A, Step 1 persists the applicant + selfie to Supabase (RLS + private Storage bucket),
 // and Step 2 redirects to GROW_PAYMENT_LINK_URL. In POC mode (empty), clicking proceeds smoothly to Step 3.
+// Keep demo auto-fill active in POC pitch mode; set NEXT_PUBLIC_DEMO_MODE=false in production.
+const SHOW_DEMO_FILL = process.env.NEXT_PUBLIC_DEMO_MODE !== "false";
 const GROW_PAYMENT_LINK_URL = process.env.NEXT_PUBLIC_GROW_PAYMENT_URL || "";
 
 const SIGNUP_STEPS = [
@@ -158,9 +160,15 @@ export function MuchicardSignupModal({
   };
 
   const modalTitle =
-    mode === "renew"
-      ? "הארכת תוקף מוצ׳יקארד (149 ₪ לשנה)"
-      : "הצטרפות למועדון מוצ׳יקארד (149 ₪ לשנה)";
+    mode === "renew" ? (
+      <>
+        הארכת תוקף מוצ׳יקארד (<Bdi>149 ₪</Bdi> לשנה)
+      </>
+    ) : (
+      <>
+        הצטרפות למועדון מוצ׳יקארד (<Bdi>149 ₪</Bdi> לשנה)
+      </>
+    );
 
   const stepProgressBar = (
     <div
@@ -301,13 +309,15 @@ export function MuchicardSignupModal({
                 >
                   שם מלא באנגלית (כמו בדרכון) *
                 </label>
-                <button
-                  type="button"
-                  onClick={handleFillDemoDetails}
-                  className="cursor-pointer rounded px-1.5 py-0.5 text-xs font-semibold text-primary hover:bg-primary-soft transition-colors"
-                >
-                  מילוי פרטי הדגמה
-                </button>
+                {SHOW_DEMO_FILL && (
+                  <button
+                    type="button"
+                    onClick={handleFillDemoDetails}
+                    className="cursor-pointer rounded px-1.5 py-0.5 text-xs font-semibold text-primary hover:bg-primary-soft transition-colors"
+                  >
+                    מילוי פרטי הדגמה
+                  </button>
+                )}
               </div>
               <input
                 ref={nameInputRef}

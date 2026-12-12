@@ -1,15 +1,39 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown, ChevronLeft } from "lucide-react";
+import {
+  ArrowRight,
+  Award,
+  ChevronDown,
+  ChevronLeft,
+  Search,
+  Sparkles,
+  X,
+} from "lucide-react";
 import type { BenefitCategory, MuchicardBenefit } from "@/types/muchiler";
 import { cn } from "@/lib/utils";
-import { Bdi } from "@/components/motion/MotionPrimitives";
-import { PageHeader } from "@/components/ui/page-header";
+import { Bdi } from "@/components/ui/bdi";
+import { CountryFlag } from "@/components/ui/country-flag";
 import { BusinessBenefitCard } from "@/components/ui/info-card";
-import { BusinessDetailSheet } from "@/components/ui/business-detail-sheet";
+
+const BusinessDetailSheet = dynamic(
+  () =>
+    import("@/components/ui/business-detail-sheet").then(
+      (mod) => mod.BusinessDetailSheet
+    ),
+  { ssr: false }
+);
+
+const MuchicardSignupModal = dynamic(
+  () =>
+    import("@/components/muchicard/MuchicardSignupModal").then(
+      (mod) => mod.MuchicardSignupModal
+    ),
+  { ssr: false }
+);
 
 interface MuchicardCountryClientProps {
   countrySlug: string;
@@ -54,22 +78,41 @@ export function MuchicardCountryClient({
     [queryString]
   );
 
-  const [searchOpen, setSearchOpen] = React.useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = React.useState(false);
+  const mobileSearchInputRef = React.useRef<HTMLInputElement>(null);
   const [selectedBenefit, setSelectedBenefit] =
     React.useState<MuchicardBenefit | null>(null);
+  const [signupModalOpen, setSignupModalOpen] = React.useState(false);
 
+  React.useEffect(() => {
+    if (mobileSearchOpen) {
+      requestAnimationFrame(() => mobileSearchInputRef.current?.focus());
+    }
+  }, [mobileSearchOpen]);
+
+  const hasRestaurants = React.useMemo(
+    () => benefits.some((b) => b.category === "restaurants"),
+    [benefits]
+  );
   const hasCarnival = React.useMemo(
     () => benefits.some((b) => b.category === "carnival"),
     [benefits]
   );
-
-  const categories = React.useMemo(
-    () =>
-      hasCarnival
-        ? [...BASE_CATEGORIES, { id: "carnival" as const, label: "קרנבל" }]
-        : BASE_CATEGORIES,
-    [hasCarnival]
+  const hasKosher = React.useMemo(
+    () => benefits.some((b) => b.isKosherFriendly),
+    [benefits]
   );
+
+  const categories = React.useMemo(() => {
+    const list = [...BASE_CATEGORIES];
+    if (hasRestaurants) {
+      list.push({ id: "restaurants", label: "מסעדות" });
+    }
+    if (hasCarnival) {
+      list.push({ id: "carnival", label: "קרנבל" });
+    }
+    return list;
+  }, [hasCarnival, hasRestaurants]);
 
   const rawCategory =
     searchParams.get("cat") || searchParams.get("category") || "all";
@@ -79,15 +122,25 @@ export function MuchicardCountryClient({
     ? (rawCategory as "all" | BenefitCategory)
     : "all";
 
+  const cityCounts = React.useMemo(() => {
+    const map = new Map<string, number>();
+    for (const b of benefits) {
+      map.set(b.city, (map.get(b.city) ?? 0) + 1);
+    }
+    return Array.from(map.entries()).map(([city, count]) => ({ city, count }));
+  }, [benefits]);
+
   const availableCities = React.useMemo(
-    () => Array.from(new Set(benefits.map((b) => b.city))),
-    [benefits]
+    () => cityCounts.map((c) => c.city),
+    [cityCounts]
   );
 
   const rawCity = searchParams.get("city") || "all";
   const selectedCity = availableCities.includes(rawCity) ? rawCity : "all";
   const hebrewOnly = searchParams.get("he") === "1";
+  const kosherOnly = searchParams.get("kosher") === "1";
   const urlQuery = searchParams.get("q") ?? "";
+  const urlBenefitId = searchParams.get("benefit");
 
   const [queryOverride, setQueryOverride] = React.useState<{
     urlValue: string;
@@ -120,6 +173,24 @@ export function MuchicardCountryClient({
     [pathname, queryString, router]
   );
 
+  // Auto-open BusinessDetailSheet when navigated with ?benefit=<id>
+  React.useEffect(() => {
+    if (!urlBenefitId) return;
+    const match = benefits.find(
+      (b) => b.id === urlBenefitId || b.legacyId === urlBenefitId
+    );
+    if (match) {
+      setSelectedBenefit(match);
+    }
+  }, [benefits, urlBenefitId]);
+
+  const handleCloseSheet = React.useCallback(() => {
+    setSelectedBenefit(null);
+    if (searchParams.has("benefit")) {
+      updateSearchParams({ benefit: null });
+    }
+  }, [searchParams, updateSearchParams]);
+
   const q = searchQuery.trim().toLowerCase();
   const filteredBenefits = React.useMemo(() => {
     return benefits.filter((b) => {
@@ -132,6 +203,7 @@ export function MuchicardCountryClient({
       ) {
         return false;
       }
+      if (kosherOnly && !b.isKosherFriendly) return false;
       if (q) {
         const kosherMatch =
           b.isKosherFriendly && (q.includes("כשר") || q.includes("שבת"));
@@ -147,7 +219,7 @@ export function MuchicardCountryClient({
       }
       return true;
     });
-  }, [activeCategory, benefits, hebrewOnly, q, selectedCity]);
+  }, [activeCategory, benefits, hebrewOnly, kosherOnly, q, selectedCity]);
 
   const groupedByCity = React.useMemo(() => {
     if (selectedCity !== "all" || Boolean(q)) return null;
@@ -179,6 +251,7 @@ export function MuchicardCountryClient({
       category: null,
       city: null,
       he: null,
+      kosher: null,
       q: null,
     });
   };
@@ -187,7 +260,10 @@ export function MuchicardCountryClient({
     activeCategory !== "all" ||
     selectedCity !== "all" ||
     hebrewOnly ||
+    kosherOnly ||
     Boolean(q);
+
+  const isMobileSearchVisible = mobileSearchOpen || searchQuery.length > 0;
 
   return (
     <div className="bg-surface min-h-[70vh]">
@@ -195,196 +271,547 @@ export function MuchicardCountryClient({
         <MuchicardCountrySearchParamsSync onSync={setQueryString} />
       </React.Suspense>
 
-      <PageHeader
-        variant="muchicard-country"
-        countrySlug={countrySlug}
-        countryNameHe={countryNameHe}
-        backHref="/muchicard"
-        categories={categories}
-        activeCategory={activeCategory}
-        onCategoryChange={(id) =>
-          updateSearchParams({
-            cat: id === "all" ? null : id,
-            category: null,
-          })
-        }
-        searchQuery={searchQuery}
-        onSearchChange={handleSearchChange}
-        searchOpen={searchOpen}
-        onSearchToggle={() => {
-          if (searchOpen && searchQuery) {
-            handleSearchChange("");
-          }
-          setSearchOpen((prev) => !prev);
-        }}
-        countryGuideHref={countryGuideHref}
-      />
+      {/* Unified Top Bar: Sticky on Mobile (<lg), clean static header on Desktop (lg+) */}
+      <header className="sticky top-0 lg:static z-30 w-full bg-background border-b border-card-edge">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="flex items-center justify-between pt-3 pb-2.5 lg:py-5 gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Link
+                href="/muchicard"
+                aria-label="חזרה למוצ׳יקארד"
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-heading hover:bg-surface active:scale-95 transition-all shrink-0"
+              >
+                <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              </Link>
+              <CountryFlag slug={countrySlug} label={countryNameHe} />
+              <div className="min-w-0">
+                <h1 className="font-heading text-xl sm:text-2xl lg:text-3xl font-bold text-heading truncate">
+                  הטבות מוצ׳יקארד ב{countryNameHe}
+                </h1>
+              </div>
+            </div>
 
-      <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-8 space-y-5">
-        {/* Top Results Bar */}
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-heading text-base sm:text-lg font-bold text-heading whitespace-nowrap">
-            <Bdi>{filteredBenefits.length}</Bdi> הטבות
-            <span
-              className={
-                selectedCity !== "all"
-                  ? "hidden sm:inline"
-                  : "hidden min-[360px]:inline"
-              }
-            >
-              {" "}
-              ב{countryNameHe}
-            </span>
-          </h2>
+            <div className="flex items-center gap-2 shrink-0">
+              <Link
+                href={countryGuideHref}
+                className="hidden sm:inline-flex h-9 items-center gap-1 rounded-lg border border-card-edge bg-muted/50 px-3 text-sm font-semibold text-primary hover:bg-primary-soft transition-colors"
+              >
+                <span>מדריך {countryNameHe}</span>
+                <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
+              <button
+                type="button"
+                aria-label={
+                  isMobileSearchVisible
+                    ? "סגירת חיפוש"
+                    : "חיפוש בהטבות המדינה"
+                }
+                aria-expanded={isMobileSearchVisible}
+                onClick={() => {
+                  if (mobileSearchOpen && searchQuery) {
+                    handleSearchChange("");
+                  }
+                  setMobileSearchOpen((prev) => !prev);
+                }}
+                className={cn(
+                  "lg:hidden w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer",
+                  isMobileSearchVisible
+                    ? "bg-primary-soft text-primary"
+                    : "text-heading hover:bg-surface"
+                )}
+              >
+                <Search className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            {availableCities.length > 1 && (
-              <div className="relative">
-                <select
-                  aria-label="בחירת עיר"
-                  value={selectedCity}
-                  onChange={(e) =>
+          {/* Mobile Collapsible Search Input */}
+          {isMobileSearchVisible && (
+            <div className="pb-2.5 lg:hidden">
+              <div className="relative flex items-center h-10 rounded-lg border border-card-edge bg-muted/60 focus-within:bg-background focus-within:border-primary transition-colors">
+                <Search
+                  className="pointer-events-none absolute start-3 h-4 w-4 text-primary"
+                  aria-hidden="true"
+                />
+                <input
+                  ref={mobileSearchInputRef}
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => handleSearchChange(e.target.value)}
+                  placeholder={`חיפוש הוסטל, עיר או טרק ב${countryNameHe}...`}
+                  aria-label={`חיפוש הטבות ב${countryNameHe}`}
+                  className="h-full w-full bg-transparent ps-9 pe-9 text-sm text-heading placeholder:text-muted-foreground focus:outline-none"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    aria-label="ניקוי חיפוש"
+                    onClick={() => handleSearchChange("")}
+                    className="absolute end-2 rounded-md p-1 text-muted-foreground hover:text-heading cursor-pointer"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Mobile Category Chips Row (Desktop uses the sticky 280px sidebar) */}
+          <div
+            role="tablist"
+            aria-label="סינון לפי קטגוריה"
+            className="flex lg:hidden items-center gap-2 overflow-x-auto no-scrollbar pb-3"
+          >
+            {categories.map((cat) => {
+              const active = activeCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() =>
                     updateSearchParams({
-                      city: e.target.value === "all" ? null : e.target.value,
+                      cat: cat.id === "all" ? null : cat.id,
+                      category: null,
                     })
                   }
                   className={cn(
-                    "h-9 appearance-none [-webkit-appearance:none] bg-none rounded-lg border bg-card ps-2.5 pe-7 text-xs sm:text-sm font-semibold text-heading transition-colors cursor-pointer focus:border-primary focus:outline-none",
-                    selectedCity !== "all"
-                      ? "border-primary bg-primary-soft text-primary-soft-foreground"
-                      : "border-card-edge hover:bg-surface-chip"
+                    "h-8 sm:h-9 px-3 sm:px-3.5 rounded-lg border text-sm whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
+                    active
+                      ? "bg-primary border-primary text-primary-foreground font-bold"
+                      : "bg-background border-card-edge text-muted-foreground font-medium hover:bg-surface hover:text-heading"
                   )}
                 >
-                  <option value="all">כל הערים</option>
-                  {availableCities.map((city) => (
-                    <option key={city} value={city}>
-                      {city}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  aria-hidden="true"
-                  className="pointer-events-none absolute end-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
-                />
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-8">
+        <div className="lg:grid lg:grid-cols-[280px_1fr] lg:items-start lg:gap-8">
+          {/* Desktop (lg+) Sticky Inline-Start Filter Sidebar */}
+          <aside
+            aria-label="סינון הטבות"
+            className="hidden lg:block lg:sticky lg:top-20 space-y-4"
+          >
+            <div className="rounded-xl border border-card-edge bg-card p-4 shadow-card space-y-5 text-start">
+              {/* Always-open Desktop Search */}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="desktop-country-search"
+                  className="text-xs font-bold text-muted-foreground"
+                >
+                  חיפוש חופשי ב{countryNameHe}
+                </label>
+                <div className="relative flex items-center h-10 rounded-lg border border-card-edge bg-muted/60 focus-within:bg-background focus-within:border-primary transition-colors">
+                  <Search
+                    className="pointer-events-none absolute start-3 h-4 w-4 text-primary"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="desktop-country-search"
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => handleSearchChange(e.target.value)}
+                    placeholder="הוסטל, עיר, טרק..."
+                    className="h-full w-full bg-transparent ps-9 pe-8 text-sm text-heading placeholder:text-muted-foreground focus:outline-none"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      aria-label="ניקוי חיפוש"
+                      onClick={() => handleSearchChange("")}
+                      className="absolute end-1.5 rounded-md p-1 text-muted-foreground hover:text-heading cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Categories */}
+              <div className="space-y-2 border-t border-border/70 pt-4">
+                <p className="text-xs font-bold text-muted-foreground">קטגוריה</p>
+                <div className="space-y-1">
+                  {categories.map((cat) => {
+                    const active = activeCategory === cat.id;
+                    const catCount =
+                      cat.id === "all"
+                        ? benefits.length
+                        : benefits.filter((b) => b.category === cat.id).length;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() =>
+                          updateSearchParams({
+                            cat: cat.id === "all" ? null : cat.id,
+                            category: null,
+                          })
+                        }
+                        className={cn(
+                          "flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors cursor-pointer",
+                          active
+                            ? "bg-primary-soft font-bold text-primary"
+                            : "font-medium text-heading hover:bg-muted"
+                        )}
+                      >
+                        <span>{cat.label}</span>
+                        <Bdi className="text-xs text-muted-foreground">
+                          {catCount}
+                        </Bdi>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Cities with counts */}
+              {cityCounts.length > 1 && (
+                <div className="space-y-2 border-t border-border/70 pt-4">
+                  <p className="text-xs font-bold text-muted-foreground">עיר</p>
+                  <div className="space-y-1">
+                    <button
+                      type="button"
+                      onClick={() => updateSearchParams({ city: null })}
+                      className={cn(
+                        "flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors cursor-pointer",
+                        selectedCity === "all"
+                          ? "bg-primary-soft font-bold text-primary"
+                          : "font-medium text-heading hover:bg-muted"
+                      )}
+                    >
+                      <span>כל הערים</span>
+                      <Bdi className="text-xs text-muted-foreground">
+                        {benefits.length}
+                      </Bdi>
+                    </button>
+                    {cityCounts.map((item) => {
+                      const active = selectedCity === item.city;
+                      return (
+                        <button
+                          key={item.city}
+                          type="button"
+                          onClick={() =>
+                            updateSearchParams({
+                              city: active ? null : item.city,
+                            })
+                          }
+                          className={cn(
+                            "flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors cursor-pointer",
+                            active
+                              ? "bg-primary-soft font-bold text-primary"
+                              : "font-medium text-heading hover:bg-muted"
+                          )}
+                        >
+                          <span>{item.city}</span>
+                          <Bdi className="text-xs text-muted-foreground">
+                            {item.count}
+                          </Bdi>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Quick Switches */}
+              <div className="space-y-2 border-t border-border/70 pt-4">
+                <p className="text-xs font-bold text-muted-foreground">
+                  מאפייני שירות
+                </p>
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={hebrewOnly}
+                    onClick={() =>
+                      updateSearchParams({ he: hebrewOnly ? null : "1" })
+                    }
+                    className={cn(
+                      "flex w-full items-center justify-between rounded-lg border px-3 py-2 text-sm font-semibold transition-colors cursor-pointer",
+                      hebrewOnly
+                        ? "bg-nature border-nature text-nature-foreground"
+                        : "bg-background border-card-edge text-heading hover:bg-nature-soft"
+                    )}
+                  >
+                    <span>✓ מענה בעברית</span>
+                  </button>
+
+                  {hasKosher && (
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={kosherOnly}
+                      onClick={() =>
+                        updateSearchParams({ kosher: kosherOnly ? null : "1" })
+                      }
+                      className={cn(
+                        "flex w-full items-center justify-between rounded-lg border px-3 py-2 text-sm font-semibold transition-colors cursor-pointer",
+                        kosherOnly
+                          ? "bg-primary border-primary text-primary-foreground"
+                          : "bg-background border-card-edge text-heading hover:bg-primary-soft"
+                      )}
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>כשר / שבת</span>
+                      </span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={handleClearFilters}
+                  className="w-full rounded-lg border border-card-edge py-2 text-xs font-bold text-primary hover:bg-primary-soft transition-colors cursor-pointer"
+                >
+                  איפוס כל המסננים
+                </button>
+              )}
+            </div>
+
+            {/* Compact Desktop VIP Conversion Card */}
+            <div className="rounded-xl bg-vip-surface p-4 text-vip-foreground shadow-card space-y-3 text-start">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-vip-gold">
+                <Award className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>עדיין אין לך מוצ׳יקארד?</span>
+              </div>
+              <p className="text-xs leading-relaxed text-white/90">
+                כרטיס דיגיטלי ב-<Bdi>149 ₪</Bdi> לשנה — מחזיר את עצמו כבר בטרק
+                הראשון + <Bdi>FlyOut</Bdi> חינם.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSignupModalOpen(true)}
+                className="w-full h-10 rounded-lg bg-vip-gold text-vip-gold-foreground text-sm font-bold hover:bg-vip-gold-hover active:scale-[0.98] transition-all cursor-pointer"
+              >
+                להצטרפות — <Bdi>149 ₪</Bdi>
+              </button>
+            </div>
+          </aside>
+
+          {/* Main Directory Column */}
+          <div className="space-y-5">
+            {/* Top Results Bar + Mobile Secondary Controls */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-heading text-base sm:text-lg font-bold text-heading whitespace-nowrap">
+                <Bdi>{filteredBenefits.length}</Bdi> הטבות
+                <span
+                  className={
+                    selectedCity !== "all"
+                      ? "hidden sm:inline"
+                      : "hidden min-[360px]:inline"
+                  }
+                >
+                  {" "}
+                  ב{countryNameHe}
+                </span>
+              </h2>
+
+              <div className="flex lg:hidden flex-wrap items-center gap-2 shrink-0">
+                {availableCities.length > 1 && (
+                  <div className="relative">
+                    <select
+                      aria-label="בחירת עיר"
+                      value={selectedCity}
+                      onChange={(e) =>
+                        updateSearchParams({
+                          city: e.target.value === "all" ? null : e.target.value,
+                        })
+                      }
+                      className={cn(
+                        "h-9 appearance-none [-webkit-appearance:none] bg-none rounded-lg border bg-card ps-2.5 pe-7 text-xs sm:text-sm font-semibold text-heading transition-colors cursor-pointer focus:border-primary focus:outline-none",
+                        selectedCity !== "all"
+                          ? "border-primary bg-primary-soft text-primary-soft-foreground"
+                          : "border-card-edge hover:bg-surface-chip"
+                      )}
+                    >
+                      <option value="all">כל הערים</option>
+                      {availableCities.map((city) => (
+                        <option key={city} value={city}>
+                          {city}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className="pointer-events-none absolute end-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+                    />
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={hebrewOnly}
+                  onClick={() =>
+                    updateSearchParams({ he: hebrewOnly ? null : "1" })
+                  }
+                  className={cn(
+                    "h-9 px-2.5 sm:px-3 rounded-lg border text-xs sm:text-sm font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
+                    hebrewOnly
+                      ? "bg-nature border-nature text-nature-foreground"
+                      : "bg-card border-nature text-nature hover:bg-nature-soft"
+                  )}
+                >
+                  <span aria-hidden="true">✓</span>
+                  <span>מענה בעברית</span>
+                </button>
+
+                {hasKosher && (
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={kosherOnly}
+                    onClick={() =>
+                      updateSearchParams({ kosher: kosherOnly ? null : "1" })
+                    }
+                    className={cn(
+                      "h-9 px-2.5 sm:px-3 rounded-lg border text-xs sm:text-sm font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
+                      kosherOnly
+                        ? "bg-primary border-primary text-primary-foreground"
+                        : "bg-card border-card-edge text-heading hover:bg-primary-soft"
+                    )}
+                  >
+                    <span>כשר / שבת</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Mobile Subtle Conversion Bar */}
+            <div className="lg:hidden rounded-xl border border-vip-gold/40 bg-vip-surface px-3.5 py-2.5 text-vip-foreground flex items-center justify-between gap-3">
+              <span className="text-xs font-medium text-white/95">
+                עדיין אין לך מוצ׳יקארד? <Bdi className="font-bold text-vip-gold">149 ₪</Bdi> לשנה
+              </span>
+              <button
+                type="button"
+                onClick={() => setSignupModalOpen(true)}
+                className="shrink-0 rounded-lg bg-vip-gold px-3 py-1.5 text-xs font-bold text-vip-gold-foreground hover:bg-vip-gold-hover cursor-pointer"
+              >
+                הצטרפות
+              </button>
+            </div>
+
+            {/* Benefits List */}
+            {filteredBenefits.length === 0 ? (
+              <div className="rounded-xl border border-card-edge bg-card p-6 sm:p-8 text-center space-y-3 shadow-card">
+                <p className="font-heading text-base font-bold text-heading">
+                  לא נמצאו הטבות התואמות לסינון הנוכחי
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  נסו להרחיב את הקטגוריה, לבחור כל הערים או לכבות את הסינונים.
+                </p>
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={handleClearFilters}
+                    className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground hover:bg-primary-hover transition-colors cursor-pointer"
+                  >
+                    איפוס כל המסננים
+                  </button>
+                )}
+              </div>
+            ) : groupedByCity ? (
+              <div className="space-y-6">
+                {groupedByCity.map((group) => (
+                  <section
+                    key={group.city}
+                    aria-label={group.city}
+                    className="space-y-2.5 sm:space-y-3"
+                  >
+                    <h3 className="font-heading text-sm sm:text-base font-bold text-heading text-start">
+                      {group.city} · <Bdi>{group.items.length}</Bdi> הטבות
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+                      {group.items.map((benefit) => (
+                        <BusinessBenefitCard
+                          key={benefit.id}
+                          benefit={benefit}
+                          onSelect={setSelectedBenefit}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+                {filteredBenefits.map((benefit) => (
+                  <BusinessBenefitCard
+                    key={benefit.id}
+                    benefit={benefit}
+                    onSelect={setSelectedBenefit}
+                    showCity={selectedCity === "all"}
+                  />
+                ))}
               </div>
             )}
 
-            <button
-              type="button"
-              role="switch"
-              aria-checked={hebrewOnly}
-              onClick={() => updateSearchParams({ he: hebrewOnly ? null : "1" })}
-              className={cn(
-                "h-9 px-2.5 sm:px-3 rounded-lg border text-xs sm:text-sm font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
-                hebrewOnly
-                  ? "bg-nature border-nature text-nature-foreground"
-                  : "bg-card border-nature text-nature hover:bg-nature-soft"
-              )}
+            {/* Booking Affiliate Card */}
+            <aside
+              aria-label={`הזמנת לינה נוספת ב${countryNameHe}`}
+              className="rounded-xl border border-card-edge bg-card p-4 sm:p-5 shadow-card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
             >
-              <span aria-hidden="true">✓</span>
-              <span>מענה בעברית</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Benefits List */}
-        {filteredBenefits.length === 0 ? (
-          <div className="rounded-xl border border-card-edge bg-card p-6 sm:p-8 text-center space-y-3 shadow-card">
-            <p className="font-heading text-base font-bold text-heading">
-              לא נמצאו הטבות התואמות לסינון הנוכחי
-            </p>
-            <p className="text-sm text-muted-foreground">
-              נסו להרחיב את הקטגוריה, לבחור כל הערים או לכבות את סינון העברית.
-            </p>
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={handleClearFilters}
-                className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground hover:bg-primary-hover transition-colors cursor-pointer"
-              >
-                איפוס כל המסננים
-              </button>
-            )}
-          </div>
-        ) : groupedByCity ? (
-          <div className="space-y-6">
-            {groupedByCity.map((group) => (
-              <section
-                key={group.city}
-                aria-label={group.city}
-                className="space-y-2.5 sm:space-y-3"
-              >
-                <h3 className="font-heading text-sm sm:text-base font-bold text-heading text-start">
-                  {group.city} · <Bdi>{group.items.length}</Bdi> הטבות
+              <div className="space-y-1 text-start">
+                <h3 className="font-heading text-sm sm:text-base font-bold text-heading">
+                  מחפשים עוד אפשרויות לינה ב{countryNameHe}?
                 </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-                  {group.items.map((benefit) => (
-                    <BusinessBenefitCard
-                      key={benefit.id}
-                      benefit={benefit}
-                      onSelect={setSelectedBenefit}
-                    />
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-            {filteredBenefits.map((benefit) => (
-              <BusinessBenefitCard
-                key={benefit.id}
-                benefit={benefit}
-                onSelect={setSelectedBenefit}
-                showCity={selectedCity === "all"}
-              />
-            ))}
-          </div>
-        )}
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                  השוואת הוסטלים ומלונות דרך <Bdi>Booking.com</Bdi> (הזמנה
+                  חיצונית ללא הנחת מוצ׳יקארד).
+                </p>
+              </div>
+              <a
+                href="https://www.booking.com/?aid=1902994"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary-soft px-4 text-sm font-bold text-primary hover:bg-primary/15 transition-colors whitespace-nowrap"
+              >
+                <span>
+                  השוואה ב-<Bdi>Booking</Bdi>
+                </span>
+                <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </a>
+            </aside>
 
-        {/* Single Clean Booking.com Affiliate Card (separated from verified MuchiCard perks) */}
-        <aside
-          aria-label={`הזמנת לינה נוספת ב${countryNameHe}`}
-          className="rounded-xl border border-card-edge bg-card p-4 sm:p-5 shadow-card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
-        >
-          <div className="space-y-1 text-start">
-            <h3 className="font-heading text-sm sm:text-base font-bold text-heading">
-              מחפשים עוד אפשרויות לינה ב{countryNameHe}?
-            </h3>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              השוואת הוסטלים ומלונות דרך <Bdi>Booking.com</Bdi> (הזמנה חיצונית
-              ללא הנחת מוצ׳יקארד).
-            </p>
+            {/* Link to Full Country Guide */}
+            <div className="pt-1 text-center sm:text-start">
+              <Link
+                href={countryGuideHref}
+                className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
+              >
+                <span>למדריך המלא של {countryNameHe}</span>
+                <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
-          <a
-            href="https://www.booking.com/?aid=1902994"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary-soft px-4 text-sm font-bold text-primary hover:bg-primary/15 transition-colors whitespace-nowrap"
-          >
-            <span>
-              השוואה ב-<Bdi>Booking</Bdi>
-            </span>
-            <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-          </a>
-        </aside>
-
-        {/* Link to Full Country Guide */}
-        <div className="pt-1 text-center sm:text-start">
-          <Link
-            href={countryGuideHref}
-            className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
-          >
-            <span>למדריך המלא של {countryNameHe}</span>
-            <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-          </Link>
         </div>
       </div>
 
       {selectedBenefit && (
         <BusinessDetailSheet
           benefit={selectedBenefit}
-          onClose={() => setSelectedBenefit(null)}
+          onClose={handleCloseSheet}
+          onJoinMuchiCard={() => {
+            handleCloseSheet();
+            setSignupModalOpen(true);
+          }}
+        />
+      )}
+
+      {signupModalOpen && (
+        <MuchicardSignupModal
+          open={true}
+          mode="new"
+          onClose={() => setSignupModalOpen(false)}
         />
       )}
     </div>

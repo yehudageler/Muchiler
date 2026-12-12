@@ -16,7 +16,7 @@ export default function OpenGraphImage() {
           justifyContent: "space-between",
           padding: "56px 64px",
           background:
-            "linear-gradient(135deg, #0f2f54 0%, #135d94 60%, #1b5694 100%)",
+            "linear-gradient(135deg, #0a1b29 0%, #0e2436 55%, #0e5a8a 100%)",
           color: "#ffffff",
           fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
           position: "relative",
@@ -35,8 +35,8 @@ export default function OpenGraphImage() {
             style={{
               display: "flex",
               alignItems: "center",
-              backgroundColor: "#f6c915",
-              color: "#0f172a",
+              backgroundColor: "#e8bc4a",
+              color: "#0e2436",
               fontSize: 24,
               fontWeight: 900,
               letterSpacing: "0.08em",
@@ -91,7 +91,7 @@ export default function OpenGraphImage() {
               fontSize: 30,
               fontWeight: 700,
               letterSpacing: "0.08em",
-              color: "#bae6fd",
+              color: "#d2e0ec",
             }}
           >
             SOUTH & CENTRAL AMERICA TRAVEL PORTAL

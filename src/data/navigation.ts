@@ -4,6 +4,7 @@ export interface NavLinkItem {
   href: string;
   label: string;
   countrySlug?: string;
+  badgeText?: string;
 }
 
 export interface NavDropdownGroup {
@@ -27,32 +28,63 @@ export interface BottomNavTabConfig {
   label: string;
 }
 
+export const ABOUT_NAV_ITEM: NavLinkItem = {
+  href: "/about",
+  label: "אודות וצור קשר",
+};
+
 export const NAV_PILLARS: NavPillarConfig[] = [
   {
     id: "countries",
-    label: "מדינות",
-    hint: "פרו, ברזיל, ארגנטינה, קולומביה ועוד",
+    label: "מדינות ומדריכים",
+    hint: "פרו, מדריכי הכנה ו-27 יעדים",
     href: "/countries",
     matchPrefix: "/countries",
     groups: [
       {
         heading: "דרום אמריקה",
         links: [
-          { href: "/countries/peru", label: "פרו", countrySlug: "peru" },
+          {
+            href: "/countries/peru",
+            label: "פרו",
+            countrySlug: "peru",
+            badgeText: "מדריך מלא",
+          },
           { href: "/countries/brazil", label: "ברזיל", countrySlug: "brazil" },
-          { href: "/countries/argentina", label: "ארגנטינה", countrySlug: "argentina" },
-          { href: "/countries/colombia", label: "קולומביה", countrySlug: "colombia" },
+          {
+            href: "/countries/argentina",
+            label: "ארגנטינה",
+            countrySlug: "argentina",
+          },
+          {
+            href: "/countries/colombia",
+            label: "קולומביה",
+            countrySlug: "colombia",
+          },
         ],
       },
       {
         heading: "מרכז אמריקה",
         links: [
           { href: "/countries/mexico", label: "מקסיקו", countrySlug: "mexico" },
-          { href: "/countries/nicaragua", label: "ניקרגואה", countrySlug: "nicaragua" },
+          {
+            href: "/countries/nicaragua",
+            label: "ניקרגואה",
+            countrySlug: "nicaragua",
+          },
+        ],
+      },
+      {
+        heading: "מדריכי הכנה",
+        links: [
+          { href: "/tools#before-flight", label: "צ׳קליסט לפני טיסה" },
+          { href: "/countries/peru#logistics-money", label: "תקציב וכספומטים" },
+          { href: "/countries/peru#safety-medical", label: "ציוד ובטיחות" },
+          { href: "/countries/brazil#carnival", label: "קרנבל 2027" },
         ],
       },
     ],
-    footerLink: { href: "/countries", label: "לכל 27 המדינות" },
+    footerLink: { href: "/countries", label: "לכל 27 המדינות ומדריכי ההכנה" },
   },
   {
     id: "tools",
@@ -85,7 +117,7 @@ export const NAV_PILLARS: NavPillarConfig[] = [
   },
   {
     id: "community",
-    label: "קבוצות ומדריכים",
+    label: "קהילה ואזהרות",
     hint: "וואטסאפ, מבזקי שטח, אזהרות",
     href: "/community",
     matchPrefix: "/community",
@@ -95,8 +127,6 @@ export const NAV_PILLARS: NavPillarConfig[] = [
           { href: "/community#whatsapp", label: "ערוץ הוואטסאפ וקהילות" },
           { href: "/community#updates", label: "מבזקי שטח חמים" },
           { href: "/community#warnings", label: "אזהרות ודיס-המלצות" },
-          { href: "/community#guides", label: "מדריכים כלליים" },
-          { href: "/community#contact", label: "אודות וצור קשר" },
         ],
       },
     ],
@@ -104,17 +134,20 @@ export const NAV_PILLARS: NavPillarConfig[] = [
   {
     id: "muchicard",
     label: "מוצ׳יקארד",
-    hint: "800+ הנחות, הארכת תוקף",
+    hint: "800+ הנחות, הטבות פרו, הארכת תוקף",
     href: "/muchicard",
     matchPrefix: "/muchicard",
     groups: [
       {
         links: [
-          { href: "/muchicard", label: "כל ההנחות" },
-          { href: "/muchicard/peru", label: "פרו", countrySlug: "peru" },
-          { href: "/muchicard/brazil", label: "ברזיל", countrySlug: "brazil" },
-          { href: "/muchicard/argentina", label: "ארגנטינה", countrySlug: "argentina" },
-          { href: "/muchicard/colombia", label: "קולומביה", countrySlug: "colombia" },
+          { href: "/muchicard", label: "מועדון מוצ׳יקארד" },
+          {
+            href: "/muchicard/peru",
+            label: "הטבות פרו",
+            countrySlug: "peru",
+            badgeText: "פעיל",
+          },
+          { href: "/muchicard#how-it-works", label: "איך מממשים?" },
           { href: "/muchicard?renew=1", label: "הארכת תוקף" },
         ],
       },

@@ -1,6 +1,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { Award, MessageCircle } from "lucide-react";
+import { renderBidiText } from "@/components/ui/bdi";
 import { cn } from "@/lib/utils";
 
 type ActionBannerProps =
@@ -91,7 +92,7 @@ export function ActionBanner(props: ActionBannerProps) {
         {props.badgeLabel && (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-vip-gold/15 border border-vip-gold/30 text-vip-gold text-xs font-bold">
             <Award className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{props.badgeLabel}</span>
+            <span>{renderBidiText(props.badgeLabel)}</span>
           </span>
         )}
         <HeadingTag className="font-heading text-lg sm:text-2xl font-bold text-white leading-snug">

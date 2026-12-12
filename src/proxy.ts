@@ -4,9 +4,9 @@ import redirectsData from "@/data/redirects.json";
 const REDIRECT_MAP: Record<string, string> = redirectsData;
 const ALLOW_INDEXING = process.env.ALLOW_INDEXING === "true";
 
-function nextResponseWithRobotsHeader() {
+function nextResponseWithRobotsHeader(forceNoIndex = false) {
   const response = NextResponse.next();
-  if (!ALLOW_INDEXING) {
+  if (!ALLOW_INDEXING || forceNoIndex) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
   }
   return response;
@@ -64,6 +64,16 @@ function resolvePatternRedirect(normalizedPath: string): string | null {
 
 export function proxy(request: NextRequest) {
   const normalizedPath = normalizePathname(request.nextUrl.pathname);
+
+  // Exclude /admin and /api/cms from Joomla redirect lookups; keep admin strictly noindex.
+  if (
+    normalizedPath === "/admin" ||
+    normalizedPath.startsWith("/admin/") ||
+    normalizedPath === "/api/cms" ||
+    normalizedPath.startsWith("/api/cms/")
+  ) {
+    return nextResponseWithRobotsHeader(true);
+  }
 
   const destination = Object.hasOwn(REDIRECT_MAP, normalizedPath)
     ? REDIRECT_MAP[normalizedPath]

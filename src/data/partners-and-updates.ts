@@ -7,13 +7,55 @@ import type {
 
 export const PARTNER_TOOLS_DATA: PartnerTool[] = [
   {
+    id: "travel-insurance",
+    name: "ביטוח נסיעות לתרמילאים",
+    shortTitle: "ביטוח נסיעות",
+    cardTitle: "ביטוח נסיעות לתרמילאים",
+    tagline:
+      "כיסוי לטרקים בגובה רב, ספורט אתגרי וחילוץ — עם סוכן אישי בוואטסאפ ומחשבון אונליין.",
+    cardSummary:
+      "כיסוי לטרקים בגובה רב, ספורט אתגרי וחילוץ — עם סוכן אישי בוואטסאפ ומחשבון אונליין.",
+    cardNote: "שימו לב למגבלת 180 הימים של קופות החולים בטיול ארוך.",
+    badge: "סוכן אישי + השוואה אונליין",
+    highlightBadge: false,
+    href: "/tools#travel-insurance",
+    ctaLabel: "לפרטי ביטוח ומחשבון Safe4You",
+    iconName: "ShieldCheck",
+    featuredOnHome: true,
+    opensDetailSheet: true,
+    details: [
+      "קופות החולים מוגבלות לרוב עד 180 יום — לטיול ארוך בדרום אמריקה נדרשת פוליסת תרמילאים ייעודית.",
+      "יש לוודא הרחבות לטרקים בגובה רב (מעל 3,000 מ׳), חילוץ והצלה וספורט אתגרי.",
+      "ניתן לקבל הצעת מחיר מותאמת אישית או להתייעץ ישירות עם סוכן מטעם מוצ׳ילר.",
+    ],
+    subOffers: [
+      {
+        name: "PassportCard / Safe4You — השוואה וסוכן",
+        perk: "ביטוח תרמילאים מלא כולל איתור וחילוץ וספורט אתגרי + טעינת כרטיס חירום",
+        href: "https://www.muchiler.co.il/insurance.html",
+      },
+      {
+        name: "התייעצות ישירה לבעיה רפואית בשטח",
+        perk: "רופא בדוק שמגיע עד ההוסטל ומוכר להחזר בביטוח (זמינות 24/7)",
+        href: "https://wa.me/51982861802",
+      },
+    ],
+    category: "safety",
+  },
+  {
     id: "muchibus",
     name: "MuchiBus - אוטובוסים ומעבורות",
     shortTitle: "אוטובוסים (MuchiBus)",
+    cardTitle: "MuchiBus - אוטובוסים ומעבורות",
     tagline:
       "הזמנת נסיעות ביבשת אונליין במיטות 180° עם תמיכה בוואטסאפ (בשיתוף Bookaway).",
+    cardSummary:
+      "הזמנת אוטובוסים במיטות 180° ומעבורות אונליין בכל היבשת, עם תמיכה בוואטסאפ.",
+    cardNote: "10% הנחה קבועה עם הקופון המצורף.",
     badge: "10% הנחה • MUCHIBUS10",
+    highlightBadge: true,
     href: "https://muchibus.bookaway.com/?offer_id=34&aff_id=2490",
+    ctaLabel: "להזמנת אוטובוס ב-MuchiBus",
     couponCode: "MUCHIBUS10",
     iconName: "Bus",
     featuredOnHome: true,
@@ -23,10 +65,15 @@ export const PARTNER_TOOLS_DATA: PartnerTool[] = [
     id: "entrada",
     name: "Entrada - אטרקציות וטרקים",
     shortTitle: "אטרקציות (Entrada)",
+    cardTitle: "Entrada - אטרקציות וטרקים",
     tagline:
       "שריון טיולים, טרקים וסיורים בדרום ומרכז אמריקה בעברית מלאה ועם ביטול חינם.",
+    cardSummary:
+      "שריון טיולים, טרקים וסיורים בדרום ומרכז אמריקה בעברית מלאה ועם ביטול חינם.",
     badge: "ביטול חינם בעברית",
+    highlightBadge: false,
     href: "https://www.entrada.co.il/",
+    ctaLabel: "לאטרקציות ב-Entrada",
     iconName: "Compass",
     featuredOnHome: true,
     category: "activities",
@@ -35,10 +82,15 @@ export const PARTNER_TOOLS_DATA: PartnerTool[] = [
     id: "flyout",
     name: "FlyOut - כרטיס יציאה בשניות",
     shortTitle: "כרטיס יציאה (FlyOut)",
+    cardTitle: "FlyOut - כרטיס יציאה בשניות",
     tagline:
       "כרטיס טיסת יציאה תקין למעברי גבול ולצ׳ק-אין תוך דקות ישירות למייל, חינם לחברי מוצ׳יקארד (במקום 29 ₪).",
+    cardSummary:
+      "כרטיס טיסת יציאה תקין למעברי גבול ולצ׳ק-אין תוך דקות ישירות למייל, חינם לחברי מוצ׳יקארד (במקום 29 ₪).",
     badge: "חינם לחברי מוצ׳יקארד!",
+    highlightBadge: true,
     href: "https://www.flyout.co.il/",
+    ctaLabel: "הפקת כרטיס FlyOut",
     iconName: "PlaneTakeoff",
     featuredOnHome: true,
     category: "transport",
@@ -47,10 +99,16 @@ export const PARTNER_TOOLS_DATA: PartnerTool[] = [
     id: "max-card",
     name: "כרטיס אשראי Max Muchiler",
     shortTitle: "אשראי 1% עמלה (Max)",
+    cardTitle: "כרטיס אשראי Max Muchiler",
     tagline:
       "0 ₪ דמי כרטיס לכל החיים, 1% עמלת גיהוץ ומשיכה + טרקלין דן/לה פרינה בנתב״ג. אינו תלוי במוצ׳יקארד · חיוב מיידי בחו״ל שלא תופס מסגרת אשראי בישראל.",
+    cardSummary:
+      "0 ₪ דמי כרטיס לכל החיים, 1% עמלת גיהוץ ומשיכה וטרקלין בנתב״ג. חיוב מיידי בחו״ל שלא תופס מסגרת בארץ.",
+    cardNote: "אינו תלוי בהרשמה למוצ׳יקארד.",
     badge: "0 ₪ דמי כרטיס · 1% עמלה",
+    highlightBadge: false,
     href: "https://www.max.co.il/cards/muchiler",
+    ctaLabel: "להזמנת כרטיס Max מוצ׳ילר",
     iconName: "CreditCard",
     featuredOnHome: true,
     category: "finance",
@@ -59,23 +117,65 @@ export const PARTNER_TOOLS_DATA: PartnerTool[] = [
     id: "esim",
     name: "Muchiler eSIM - גלישה בינלאומית",
     shortTitle: "חבילת eSIM ליבשת",
+    cardTitle: "Muchiler eSIM - גלישה בינלאומית",
     tagline:
-      "חדש: TravelSim Muchiler - חבילות סים ו-eSIM במחיר סים מקומי (35GB לחודשיים + 100 דקות ב-65 ₪ לחודש, לפני עליית המחירים ב-1.1.27), לצד קופון MUCHILER (15% ב-Airalo, 20% ב-eSimo + בונוס 1GB למוצ׳יקארד, ו-20% ב-VOYE).",
+      "TravelSim Muchiler (35GB לחודשיים + 100 דק׳ ב-65 ₪ לחודש), לצד 15% הנחה ב-Airalo ו-20% ב-eSimo ו-VOYE.",
+    cardSummary:
+      "TravelSim Muchiler (35GB לחודשיים + 100 דק׳ ב-65 ₪ לחודש), לצד 15% הנחה ב-Airalo ו-20% ב-eSimo ו-VOYE.",
     badge: "קוד קופון: MUCHILER",
-    href: "https://www.muchiler.co.il/muchicard-il/satellite.html",
+    highlightBadge: false,
+    href: "/tools#esim",
+    ctaLabel: "להשוואת חבילות eSIM",
     couponCode: "MUCHILER",
     iconName: "Smartphone",
     featuredOnHome: true,
+    opensDetailSheet: true,
+    details: [
+      "חדש: חבילת TravelSim Muchiler במחיר סים מקומי — 35GB לחודשיים + 100 דקות שיחה ב-65 ₪ לחודש (לפני עליית המחירים ב-1.1.27).",
+      "התקנה מהירה מישראל לפני העלייה למטוס כדי לנחות עם וואטסאפ, אובר וניווט פעילים.",
+      "הנחות קבועות בספקי ה-eSIM המובילים עם הקופון MUCHILER.",
+    ],
+    subOffers: [
+      {
+        name: "TravelSim Muchiler",
+        perk: "35GB לחודשיים + 100 דק׳ שיחה ב-65 ₪ לחודש",
+        href: "https://www.muchiler.co.il/muchicard-il/satellite.html#esim",
+      },
+      {
+        name: "eSimo",
+        perk: "20% הנחה + 1GB בונוס לחברי מוצ׳יקארד",
+        couponCode: "MUCHILER",
+        href: "https://www.muchiler.co.il/muchicard-il/satellite.html#esim",
+      },
+      {
+        name: "VOYE",
+        perk: "20% הנחה על חבילות גלישה ביבשת",
+        couponCode: "MUCHILER",
+        href: "https://www.muchiler.co.il/muchicard-il/satellite.html#esim",
+      },
+      {
+        name: "Airalo",
+        perk: "15% הנחה בהזנת קופון MUCHILER",
+        couponCode: "MUCHILER",
+        href: "https://www.muchiler.co.il/muchicard-il/satellite.html#esim",
+      },
+    ],
     category: "connectivity",
   },
   {
     id: "doctor-insurance",
     name: "רופא עד ההוסטל + ביטוח מטיילים",
     shortTitle: "רופא להוסטל וביטוח",
+    cardTitle: "רופא עד ההוסטל 24/7",
     tagline:
       "רופא בדוק שמגיע עד החדר בהוסטל (מוכר בביטוח) והצעות משתלמות לביטוח תרמילאים.",
+    cardSummary:
+      "רופא בדוק שמגיע ישירות לחדר בהוסטל — מוכר להחזר בביטוח הנסיעות.",
+    cardNote: "זמינות מיידית 24/7 בוואטסאפ.",
     badge: "זמינות 24/7 בוואטסאפ",
+    highlightBadge: true,
     href: "https://wa.me/51982861802",
+    ctaLabel: "פנייה בוואטסאפ לרופא",
     iconName: "Stethoscope",
     featuredOnHome: true,
     category: "safety",
@@ -84,10 +184,15 @@ export const PARTNER_TOOLS_DATA: PartnerTool[] = [
     id: "booking",
     name: "Booking.com - מלונות והוסטלים",
     shortTitle: "לינה (Booking.com)",
+    cardTitle: "Booking.com - מלונות והוסטלים",
     tagline:
       "השוואת מחירים והזמנת לינה גמישה בכל דרום ומרכז אמריקה עם אפשרות ביטול חינם.",
+    cardSummary:
+      "השוואת מחירים והזמנת לינה גמישה בכל דרום ומרכז אמריקה עם אפשרות ביטול חינם.",
     badge: "ביטול גמיש • הזמנה מיידית",
+    highlightBadge: false,
     href: "https://www.booking.com/?aid=1902994",
+    ctaLabel: "להזמנה ב-Booking",
     iconName: "Building2",
     featuredOnHome: false,
     category: "activities",
@@ -96,12 +201,34 @@ export const PARTNER_TOOLS_DATA: PartnerTool[] = [
     id: "magnus",
     name: "מכשיר לווייני Magnus לטרקים",
     shortTitle: "לוויין Magnus",
+    cardTitle: "מכשיר לווייני Magnus לטרקים",
     tagline:
       "תקשורת לוויינית ולחצן מצוקה לטרקים ללא קליטה: 14% הנחה בעגלה ב-MAGNUS ו-10% או 8 ₪ ליום בעולם קטן.",
+    cardSummary:
+      "תקשורת לוויינית ולחצן מצוקה לטרקים ללא קליטה: 14% הנחה בעגלה ב-MAGNUS ו-10% או 8 ₪ ליום בעולם קטן.",
     badge: "14% ב-MAGNUS · 10% בעולם קטן",
-    href: "https://www.muchiler.co.il/muchicard-il/satellite.html",
+    highlightBadge: true,
+    href: "/tools#magnus",
+    ctaLabel: "לפרטי הטבות מכשיר לווייני",
     iconName: "Radio",
     featuredOnHome: false,
+    opensDetailSheet: true,
+    details: [
+      "בטרקים ארוכים בהרים (כמו הוואי וואש, אל צ׳אלטן או וואראז) אין קליטה סלולרית — מכשיר לווייני מאפשר הודעות דו-כיווניות ולחצן מצוקה 24/7.",
+      "הטבות בלעדיות למטיילי מוצ׳ילר אצל הספקים המובילים בישראל לפני היציאה לשטח.",
+    ],
+    subOffers: [
+      {
+        name: "MAGNUS",
+        perk: "14% הנחה אוטומטית בעגלה למטיילי מוצ׳ילר",
+        href: "https://www.muchiler.co.il/muchicard-il/satellite.html",
+      },
+      {
+        name: "עולם קטן",
+        perk: "10% הנחה או 8 ₪ ליום בהשכרת מכשיר לווייני",
+        href: "https://www.muchiler.co.il/muchicard-il/satellite.html",
+      },
+    ],
     category: "safety",
   },
   {
@@ -126,8 +253,8 @@ export const HOT_UPDATES_DATA: HotUpdate[] = [
     tag: "קרנבל 2027",
     title: "נפתחה ההיערכות לקרנבל 2027 בריו, סלבדור ופלוריאנופוליס",
     summary:
-      "עדכנו באתר את רשימת האירועים, המסיבות וההופעות לקרנבל 2027, יחד עם המדריכים והנחות מוצ׳יקארד לכרטיסים.",
-    href: "/muchicard/brazil?cat=carnival",
+      "עדכנו באתר את רשימת האירועים, המסיבות וההופעות לקרנבל 2027, יחד עם ההמלצות והמדריכים למטיילים.",
+    href: "/countries/brazil#carnival",
   },
   {
     id: "upd-2",

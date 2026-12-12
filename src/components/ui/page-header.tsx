@@ -7,14 +7,15 @@ import {
   ArrowDown,
   ArrowRight,
   Award,
+  ChevronLeft,
   Compass,
-  RefreshCw,
+  PlaneTakeoff,
   Search,
   WifiOff,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Bdi } from "@/components/motion/MotionPrimitives";
+import { Bdi } from "@/components/ui/bdi";
 import { CountryFlag } from "@/components/ui/country-flag";
 
 interface CheatSheetItem {
@@ -145,31 +146,40 @@ export function PageHeader(props: PageHeaderProps) {
                 </div>
               </div>
 
-              <div className="flex flex-col gap-2 pt-0.5 md:flex-row md:flex-wrap md:items-center md:gap-3 md:pt-1">
-                <button
-                  type="button"
-                  onClick={props.onJoinClick}
-                  className="w-full md:w-auto h-11 md:h-12 md:px-7 rounded-lg bg-vip-gold text-vip-gold-foreground text-[15px] font-bold hover:bg-vip-gold-hover active:scale-[0.98] transition-all text-center whitespace-nowrap cursor-pointer"
-                >
-                  להצטרפות למוצ׳יקארד
-                </button>
+              <div className="space-y-3 pt-0.5">
+                <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+                  <button
+                    type="button"
+                    onClick={props.onJoinClick}
+                    className="w-full sm:w-auto h-11 md:h-12 md:px-7 rounded-lg bg-vip-gold text-vip-gold-foreground text-[15px] font-bold hover:bg-vip-gold-hover active:scale-[0.98] transition-all text-center whitespace-nowrap cursor-pointer"
+                  >
+                    להצטרפות — <Bdi>149 ₪</Bdi> לשנה
+                  </button>
 
-                <div className="grid grid-cols-2 gap-2 md:flex md:items-center md:gap-3">
                   <a
                     href={props.howItWorksHref ?? "#how-it-works"}
-                    className="h-10 md:h-12 md:px-4 rounded-lg bg-white/10 border border-white/15 text-white text-sm font-semibold flex items-center justify-center gap-1.5 hover:bg-white/15 active:scale-[0.98] transition-all whitespace-nowrap"
+                    className="w-full sm:w-auto h-10 md:h-12 px-4 rounded-lg bg-white/10 border border-white/20 text-white text-sm font-semibold flex items-center justify-center gap-1.5 hover:bg-white/15 active:scale-[0.98] transition-all whitespace-nowrap"
                   >
                     <span>איך מממשים?</span>
-                    <ArrowDown className="h-4 w-4 text-white/85 shrink-0" aria-hidden="true" />
+                    <ArrowDown className="h-4 w-4 text-white/90 shrink-0" aria-hidden="true" />
                   </a>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-xs text-white/90">
+                  <span className="inline-flex items-center gap-1.5">
+                    <PlaneTakeoff className="h-3.5 w-3.5 text-vip-gold shrink-0" aria-hidden="true" />
+                    <span>
+                      כולל <Bdi>FlyOut</Bdi> חינם (<Bdi>29 ₪</Bdi>) · מחזיר את עצמו בטרק הראשון
+                    </span>
+                  </span>
 
                   <button
                     type="button"
                     onClick={props.onRenewClick}
-                    className="h-10 md:h-12 md:px-4 rounded-lg bg-white/10 border border-white/15 text-white text-sm font-semibold flex items-center justify-center gap-1.5 hover:bg-white/15 active:scale-[0.98] transition-all whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-0.5 font-bold text-vip-gold hover:underline cursor-pointer"
                   >
-                    <span>הארכת כרטיס</span>
-                    <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>כבר חבר? הארכת תוקף</span>
+                    <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -189,13 +199,13 @@ export function PageHeader(props: PageHeaderProps) {
                 </div>
 
                 <div className="space-y-1 text-start py-4">
-                  <div className="text-xs text-white/75">כרטיס חבר דיגיטלי אישי</div>
+                  <div className="text-xs text-white/90">כרטיס חבר דיגיטלי אישי</div>
                   <div className="font-heading text-2xl font-bold text-white">
                     דרום ומרכז אמריקה
                   </div>
                 </div>
 
-                <div className="pt-3.5 border-t border-white/10 flex items-center justify-between text-xs text-white/80">
+                <div className="pt-3.5 border-t border-white/10 flex items-center justify-between text-xs text-white/90">
                   <span className="inline-flex items-center gap-1.5">
                     <WifiOff className="h-4 w-4 text-vip-gold shrink-0" aria-hidden="true" />
                     <span>עובד אופליין</span>
@@ -340,7 +350,7 @@ export function PageHeader(props: PageHeaderProps) {
             src={props.heroImage.src}
             alt={props.heroImage.alt}
             fill
-            priority
+            preload
             placeholder={
               typeof props.heroImage.src !== "string" ? "blur" : undefined
             }

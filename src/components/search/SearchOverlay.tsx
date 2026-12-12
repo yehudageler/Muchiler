@@ -406,25 +406,31 @@ export function SearchOverlay({
 
   return (
     <m.div
-      ref={dialogRef}
-      role="dialog"
-      aria-modal="true"
-      aria-label="חיפוש באתר מוצ׳ילר"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.18, ease: EASE_OUT }}
-      className="fixed inset-0 z-50 flex h-dvh flex-col bg-muted"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) {
+          onClose({ restoreFocus: true });
+        }
+      }}
+      className="fixed inset-0 z-50 flex flex-col md:items-center md:justify-start md:pt-16 md:px-4 md:bg-heading/45 md:backdrop-blur-[2px]"
     >
-      {/* Top Sticky Search Area — Clean White Canvas */}
       <m.div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="חיפוש באתר מוצ׳ילר"
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -8 }}
         transition={{ duration: 0.22, ease: EASE_OUT }}
-        className="shrink-0 border-b border-border bg-background shadow-sm"
+        className="flex h-dvh w-full flex-col bg-muted md:h-auto md:max-h-[78dvh] md:max-w-2xl md:rounded-2xl md:border md:border-card-edge md:shadow-2xl md:overflow-hidden"
       >
-        <div className="mx-auto w-full max-w-3xl px-4 pt-3 pb-2.5 sm:px-6">
+        {/* Top Sticky Search Area — Clean White Canvas */}
+        <div className="shrink-0 border-b border-border bg-background shadow-sm">
+          <div className="mx-auto w-full max-w-3xl px-4 pt-3 pb-2.5 sm:px-6">
           {/* Single-Row Input + Inline Close Button (saves height on mobile 100dvh) */}
           <div className="flex items-center gap-2.5">
             <div className="relative flex-1">
@@ -536,9 +542,9 @@ export function SearchOverlay({
             )}
           </div>
         </div>
-      </m.div>
+      </div>
 
-      {/* Results & Discovery Canvas — Warm Stone (#f6f5f2) */}
+      {/* Results & Discovery Canvas */}
       <div
         onTouchMove={handleResultsTouchMove}
         className="flex-1 overflow-y-auto bg-muted overscroll-contain"
@@ -739,6 +745,7 @@ export function SearchOverlay({
           )}
         </div>
       </div>
+      </m.div>
     </m.div>
   );
 }

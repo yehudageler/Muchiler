@@ -1,9 +1,11 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
   Check,
+  ChevronLeft,
   Copy,
   ExternalLink,
   Globe,
@@ -14,11 +16,12 @@ import {
 } from "lucide-react";
 import type { MuchicardBenefit, WhatsAppLanguage } from "@/types/muchiler";
 import { buildWhatsAppUrl, cn } from "@/lib/utils";
-import { Bdi } from "@/components/motion/MotionPrimitives";
+import { Bdi, renderBidiText } from "@/components/ui/bdi";
 
 interface BusinessDetailSheetProps {
   benefit: MuchicardBenefit;
   onClose: () => void;
+  onJoinMuchiCard?: () => void;
 }
 
 const WHATSAPP_LANG_LABEL: Record<WhatsAppLanguage, string> = {
@@ -59,7 +62,11 @@ function InstagramLogo({ className }: { className?: string }) {
  * Built strictly from conditional optional blocks so 800+ migrated businesses never leave empty gaps.
  * Always mount conditionally by caller so SSR keeps a single canonical <h1>.
  */
-export function BusinessDetailSheet({ benefit, onClose }: BusinessDetailSheetProps) {
+export function BusinessDetailSheet({
+  benefit,
+  onClose,
+  onJoinMuchiCard,
+}: BusinessDetailSheetProps) {
   const dialogRef = React.useRef<HTMLDialogElement>(null);
   const titleId = React.useId();
   const [copiedField, setCopiedField] = React.useState<"address" | "coupon" | null>(
@@ -149,18 +156,16 @@ export function BusinessDetailSheet({ benefit, onClose }: BusinessDetailSheetPro
       )
     : null;
 
-  const externalSiteUrl =
-    benefit.websiteUrl || benefit.entradaUrl || benefit.bookingUrl || null;
-  const externalSiteLabel = benefit.websiteUrl
-    ? "אתר העסק"
-    : benefit.entradaUrl
-      ? "Entrada"
-      : "Booking";
+  const externalSiteUrl = benefit.websiteUrl || benefit.entradaUrl || null;
+  const externalSiteLabel = benefit.websiteUrl ? "אתר העסק" : "Entrada";
+  const bookingUrl = benefit.bookingUrl || null;
+  const stickyFallbackUrl = externalSiteUrl || bookingUrl;
 
   const trustLinksCount =
     (benefit.reviewsUrl ? 1 : 0) +
     (benefit.instagramUrl ? 1 : 0) +
-    (externalSiteUrl ? 1 : 0);
+    (externalSiteUrl ? 1 : 0) +
+    (bookingUrl ? 1 : 0);
 
   return (
     <dialog
@@ -206,7 +211,12 @@ export function BusinessDetailSheet({ benefit, onClose }: BusinessDetailSheetPro
                 alt={benefit.nameHe}
                 width={92}
                 height={92}
-                className="w-[84px] h-[84px] sm:w-[92px] sm:h-[92px] rounded-xl object-cover border border-card-edge shrink-0 bg-surface-chip"
+                className={cn(
+                  "w-[84px] h-[84px] sm:w-[92px] sm:h-[92px] rounded-xl border border-card-edge shrink-0",
+                  benefit.isLogoImage
+                    ? "object-contain bg-white p-1.5"
+                    : "object-cover bg-surface-chip"
+                )}
               />
             )}
 
@@ -289,13 +299,13 @@ export function BusinessDetailSheet({ benefit, onClose }: BusinessDetailSheetPro
                   <span aria-hidden="true" className="text-accent-soft-foreground leading-snug">
                     •
                   </span>
-                  <span>{item}</span>
+                  <span>{renderBidiText(item)}</span>
                 </li>
               ))}
             </ul>
           ) : (
             <p className="text-sm font-bold text-foreground leading-snug">
-              {benefit.discountBadge}
+              {renderBidiText(benefit.discountBadge)}
             </p>
           )}
 
@@ -334,9 +344,33 @@ export function BusinessDetailSheet({ benefit, onClose }: BusinessDetailSheetPro
             </p>
           )}
 
-          <p className="text-xs text-accent-soft-foreground pt-1.5 border-t border-accent-soft-border/70">
-            יש להציג כרטיס מוצ׳יקארד בהזמנה ישירה מול העסק.
-          </p>
+          <div className="pt-2 border-t border-accent-soft-border/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-accent-soft-foreground">
+              יש להציג כרטיס מוצ׳יקארד בהזמנה ישירה מול העסק.
+            </span>
+            {onJoinMuchiCard ? (
+              <button
+                type="button"
+                onClick={onJoinMuchiCard}
+                className="inline-flex items-center gap-0.5 font-bold text-primary hover:underline cursor-pointer"
+              >
+                <span>
+                  עדיין אין לך? הצטרף ב-<Bdi>149 ₪</Bdi>
+                </span>
+                <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </button>
+            ) : (
+              <Link
+                href="/muchicard?join=1"
+                className="inline-flex items-center gap-0.5 font-bold text-primary hover:underline"
+              >
+                <span>
+                  עדיין אין לך? הצטרף ב-<Bdi>149 ₪</Bdi>
+                </span>
+                <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </Link>
+            )}
+          </div>
         </div>
 
         {/* Description */}
@@ -382,12 +416,24 @@ export function BusinessDetailSheet({ benefit, onClose }: BusinessDetailSheetPro
                 <span>{externalSiteLabel}</span>
               </a>
             )}
+
+            {bookingUrl && (
+              <a
+                href={bookingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 min-w-[100px] h-10 px-3 rounded-lg bg-muted text-foreground text-sm font-bold flex items-center justify-center gap-1.5 hover:bg-surface-chip active:scale-[0.98] transition-all whitespace-nowrap"
+              >
+                <ExternalLink className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
+                <span>השוואה ב-<Bdi>Booking</Bdi></span>
+              </a>
+            )}
           </div>
         )}
       </div>
 
       {/* Sticky Bottom Action Bar */}
-      {(primaryWaUrl || externalSiteUrl) && (
+      {(primaryWaUrl || stickyFallbackUrl) && (
         <div className="sticky bottom-0 z-20 shrink-0 w-full bg-background border-t border-border px-4 sm:px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
           {primaryWaUrl && secondaryWaUrl ? (
             <div className="grid grid-cols-2 gap-2.5">
@@ -425,9 +471,9 @@ export function BusinessDetailSheet({ benefit, onClose }: BusinessDetailSheetPro
               </span>
             </a>
           ) : (
-            externalSiteUrl && (
+            stickyFallbackUrl && (
               <a
-                href={externalSiteUrl}
+                href={stickyFallbackUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full h-12 rounded-lg bg-primary text-primary-foreground text-[15px] font-bold flex items-center justify-center gap-2 hover:bg-primary-hover active:scale-[0.98] transition-all"

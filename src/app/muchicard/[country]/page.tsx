@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getMuchicardBenefits } from "@/lib/data";
-import { MUCHICARD_FAQ_JSON_LD } from "@/data/muchicard";
+import {
+  getMuchicardBenefitsByCountry,
+  getMuchicardCountrySummaries,
+  getMuchicardFaqItems,
+} from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
 import { MuchicardCountryClient } from "@/components/muchicard/MuchicardCountryClient";
 
@@ -12,9 +15,8 @@ interface MuchicardCountryPageProps {
 }
 
 async function getCountryMeta(countrySlug: string) {
-  const benefits = await getMuchicardBenefits();
   const normalized = countrySlug.toLowerCase();
-  const matching = benefits.filter((b) => b.countrySlug === normalized);
+  const matching = await getMuchicardBenefitsByCountry(normalized);
   if (matching.length === 0) return null;
 
   const cities = Array.from(new Set(matching.map((b) => b.city)));
@@ -28,9 +30,10 @@ async function getCountryMeta(countrySlug: string) {
 }
 
 export async function generateStaticParams() {
-  const benefits = await getMuchicardBenefits();
-  const slugs = Array.from(new Set(benefits.map((b) => b.countrySlug)));
-  return slugs.map((country) => ({ country }));
+  const summaries = await getMuchicardCountrySummaries();
+  return summaries
+    .filter((c) => c.count > 0)
+    .map((c) => ({ country: c.slug }));
 }
 
 export async function generateMetadata({
@@ -66,8 +69,23 @@ export default async function MuchicardCountryPage({
     notFound();
   }
 
-  const benefits = await getMuchicardBenefits();
-  const countryBenefits = benefits.filter((b) => b.countrySlug === meta.slug);
+  const [countryBenefits, faqItems] = await Promise.all([
+    getMuchicardBenefitsByCountry(meta.slug),
+    getMuchicardFaqItems(),
+  ]);
+
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqItems.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.a,
+      },
+    })),
+  };
 
   const siteUrl = SITE_URL;
 
@@ -102,10 +120,7 @@ export default async function MuchicardCountryPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(MUCHICARD_FAQ_JSON_LD).replace(
-            /</g,
-            "\\u003c"
-          ),
+          __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c"),
         }}
       />
 

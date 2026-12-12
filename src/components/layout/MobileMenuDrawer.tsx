@@ -297,7 +297,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
               {/* Quiet Utility Footer Links */}
               <div className="px-4 py-3 mt-1 flex items-center justify-center gap-3 text-sm text-muted-foreground">
                 <Link
-                  href="/community#contact"
+                  href="/about"
                   onClick={handleClose}
                   className="hover:text-primary transition-colors"
                 >
@@ -307,7 +307,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                   ·
                 </span>
                 <Link
-                  href="/community#contact"
+                  href="/about#contact"
                   onClick={handleClose}
                   className="hover:text-primary transition-colors"
                 >

@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import * as m from "motion/react-m";
-import { ArrowLeftRight, Calculator } from "lucide-react";
+import { ArrowLeftRight, Calculator, ChevronLeft } from "lucide-react";
 import { Bdi, SPRING_SNAPPY } from "@/components/motion/MotionPrimitives";
 import type { CurrencyRate } from "@/types/muchiler";
 
@@ -270,6 +271,20 @@ export function CurrencyCalculator({
             1 ₪ ≈ {selectedCurrency.rateFromIls} {selectedCurrency.code}
           </Bdi>
         </span>
+      </div>
+
+      <div className="border-t border-border/70 pt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="text-muted-foreground">
+          טיפ לחיסכון בשטח: שלבו משיכות בכספומטים ללא עמלה וכרטיס{" "}
+          <Bdi className="font-semibold text-heading">Max 1%</Bdi>
+        </span>
+        <Link
+          href="/tools#max-card"
+          className="inline-flex items-center gap-0.5 font-bold text-primary hover:underline"
+        >
+          <span>לפרטי כרטיס Max</span>
+          <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        </Link>
       </div>
     </div>
   );

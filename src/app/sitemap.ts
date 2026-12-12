@@ -2,20 +2,20 @@ import type { MetadataRoute } from "next";
 import {
   getAllLatamDestinations,
   getCountries,
-  getMuchicardBenefits,
+  getMuchicardCountrySummaries,
 } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_URL;
-  const [countries, benefits] = await Promise.all([
+  const [countries, muchicardSummaries] = await Promise.all([
     getCountries(),
-    getMuchicardBenefits(),
+    getMuchicardCountrySummaries(),
   ]);
   const extraDestinations = getAllLatamDestinations();
-  const muchicardCountries = Array.from(
-    new Set(benefits.map((b) => b.countrySlug))
-  );
+  const muchicardCountries = muchicardSummaries
+    .filter((c) => c.isMuchiCardLive)
+    .map((c) => c.slug);
 
   const routes: MetadataRoute.Sitemap = [
     {
@@ -47,6 +47,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/about`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.6,
     },
     {
       url: `${baseUrl}/accessibility`,

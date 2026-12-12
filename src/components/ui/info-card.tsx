@@ -9,8 +9,10 @@ import {
   ShieldAlert,
   Sparkles,
   Tag,
+  Utensils,
 } from "lucide-react";
 import type { BenefitCategory, MuchicardBenefit } from "@/types/muchiler";
+import { renderBidiText } from "@/components/ui/bdi";
 import { cn } from "@/lib/utils";
 
 interface InfoCardProps {
@@ -97,6 +99,7 @@ const SHORT_CATEGORY_LABELS: Record<BenefitCategory, string> = {
   hostels: "לינה",
   attractions: "טרקים ואטרקציות",
   transport: "תחבורה",
+  restaurants: "מסעדות",
   carnival: "קרנבל",
 };
 
@@ -104,6 +107,7 @@ const CATEGORY_ICONS: Record<BenefitCategory, React.ComponentType<{ className?: 
   hostels: BedDouble,
   attractions: Mountain,
   transport: Bus,
+  restaurants: Utensils,
   carnival: Sparkles,
 };
 
@@ -153,7 +157,12 @@ export function BusinessBenefitCard({
             height={84}
             loading="lazy"
             decoding="async"
-            className="h-[84px] w-[84px] rounded-lg object-cover shrink-0 bg-surface-chip"
+            className={cn(
+              "h-[84px] w-[84px] rounded-lg shrink-0",
+              benefit.isLogoImage
+                ? "object-contain bg-white border border-card-edge/70 p-1.5"
+                : "object-cover bg-surface-chip"
+            )}
           />
         ) : (
           <div
@@ -198,7 +207,7 @@ export function BusinessBenefitCard({
           className="h-4 w-4 text-accent-soft-foreground shrink-0"
           aria-hidden="true"
         />
-        <span>{discountText}</span>
+        <span>{renderBidiText(discountText)}</span>
       </div>
     </button>
   );

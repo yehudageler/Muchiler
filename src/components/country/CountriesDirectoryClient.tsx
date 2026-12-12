@@ -166,12 +166,12 @@ export function CountriesDirectoryClient({
       {/* Sticky Stitch Filter & Single-Search Bar */}
       <div className="sticky top-14 md:top-16 z-30 w-full border-y border-card-edge bg-background">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 md:flex-nowrap md:gap-3">
             {/* Region Filter Underline Tabs */}
             <div
               role="tablist"
               aria-label="סינון יעדים לפי אזור"
-              className="flex min-w-0 items-center gap-4 overflow-x-auto no-scrollbar sm:gap-7"
+              className="flex min-w-0 flex-1 items-center gap-4 overflow-x-auto no-scrollbar sm:gap-7"
             >
               {regionTabs.map((tab) => {
                 const isActive = regionFilter === tab.id;
@@ -222,37 +222,15 @@ export function CountriesDirectoryClient({
               <Search className="h-5 w-5" aria-hidden="true" />
             </button>
 
-            {/* Desktop Inline Search */}
-            <div className="relative hidden h-9 w-64 shrink-0 items-center rounded-lg border border-card-edge bg-muted/60 transition-colors focus-within:border-primary focus-within:bg-background md:flex lg:w-72">
-              <Search
-                className="pointer-events-none absolute start-3 h-4 w-4 text-primary"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="חיפוש מדינה או יעד..."
-                aria-label="חיפוש מדינה או יעד"
-                className="h-full w-full appearance-none bg-transparent ps-9 pe-8 text-start text-sm text-heading placeholder:text-muted-foreground focus:outline-none"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  aria-label="ניקוי חיפוש"
-                  className="absolute end-1.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface hover:text-heading"
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Collapsible Mobile Search Drawer */}
-          {isMobileSearchVisible && (
-            <div className="pb-2.5 md:hidden">
-              <div className="relative flex h-10 items-center rounded-lg border border-card-edge bg-muted/60 transition-colors focus-within:border-primary focus-within:bg-background">
+            {/* Single Responsive Search Input */}
+            <div
+              className={
+                isMobileSearchVisible
+                  ? "basis-full pb-2.5 md:basis-auto md:pb-0"
+                  : "hidden md:block shrink-0"
+              }
+            >
+              <div className="relative flex h-10 w-full items-center rounded-lg border border-card-edge bg-muted/60 transition-colors focus-within:border-primary focus-within:bg-background md:h-9 md:w-64 lg:w-72">
                 <Search
                   className="pointer-events-none absolute start-3 h-4 w-4 text-primary"
                   aria-hidden="true"
@@ -262,23 +240,23 @@ export function CountriesDirectoryClient({
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="חיפוש מדינה או יעד (פרו, בוליביה...)"
+                  placeholder="חיפוש מדינה או יעד..."
                   aria-label="חיפוש מדינה או יעד"
-                  className="h-full w-full appearance-none bg-transparent ps-9 pe-9 text-start text-sm text-heading placeholder:text-muted-foreground focus:outline-none"
+                  className="h-full w-full appearance-none bg-transparent ps-9 pe-8 text-start text-sm text-heading placeholder:text-muted-foreground focus:outline-none"
                 />
                 {query && (
                   <button
                     type="button"
                     onClick={() => setQuery("")}
                     aria-label="ניקוי חיפוש"
-                    className="absolute end-2 flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface hover:text-heading"
+                    className="absolute end-1.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface hover:text-heading md:h-6 md:w-6"
                   >
-                    <X className="h-4 w-4" aria-hidden="true" />
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 )}
               </div>
             </div>
-          )}
+          </div>
         </div>
       </div>
 

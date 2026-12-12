@@ -8,7 +8,6 @@ import {
   type HTMLMotionProps,
 } from "motion/react";
 import * as m from "motion/react-m";
-import { cn } from "@/lib/utils";
 
 export const SPRING_SNAPPY = {
   type: "spring" as const,
@@ -57,14 +56,6 @@ export function FadeInSection({
   );
 }
 
-export function Bdi({
-  className,
-  children,
-  ...props
-}: React.HTMLAttributes<HTMLElement>) {
-  return (
-    <bdi dir="ltr" className={cn("tabular-nums", className)} {...props}>
-      {children}
-    </bdi>
-  );
-}
+import { Bdi } from "@/components/ui/bdi";
+
+export { Bdi };

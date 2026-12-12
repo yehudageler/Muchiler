@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { ChevronDown, ChevronLeft, CreditCard, Menu, Search } from "lucide-react";
-import { NAV_PILLARS, type NavPillarId } from "@/data/navigation";
+import { ABOUT_NAV_ITEM, NAV_PILLARS, type NavPillarId } from "@/data/navigation";
 import { EASE_OUT } from "@/components/motion/MotionPrimitives";
 import { useSearch } from "@/components/search/SearchProvider";
 import { MobileMenuDrawer } from "@/components/layout/MobileMenuDrawer";
@@ -144,6 +144,7 @@ export function SiteHeader() {
   const isHomeTop = pathname === "/" && !scrolled;
   const isMuchicardRoute =
     pathname === "/muchicard" || pathname.startsWith("/muchicard/");
+  const isMuchicardCountryRoute = pathname.startsWith("/muchicard/");
   const hideMobileHeaderSearch =
     isMuchicardRoute || pathname === "/countries";
   const showHeaderSearch = pathname !== "/" || !heroSearchVisible;
@@ -154,7 +155,9 @@ export function SiteHeader() {
         className={
           isHomeTop
             ? "sticky top-0 z-40 border-b border-transparent bg-white/75 backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-200"
-            : "sticky top-0 z-40 border-b border-card-edge bg-background/95 backdrop-blur transition-[background-color,border-color,box-shadow] duration-200"
+            : isMuchicardCountryRoute
+              ? "relative lg:sticky lg:top-0 z-40 border-b border-card-edge bg-background/95 backdrop-blur transition-[background-color,border-color,box-shadow] duration-200"
+              : "sticky top-0 z-40 border-b border-card-edge bg-background/95 backdrop-blur transition-[background-color,border-color,box-shadow] duration-200"
         }
       >
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6">
@@ -249,21 +252,36 @@ export function SiteHeader() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -6 }}
                         transition={{ duration: 0.15, ease: EASE_OUT }}
-                        className="absolute start-0 top-full z-50 mt-2 min-w-64 overflow-hidden rounded-xl border border-card-edge bg-card shadow-[0_12px_32px_-8px_rgba(14,36,54,0.14)]"
+                        className={`absolute start-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-card-edge bg-card shadow-[0_12px_32px_-8px_rgba(14,36,54,0.14)] ${
+                          pillar.id === "countries"
+                            ? "min-w-[440px] lg:min-w-[500px]"
+                            : "min-w-64"
+                        }`}
                       >
-                        <div className="p-3 space-y-3 text-start">
+                        <div
+                          className={
+                            pillar.id === "countries"
+                              ? "p-4 grid grid-cols-2 gap-4 text-start"
+                              : "p-3 space-y-3 text-start"
+                          }
+                        >
                           {pillar.groups.map((group, idx) => {
                             const useTwoColGrid =
-                              pillar.id === "countries" ||
-                              (pillar.id === "tools" && idx === 0);
+                              pillar.id === "tools" && idx === 0;
+                            const isPrepGuides =
+                              pillar.id === "countries" && idx === 2;
 
                             return (
                               <div
                                 key={group.heading ?? idx}
                                 className={
-                                  pillar.groups.length > 1 && idx > 0
-                                    ? "border-t border-card-edge pt-2.5"
-                                    : undefined
+                                  pillar.id === "countries"
+                                    ? isPrepGuides
+                                      ? "col-span-2 border-t border-card-edge pt-3"
+                                      : undefined
+                                    : pillar.groups.length > 1 && idx > 0
+                                      ? "border-t border-card-edge pt-2.5"
+                                      : undefined
                                 }
                               >
                                 {group.heading && (
@@ -273,7 +291,7 @@ export function SiteHeader() {
                                 )}
                                 <ul
                                   className={
-                                    useTwoColGrid
+                                    isPrepGuides || useTwoColGrid
                                       ? "grid grid-cols-2 gap-1"
                                       : "space-y-0.5"
                                   }
@@ -283,9 +301,14 @@ export function SiteHeader() {
                                       <Link
                                         href={link.href}
                                         onClick={() => setOpenMenu(null)}
-                                        className="block rounded-lg px-2.5 py-1.5 text-sm font-medium text-heading hover:bg-primary-soft hover:text-primary transition-colors"
+                                        className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-sm font-medium text-heading hover:bg-primary-soft hover:text-primary transition-colors"
                                       >
-                                        {link.label}
+                                        <span>{link.label}</span>
+                                        {link.badgeText && (
+                                          <span className="text-xs font-semibold text-nature shrink-0">
+                                            {link.badgeText}
+                                          </span>
+                                        )}
                                       </Link>
                                     </li>
                                   ))}
@@ -313,6 +336,18 @@ export function SiteHeader() {
                 </div>
               );
             })}
+
+            <Link
+              href={ABOUT_NAV_ITEM.href}
+              onClick={() => setOpenMenu(null)}
+              className={`hidden lg:inline-flex min-h-9 items-center whitespace-nowrap rounded-lg px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                pathname === ABOUT_NAV_ITEM.href
+                  ? "bg-primary-soft font-bold text-primary"
+                  : "font-medium text-muted-foreground hover:bg-surface hover:text-heading"
+              }`}
+            >
+              {ABOUT_NAV_ITEM.label}
+            </Link>
           </nav>
 
           <div className="flex items-center gap-2">

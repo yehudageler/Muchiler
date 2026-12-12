@@ -16,12 +16,11 @@ import {
 import { getLiveCurrencyRates } from "@/lib/rates";
 import { SITE_URL } from "@/lib/site";
 import { HomeSearchTrigger } from "@/components/home/HomeSearchTrigger";
-import { CurrencyCalculator } from "@/components/home/CurrencyCalculator";
-import { CouponCopyButton } from "@/components/home/CouponCopyButton";
-import { PartnerBrandMark } from "@/components/tools/PartnerBrandMark";
-import { Bdi, FadeInSection } from "@/components/motion/MotionPrimitives";
+import { HomeServicesSection } from "@/components/home/HomeServicesSection";
+import { Bdi } from "@/components/ui/bdi";
+import { FadeInSection } from "@/components/motion/MotionPrimitives";
 import { HERO_ANDES_IMAGE, getCountryImage } from "@/lib/country-images";
-import { SectionBand, SectionHeading } from "@/components/ui/section-band";
+import { SectionBand } from "@/components/ui/section-band";
 
 export const revalidate = 3600;
 
@@ -42,7 +41,6 @@ export default async function HomePage() {
 
   const peru = countries.find((c) => c.slug === "peru") ?? countries[0];
   const otherCountries = countries.filter((c) => c.slug !== peru?.slug);
-  const toolsById = Object.fromEntries(partnerTools.map((t) => [t.id, t]));
 
   const siteUrl = SITE_URL;
 
@@ -62,10 +60,6 @@ export default async function HomePage() {
       },
     ],
   };
-
-  const maxCard = toolsById["max-card"];
-  const muchibus = toolsById["muchibus"];
-  const doctorInsurance = toolsById["doctor-insurance"];
 
   return (
     <div className="bg-background">
@@ -137,7 +131,7 @@ export default async function HomePage() {
               href="/community"
               className="inline-flex min-h-8 shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
             >
-              <span>קבוצות ומדריכים</span>
+              <span>קהילה ואזהרות</span>
               <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
             </Link>
           </div>
@@ -183,14 +177,33 @@ export default async function HomePage() {
         surface="white"
         bordered={false}
         ariaLabelledBy="destinations-heading"
+        padding="compact"
+        className="sm:py-12"
       >
-        <div className="space-y-8">
-          <SectionHeading
-            id="destinations-heading"
-            title="יעדים מובילים ביבשת"
-            subtitle="המדריך המלא לפרו כבר באוויר · לשאר המדינות יש מידע שימושי והטבות מוצ׳יקארד"
-            action={{ label: "לכל 27 המדינות", href: "/countries" }}
-          />
+        <div className="space-y-5 sm:space-y-8">
+          <div className="space-y-1 text-start">
+            <div className="flex items-baseline justify-between gap-2">
+              <h2
+                id="destinations-heading"
+                className="font-heading text-lg font-bold leading-snug text-heading sm:text-[28px]"
+              >
+                יעדים מובילים ביבשת
+              </h2>
+              <Link
+                href="/countries"
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs sm:text-sm font-bold text-primary hover:underline"
+              >
+                <span>
+                  לכל <Bdi>27</Bdi> המדינות
+                </span>
+                <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
+            </div>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              המדריך המלא לפרו כבר באוויר · לשאר המדינות יש מידע שימושי והטבות
+              מוצ׳יקארד
+            </p>
+          </div>
 
           {/* Flagship Spotlight: Peru (Borderless photo + bare sharp typography) */}
           {peru && (() => {
@@ -409,199 +422,12 @@ export default async function HomePage() {
       </SectionBand>
 
       {/* Band 5 (Section 4) — 4 Visual Flagship Services + Currency Calculator */}
-      <SectionBand surface="slate" ariaLabelledBy="services-heading">
-        <FadeInSection className="space-y-6">
-          <SectionHeading
-            id="services-heading"
-            title="שירותים לדרך ומחשבון מט״ח"
-            subtitle="שירותים וקופונים לטיול, בלי עמלות תיווך"
-            action={{ label: "לכל השירותים והכלים", href: "/tools" }}
-          />
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
-            {/* Start Column: 4 Flagship Service Cards + Tools Hub CTA */}
-            <div className="space-y-4 lg:col-span-6">
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                {/* Card 1: ביטוח נסיעות לתרמילאים */}
-                <div className="flex flex-col justify-between gap-3.5 rounded-xl border border-card-edge bg-card p-4 shadow-card">
-                  <div className="space-y-2.5 text-start">
-                    <PartnerBrandMark
-                      toolId="travel-insurance"
-                      iconName="ShieldCheck"
-                    />
-                    <div className="space-y-1">
-                      <h3 className="font-heading text-sm font-bold leading-snug text-heading sm:text-base">
-                        ביטוח נסיעות לתרמילאים
-                      </h3>
-                      <p className="text-sm leading-relaxed text-foreground/85">
-                        כיסוי טרקים, ספורט אתגרי וחילוץ · סוכן אישי בוואטסאפ
-                      </p>
-                    </div>
-                  </div>
-                  <div className="pt-1">
-                    <Link
-                      href="/tools#travel-insurance"
-                      className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-primary hover:underline"
-                    >
-                      <span>לפרטים והצעה</span>
-                      <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </div>
-
-                {/* Card 2: כרטיס Max מוצ׳ילר */}
-                <div className="flex flex-col justify-between gap-3.5 rounded-xl border border-card-edge bg-card p-4 shadow-card">
-                  <div className="space-y-2.5 text-start">
-                    <PartnerBrandMark toolId="max-card" iconName="CreditCard" />
-                    <div className="space-y-1">
-                      <h3 className="font-heading text-sm font-bold leading-snug text-heading sm:text-base">
-                        כרטיס <Bdi>Max</Bdi> מוצ׳ילר
-                      </h3>
-                      <p className="text-sm leading-relaxed text-foreground/85">
-                        גיהוץ ומשיכה בחו״ל ב-<Bdi>1%</Bdi> עמלה, ללא דמי כרטיס וללא תפיסת מסגרת
-                      </p>
-                    </div>
-                  </div>
-                  <div className="pt-1">
-                    {maxCard ? (
-                      <a
-                        href={maxCard.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-primary hover:underline"
-                      >
-                        <span>להזמנת הכרטיס</span>
-                        <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span className="sr-only"> (נפתח בחלון חדש)</span>
-                      </a>
-                    ) : (
-                      <Link
-                        href="/tools#max-card"
-                        className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-primary hover:underline"
-                      >
-                        <span>להזמנת הכרטיס</span>
-                        <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      </Link>
-                    )}
-                  </div>
-                </div>
-
-                {/* Card 3: MuchiBus אוטובוסים */}
-                <div className="flex flex-col justify-between gap-3.5 rounded-xl border border-card-edge bg-card p-4 shadow-card">
-                  <div className="space-y-2.5 text-start">
-                    <div className="flex items-center justify-between gap-2">
-                      <PartnerBrandMark toolId="muchibus" iconName="Bus" />
-                      <span className="inline-block rounded-md bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary-soft-foreground">
-                        <Bdi>10%</Bdi> הנחה
-                      </span>
-                    </div>
-                    <div className="space-y-1">
-                      <h3 className="font-heading text-sm font-bold leading-snug text-heading sm:text-base">
-                        <Bdi>MuchiBus</Bdi> אוטובוסים
-                      </h3>
-                      <p className="text-sm leading-relaxed text-foreground/85">
-                        נסיעות ומעבורות במיטות <Bdi>180°</Bdi> עם תמיכה בוואטסאפ
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    {muchibus?.couponCode && (
-                      <CouponCopyButton code={muchibus.couponCode} />
-                    )}
-                    {muchibus ? (
-                      <a
-                        href={muchibus.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-primary hover:underline"
-                      >
-                        <span>להזמנה</span>
-                        <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span className="sr-only"> (נפתח בחלון חדש)</span>
-                      </a>
-                    ) : (
-                      <Link
-                        href="/tools#muchibus"
-                        className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-primary hover:underline"
-                      >
-                        <span>להזמנה</span>
-                        <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      </Link>
-                    )}
-                  </div>
-                </div>
-
-                {/* Card 4: רופא עד ההוסטל 24/7 */}
-                <div className="flex flex-col justify-between gap-3.5 rounded-xl border border-card-edge bg-card p-4 shadow-card">
-                  <div className="space-y-2.5 text-start">
-                    <div className="flex items-center justify-between gap-2">
-                      <PartnerBrandMark
-                        toolId="doctor-insurance"
-                        iconName="Stethoscope"
-                        tone="nature"
-                      />
-                      <span className="inline-block rounded-md bg-nature-soft px-2 py-0.5 text-xs font-semibold text-nature-soft-foreground">
-                        זמינות <Bdi>24/7</Bdi>
-                      </span>
-                    </div>
-                    <div className="space-y-1">
-                      <h3 className="font-heading text-sm font-bold leading-snug text-heading sm:text-base">
-                        רופא עד ההוסטל <Bdi>24/7</Bdi>
-                      </h3>
-                      <p className="text-sm leading-relaxed text-foreground/85">
-                        רופא בדוק שמגיע לחדר בהוסטל · מוכר להחזר בביטוח
-                      </p>
-                    </div>
-                  </div>
-                  <div className="pt-1">
-                    {doctorInsurance ? (
-                      <a
-                        href={doctorInsurance.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-nature hover:underline"
-                      >
-                        <span>פנייה בוואטסאפ</span>
-                        <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span className="sr-only"> (נפתח בחלון חדש)</span>
-                      </a>
-                    ) : (
-                      <Link
-                        href="/tools#doctor-insurance"
-                        className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-nature hover:underline"
-                      >
-                        <span>פנייה בוואטסאפ</span>
-                        <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <Link
-                  href="/tools"
-                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover sm:min-h-10 sm:w-auto"
-                >
-                  <span>
-                    לכל השירותים, הקופונים ו-<Bdi>eSIM</Bdi>
-                  </span>
-                  <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-
-            {/* End Column: Currency Calculator */}
-            <div className="lg:col-span-6">
-              <CurrencyCalculator
-                rates={liveRates.rates}
-                isLive={liveRates.isLive}
-                updatedLabel={liveRates.updatedLabel}
-              />
-            </div>
-          </div>
-        </FadeInSection>
-      </SectionBand>
+      <HomeServicesSection
+        partnerTools={partnerTools}
+        rates={liveRates.rates}
+        isLive={liveRates.isLive}
+        updatedLabel={liveRates.updatedLabel}
+      />
     </div>
   );
 }

@@ -23,6 +23,8 @@ export const COUNTRIES_DATA: Country[] = [
     whatsappGroupUrl: "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
     benefitsCount: 85,
     isFullGuideReady: true,
+    guideTier: "full",
+    isMuchiCardLive: true,
     lastUpdated: "דצמבר 2026",
     highlights: [
       "קוסקו ומאצ׳ו פיצ׳ו",
@@ -53,6 +55,8 @@ export const COUNTRIES_DATA: Country[] = [
     whatsappGroupUrl: "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
     benefitsCount: 110,
     isFullGuideReady: false,
+    guideTier: "summary",
+    isMuchiCardLive: false,
     lastUpdated: "דצמבר 2026",
     highlights: [
       "ריו דה ז׳נרו ומצעד המנצחות",
@@ -81,6 +85,8 @@ export const COUNTRIES_DATA: Country[] = [
     whatsappGroupUrl: "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
     benefitsCount: 95,
     isFullGuideReady: false,
+    guideTier: "summary",
+    isMuchiCardLive: false,
     lastUpdated: "דצמבר 2026",
     highlights: [
       "בואנוס איירס והוסטלים ישראליים",
@@ -109,6 +115,8 @@ export const COUNTRIES_DATA: Country[] = [
     whatsappGroupUrl: "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
     benefitsCount: 90,
     isFullGuideReady: false,
+    guideTier: "summary",
+    isMuchiCardLive: false,
     lastUpdated: "דצמבר 2026",
     highlights: [
       "מדיין וגואטפה",
@@ -137,6 +145,8 @@ export const COUNTRIES_DATA: Country[] = [
     whatsappGroupUrl: "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
     benefitsCount: 65,
     isFullGuideReady: false,
+    guideTier: "summary",
+    isMuchiCardLive: false,
     lastUpdated: "דצמבר 2026",
     highlights: [
       "קנקון, איסלה מוחרס ופלאיה דל כרמן",
@@ -165,6 +175,8 @@ export const COUNTRIES_DATA: Country[] = [
     whatsappGroupUrl: "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
     benefitsCount: 45,
     isFullGuideReady: false,
+    guideTier: "summary",
+    isMuchiCardLive: false,
     lastUpdated: "דצמבר 2026",
     highlights: [
       "ליאון וגלישת וולקנו בורדינג",

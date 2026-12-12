@@ -1,8 +1,4 @@
-import type {
-  MuchicardApplication,
-  MuchicardBenefit,
-  SafetyWarning,
-} from "@/types/muchiler";
+import type { MuchicardBenefit, SafetyWarning } from "@/types/muchiler";
 
 export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
   // === PERU ===
@@ -42,6 +38,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     whatsappPhone: "51983278155",
     whatsappLang: "he",
     isIsraeliFriendly: true,
+    isLogoImage: true,
     address: "Calle Berlin 370, Miraflores, Lima",
     imageUrl: "/images/muchicard/peru/point-lima.jpg",
     websiteUrl: "https://hotels.cloudbeds.com/reservation/9WbaCc",
@@ -704,52 +701,6 @@ export const SAFETY_WARNINGS_DATA: SafetyWarning[] = [
     title: "דיס-המלצה בניקרגואה: השכרת רכב El Chele",
     details:
       "דיווחי מטיילים על עוקץ כספי בהשכרת רכב.",
-  },
-];
-
-export const DEMO_ADMIN_APPLICATIONS: MuchicardApplication[] = [
-  {
-    id: "MC-2026-8941",
-    fullNameEn: "OMER COHEN",
-    phone: "054-628-1190",
-    email: "omer.cohen99@gmail.com",
-    wantsInsuranceQuote: true,
-    growPaymentStatus: "paid",
-    growTransactionId: "GROW-774912",
-    submittedAt: "לפני 6 דקות",
-    createdAtIso: "2026-12-06T12:00:00Z",
-    status: "pending_review",
-    avatarInitials: "OC",
-    selfieStoragePath: "muchicard-selfies/private/mc-2026-8941.jpg",
-  },
-  {
-    id: "MC-2026-8940",
-    fullNameEn: "NOAM LEVI",
-    phone: "052-841-3302",
-    email: "noam.levi.trip@gmail.com",
-    wantsInsuranceQuote: false,
-    growPaymentStatus: "paid",
-    growTransactionId: "GROW-774885",
-    submittedAt: "לפני 22 דקות",
-    createdAtIso: "2026-12-06T11:44:00Z",
-    status: "pending_review",
-    avatarInitials: "NL",
-    selfieStoragePath: "muchicard-selfies/private/mc-2026-8940.jpg",
-  },
-  {
-    id: "MC-2026-8939",
-    fullNameEn: "MAYA SHAPIRO",
-    phone: "050-319-7721",
-    email: "mayashapiro@gmail.com",
-    wantsInsuranceQuote: true,
-    growPaymentStatus: "paid",
-    growTransactionId: "GROW-774810",
-    submittedAt: "לפני שעה",
-    createdAtIso: "2026-12-06T11:05:00Z",
-    status: "approved",
-    avatarInitials: "MS",
-    selfieStoragePath: "muchicard-selfies/private/mc-2026-8939.jpg",
-    cardImageStoragePath: "muchicard-issued/mc-2026-8939.png",
   },
 ];
 

@@ -13,12 +13,12 @@ import {
   getAllLatamDestinations,
   getCountries,
   getCountryBySlug,
-  getMuchicardBenefits,
+  getMuchicardBenefitsByCountry,
   getSafetyWarnings,
   getUnseededCountryMeta,
 } from "@/lib/data";
 import { PeruGuideInteractive } from "@/components/country/PeruGuideInteractive";
-import { Bdi } from "@/components/motion/MotionPrimitives";
+import { Bdi, renderBidiText } from "@/components/ui/bdi";
 import { getCountryImage, getCountryImageOrNull } from "@/lib/country-images";
 import { SITE_URL } from "@/lib/site";
 import { PageHeader } from "@/components/ui/page-header";
@@ -381,15 +381,14 @@ export default async function CountryPage({ params }: CountryPageProps) {
 
   // 2. Full seeded country (Peru or Brazil/Argentina/Colombia/Mexico/Nicaragua)
   const c = country!;
-  const [benefits, countryWarnings] = await Promise.all([
-    getMuchicardBenefits(),
+  const [countryBenefits, countryWarnings] = await Promise.all([
+    getMuchicardBenefitsByCountry(c.slug),
     getSafetyWarnings(c.slug),
   ]);
 
-  const hasMuchicardBenefits = benefits.some((b) => b.countrySlug === c.slug);
-  const muchicardHref = hasMuchicardBenefits
-    ? `/muchicard/${c.slug}`
-    : "/muchicard";
+  const isMuchicardOpen =
+    Boolean(c.isMuchiCardLive) && countryBenefits.length > 0;
+  const muchicardHref = isMuchicardOpen ? `/muchicard/${c.slug}` : "/muchicard";
 
   const shortSeason = c.shortSeason ?? c.bestSeason.split("•")[0].trim();
   const visaParts = splitFactDetail(c.visaSummary);
@@ -401,7 +400,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
     {
       icon: <Calendar className="h-[18px] w-[18px] md:h-5 md:w-5" aria-hidden="true" />,
       label: "עונה מומלצת",
-      value: shortSeason,
+      value: renderBidiText(shortSeason),
     },
     {
       icon: <Coins className="h-[18px] w-[18px] md:h-5 md:w-5" aria-hidden="true" />,
@@ -415,7 +414,19 @@ export default async function CountryPage({ params }: CountryPageProps) {
     {
       icon: <FileCheck2 className="h-[18px] w-[18px] md:h-5 md:w-5" aria-hidden="true" />,
       label: "ויזה לישראלים",
-      value: visaParts.primary,
+      value: visaParts.secondary?.includes("כרטיס יציאה") ? (
+        <span>
+          {renderBidiText(visaParts.primary)}{" "}
+          <Link
+            href="/tools#flyout"
+            className="text-primary underline decoration-primary/40 underline-offset-2 hover:text-primary-hover"
+          >
+            (+ כרטיס יציאה FlyOut)
+          </Link>
+        </span>
+      ) : (
+        renderBidiText(visaParts.primary)
+      ),
     },
     {
       icon: <CreditCard className="h-[18px] w-[18px] md:h-5 md:w-5" aria-hidden="true" />,
@@ -425,7 +436,13 @@ export default async function CountryPage({ params }: CountryPageProps) {
           href={muchicardHref}
           className="underline decoration-nature/40 underline-offset-2 hover:text-primary"
         >
-          מעל <Bdi>{c.benefitsCount}</Bdi> הטבות
+          {isMuchicardOpen ? (
+            <>
+              מעל <Bdi>{c.benefitsCount}</Bdi> הטבות
+            </>
+          ) : (
+            "מועדון מוצ׳יקארד"
+          )}
         </Link>
       ),
     },
@@ -660,7 +677,8 @@ export default async function CountryPage({ params }: CountryPageProps) {
                 {c.tagline}
               </p>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                עונה מומלצת: {c.bestSeason} · {c.visaSummary}
+                עונה מומלצת: {renderBidiText(c.bestSeason)} ·{" "}
+                {renderBidiText(c.visaSummary)}
               </p>
             </div>
 
@@ -680,36 +698,42 @@ export default async function CountryPage({ params }: CountryPageProps) {
             </ul>
 
             {c.slug === "brazil" && (
-              <InfoCard
-                tier="caution"
-                eyebrow="ספיישל פברואר 2027"
-                location="ריו · סלבדור · פלוריאנופוליס"
-                title="קרנבל 2027 בברזיל"
-              >
-                <p>
-                  ההכנות לקרנבל <Bdi>2027</Bdi> כבר בעיצומן: החדרים בפוסאדות
-                  הישראליות וכרטיסי הסמבודרום למצעד המנצחות בריו נחטפים חודשים
-                  מראש. חברי מוצ׳יקארד מקבלים <Bdi>60</Bdi>{"\u00A0"}₪ הנחה
-                  לכרטיסי הקרנבל והנחות גם בהוסטלים ובפוסאדות.
-                </p>
-                <div className="flex flex-wrap items-center gap-2.5 pt-3">
-                  <Link
-                    href="/muchicard/brazil?cat=carnival"
-                    className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-vip-gold px-4 text-sm font-bold text-vip-gold-foreground transition hover:bg-vip-gold-hover sm:w-auto"
-                  >
-                    <span>
-                      להטבות וכרטיסי קרנבל <Bdi>2027</Bdi>
-                    </span>
-                    <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  </Link>
-                  <Link
-                    href="/muchicard/brazil?cat=hostels"
-                    className="inline-flex min-h-10 w-full items-center justify-center rounded-lg border border-card-edge bg-card px-4 text-sm font-semibold text-heading transition hover:bg-surface sm:w-auto"
-                  >
-                    <span>הוסטלים ופוסאדות מומלצות</span>
-                  </Link>
-                </div>
-              </InfoCard>
+              <div id="carnival" className="scroll-mt-24">
+                <InfoCard
+                  tier="caution"
+                  eyebrow="ספיישל פברואר 2027"
+                  location="ריו · סלבדור · פלוריאנופוליס"
+                  title="קרנבל 2027 בברזיל"
+                >
+                  <p>
+                    ההכנות לקרנבל <Bdi>2027</Bdi> כבר בעיצומן: החדרים בפוסאדות
+                    הישראליות וכרטיסי הסמבודרום למצעד המנצחות בריו נחטפים חודשים
+                    מראש. חברי מוצ׳יקארד מקבלים <Bdi>60</Bdi>{"\u00A0"}₪ הנחה
+                    לכרטיסי הקרנבל והנחות גם בהוסטלים ובפוסאדות.
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2.5 pt-3">
+                    <Link
+                      href={
+                        isMuchicardOpen
+                          ? `/muchicard/${c.slug}?cat=carnival`
+                          : "/muchicard"
+                      }
+                      className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-vip-gold px-4 text-sm font-bold text-vip-gold-foreground transition hover:bg-vip-gold-hover sm:w-auto"
+                    >
+                      <span>
+                        להטבות וכרטיסי קרנבל <Bdi>2027</Bdi>
+                      </span>
+                      <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </Link>
+                    <Link
+                      href="/tools#booking"
+                      className="inline-flex min-h-10 w-full items-center justify-center rounded-lg border border-card-edge bg-card px-4 text-sm font-semibold text-heading transition hover:bg-surface sm:w-auto"
+                    >
+                      <span>הזמנת לינה מראש ב-Booking</span>
+                    </Link>
+                  </div>
+                </InfoCard>
+              </div>
             )}
 
             <div className="pt-1">

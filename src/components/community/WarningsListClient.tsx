@@ -1,38 +1,55 @@
 "use client";
 
 import * as React from "react";
-import { Fragment } from "react";
+import { useSearchParams } from "next/navigation";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import { renderBidiText } from "@/components/ui/bdi";
 import { InfoCard } from "@/components/ui/info-card";
+import { cn } from "@/lib/utils";
 
 export interface WarningItem {
   id: string;
+  countrySlug: string;
+  countryNameHe: string;
   location: string;
   title: string;
   details: string;
 }
 
 const INITIAL_VISIBLE_COUNT = 4;
-const BIDI_LTR_SEGMENT_RE =
-  /([A-Za-z][A-Za-z0-9]*(?:\s+[A-Za-z0-9]+)*|\d{1,2}\.\d{1,2}\.\d{2,4})/g;
 
-function renderBidiText(text: string): React.ReactNode {
-  const parts = text.split(BIDI_LTR_SEGMENT_RE);
-  if (parts.length === 1) return text;
-  return parts.map((part, idx) =>
-    idx % 2 === 1 ? (
-      <bdi key={idx} dir="ltr">
-        {part}
-      </bdi>
-    ) : (
-      <Fragment key={idx}>{part}</Fragment>
-    )
-  );
+function WarningsDeepLinkSync({
+  onMatch,
+}: {
+  onMatch: (warnId: string | null) => void;
+}) {
+  const searchParams = useSearchParams();
+  const warnParam = searchParams.get("warn");
+
+  React.useEffect(() => {
+    const hashId =
+      typeof window !== "undefined" && window.location.hash.startsWith("#warn-")
+        ? window.location.hash.slice(1)
+        : null;
+    const targetId = warnParam || hashId;
+    if (targetId) {
+      onMatch(targetId);
+      requestAnimationFrame(() => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+    }
+  }, [onMatch, warnParam]);
+
+  return null;
 }
 
 /**
  * Progressive-disclosure grid for standard field warnings / dis-recommendations:
- * shows the first 4 advisories immediately and lets users expand the rest cleanly.
+ * - Renders ALL warnings in SSR DOM with `#warn-id` anchors so search/deep links never fail.
+ * - Filters cleanly by country and auto-expands when navigated via `?warn=` or `#warn-...`.
  */
 export function WarningsListClient({
   warnings,
@@ -40,29 +57,117 @@ export function WarningsListClient({
   warnings: WarningItem[];
 }) {
   const [expanded, setExpanded] = React.useState(false);
+  const [selectedCountry, setSelectedCountry] = React.useState<string>("all");
+  const [highlightedId, setHighlightedId] = React.useState<string | null>(null);
 
-  const visibleWarnings = expanded
-    ? warnings
-    : warnings.slice(0, INITIAL_VISIBLE_COUNT);
-  const remainingCount = warnings.length - INITIAL_VISIBLE_COUNT;
+  const countries = React.useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const w of warnings) {
+      if (!seen.has(w.countrySlug)) {
+        seen.set(w.countrySlug, w.countryNameHe);
+      }
+    }
+    return Array.from(seen.entries()).map(([slug, nameHe]) => ({
+      slug,
+      nameHe,
+    }));
+  }, [warnings]);
+
+  const handleDeepLinkMatch = React.useCallback((warnId: string | null) => {
+    if (!warnId) return;
+    setExpanded(true);
+    setSelectedCountry("all");
+    setHighlightedId(warnId);
+  }, []);
+
+  const filteredWarnings = React.useMemo(() => {
+    if (selectedCountry === "all") return warnings;
+    return warnings.filter((w) => w.countrySlug === selectedCountry);
+  }, [selectedCountry, warnings]);
+
+  const isCollapsed = !expanded && selectedCountry === "all";
+  const remainingCount = filteredWarnings.length - INITIAL_VISIBLE_COUNT;
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {visibleWarnings.map((warn) => (
-          <InfoCard
-            key={warn.id}
-            tier="caution"
-            eyebrow="שימו לב · דיס-המלצה"
-            location={warn.location}
-            title={warn.title}
+      <React.Suspense fallback={null}>
+        <WarningsDeepLinkSync onMatch={handleDeepLinkMatch} />
+      </React.Suspense>
+
+      {countries.length > 1 && (
+        <div
+          role="tablist"
+          aria-label="סינון אזהרות לפי מדינה"
+          className="flex flex-wrap items-center gap-2"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={selectedCountry === "all"}
+            onClick={() => setSelectedCountry("all")}
+            className={cn(
+              "h-9 rounded-lg border px-3 text-xs sm:text-sm font-semibold transition-colors cursor-pointer",
+              selectedCountry === "all"
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-card-edge bg-card text-heading hover:bg-primary-soft"
+            )}
           >
-            <p>{renderBidiText(warn.details)}</p>
-          </InfoCard>
-        ))}
+            כל המדינות ({warnings.length})
+          </button>
+          {countries.map((c) => {
+            const active = selectedCountry === c.slug;
+            return (
+              <button
+                key={c.slug}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setSelectedCountry(c.slug)}
+                className={cn(
+                  "h-9 rounded-lg border px-3 text-xs sm:text-sm font-semibold transition-colors cursor-pointer",
+                  active
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-card-edge bg-card text-heading hover:bg-primary-soft"
+                )}
+              >
+                {c.nameHe}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {filteredWarnings.map((warn, idx) => {
+          const isHiddenWhileCollapsed =
+            isCollapsed && idx >= INITIAL_VISIBLE_COUNT;
+          const isHighlighted = highlightedId === warn.id;
+
+          return (
+            <div
+              key={warn.id}
+              id={warn.id}
+              className={cn(
+                "scroll-mt-24 rounded-xl transition-shadow",
+                isHiddenWhileCollapsed && "hidden",
+                isHighlighted && "ring-2 ring-primary ring-offset-2"
+              )}
+            >
+              <InfoCard
+                tier="caution"
+                eyebrow="שימו לב · דיס-המלצה"
+                location={warn.location}
+                title={warn.title}
+                className="h-full"
+              >
+                <p>{renderBidiText(warn.details)}</p>
+              </InfoCard>
+            </div>
+          );
+        })}
       </div>
 
-      {remainingCount > 0 && (
+      {selectedCountry === "all" && remainingCount > 0 && (
         <div className="flex justify-center pt-1">
           <button
             type="button"

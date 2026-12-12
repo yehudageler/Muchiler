@@ -464,8 +464,8 @@ export function PeruGuideInteractive({
 
   return (
     <div>
-      {/* Unified Sticky Underline Tab Bar (Mobile + Desktop) */}
-      <div className="sticky top-14 md:top-16 z-30 w-full bg-background border-b border-card-edge">
+      {/* Mobile-only Sticky Underline Tab Bar (Desktop lg+ has the sticky TOC sidebar) */}
+      <div className="sticky top-14 md:top-16 z-30 w-full bg-background border-b border-card-edge lg:hidden">
         <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
           <nav
             ref={navRef}

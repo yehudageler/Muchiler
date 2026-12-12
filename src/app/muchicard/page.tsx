@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { getMuchicardBenefits } from "@/lib/data";
-import { MUCHICARD_FAQ_JSON_LD } from "@/data/muchicard";
+import {
+  getMuchicardCountrySummaries,
+  getMuchicardFaqItems,
+} from "@/lib/data";
 import { MuchicardHubClient } from "@/components/muchicard/MuchicardHubClient";
 
 export const revalidate = 3600;
@@ -15,20 +17,36 @@ export const metadata: Metadata = {
 };
 
 export default async function MuchicardPage() {
-  const benefits = await getMuchicardBenefits();
+  const [countrySummaries, faqItems] = await Promise.all([
+    getMuchicardCountrySummaries(),
+    getMuchicardFaqItems(),
+  ]);
+
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqItems.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.a,
+      },
+    })),
+  };
 
   return (
     <div className="bg-background">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(MUCHICARD_FAQ_JSON_LD).replace(
-            /</g,
-            "\\u003c"
-          ),
+          __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <MuchicardHubClient benefits={benefits} />
+      <MuchicardHubClient
+        countrySummaries={countrySummaries}
+        faqItems={faqItems}
+      />
     </div>
   );
 }

@@ -1,5 +1,3 @@
-export type ThemePalette = "ocean-sunset" | "andes-jungle" | "classic-blue";
-
 export type HeroPalette =
   | "andes"
   | "amazon"
@@ -14,6 +12,7 @@ export type BenefitCategory =
   | "hostels"
   | "attractions"
   | "transport"
+  | "restaurants"
   | "carnival";
 
 export interface EmbeddedActionCard {
@@ -136,7 +135,10 @@ export interface CountryMapData {
   defaultStopId: string;
 }
 
+export type CountryGuideTier = "full" | "summary" | "minimal";
+
 export interface Country {
+  legacyId?: string;
   slug: string;
   legacyUrl: string;
   nameHe: string;
@@ -155,6 +157,8 @@ export interface Country {
   whatsappGroupUrl: string;
   benefitsCount: number;
   isFullGuideReady: boolean;
+  guideTier?: CountryGuideTier;
+  isMuchiCardLive?: boolean;
   lastUpdated?: string;
   highlights: string[];
   chapters: GuideChapter[];
@@ -178,6 +182,7 @@ export interface UnseededCountryMeta {
 
 export interface MuchicardBenefit {
   id: string;
+  legacyId?: string;
   countrySlug: string;
   countryNameHe: string;
   city: string;
@@ -195,6 +200,7 @@ export interface MuchicardBenefit {
   secondaryLabelHe?: string;
   isIsraeliFriendly?: boolean;
   isKosherFriendly?: boolean;
+  isLogoImage?: boolean;
   bookingUrl?: string;
   entradaUrl?: string;
   reviewsUrl?: string;
@@ -208,8 +214,17 @@ export interface MuchicardBenefit {
   discountItems?: string[];
 }
 
+export interface MuchicardCountrySummary {
+  slug: string;
+  nameHe: string;
+  region: "south-america" | "central-america";
+  count: number;
+  isMuchiCardLive: boolean;
+}
+
 export interface SafetyWarning {
   id: string;
+  legacyId?: string;
   countrySlug: string;
   countryNameHe: string;
   city: string;
@@ -218,21 +233,38 @@ export interface SafetyWarning {
   details: string;
 }
 
+export interface PartnerSubOffer {
+  name: string;
+  perk: string;
+  href?: string;
+  couponCode?: string;
+}
+
 export interface PartnerTool {
   id: string;
+  legacyId?: string;
   name: string;
   shortTitle: string;
+  cardTitle?: string;
   tagline: string;
+  cardSummary?: string;
+  cardNote?: string;
   badge: string;
+  highlightBadge?: boolean;
   href: string;
+  ctaLabel?: string;
   couponCode?: string;
   iconName: string;
   featuredOnHome: boolean;
+  opensDetailSheet?: boolean;
+  details?: string[];
+  subOffers?: PartnerSubOffer[];
   category: "transport" | "finance" | "safety" | "connectivity" | "activities";
 }
 
 export interface HotUpdate {
   id: string;
+  legacyId?: string;
   countryNameHe: string;
   dateLabel: string;
   tag: "חירום ובטיחות" | "קרנבל 2027" | "עדכון שטח";
@@ -243,6 +275,7 @@ export interface HotUpdate {
 
 export interface CommunityGuideLink {
   id: string;
+  legacyId?: string;
   title: string;
   subtitle: string;
   badge: string;

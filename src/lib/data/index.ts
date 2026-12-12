@@ -1,9 +1,10 @@
 import { unstable_cache } from "next/cache";
 import { ALL_LATAM_DESTINATIONS, COUNTRIES_DATA } from "@/data/countries";
 import {
-  DEMO_ADMIN_APPLICATIONS,
   MUCHICARD_BENEFITS_DATA,
+  MUCHICARD_FAQ_ITEMS,
   SAFETY_WARNINGS_DATA,
+  type MuchicardFaqItem,
 } from "@/data/muchicard";
 import {
   COMMUNITY_GUIDES_DATA,
@@ -18,8 +19,8 @@ import type {
   CountrySummary,
   CurrencyRate,
   HotUpdate,
-  MuchicardApplication,
   MuchicardBenefit,
+  MuchicardCountrySummary,
   PartnerTool,
   QuickSearchItem,
   SafetyWarning,
@@ -55,6 +56,8 @@ export const getCountries = unstable_cache(
       whatsappGroupUrl: c.whatsappGroupUrl,
       benefitsCount: c.benefitsCount,
       isFullGuideReady: c.isFullGuideReady,
+      guideTier: c.guideTier,
+      isMuchiCardLive: c.isMuchiCardLive,
       highlights: c.highlights,
     })),
   ["muchiler:countries"],
@@ -89,6 +92,72 @@ export function getAllLatamDestinations(): UnseededCountryMeta[] {
 export const getMuchicardBenefits = unstable_cache(
   async (): Promise<MuchicardBenefit[]> => MUCHICARD_BENEFITS_DATA,
   ["muchiler:muchicard:benefits"],
+  {
+    revalidate: CACHE_REVALIDATE_SECONDS,
+    tags: [CACHE_TAGS.muchicard],
+  }
+);
+
+export async function getMuchicardBenefitsByCountry(
+  countrySlug: string
+): Promise<MuchicardBenefit[]> {
+  const normalized = countrySlug.toLowerCase();
+  return unstable_cache(
+    async () =>
+      MUCHICARD_BENEFITS_DATA.filter((b) => b.countrySlug === normalized),
+    ["muchiler:muchicard:benefits:country", normalized],
+    {
+      revalidate: CACHE_REVALIDATE_SECONDS,
+      tags: [CACHE_TAGS.muchicard, CACHE_TAGS.muchicardCountry(normalized)],
+    }
+  )();
+}
+
+const FEATURED_MUCHICARD_EXTRA_SLUGS = [
+  "chile",
+  "ecuador",
+  "costa-rica",
+  "guatemala",
+] as const;
+
+export const getMuchicardCountrySummaries = unstable_cache(
+  async (): Promise<MuchicardCountrySummary[]> => {
+    const counts = new Map<string, number>();
+    for (const b of MUCHICARD_BENEFITS_DATA) {
+      counts.set(b.countrySlug, (counts.get(b.countrySlug) ?? 0) + 1);
+    }
+
+    const fromPrimary: MuchicardCountrySummary[] = COUNTRIES_DATA.map((c) => ({
+      slug: c.slug,
+      nameHe: c.nameHe,
+      region: c.region,
+      count: counts.get(c.slug) ?? 0,
+      isMuchiCardLive: Boolean(c.isMuchiCardLive),
+    }));
+
+    const fromExtras: MuchicardCountrySummary[] = FEATURED_MUCHICARD_EXTRA_SLUGS
+      .map((slug) => ALL_LATAM_DESTINATIONS[slug])
+      .filter((d): d is UnseededCountryMeta => Boolean(d))
+      .map((d) => ({
+        slug: d.slug,
+        nameHe: d.nameHe,
+        region: d.region,
+        count: counts.get(d.slug) ?? 0,
+        isMuchiCardLive: false,
+      }));
+
+    return [...fromPrimary, ...fromExtras];
+  },
+  ["muchiler:muchicard:country-summaries"],
+  {
+    revalidate: CACHE_REVALIDATE_SECONDS,
+    tags: [CACHE_TAGS.muchicard, CACHE_TAGS.countries],
+  }
+);
+
+export const getMuchicardFaqItems = unstable_cache(
+  async (): Promise<MuchicardFaqItem[]> => MUCHICARD_FAQ_ITEMS,
+  ["muchiler:muchicard:faq"],
   {
     revalidate: CACHE_REVALIDATE_SECONDS,
     tags: [CACHE_TAGS.muchicard],
@@ -154,15 +223,12 @@ export const getCurrencyRates = unstable_cache(
   }
 );
 
-export async function getDemoAdminApplications(): Promise<
-  MuchicardApplication[]
-> {
-  return DEMO_ADMIN_APPLICATIONS;
-}
-
 export const getQuickSearchIndex = unstable_cache(
   async (): Promise<QuickSearchItem[]> => {
     const items: QuickSearchItem[] = [];
+    const liveMuchiCardSlugs = new Set(
+      COUNTRIES_DATA.filter((c) => c.isMuchiCardLive).map((c) => c.slug)
+    );
 
     for (const country of COUNTRIES_DATA) {
       items.push({
@@ -171,7 +237,7 @@ export const getQuickSearchIndex = unstable_cache(
         title: `מדריך ${country.nameHe}`,
         subtitle: country.isFullGuideReady
           ? "מדריך מלא חי • 6 פרקים"
-          : `מעל ${country.benefitsCount} הטבות • ${country.regionLabel}`,
+          : `סקירת יעד • ${country.regionLabel}`,
         badge: country.isFullGuideReady ? "מדריך מלא" : "יעד מרכזי",
         href: `/countries/${country.slug}`,
         keywords: `${country.nameHe} ${country.nameEn} ${country.regionLabel} ${country.highlights.join(" ")}`,
@@ -222,13 +288,14 @@ export const getQuickSearchIndex = unstable_cache(
     }
 
     for (const b of MUCHICARD_BENEFITS_DATA) {
+      if (!liveMuchiCardSlugs.has(b.countrySlug)) continue;
       items.push({
         id: `benefit-${b.id}`,
         kind: "benefit",
         title: `${b.nameHe} • ${b.city}`,
         subtitle: `מוצ׳יקארד ${b.countryNameHe} • ${b.categoryLabel}`,
         badge: b.discountBadge,
-        href: `/muchicard/${b.countrySlug}?q=${encodeURIComponent(b.nameHe)}`,
+        href: `/muchicard/${b.countrySlug}?benefit=${encodeURIComponent(b.id)}`,
         keywords: `${b.nameHe} ${b.nameEn} ${b.city} ${b.countryNameHe} ${b.categoryLabel} ${
           b.isKosherFriendly ? "כשר חבד שבת מסעדה אוכל" : ""
         } ${b.whatsappLang === "he" ? "עברית מענה בעברית" : ""}`.trim(),
@@ -247,11 +314,36 @@ export const getQuickSearchIndex = unstable_cache(
         title: w.title,
         subtitle: `אזהרת בטיחות • ${w.countryNameHe} • ${w.city}`,
         badge: w.severity === "critical" ? "אזהרה קריטית" : "דיס-המלצה",
-        href: "/community#warnings",
-        keywords: `${w.title} ${w.city} ${w.countryNameHe} אזהרה דיס המלצה בטיחות להזהר`,
+        href: `/community?warn=${encodeURIComponent(w.id)}#${w.id}`,
+        keywords: `${w.title} ${w.city} ${w.countryNameHe} ${w.details} אזהרה דיס המלצה בטיחות להזהר`,
         countrySlug: w.countrySlug,
         countryNameHe: w.countryNameHe,
         city: w.city,
+      });
+    }
+
+    for (const u of HOT_UPDATES_DATA) {
+      items.push({
+        id: `update-${u.id}`,
+        kind: "guide",
+        title: u.title,
+        subtitle: `מבזק שטח • ${u.countryNameHe} • ${u.dateLabel}`,
+        badge: u.tag,
+        href: u.href,
+        keywords: `${u.title} ${u.summary} ${u.countryNameHe} ${u.tag} מבזק עדכון`,
+        countryNameHe: u.countryNameHe,
+      });
+    }
+
+    for (const g of COMMUNITY_GUIDES_DATA) {
+      items.push({
+        id: `prep-guide-${g.id}`,
+        kind: "guide",
+        title: g.title,
+        subtitle: g.subtitle,
+        badge: g.badge,
+        href: g.href,
+        keywords: `${g.title} ${g.subtitle} ${g.badge} מדריך הכנה`,
       });
     }
 
@@ -276,13 +368,23 @@ export const getQuickSearchIndex = unstable_cache(
     items.push({
       id: "community-hub",
       kind: "tool",
-      title: "קבוצות וואטסאפ, עדכוני שטח ומדריכים",
+      title: "קהילה, מבזקי שטח ואזהרות",
       subtitle:
-        "ערוץ העדכונים הרשמי, קהילת הפייסבוק, מבזקי שטח, אזהרות ודיס-המלצות וצור קשר",
+        "ערוץ העדכונים הרשמי, קהילת הפייסבוק, מבזקי שטח ואזהרות ודיס-המלצות",
       badge: "קהילה",
       href: "/community",
       keywords:
-        "קהילה קבוצות וואטסאפ פייסבוק מבזקים עדכונים אזהרות דיס-המלצות מדריכים אודות צור קשר",
+        "קהילה קבוצות וואטסאפ פייסבוק מבזקים עדכונים אזהרות דיס-המלצות",
+    });
+
+    items.push({
+      id: "about-contact",
+      kind: "tool",
+      title: "אודות מוצ׳ילר וצור קשר",
+      subtitle: "הסיפור של מוצ׳ילר מאז 2011, צוות האתר, יצירת קשר ודיווח על עסק",
+      badge: "אודות",
+      href: "/about",
+      keywords: "אודות צור קשר מי אנחנו דיווח עסק מוצילר מייל וואטסאפ",
     });
 
     return items;
