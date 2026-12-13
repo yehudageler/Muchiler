@@ -5,25 +5,32 @@ import Link from "next/link";
 import { useScroll, useSpring } from "motion/react";
 import * as m from "motion/react-m";
 import {
+  BookOpen,
   ChevronDown,
   ChevronLeft,
+  Compass,
+  ExternalLink,
   MessageCircle,
 } from "lucide-react";
 import type {
   CountryMapData,
+  CountrySubGuide,
   GuideChapter,
   GuideCollapsibleItem,
 } from "@/types/muchiler";
 import { CouponCopyButton } from "@/components/home/CouponCopyButton";
 import { Bdi } from "@/components/motion/MotionPrimitives";
 import { PeruRouteMap } from "@/components/country/PeruRouteMap";
-import { SectionBand } from "@/components/ui/section-band";
+import { SectionBand, SectionHeading } from "@/components/ui/section-band";
 import { InfoCard } from "@/components/ui/info-card";
 import { ActionBanner } from "@/components/ui/action-banner";
+import { PhotoCard } from "@/components/ui/photo-card";
+import { getSubGuideImage } from "@/lib/country-images";
 
 interface PeruGuideInteractiveProps {
   chapters: GuideChapter[];
   mapData?: CountryMapData;
+  subGuides?: CountrySubGuide[];
   countryNameHe?: string;
   muchicardHref?: string;
   benefitsCount?: number;
@@ -249,16 +256,107 @@ function formatChapterNum(idx: number): string {
   return String(idx + 1).padStart(2, "0");
 }
 
+function SubGuideLinksStrip({
+  id,
+  title,
+  items,
+}: {
+  id?: string;
+  title: string;
+  items: CountrySubGuide[];
+}) {
+  if (items.length === 0) return null;
+
+  return (
+    <div
+      id={id}
+      className="scroll-mt-32 rounded-xl border border-card-edge bg-surface/70 p-4 sm:p-5 space-y-3 md:scroll-mt-36"
+    >
+      <div className="flex items-center gap-2">
+        <BookOpen className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+        <h3 className="font-heading text-sm font-bold text-heading sm:text-base">
+          {title}
+        </h3>
+      </div>
+
+      <div
+        className={`grid grid-cols-1 gap-2.5 ${
+          items.length > 1 ? "sm:grid-cols-2" : ""
+        }`}
+      >
+        {items.map((sg) => (
+          <a
+            key={sg.id}
+            href={sg.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex min-h-11 items-start justify-between gap-3 rounded-lg border border-card-edge bg-card p-3.5 text-start shadow-card transition hover:border-primary/45 hover:shadow-card-hover"
+          >
+            <div className="min-w-0 space-y-0.5">
+              {sg.categoryLabel && (
+                <div className="text-xs font-medium text-primary">
+                  {sg.categoryLabel}
+                </div>
+              )}
+              <div className="font-heading text-sm font-bold leading-snug text-heading transition-colors group-hover:text-primary">
+                {sg.title}
+              </div>
+              <p className="text-sm leading-snug text-muted-foreground">
+                {sg.subtitle}
+              </p>
+            </div>
+            <ExternalLink
+              className="mt-0.5 h-4 w-4 shrink-0 text-primary/70 transition-colors group-hover:text-primary"
+              aria-hidden="true"
+            />
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function PeruGuideInteractive({
   chapters,
   mapData,
+  subGuides = [],
   countryNameHe = "פרו",
   muchicardHref = "/muchicard/peru",
   benefitsCount = 85,
   whatsappGroupUrl = "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04",
   hasWarnings = false,
 }: PeruGuideInteractiveProps) {
-  const firstChapterId = chapters[0]?.id ?? "";
+  const featuredSubGuides = React.useMemo(
+    () =>
+      subGuides.filter((sg) => sg.featured && Boolean(getSubGuideImage(sg.imageKey))),
+    [subGuides]
+  );
+
+  const chapterSubGuidesMap = React.useMemo(() => {
+    const map = new Map<string, CountrySubGuide[]>();
+    for (const sg of subGuides) {
+      if (!sg.featured && sg.chapterId) {
+        const list = map.get(sg.chapterId) ?? [];
+        list.push(sg);
+        map.set(sg.chapterId, list);
+      }
+    }
+    return map;
+  }, [subGuides]);
+
+  const hasFeaturedGuides = featuredSubGuides.length > 0;
+  const hasAllGuidesAnchor =
+    (chapterSubGuidesMap.get("routes-cities")?.length ?? 0) > 0;
+
+  const navTargetIds = React.useMemo(
+    () =>
+      hasFeaturedGuides
+        ? ["sub-guides", ...chapters.map((ch) => ch.id)]
+        : chapters.map((ch) => ch.id),
+    [hasFeaturedGuides, chapters]
+  );
+
+  const firstChapterId = navTargetIds[0] ?? "";
   const [activeChapterId, setActiveChapterId] =
     React.useState<string>(firstChapterId);
   const [openIds, setOpenIds] = React.useState<Set<string>>(() => new Set());
@@ -312,9 +410,9 @@ export function PeruGuideInteractive({
         }
         return;
       }
-      const matched = chapters.find((ch) => ch.id === hashId);
+      const matched = navTargetIds.find((id) => id === hashId);
       if (matched) {
-        setActiveChapterId(matched.id);
+        setActiveChapterId(matched);
       }
     };
 
@@ -324,12 +422,12 @@ export function PeruGuideInteractive({
       cancelAnimationFrame(rafId);
       window.removeEventListener("hashchange", syncFromHash);
     };
-  }, [chapters, firstChapterId]);
+  }, [navTargetIds, firstChapterId]);
 
   // Initial scrollspy lock at top of page + IntersectionObserver for chapters
   React.useEffect(() => {
-    const sections = chapters
-      .map((ch) => document.getElementById(ch.id))
+    const sections = navTargetIds
+      .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => Boolean(el));
 
     if (sections.length === 0) return;
@@ -364,7 +462,7 @@ export function PeruGuideInteractive({
       observer.disconnect();
       window.removeEventListener("scroll", onScrollTopGuard);
     };
-  }, [chapters, firstChapterId]);
+  }, [navTargetIds, firstChapterId]);
 
   const handleToggleGuideItem = React.useCallback((id: string) => {
     setOpenIds((prev) => {
@@ -440,24 +538,27 @@ export function PeruGuideInteractive({
 
   const handleAnchorJump = (
     e: React.MouseEvent<HTMLAnchorElement>,
-    chapter: GuideChapter
+    targetId: string,
+    updateActive = true
   ) => {
     e.preventDefault();
-    setActiveChapterId(chapter.id);
+    if (updateActive) {
+      setActiveChapterId(targetId);
+    }
 
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
     requestAnimationFrame(() => {
-      const targetEl = document.getElementById(chapter.id);
+      const targetEl = document.getElementById(targetId);
       if (targetEl) {
         targetEl.scrollIntoView({
           behavior: prefersReducedMotion ? "auto" : "smooth",
           block: "start",
         });
         targetEl.focus({ preventScroll: true });
-        window.history.replaceState(null, "", `#${chapter.id}`);
+        window.history.replaceState(null, "", `#${targetId}`);
       }
     });
   };
@@ -472,6 +573,24 @@ export function PeruGuideInteractive({
             aria-label={`ניווט מהיר בפרקי מדריך ${countryNameHe}`}
             className="flex items-center gap-5 md:gap-8 overflow-x-auto no-scrollbar"
           >
+            {hasFeaturedGuides && (
+              <a
+                ref={(el) => {
+                  pillRefs.current["sub-guides"] = el;
+                }}
+                href="#sub-guides"
+                aria-current={activeChapterId === "sub-guides" ? "true" : undefined}
+                onClick={(e) => handleAnchorJump(e, "sub-guides")}
+                className={`py-3 md:py-3.5 border-b-2 text-sm whitespace-nowrap shrink-0 transition-colors ${
+                  activeChapterId === "sub-guides"
+                    ? "border-primary font-bold text-primary"
+                    : "border-transparent font-medium text-muted-foreground hover:text-heading"
+                }`}
+              >
+                יעדים
+              </a>
+            )}
+
             {chapters.map((ch) => {
               const isCurrent = activeChapterId === ch.id;
               return (
@@ -482,7 +601,7 @@ export function PeruGuideInteractive({
                   }}
                   href={`#${ch.id}`}
                   aria-current={isCurrent ? "true" : undefined}
-                  onClick={(e) => handleAnchorJump(e, ch)}
+                  onClick={(e) => handleAnchorJump(e, ch.id)}
                   className={`py-3 md:py-3.5 border-b-2 text-sm whitespace-nowrap shrink-0 transition-colors ${
                     isCurrent
                       ? "border-primary font-bold text-primary"
@@ -518,6 +637,51 @@ export function PeruGuideInteractive({
           />
         </div>
       </div>
+
+      {/* Featured Top Visual Grid of Specific Peru Sub-Guides */}
+      {hasFeaturedGuides && (
+        <SectionBand
+          id="sub-guides"
+          surface="white"
+          bordered={false}
+          padding="compact"
+          ariaLabelledBy="sub-guides-heading"
+          className="scroll-mt-28 pt-5 sm:pt-8 pb-6 sm:pb-8 border-b border-card-edge"
+        >
+          <SectionHeading
+            id="sub-guides-heading"
+            title={`יעדים ומדריכים ב${countryNameHe}`}
+            className="flex-row items-center justify-between gap-3"
+            endSlot={
+              hasAllGuidesAnchor ? (
+                <a
+                  href="#peru-all-guides"
+                  onClick={(e) => handleAnchorJump(e, "peru-all-guides", false)}
+                  className="inline-flex w-fit items-center gap-1 text-sm font-bold text-primary hover:underline whitespace-nowrap shrink-0"
+                >
+                  <span>לכל המדריכים</span>
+                  <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </a>
+              ) : undefined
+            }
+          />
+
+          <div className="mt-4 sm:mt-5 grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4">
+            {featuredSubGuides.map((sg) => {
+              const img = getSubGuideImage(sg.imageKey)!;
+              return (
+                <PhotoCard
+                  key={sg.id}
+                  href={sg.href}
+                  image={img}
+                  title={sg.title}
+                  subtitle={sg.subtitle}
+                />
+              );
+            })}
+          </div>
+        </SectionBand>
+      )}
 
       {/* 2-Column Editorial Layout on Open White Canvas */}
       <SectionBand surface="white" bordered={false} padding="none" className="py-6 sm:py-12">
@@ -737,6 +901,20 @@ export function PeruGuideInteractive({
                       </div>
                     );
                   })}
+
+                  <SubGuideLinksStrip
+                    id={
+                      chapter.id === "routes-cities"
+                        ? "peru-all-guides"
+                        : undefined
+                    }
+                    title={
+                      chapter.id === "routes-cities"
+                        ? "כל מדריכי היעדים והטרקים בפרו"
+                        : "מדריכים מורחבים נוספים בפרק זה"
+                    }
+                    items={chapterSubGuidesMap.get(chapter.id) ?? []}
+                  />
                 </div>
               </section>
             ))}
@@ -762,6 +940,33 @@ export function PeruGuideInteractive({
                 </div>
 
                 <ol className="space-y-1">
+                  {hasFeaturedGuides && (
+                    <li>
+                      <a
+                        href="#sub-guides"
+                        aria-current={
+                          activeChapterId === "sub-guides" ? "true" : undefined
+                        }
+                        onClick={(e) => handleAnchorJump(e, "sub-guides")}
+                        className={`relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
+                          activeChapterId === "sub-guides"
+                            ? "bg-primary-soft font-bold text-primary"
+                            : "font-medium text-muted-foreground hover:bg-surface hover:text-heading"
+                        }`}
+                      >
+                        <Compass
+                          className={`h-3.5 w-3.5 shrink-0 ${
+                            activeChapterId === "sub-guides"
+                              ? "text-primary"
+                              : "text-muted-foreground"
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">יעדים ומדריכים</span>
+                      </a>
+                    </li>
+                  )}
+
                   {chapters.map((ch, idx) => {
                     const isCurrent = activeChapterId === ch.id;
                     return (
@@ -769,7 +974,7 @@ export function PeruGuideInteractive({
                         <a
                           href={`#${ch.id}`}
                           aria-current={isCurrent ? "true" : undefined}
-                          onClick={(e) => handleAnchorJump(e, ch)}
+                          onClick={(e) => handleAnchorJump(e, ch.id)}
                           className={`relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
                             isCurrent
                               ? "bg-primary-soft font-bold text-primary"

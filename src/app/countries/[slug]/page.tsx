@@ -583,6 +583,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
         <PeruGuideInteractive
           chapters={c.chapters}
           mapData={c.mapData}
+          subGuides={c.subGuides}
           countryNameHe={c.nameHe}
           muchicardHref={muchicardHref}
           benefitsCount={c.benefitsCount}

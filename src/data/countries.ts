@@ -1,6 +1,7 @@
 import type { Country, UnseededCountryMeta } from "@/types/muchiler";
 import { PERU_GUIDE_CHAPTERS } from "./peru-guide-verbatim";
 import { PERU_MAP_DATA } from "./peru-map";
+import { PERU_SUB_GUIDES } from "./peru-sub-guides";
 
 export const COUNTRIES_DATA: Country[] = [
   {
@@ -34,6 +35,7 @@ export const COUNTRIES_DATA: Country[] = [
     ],
     chapters: PERU_GUIDE_CHAPTERS,
     mapData: PERU_MAP_DATA,
+    subGuides: PERU_SUB_GUIDES,
   },
   {
     slug: "brazil",

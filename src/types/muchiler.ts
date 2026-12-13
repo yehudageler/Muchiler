@@ -135,6 +135,17 @@ export interface CountryMapData {
   defaultStopId: string;
 }
 
+export interface CountrySubGuide {
+  id: string;
+  title: string;
+  subtitle: string;
+  href: string;
+  imageKey?: string;
+  chapterId?: string;
+  categoryLabel?: string;
+  featured?: boolean;
+}
+
 export type CountryGuideTier = "full" | "summary" | "minimal";
 
 export interface Country {
@@ -163,9 +174,10 @@ export interface Country {
   highlights: string[];
   chapters: GuideChapter[];
   mapData?: CountryMapData;
+  subGuides?: CountrySubGuide[];
 }
 
-export type CountrySummary = Omit<Country, "chapters" | "mapData">;
+export type CountrySummary = Omit<Country, "chapters" | "mapData" | "subGuides">;
 
 export interface UnseededCountryMeta {
   slug: string;

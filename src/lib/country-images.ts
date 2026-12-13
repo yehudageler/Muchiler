@@ -10,6 +10,10 @@ import guidePreTrip from "../../public/images/guide-pre-trip.webp";
 import guideCarnival from "../../public/images/guide-carnival.webp";
 import guideMoneyBudget from "../../public/images/guide-money-budget.webp";
 import guideGearSafety from "../../public/images/guide-gear-safety.webp";
+import peruCusco from "../../public/images/peru-cusco.webp";
+import peruHuaraz from "../../public/images/peru-huaraz.webp";
+import peruLima from "../../public/images/peru-lima.webp";
+import peruHuacachina from "../../public/images/peru-huacachina.webp";
 
 export interface CountryImageAsset {
   src: StaticImageData;
@@ -81,4 +85,27 @@ export function getCountryImage(
 
 export function getCountryImageOrNull(slug: string): CountryImageAsset | null {
   return COUNTRY_IMAGES[slug] ?? null;
+}
+
+export const SUB_GUIDE_IMAGES: Record<string, CountryImageAsset> = {
+  "peru-cusco": {
+    src: peruCusco,
+    alt: "רחוב אבן עתיק בקוסקו והרי האנדים ברקע",
+  },
+  "peru-huaraz": {
+    src: peruHuaraz,
+    alt: "לגונה טורקיז ופסגות מושלגות בהרי האנדים בהווארז",
+  },
+  "peru-lima": {
+    src: peruLima,
+    alt: "צוקי מירהפלורס והטיילת מעל האוקיינוס בלימה",
+  },
+  "peru-huacachina": {
+    src: peruHuacachina,
+    alt: "נווה המדבר וואקאצ׳ינה מוקף דיונות חול בפרו",
+  },
+};
+
+export function getSubGuideImage(key?: string): CountryImageAsset | null {
+  return key ? (SUB_GUIDE_IMAGES[key] ?? null) : null;
 }
