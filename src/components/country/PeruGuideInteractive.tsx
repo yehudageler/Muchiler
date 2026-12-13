@@ -925,12 +925,12 @@ export function PeruGuideInteractive({
             aria-label={`תוכן עניינים ופעולות מהירות למדריך ${countryNameHe}`}
             className="hidden lg:col-span-4 lg:block"
           >
-            <div className="sticky top-36 max-h-[calc(100dvh-10rem)] overflow-y-auto space-y-5 pe-1">
+            <div className="sticky top-24 space-y-4">
               <nav
                 aria-label="פרקי המדריך"
-                className="space-y-3 rounded-xl border border-card-edge bg-card p-5 shadow-card"
+                className="space-y-2.5 rounded-xl border border-card-edge bg-card p-4 shadow-card"
               >
-                <div className="flex items-center justify-between border-b border-card-edge pb-3">
+                <div className="flex items-center justify-between border-b border-card-edge pb-2.5">
                   <h2 className="text-sm font-bold text-heading">
                     תוכן המדריך
                   </h2>
@@ -939,7 +939,7 @@ export function PeruGuideInteractive({
                   </span>
                 </div>
 
-                <ol className="space-y-1">
+                <ol className="space-y-0.5">
                   {hasFeaturedGuides && (
                     <li>
                       <a
@@ -948,7 +948,7 @@ export function PeruGuideInteractive({
                           activeChapterId === "sub-guides" ? "true" : undefined
                         }
                         onClick={(e) => handleAnchorJump(e, "sub-guides")}
-                        className={`relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
+                        className={`relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
                           activeChapterId === "sub-guides"
                             ? "bg-primary-soft font-bold text-primary"
                             : "font-medium text-muted-foreground hover:bg-surface hover:text-heading"
@@ -975,7 +975,7 @@ export function PeruGuideInteractive({
                           href={`#${ch.id}`}
                           aria-current={isCurrent ? "true" : undefined}
                           onClick={(e) => handleAnchorJump(e, ch.id)}
-                          className={`relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
+                          className={`relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
                             isCurrent
                               ? "bg-primary-soft font-bold text-primary"
                               : "font-medium text-muted-foreground hover:bg-surface hover:text-heading"
