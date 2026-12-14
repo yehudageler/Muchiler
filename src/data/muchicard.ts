@@ -618,9 +618,19 @@ export const SAFETY_WARNINGS_DATA: SafetyWarning[] = [
     countryNameHe: "ברזיל",
     city: "ריו דה ז׳נרו",
     severity: "critical",
-    title: "סכנת חיים: אטרקציית דאון לא מוסמכת בריו",
+    title: "סכנת חיים: אטרקציית דאון לא מוסמכת ביבשת (ריו וקולומביה)",
     details:
-      "דיס-המלצה קריטית: בעקבות תאונה קטלנית ב-21.2.2026 שבה נהרגו טייס ותייר, אין לסגור רחיפת דאון אצל מאכרים בחוף, אך ורק מול מדריכים מוסמכים ומבוטחים המופיעים ברשימה הבדוקה.",
+      "דיס-המלצה קריטית: בעקבות תאונה קטלנית בריו ב-21.2.2026 שבה נהרגו טייס ותייר ותאונה קטלנית נוספת ב-2026 ליד מדג׳ין בקולומביה, אין לסגור רחיפת דאון אצל מאכרים בחוף, אלא אך ורק מול מדריכים מוסמכים ומבוטחים המופיעים ברשימה הבדוקה.",
+  },
+  {
+    id: "warn-cl-1",
+    countrySlug: "chile",
+    countryNameHe: "צ׳ילה",
+    city: "כללי וטורס דל פיינה",
+    severity: "critical",
+    title: "סכנת חיים ואכיפה חמורה בצ׳ילה: הדלקת אש בשמורות והגנה ברשתות לחיילים",
+    details:
+      "בשמורות הטבע (ובפרט בטורס דל פיינה) חל איסור מוחלט להדליק אש, להשתמש בגזיות או לעשן מחוץ לאזורים מורשים, עם גל הרחקות, קנסות של מיליון פסו (מעל 1,000$) ועד 3 שנות מאסר. בנוסף, אזהרה חמורה למטיילים יוצאי צבא: גורמים פרו-פלסטיניים מאתרים חיילים ומגישים תלונות משפטיות, ולכן חובה לסגור אינסטגרם ורשתות חברתיות לזרים, לא לתייג מיקום ולהסתיר תמונות מהשירות.",
   },
   {
     id: "warn-br-2",
@@ -628,9 +638,49 @@ export const SAFETY_WARNINGS_DATA: SafetyWarning[] = [
     countryNameHe: "ברזיל",
     city: "מורו דה סאו פאולו",
     severity: "warning",
-    title: "דיס-המלצה במורו: פוסאדה נטיבו וטרקטורונים עם פדרו",
+    title: "דיס-המלצה במורו: פוסאדה נטיבו, Ilha de Saudade, ברזיליאן קאלצ׳ר, Caju ופדרו",
     details:
-      "דיווחי מטיילים על גניבות מחדרים בפוסאדה נטיבו, כלים תקולים ותאונות בטיול הטרקטורונים של פדרו, ויחס עוין לישראלים במתחם Caju.",
+      "דיווחי מטיילים על גניבות מחדרים בפוסאדה נטיבו, התנהגות לא ראויה לישראלים בפוסאדת Ilha de Saudade, כלים תקולים ותאונות בטיול הטרקטורונים של פדרו, ויחס פרו-פלסטיני במתחם דירות Caju ובמכון הקפוארה ברזיליאן קאלצ׳ר.",
+  },
+  {
+    id: "warn-br-3",
+    countrySlug: "brazil",
+    countryNameHe: "ברזיל",
+    city: "אילייה גראנדה",
+    severity: "warning",
+    title: "דיס-המלצה באילייה גראנדה: סוכנויות כריס נילדו ומרטין סנרייז",
+    details:
+      "דיס-המלצה על סוכנויות כריס נילדו ומרטין סנרייז לטרק הזריחה (פיקו דו פאפאגיו) עקב יחס פרו-פלסטיני.",
+  },
+  {
+    id: "warn-br-4",
+    countrySlug: "brazil",
+    countryNameHe: "ברזיל",
+    city: "איטקרה",
+    severity: "warning",
+    title: "דיס-המלצה באיטקרה: הוסטל בננה והוסטל מארה מנסו",
+    details:
+      "דיווחי מטיילים על יחס פרו-פלסטיני בשני ההוסטלים הללו.",
+  },
+  {
+    id: "warn-br-5",
+    countrySlug: "brazil",
+    countryNameHe: "ברזיל",
+    city: "איגואסו",
+    severity: "warning",
+    title: "דיס-המלצה באיגואסו: מלון נאשיונאל פאלאס",
+    details:
+      "דיווחי מטיילים על יחס פרו-פלסטיני כלפי אורחים מישראל.",
+  },
+  {
+    id: "warn-br-6",
+    countrySlug: "brazil",
+    countryNameHe: "ברזיל",
+    city: "סאו פאולו",
+    severity: "warning",
+    title: "דיס-המלצה בסאו פאולו: הוסטל Rehla",
+    details:
+      "דיווחי מטיילים על יחס פרו-פלסטיני בהוסטל.",
   },
   {
     id: "warn-pe-1",
@@ -640,27 +690,7 @@ export const SAFETY_WARNINGS_DATA: SafetyWarning[] = [
     severity: "warning",
     title: "דיס-המלצה בקוסקו: ד״ר סנטיאגו",
     details:
-      "הצטברו תלונות חמורות של מטיילים בקוסקו על חיובים מנופחים והתנהלות רפואית בעייתית. הזמינו רופא להוסטל רק דרך המוקד הבדוק של מוצ׳ילר או חברת הביטוח.",
-  },
-  {
-    id: "warn-co-1",
-    countrySlug: "colombia",
-    countryNameHe: "קולומביה",
-    city: "בוגוטה",
-    severity: "warning",
-    title: "דיס-המלצה בבוגוטה: מסעדת Taj Arabe",
-    details:
-      "מקום המזוהה עם פעילות אנטי-ישראלית ויחס עוין למטיילים מישראל. מומלץ להימנע.",
-  },
-  {
-    id: "warn-ar-1",
-    countrySlug: "argentina",
-    countryNameHe: "ארגנטינה",
-    city: "אל צ׳אלטן",
-    severity: "warning",
-    title: "דיס-המלצה באל צ׳אלטן: הוסטל La Comarca ומסעדת Rancho Grande",
-    details:
-      "דיווחים חוזרים מהשטח על יחס אנטי-ישראלי מובהק כלפי מטיילים בשני המקומות הללו.",
+      "הצטברו תלונות חמורות של מטיילים בקוסקו על אבחנות שגויות, חיובים מנופחים והתנהלות רפואית בעייתית. הזמינו רופא להוסטל רק דרך המוקד הבדוק של מוצ׳ילר או חברת הביטוח.",
   },
   {
     id: "warn-pe-2",
@@ -673,6 +703,106 @@ export const SAFETY_WARNINGS_DATA: SafetyWarning[] = [
       "תלונות חריפות על שירות בסוכנות שלומי ויחס אנטי-ישראלי במסעדת Qura ובהוסטל באר פקר.",
   },
   {
+    id: "warn-pe-3",
+    countrySlug: "peru",
+    countryNameHe: "פרו",
+    city: "פיסאק (העמק הקדוש)",
+    severity: "warning",
+    title: "דיס-המלצה בפיסאק: El Parche, Wolf Totem, Pisac Inn, Timoteo's וקפה Kula",
+    details:
+      "דיווחים על יחס פרו-פלסטיני בהוסטלים ובמלונות El Parche, Wolf Totem ו-Pisac Inn, וכן במסעדת Timoteo's ובקפה Kula.",
+  },
+  {
+    id: "warn-pe-4",
+    countrySlug: "peru",
+    countryNameHe: "פרו",
+    city: "העמק הקדוש",
+    severity: "warning",
+    title: "דיס-המלצה בעמק הקדוש: אורי כהן המדריך",
+    details:
+      "דיווחי מטיילים על תמיכה בפלסטינים והתנהלות לא ראויה כלפי ישראלים.",
+  },
+  {
+    id: "warn-pe-5",
+    countrySlug: "peru",
+    countryNameHe: "פרו",
+    city: "הווארז",
+    severity: "warning",
+    title: "הערת זהירות בהווארז: סוכנות קיילב (וואי וואש וסנטה קרוז)",
+    details:
+      "בעונת 2026 התקבלו מספר דיס-המלצות לצד המלצות טובות על חוסר סדר במסלול, בעיות לוגיסטיקה וציוד לקוי. בעל הסוכנות הבטיח לתקן את הליקויים, אך מומלץ לבדוק את הציוד ובלוני החמצן מראש לפני היציאה.",
+  },
+  {
+    id: "warn-pe-6",
+    countrySlug: "peru",
+    countryNameHe: "פרו",
+    city: "איקיטוס (אמזונס)",
+    severity: "warning",
+    title: "דיס-המלצה באיקיטוס: המדריך ראול",
+    details:
+      "תלונות של מטיילים על גניבות והתנהלות לקויה במהלך סיורים באמזונס.",
+  },
+  {
+    id: "warn-cl-2",
+    countrySlug: "chile",
+    countryNameHe: "צ׳ילה",
+    city: "פוקון",
+    severity: "warning",
+    title: "דיס-המלצה בפוקון: סוכנות מונטנייה דל סור (רודריגו), Terra ריצ׳ארד ו-Termal Botanico",
+    details:
+      "תלונות על הטרדות מיניות בסוכנות מונטנייה דל סור של רודריגו, ויחס פרו-פלסטיני בסוכנות Terra ריצ׳ארד ובמעיינות החמים Termal Botanico.",
+  },
+  {
+    id: "warn-cl-3",
+    countrySlug: "chile",
+    countryNameHe: "צ׳ילה",
+    city: "פוטלפו",
+    severity: "warning",
+    title: "דיס-המלצה בפוטלפו: פיצרייה La Fabrica",
+    details:
+      "דיווחי מטיילים על יחס פרו-פלסטיני במקום.",
+  },
+  {
+    id: "warn-cl-4",
+    countrySlug: "chile",
+    countryNameHe: "צ׳ילה",
+    city: "פוארטו נטאלס",
+    severity: "warning",
+    title: "דיס-המלצה בפוארטו נטאלס: Last Hope, Erratic Rock, Kiooshtem וקפה קאייקן",
+    details:
+      "דיווחים על יחס פרו-פלסטיני בהוסטלים Last Hope, Erratic Rock ו-Kiooshtem ובקפה קאייקן.",
+  },
+  {
+    id: "warn-cl-5",
+    countrySlug: "chile",
+    countryNameHe: "צ׳ילה",
+    city: "פונטה ארנס",
+    severity: "warning",
+    title: "דיס-המלצה בפונטה ארנס: הוסטל Aventura Patagonica",
+    details:
+      "דיווחי מטיילים על יחס פרו-פלסטיני בהוסטל.",
+  },
+  {
+    id: "warn-cl-6",
+    countrySlug: "chile",
+    countryNameHe: "צ׳ילה",
+    city: "סן פדרו דה אטקמה",
+    severity: "warning",
+    title: "דיס-המלצה בסן פדרו: Campo Base, קאסה Voyage, לה פסקנה ומיסקי וואסי",
+    details:
+      "דיווחים על דגל פלסטין ויחס פרו-פלסטיני בהוסטל Campo Base ובהוסטל קאסה Voyage, וסירוב לקבל ישראלים בלה פסקנה ובמיסקי וואסי.",
+  },
+  {
+    id: "warn-co-1",
+    countrySlug: "colombia",
+    countryNameHe: "קולומביה",
+    city: "בוגוטה",
+    severity: "warning",
+    title: "דיס-המלצה בבוגוטה: מסעדת Taj Arabe",
+    details:
+      "מקום המזוהה עם פעילות אנטי-ישראלית ויחס עוין למטיילים מישראל. מומלץ להימנע.",
+  },
+  {
     id: "warn-co-2",
     countrySlug: "colombia",
     countryNameHe: "קולומביה",
@@ -681,6 +811,46 @@ export const SAFETY_WARNINGS_DATA: SafetyWarning[] = [
     title: "דיס-המלצה במדג׳ין: הוסטל ארקדיה ופליפה עיצוב שיער",
     details:
       "דיווחים על גירוש ישראלים בהוסטל ארקדיה ועוקץ באשראי אצל פליפה עיצוב שיער (וכן יחס לא נוח לישראלים ב-Cloud 9 והוסטל קיווי).",
+  },
+  {
+    id: "warn-co-3",
+    countrySlug: "colombia",
+    countryNameHe: "קולומביה",
+    city: "סנטה מרתה ופאלומינו",
+    severity: "warning",
+    title: "דיס-המלצה בחוף הקריבי: הוסטל Dreamer",
+    details:
+      "לצד המלצות ותיקות טובות, הצטברו לאחרונה דיווחים שליליים על יחס לישראלים וגניבות בהוסטל.",
+  },
+  {
+    id: "warn-ar-1",
+    countrySlug: "argentina",
+    countryNameHe: "ארגנטינה",
+    city: "אל צ׳אלטן",
+    severity: "warning",
+    title: "דיס-המלצה באל צ׳אלטן: הוסטל La Comarca ומסעדת Rancho Grande",
+    details:
+      "דיווחים חוזרים מהשטח על יחס אנטי-ישראלי מובהק כלפי מטיילים בשני המקומות הללו.",
+  },
+  {
+    id: "warn-ar-2",
+    countrySlug: "argentina",
+    countryNameHe: "ארגנטינה",
+    city: "אושואיה",
+    severity: "warning",
+    title: "דיס-המלצה באושואיה: פאב דאבלין",
+    details:
+      "דיווחי מטיילים על יחס פרו-פלסטיני במקום.",
+  },
+  {
+    id: "warn-ar-3",
+    countrySlug: "argentina",
+    countryNameHe: "ארגנטינה",
+    city: "קורדובה",
+    severity: "warning",
+    title: "דיס-המלצה בקורדובה: באבל האוס (Airbnb)",
+    details:
+      "דיווחי מטיילים על יחס פרו-פלסטיני כלפי אורחים מישראל.",
   },
   {
     id: "warn-mx-1",

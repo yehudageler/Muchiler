@@ -247,6 +247,16 @@ export const PARTNER_TOOLS_DATA: PartnerTool[] = [
 
 export const HOT_UPDATES_DATA: HotUpdate[] = [
   {
+    id: "upd-4",
+    countryNameHe: "צ׳ילה",
+    dateLabel: "13.12.2026",
+    tag: "חירום ובטיחות",
+    title: "גל אכיפה וקנסות עתק על הדלקת אש ועישון בטורס דל פיינה",
+    summary:
+      "מתחילת דצמבר הורחקו לפחות 8 תיירים זרים מהשמורה ונרשמו מעצרים. חל איסור מוחלט על הדלקת אש, גזיות ועישון באזורים לא מורשים, עם קנס של מיליון פסו (מעל 1,000$) ואף עונש פלילי.",
+    href: "/community#warn-cl-1",
+  },
+  {
     id: "upd-1",
     countryNameHe: "ברזיל",
     dateLabel: "דצמבר 2026",
