@@ -24,9 +24,10 @@
    - כיום `src/app/layout.tsx` יושב בשורש `src/app/`. כדי למנוע קינון כפול של `<html>` ו-`<body>`, מעבירים את כל נתיבי האתר הציבורי ל-`src/app/(frontend)/` (`layout.tsx`, `globals.css`, `page.tsx`, `countries`, `muchicard`, `tools`, `community`, `accessibility`, `privacy`, `not-found.tsx`, `opengraph-image.tsx`) — כתובות ה-URL הציבוריות אינן משתנות כלל.
    - פאנל הניהול של Payload ממוקם ב-`src/app/(payload)/` בנתיב `/admin`, ודף הדמו הישן `src/app/admin/page.tsx` מוסר במעבר לפרודקשן.
    - קבצי השורש `robots.ts`, `sitemap.ts`, `favicon.ico` ונתיבי `src/app/api/*` נשארים בשורש `src/app/`.
-2. **הפרדת API והחרגה מפורשת ב-`src/proxy.ts`:**
+2. **הפרדת API, `next.config.ts` `headers()` והחרגה מפורשת ב-`src/proxy.ts`:**
    - ממשק ה-API של Payload יוגדר תחת `routes: { api: '/api/cms' }` כדי למנוע התנגשות עם `/api/search`, `/api/revalidate` ובעתיד `/api/webhooks/grow`.
-   - `src/proxy.ts` (השכבה שמנהלת הפניות `301` של Joomla ב-`O(1)` מתוך `src/data/redirects.json`) יוחרג מפורשות עבור `/admin` ו-`/api/cms` כדי שלא יופעלו עליהם כללי הפניות או הסרת slash, ובמקביל ימשיך להזריק `X-Robots-Tag: noindex, nofollow` לכל נתיב תחת `/admin` גם כאשר `ALLOW_INDEXING=true` בפרודקשן.
+   - כותרות `X-Robots-Tag: noindex, nofollow` (לסביבת Staging ולנתיב `/admin`) מוגדרות ב-`headers()` בתוך `next.config.ts` (נקבע בזמן Build, ולכן הפעלת `ALLOW_INDEXING=true` ב-Cutover מחייבת Redeploy).
+   - ה-`matcher` של `src/proxy.ts` מצומצם לתבניות Legacy (`/index.php`, `*.html`, נתיבי עברית/דינמיים ו-`410`) **ובנוסף `/:path+/`** (לשמירת נרמול trailing slash עם `skipTrailingSlashRedirect: true`), ומחריג מפורשות את `/admin` ו-`/api/cms` כדי שגולשים רגילים בעמודים החדשים לא ישלמו תקורת Node.js runtime. הפניות `301` נגזרות ממקור אמת יחיד (`url_master.csv` -> `src/data/redirects.json`, עם אופציה לייצוא אוטומטי של עד 950 כתובות ASCII סטטיות 1:1 ל-Vercel Bulk Redirects במסגרת המכסה החינמית).
 3. **בידוד CSS ו-Tailwind v4 (`next.config.ts`):**
    - עוטפים את `next.config.ts` ב-`withPayload()`, ומוודאים ש-`turbopack.rules["*.css"]` ו-`experimental.inlineCss` אינם פוגעים ב-`@payloadcms/next/css`.
    - בקובץ `src/app/(payload)/custom.scss` **לעולם לא** מייבאים `@import "tailwindcss";` גלובלית (כדי ש-Preflight לא ישבור טבלאות וטפסים של Payload); קומפוננטות מותאמות ב-`/admin` נעטפות במחלקה ייעודית `.twp` או נכתבות ב-CSS נקי עם משתני צבעי מוצ׳ילר.
@@ -45,9 +46,9 @@
 
 | קולקציה (`slug`) | תואמת לטיפוס בקוד | שדות מרכזיים והערות |
 | :--- | :--- | :--- |
-| `countries` (מדינות ומדריכים) | `Country`, `GuideChapter`, `GuideSubSection` | `legacyId` (ייחודי למיגרציה אידמפוטנטית), `slug`, `legacyUrl`, `nameHe`, `nameEn`, `flag`, `region`, `heroPalette`, `bestSeason`, `currencyName`, `currencyCode`, `visaSummary`, `zeroFeeAtms`, `whatsappGroupUrl`, `isFullGuideReady`, `highlights`, ומערך `chapters` (לשימור סרגל הקפיצה) שבו בכל פרק שדה `Lexical` עשיר אחד עם בלוקים מובנים (`ActionCard`, `QuickLinks`, `WarningBox`) במקום קינון בן 3 רמות. טיוטות פעילות (`versions: { drafts: true }`). |
-| `sub-guides` (תתי-מאמרים `Hub & Spoke`) | נתיבי `/countries/[slug]/[topic]` | `legacyId`, `country` (`relationship` ל-`countries`), `slug`, `legacyUrl`, כותרת, תוכן `Lexical` עשיר, ושדות SEO ייעודיים לשימור 1-ל-1 של מאמרי ערים/טרקים/קרנבל עם טראפיק. טיוטות פעילות (`versions: { drafts: true }`). |
-| `benefits` (עסקי מוצ׳יקארד — 800+) | `MuchicardBenefit` | `legacyId`, `country` (`relationship` ל-`countries` למניעת שגיאות הקלדה), `city`, `category` (כולל `מסעדות`), `nameHe`, `nameEn`, `discountBadge`, `discountBadgeEn`, `description`, `whatsappPhone`, `whatsappLang` (`he`/`en`/`es`), שדות וואטסאפ משני, `isIsraeliFriendly`, `isKosherFriendly`, `bookingUrl`, `entradaUrl`, `reviewsUrl`, `exclusionNote`. טיוטות פעילות (`versions: { drafts: true }`). |
+| `countries` (מדינות ומדריכים) | `Country`, `GuideChapter`, `GuideSubSection` | `legacyId` ממוספר עם Namespace (`k2:{id}` / `joomla:{id}` למיגרציה אידמפוטנטית), `slug`, `legacyUrl`, `nameHe`, `nameEn`, `flag`, `region`, `heroPalette`, `bestSeason`, `currencyName`, `currencyCode`, `visaSummary`, `zeroFeeAtms`, `whatsappGroupUrl`, `isFullGuideReady`, `highlights`, ומערך `chapters` (לשימור סרגל הקפיצה) שבו בכל פרק שדה `Lexical` עשיר אחד עם בלוקים מובנים (`ActionCard`, `QuickLinks`, `WarningBox`, `DataTableBlock`, `EmbedBlock`) במקום קינון בן 3 רמות. טיוטות פעילות (`versions: { drafts: true }`). |
+| `sub-guides` (תתי-מאמרים `Hub & Spoke`) | נתיבי `/countries/[slug]/[subSlug]` | `legacyId` (`k2:{id}` / `joomla:{id}`), `country` (`relationship` ל-`countries`), `slug`, `legacyUrl`, כותרת, שדה `Lexical` שטוח אחד (`content`, ללא `chapters[]`) עם תוכן עניינים אוטומטי מ-`H2`, שדות SEO ייעודיים, וחיווט מלא ל-`sitemap.ts`, `CACHE_TAGS` ואינדקס החיפוש. טיוטות פעילות (`versions: { drafts: true }`). |
+| `benefits` (עסקי מוצ׳יקארד — 800+) | `MuchicardBenefit` | `legacyId` מורכב (`k2:{parent_id}:{sha256_8}`), `country` (`relationship` ל-`countries`), `city`, `category` (כולל `מסעדות`), `nameHe`, `nameEn?`, `discountBadge`, `discountBadgeEn?`, `discountItems`, `description`, `address`, `whatsappPhone?`, `whatsappLang?` (`he`/`en`/`es`), שדות וואטסאפ משני, `isIsraeliFriendly`, `isKosherFriendly`, `isLogoImage`, `imageUrl`/`coverImageUrl`, `couponCode`, `bookingUrl`, `entradaUrl`, `reviewsUrl`, `instagramUrl`, `websiteUrl`, `exclusionNote`. טיוטות פעילות (`versions: { drafts: true }`). |
 | `safety-warnings` (אזהרות ודיס-המלצה) | `SafetyWarning` | `country` (`relationship` ל-`countries`), `city`, `severity` (`critical`/`warning`), `title`, `details`. |
 | `partner-tools` (שירותים ואפיליאייט) | `PartnerTool` | `name`, `shortTitle`, `tagline`, `badge`, `href`, `couponCode`, `iconName`, `featuredOnHome`, `category`. |
 | `hot-updates` (עדכונים חמים) | `HotUpdate` | `country` (`relationship`), `dateLabel`, `tag` (`חירום ובטיחות` / `קרנבל 2027` / `עדכון שטח`), `title`, `summary`, `href`. |
@@ -56,7 +57,9 @@
 
 ### תשתית והגדרות גלובליות
 - **`users`:** צוות מוצ׳ילר עם תפקידים והרשאות (`admin` — גישה מלאה כולל הרשמות פרטיות; `editor` — תוכן ציבורי בלבד וטיוטות).
-- **`media`:** ספריית תמונות ציבורית (`disablePayloadAccessControl: true` + הפניה ישירה ל-CDN של Supabase, מגבלת משקל ו-`images.remotePatterns`).
+- **`media`:** ספריית תמונות ציבורית (`disablePayloadAccessControl: true`, `disableLocalStorage: true` + הפניה ישירה ל-CDN של Supabase, מגבלת משקל `~4MB` להתאמה לגבול `4.5MB` של Vercel Serverless, ו-`images.remotePatterns`), בתוספת hook קבוע (`beforeValidate` / `beforeOperation`) המנרמל שמות קבצים ל-ASCII בטוח (`[a-zA-Z0-9._-]`) למניעת שגיאות `400 InvalidKey` ב-Supabase Storage על שמות בעברית (תוך שמירת השם האנושי ב-`alt`/`originalFilename`), ושדה `sourceHash` (`unique: true, index: true`) לאידמפוטנטיות ברמת ה-DB. **אסטרטגיית דחיסה ו-0 עלויות Image Transformations:**
+  - `Payload` ממיר כל תמונה שמועלית פעם אחת בלבד (בזמן ה-Upload ב-`/admin` או בסקריפט המיגרציה) לפורמט `WebP` (איכות `80–82`) באמצעות `sharp` המובנה, ויוצר מראש 3 גדלים קבועים (`imageSizes`: `thumb` `400px`, `card` `800px`, `hero` `1600px`) שנשמרים ישירות ב-Supabase Storage.
+  - **לא** משתמשים ב-Supabase Image Transformations (כדי לא לשלם על מכסת תמונות מקור) ובעלייה לפרודקשן מגדירים `images: { unoptimized: true }` ב-`next.config.ts` (כדי לצרוך **0** ממכסת ה-Image Optimization של Vercel תוך שמירה על יתרונות `<Image>`: בחירת הגודל המתאים `card`/`hero` והעברת `width`/`height` מפורשים ברנדרר ה-Lexical למניעת `CLS`, `loading="lazy"`, ו-`priority` לתמונת ה-Hero בלבד).
 - **`private-selfies`:** אחסון מוגן לתמונות סלפי של מוצ׳יקארד עם גישה ל-`admin` בלבד ומדיניות מחיקה אוטומטית לפי תיקון 13.
 - **`site-settings` (Global):** שערי מטבע (`CurrencyRate[]`), באנר עדכון עליון, קישורי תפריט והגדרות SEO ברירת מחדל.
 
@@ -73,13 +76,13 @@
 1. **שלב ראשון — תשתית Payload, Route Groups ו-Supabase:**
    הקמת `Supabase Pro` (Postgres + דליים `media` ו-`private-selfies`), העברת האתר הציבורי ל-`src/app/(frontend)/`, הסרת דמו `src/app/admin/page.tsx`, התקנת `Payload CMS v3` + `@payloadcms/db-postgres` + `@payloadcms/storage-s3` תחת `src/app/(payload)/` עם `routes.api = '/api/cms'`, הגדרת עברית RTL ו-`custom.scss` מבודד מ-Tailwind Preflight, בניית כל הקולקציות והרצת מיגרציות (`pnpm payload migrate`).
 2. **שלב שני — אבטחה, נעילת PostgREST ורענון Cache:**
-   הקשחת Access Control בכל קולקציה (קריאה ציבורית רק ל-`_status: 'published'`, וחסימת `muchicard-applications` ו-`private-selfies` ל-`admin` בלבד), נעילת חשיפת PostgREST / RLS ב-Supabase, החרגת `/admin` ו-`/api/cms` ב-`src/proxy.ts` עם `X-Robots-Tag: noindex, nofollow`, וחיבור `afterChange` / `afterDelete` hooks לקריאה ל-`revalidateContent()` ב-`src/lib/cache.ts`.
+   הקשחת Access Control בכל קולקציה (קריאה ציבורית רק ל-`_status: 'published'`, וחסימת `muchicard-applications` ו-`private-selfies` ל-`admin` בלבד), נעילת חשיפת PostgREST / RLS ב-Supabase, הגדרת `X-Robots-Tag: noindex, nofollow` ב-`headers()` של `next.config.ts` לצד החרגת `/admin` ו-`/api/cms` ב-`src/proxy.ts`, וחיבור `afterChange` / `afterDelete` hooks לקריאה ל-`revalidateContent()` ב-`src/lib/cache.ts`.
 3. **שלב שלישי — חיבור האתר הקיים ומוצ׳יקארד:**
    הסבת הפונקציות ב-`src/lib/data/index.ts` לשליפה מ-Payload Local API, חיבור `/api/search` לאינדקס הדינמי, חיבור `MuchicardSignupModal` ב-Server Action מאובטח לשמירת הרשמה + סלפי פרטי ומעבר לתשלום ב-`Grow`, והגדרת ניקוי אוטומטי של סלפי ישנים לפי תיקון 13.
 4. **שלב רביעי — מיגרציית תוכן מ-Joomla ו-CSV:**
-   הרצת סקריפט ייבוא אידמפוטנטי (`legacyId`) של 27 המדינות, תתי-המאמרים ו-800+ עסקי מוצ׳יקארד לתוך הטבלאות של Payload במצב `Fact-Lock` (עם תצוגת `Diff` לאישור אנושי), והוספת ייצוא/ייבוא `CSV` לעסקים לפי דרישת הצוות.
-5. **שלב חמישי — בקרת איכות, SEO ו-Cutover:**
-   הרצת `pnpm audit:seo` (`scripts/audit-site.mjs`) על 100% מכתובות `redirects.json`, בדיקת אבטחה ממוקדת על הרשאות Payload, סגירת PostgREST ודלי הסלפי הפרטי, מעבר ל-**Vercel Pro**, הגדרת `ALLOW_INDEXING=true` ו-`NEXT_PUBLIC_SITE_URL`, והחלפת DNS.
+   הרצת תהליך המיגרציה המלא לפי המפרט המחייב ב-[`docs/MIGRATION_RUNBOOK.md`](./MIGRATION_RUNBOOK.md): תרגול Seed מלא ב-Docker Postgres מקומי לפני Staging, המרת מדריכים בונה-Lexical ישיר (0% AI), חילוץ מוצ׳יקארד עם Dual-Run ואימות דטרמיניסטי, שכבת `manual_overrides.json` לתיקוני QA אנושיים, סקריפט Seed אידמפוטנטי מול פורט `5432` עם `_status: 'published'`, ובדיקת Playwright + `audit-site.mjs` ב-Staging.
+5. **שלב חמישי — בקרת איכות, SEO, Bandwidth ו-Cutover:**
+   הרצת `pnpm audit:seo` (`scripts/audit-site.mjs`) על 100% מכתובות `redirects.json`, בדיקת אבטחה ממוקדת על הרשאות Payload, סגירת PostgREST ודלי הסלפי הפרטי, מעבר ל-**Vercel Pro**, הגדרת `images: { unoptimized: true }` ב-`next.config.ts` (לאחר שכל התמונות דחוסות כ-`WebP` ב-Payload), הפעלת **Vercel Firewall Bot Protection** + חסימת בוטים אגרסיביים ב-`robots.ts`, הגדרת `ALLOW_INDEXING=true` ו-`NEXT_PUBLIC_SITE_URL`, והחלפת DNS.
 
 ## 6. כללי כתיבה להכנה חלקה לשדרוג עתידי ל-Payload v4 (אומת מול מדריך המעבר הרשמי)
 
