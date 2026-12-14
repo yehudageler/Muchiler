@@ -7,6 +7,7 @@ import { SearchProvider } from "@/components/search/SearchProvider";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { BottomNav } from "@/components/layout/BottomNav";
+import { PocAnalytics } from "@/components/analytics/PocAnalytics";
 
 const heebo = Heebo({
   variable: "--font-heebo",
@@ -23,6 +24,10 @@ const rubik = Rubik({
 });
 
 const ALLOW_INDEXING = process.env.ALLOW_INDEXING === "true";
+const RAW_CLARITY_ID = process.env.NEXT_PUBLIC_CLARITY_ID?.trim() ?? "";
+const CLARITY_ID = /^[a-zA-Z0-9]+$/.test(RAW_CLARITY_ID)
+  ? RAW_CLARITY_ID
+  : "";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -84,6 +89,7 @@ export default function RootLayout({
             <BottomNav />
           </SearchProvider>
         </MotionProvider>
+        {CLARITY_ID ? <PocAnalytics clarityId={CLARITY_ID} /> : null}
       </body>
     </html>
   );
