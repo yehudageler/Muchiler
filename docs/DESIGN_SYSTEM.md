@@ -146,12 +146,21 @@ All pages assemble from 6 locked building blocks (plus `CountryFlag` SVG flags i
 
 ---
 
-## 5. Stage 3 Motion, Bidi & Layout Craft
+## 5. Stage 3 & 4 Motion, Bidi & Layout Craft
 
-- **Global Motion Wrapper (`src/components/motion/MotionPrimitives.tsx`):** Wrap the app root in `<MotionProvider>` (`<MotionConfig reducedMotion="user">`) so every transition automatically honors `prefers-reduced-motion`.
+- **Global Motion Wrapper (`src/components/motion/MotionPrimitives.tsx`):** Wrap the app root in `<MotionProvider>` (`<MotionConfig reducedMotion="user">`, `LazyMotion features={domAnimation} strict`) so every `m.*` transition honors `prefers-reduced-motion` without loading `domMax`.
 - **Shared Motion Constants:**
-  - `SPRING_SNAPPY` (`{ type: "spring", stiffness: 420, damping: 32 }`) for shared `layoutId` tab indicators, filter transitions, and tactile confirmations.
-  - `EASE_OUT` (`[0.22, 1, 0.36, 1]`) for subtle scroll reveals (`FadeInSection`), dropdown panels, and state swaps.
+  - `SPRING_SNAPPY` (`{ type: "spring", stiffness: 420, damping: 32 }`) for interactive confirmations and SVG stop halo spring.
+  - `EASE_OUT` (`[0.22, 1, 0.36, 1]`) for scroll reveals (`FadeInSection`), dropdown panels, and state swaps.
+- **CSS-First System Motion (`src/app/globals.css` & `src/lib/dialog-motion.ts`):**
+  - **Top-Layer Dialogs & Bottom Sheets (`.muchiler-dialog` / `.muchiler-sheet`):** Pure CSS `@starting-style` + `transition-behavior: allow-discrete` + `overlay` paired with `closeDialogSmoothly(dialog)` (`data-closing`, `cancel` prevention, `Promise.allSettled` on `getAnimations`) for smooth mobile sheet slide-up and desktop scale across Chrome, Safari, and Firefox.
+  - **RTL Sliding Indicators (`StickySectionTabs`, `BottomNav`):** Physical `left: 0` + measured `translate3d(x, 0, 0)` (transition disabled on initial/inactive-to-active mount; horizontal `scroller.scrollTo` on `StickySectionTabs` without hijacking vertical scroll).
+  - **Tactile Copy & RTL Directional Nudge:** `CopyFeedbackIcon` (`m.span` inside a fixed `h-3.5 w-3.5` box) and `group-hover:-translate-x-0.5 motion-reduce:transform-none` on `ChevronLeft` CTAs.
+- **Signature Moments (Selective & Compositor-Only):**
+  - **Homepage Hero Parallax (`md+` only):** `.hero-parallax-section` (`view-timeline`) + `.hero-parallax-img` (`scale(1.12)` + `translateY(0 -> 24px)`, `overflow-clip`) under `@supports ((animation-timeline: view()) and (animation-range: entry))`.
+  - **Live Field Dot (`.live-dot-pulse`):** 3-cycle (`3.6s < 5s` WCAG 2.2.2) subtle ring pulse on the homepage updates strip.
+  - **VIP Gold Sheen (`.vip-sheen`, `.vip-sheen-mobile-md`, `.vip-sheen-mobile-lg`, `.vip-sheen-layer` + `VipSheenTrigger`):** Separate `vip-sheen-enter` and `vip-sheen-hover` `@keyframes` so one-time entry sweep and desktop `:hover` re-trigger cleanly.
+  - **Peru Route Map (`PeruRouteMap.tsx`):** `pathLength` draw on solid matched paths (`useReducedMotion()` checked explicitly to skip under reduced motion), compositor-only `scale` halo on fixed `r={11.5}`, and `AnimatePresence` stop card swap.
 - **Bidi Isolation (`<Bdi>`):** Always wrap `+` counts (`800+`, `85+`), prices (`₪149`), phone numbers, transaction IDs, and coupon codes in `<Bdi>` (`<bdi dir="ltr" className="tabular-nums">`) so trailing symbols never flip to the wrong side in Hebrew RTL sentences.
 - **Trailing-Edge Scroll Fade in RTL (`.scroll-fade-end`):** Horizontal scroll strips fade strictly on the trailing edge (`inline-end` / left edge in RTL) and never blur the active `inline-start` tab on the right; disable fade on `lg+` viewports via `.scroll-fade-end-mobile-only`.
 - **Hebrew UI Text Floor & Primary CTA Discipline:** Never use sub-`12px` (`text-[11px]` or smaller) for Hebrew labels, metadata, or captions — `text-xs` (`12px`) is reserved strictly for dates, breadcrumbs, and kept highlight badges, while all card descriptions, subtitles, perks, primary CTAs, nav triggers, and filter controls stay at `text-sm` (`14px`) or larger with `min-h-11 sm:min-h-10` mobile tap targets (`w-full sm:w-auto` for stacked mobile actions).

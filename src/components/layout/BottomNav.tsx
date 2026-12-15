@@ -24,6 +24,72 @@ export function BottomNav() {
   const pathname = usePathname();
   const [hidden, setHidden] = React.useState(false);
   const lastScrollY = React.useRef(0);
+  const listRef = React.useRef<HTMLUListElement>(null);
+  const itemRefs = React.useRef(new Map<NavPillarId, HTMLLIElement>());
+  const wasVisibleRef = React.useRef(false);
+  const [indicator, setIndicator] = React.useState<{
+    x: number;
+    top: number;
+    width: number;
+    height: number;
+    visible: boolean;
+    animate: boolean;
+  }>({ x: 0, top: 0, width: 0, height: 0, visible: false, animate: false });
+
+  const activeTabId = React.useMemo(() => {
+    const match = BOTTOM_NAV_TABS.find(
+      (tab) => pathname === tab.href || pathname.startsWith(`${tab.href}/`)
+    );
+    return match?.id ?? null;
+  }, [pathname]);
+
+  const measureIndicator = React.useCallback(
+    (allowAnimate: boolean) => {
+      if (!activeTabId) {
+        wasVisibleRef.current = false;
+        setIndicator((prev) =>
+          prev.visible ? { ...prev, visible: false, animate: false } : prev
+        );
+        return;
+      }
+
+      const list = listRef.current;
+      const activeItem = itemRefs.current.get(activeTabId);
+      if (!list || !activeItem) return;
+
+      const listRect = list.getBoundingClientRect();
+      const itemRect = activeItem.getBoundingClientRect();
+      if (itemRect.width === 0) return;
+
+      const shouldAnimate = allowAnimate && wasVisibleRef.current;
+      wasVisibleRef.current = true;
+
+      setIndicator({
+        x: itemRect.left - listRect.left,
+        top: itemRect.top - listRect.top,
+        width: itemRect.width,
+        height: itemRect.height,
+        visible: true,
+        animate: shouldAnimate,
+      });
+    },
+    [activeTabId]
+  );
+
+  React.useLayoutEffect(() => {
+    measureIndicator(true);
+  }, [measureIndicator]);
+
+  React.useEffect(() => {
+    const list = listRef.current;
+    if (!list || typeof ResizeObserver === "undefined") return;
+
+    const observer = new ResizeObserver(() => {
+      measureIndicator(false);
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [measureIndicator]);
 
   React.useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -61,21 +127,52 @@ export function BottomNav() {
         hidden ? "translate-y-full pointer-events-none" : "translate-y-0"
       )}
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-4 gap-1 px-2 py-1.5">
+      <ul
+        ref={listRef}
+        className="relative mx-auto grid max-w-lg grid-cols-4 gap-1 px-2 py-1.5"
+      >
+        {/* Physical left: 0 pairs with getBoundingClientRect().left offset in RTL */}
+        <span
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute z-0 rounded-lg bg-primary-soft motion-reduce:transition-none",
+            indicator.animate &&
+              "transition-[transform,width] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          )}
+          style={{
+            left: 0,
+            top: indicator.top,
+            width: indicator.width,
+            height: indicator.height,
+            transform: `translate3d(${indicator.x}px, 0, 0)`,
+            opacity: indicator.visible ? 1 : 0,
+          }}
+        />
+
         {BOTTOM_NAV_TABS.map((tab) => {
           const Icon = TAB_ICONS[tab.id];
-          const isActive =
-            pathname === tab.href || pathname.startsWith(`${tab.href}/`);
+          const isActive = activeTabId === tab.id;
 
           return (
-            <li key={tab.id}>
+            <li
+              key={tab.id}
+              ref={(node) => {
+                if (node) {
+                  itemRefs.current.set(tab.id, node);
+                } else {
+                  itemRefs.current.delete(tab.id);
+                }
+              }}
+            >
               <Link
                 href={tab.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "flex min-h-[50px] w-full flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-xs whitespace-nowrap transition-all active:scale-95",
+                  "relative z-10 flex min-h-[50px] w-full flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-xs whitespace-nowrap transition-all active:scale-95",
                   isActive
-                    ? "bg-primary-soft font-bold text-primary"
+                    ? indicator.visible
+                      ? "font-bold text-primary"
+                      : "bg-primary-soft font-bold text-primary"
                     : "font-medium text-muted-foreground hover:bg-surface hover:text-heading"
                 )}
               >

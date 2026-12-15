@@ -362,16 +362,62 @@ export function PeruGuideInteractive({
   const [openIds, setOpenIds] = React.useState<Set<string>>(() => new Set());
 
   const navRef = React.useRef<HTMLElement>(null);
+  const pillTrackRef = React.useRef<HTMLDivElement>(null);
   const pillRefs = React.useRef<Record<string, HTMLAnchorElement | null>>({});
   const hasMountedRef = React.useRef(false);
+  const [pillIndicator, setPillIndicator] = React.useState<{
+    x: number;
+    top: number;
+    width: number;
+    height: number;
+    ready: boolean;
+    animate: boolean;
+  }>({ x: 0, top: 0, width: 0, height: 0, ready: false, animate: false });
 
-  // Smooth 2px reading progress bar (RTL right-to-left)
+  // Smooth 3px reading progress bar (RTL right-to-left)
   const { scrollYProgress } = useScroll();
   const progressScaleX = useSpring(scrollYProgress, {
     stiffness: 240,
     damping: 32,
     restDelta: 0.001,
   });
+
+  const measurePillIndicator = React.useCallback(
+    (shouldAnimate: boolean) => {
+      const track = pillTrackRef.current;
+      const activePill = pillRefs.current[activeChapterId];
+      if (!track || !activePill) return;
+
+      const trackRect = track.getBoundingClientRect();
+      const pillRect = activePill.getBoundingClientRect();
+      if (pillRect.width === 0) return;
+
+      setPillIndicator((prev) => ({
+        x: pillRect.left - trackRect.left,
+        top: pillRect.top - trackRect.top,
+        width: pillRect.width,
+        height: pillRect.height,
+        ready: true,
+        animate: prev.ready ? shouldAnimate : false,
+      }));
+    },
+    [activeChapterId]
+  );
+
+  React.useLayoutEffect(() => {
+    measurePillIndicator(true);
+  }, [measurePillIndicator]);
+
+  React.useEffect(() => {
+    const track = pillTrackRef.current;
+    if (!track || typeof ResizeObserver === "undefined") return;
+
+    const observer = new ResizeObserver(() => {
+      measurePillIndicator(false);
+    });
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, [measurePillIndicator]);
 
   // Horizontally center the active pill inside mobile navRef without touching vertical scroll
   React.useEffect(() => {
@@ -565,75 +611,106 @@ export function PeruGuideInteractive({
 
   return (
     <div>
-      {/* Mobile-only Sticky Underline Tab Bar (Desktop lg+ has the sticky TOC sidebar) */}
-      <div className="sticky top-14 md:top-16 z-30 w-full bg-background border-b border-card-edge lg:hidden">
-        <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
+      {/* Mobile-only Sticky Anchor Pills + 3px Reading Progress Bar (Desktop lg+ has the sticky TOC sidebar) */}
+      <div className="sticky top-14 md:top-16 z-30 w-full bg-background/95 backdrop-blur border-b border-card-edge lg:hidden">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <nav
             ref={navRef}
             aria-label={`ניווט מהיר בפרקי מדריך ${countryNameHe}`}
-            className="flex items-center gap-5 md:gap-8 overflow-x-auto no-scrollbar"
+            className="overflow-x-auto no-scrollbar"
           >
-            {hasFeaturedGuides && (
-              <a
-                ref={(el) => {
-                  pillRefs.current["sub-guides"] = el;
-                }}
-                href="#sub-guides"
-                aria-current={activeChapterId === "sub-guides" ? "true" : undefined}
-                onClick={(e) => handleAnchorJump(e, "sub-guides")}
-                className={`py-3 md:py-3.5 border-b-2 text-sm whitespace-nowrap shrink-0 transition-colors ${
-                  activeChapterId === "sub-guides"
-                    ? "border-primary font-bold text-primary"
-                    : "border-transparent font-medium text-muted-foreground hover:text-heading"
+            <div
+              ref={pillTrackRef}
+              className="relative flex w-max min-w-full items-center gap-1.5 py-2"
+            >
+              {/* Physical left: 0 pairs with getBoundingClientRect().left offset in RTL */}
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute z-0 rounded-lg bg-primary-soft motion-reduce:transition-none ${
+                  pillIndicator.animate
+                    ? "transition-[transform,width] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    : ""
                 }`}
-              >
-                יעדים
-              </a>
-            )}
+                style={{
+                  left: 0,
+                  top: pillIndicator.top,
+                  width: pillIndicator.width,
+                  height: pillIndicator.height,
+                  transform: `translate3d(${pillIndicator.x}px, 0, 0)`,
+                  opacity: pillIndicator.ready ? 1 : 0,
+                }}
+              />
 
-            {chapters.map((ch) => {
-              const isCurrent = activeChapterId === ch.id;
-              return (
+              {hasFeaturedGuides && (
                 <a
-                  key={ch.id}
                   ref={(el) => {
-                    pillRefs.current[ch.id] = el;
+                    pillRefs.current["sub-guides"] = el;
                   }}
-                  href={`#${ch.id}`}
-                  aria-current={isCurrent ? "true" : undefined}
-                  onClick={(e) => handleAnchorJump(e, ch.id)}
-                  className={`py-3 md:py-3.5 border-b-2 text-sm whitespace-nowrap shrink-0 transition-colors ${
-                    isCurrent
-                      ? "border-primary font-bold text-primary"
-                      : "border-transparent font-medium text-muted-foreground hover:text-heading"
+                  href="#sub-guides"
+                  aria-current={activeChapterId === "sub-guides" ? "true" : undefined}
+                  onClick={(e) => handleAnchorJump(e, "sub-guides")}
+                  className={`relative z-10 rounded-lg px-2.5 py-1.5 text-sm whitespace-nowrap shrink-0 transition-colors ${
+                    activeChapterId === "sub-guides"
+                      ? pillIndicator.ready
+                        ? "font-bold text-primary"
+                        : "bg-primary-soft font-bold text-primary"
+                      : "font-medium text-muted-foreground hover:bg-surface hover:text-heading"
                   }`}
                 >
-                  {ch.shortLabel}
+                  יעדים
                 </a>
-              );
-            })}
+              )}
 
-            {hasWarnings && (
-              <a
-                href="#country-warnings"
-                className="py-3 md:py-3.5 border-b-2 border-transparent text-sm font-medium text-muted-foreground whitespace-nowrap shrink-0 hover:text-heading transition-colors"
+              {chapters.map((ch) => {
+                const isCurrent = activeChapterId === ch.id;
+                return (
+                  <a
+                    key={ch.id}
+                    ref={(el) => {
+                      pillRefs.current[ch.id] = el;
+                    }}
+                    href={`#${ch.id}`}
+                    aria-current={isCurrent ? "true" : undefined}
+                    onClick={(e) => handleAnchorJump(e, ch.id)}
+                    className={`relative z-10 rounded-lg px-2.5 py-1.5 text-sm whitespace-nowrap shrink-0 transition-colors ${
+                      isCurrent
+                        ? pillIndicator.ready
+                          ? "font-bold text-primary"
+                          : "bg-primary-soft font-bold text-primary"
+                        : "font-medium text-muted-foreground hover:bg-surface hover:text-heading"
+                    }`}
+                  >
+                    {ch.shortLabel}
+                  </a>
+                );
+              })}
+
+              {hasWarnings && (
+                <a
+                  href="#country-warnings"
+                  className="relative z-10 rounded-lg px-2.5 py-1.5 text-sm font-medium text-muted-foreground whitespace-nowrap shrink-0 hover:bg-surface hover:text-heading transition-colors"
+                >
+                  אזהרות שטח
+                </a>
+              )}
+
+              <Link
+                href={muchicardHref}
+                className="relative z-10 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-primary whitespace-nowrap shrink-0 hover:bg-primary-soft/60 transition-colors"
               >
-                אזהרות שטח
-              </a>
-            )}
-
-            <Link
-              href={muchicardHref}
-              className="py-3 md:py-3.5 border-b-2 border-transparent text-sm font-semibold text-primary whitespace-nowrap shrink-0 hover:border-primary/40 transition-colors"
-            >
-              הטבות מוצ׳יקארד
-            </Link>
+                הטבות מוצ׳יקארד
+              </Link>
+            </div>
           </nav>
+        </div>
 
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-primary/10"
+        >
           <m.div
-            aria-hidden="true"
             style={{ scaleX: progressScaleX, transformOrigin: "right center" }}
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-right bg-primary"
+            className="h-full w-full origin-right bg-primary"
           />
         </div>
       </div>

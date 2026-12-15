@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { VipSheenTrigger } from "@/components/motion/MotionPrimitives";
 import { Bdi } from "@/components/ui/bdi";
 import { CountryFlag } from "@/components/ui/country-flag";
 
@@ -121,7 +122,8 @@ export function PageHeader(props: PageHeaderProps) {
   if (props.variant === "muchicard-hub") {
     return (
       <header className="bg-background pt-4 pb-5 md:pt-0 md:pb-0">
-        <div className="relative overflow-hidden mx-4 rounded-xl bg-vip-surface border border-white/10 p-5 text-vip-foreground shadow-card md:mx-0 md:rounded-none md:border-x-0 md:border-t-0 md:border-b md:border-white/10 md:px-0 md:py-14 lg:py-16">
+        <VipSheenTrigger immediate>
+          <div className="vip-sheen-mobile-md relative overflow-hidden mx-4 rounded-xl bg-vip-surface border border-white/10 p-5 text-vip-foreground shadow-card md:mx-0 md:rounded-none md:border-x-0 md:border-t-0 md:border-b md:border-white/10 md:px-0 md:py-14 lg:py-16">
           <Compass
             aria-hidden="true"
             strokeWidth={1.25}
@@ -187,7 +189,7 @@ export function PageHeader(props: PageHeaderProps) {
 
             {/* Desktop Digital MuchiCard VIP Pass Preview */}
             <div className="hidden md:block w-[400px] lg:w-[440px] shrink-0">
-              <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-vip-surface-mid to-vip-surface-deep border border-vip-gold/35 p-7 min-h-[214px] shadow-lg flex flex-col justify-between">
+              <div className="vip-sheen relative overflow-hidden rounded-xl bg-gradient-to-br from-vip-surface-mid to-vip-surface-deep border border-vip-gold/35 p-7 min-h-[214px] shadow-lg flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-white">
                     <Compass className="h-5 w-5 text-vip-gold shrink-0" aria-hidden="true" />
@@ -217,7 +219,8 @@ export function PageHeader(props: PageHeaderProps) {
               </div>
             </div>
           </div>
-        </div>
+          </div>
+        </VipSheenTrigger>
 
         {props.mobileSearchSlot && (
           <div className="px-4 pt-3.5 md:hidden">{props.mobileSearchSlot}</div>

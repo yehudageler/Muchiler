@@ -1,58 +1,34 @@
-# תוכנית אב ומעקב התקדמות — פרויקט מוצ׳ילר (`Muchiler`)
+# תוכנית אב — פרויקט מוצ׳ילר (`Muchiler`)
 
-מסמך זה נשמר קבוע בתיקיית הפרויקט כך שכל צ׳אט עתידי יוכל לראות בדיוק מה הושלם ומה השלב הבא.
+**סטטוס נוכחי:** `POC v4.4` הושלם וחי ציבורית ב-[https://muchiler.vercel.app](https://muchiler.vercel.app) (שפת Stitch + 6 רכיבי לגו + 3 סבבי ביקורת אבטחה/יציבות/SEO עם `0` שגיאות). היסטוריית שלבים מלאה שמורה ב-[`docs/CHANGELOG.md`](./CHANGELOG.md).
 
-## שלב נוכחי: Stage 3 הושלם במלואו (3A + 3B + 3C) — שפת Stitch הרוחבית ו-6 רכיבי הלגו (POC v4.4)
-- [x] **שלב 3A — עיצוב מחדש לפי Google Stitch ("שיטת וויקס", Stage 5.1):**
-  - עדכון טוקנים ב-`src/app/globals.css` וב-`docs/DESIGN_SYSTEM.md` (`--surface: #eaf2f8`, `--border-card: #d2e0ec`, `--heading: #0e2436`, גבולות רכים, והרחבת משקלי `Rubik`/`Heebo` ב-`layout.tsx`).
-  - חילוץ **6 רכיבי UI נעולים** ב-`src/components/ui/` (`PageHeader`, `SectionBand` + `SectionHeading`, `InfoCard` + `BusinessBenefitCard`, `PhotoCard`, `ActionBanner`, `BusinessDetailSheet` + `CountryFlag`).
-  - שדרוג הניווט והפוטר הגלובליים (`SiteHeader`, `BottomNav`, `MobileMenuDrawer`, והפרדת `SiteFooter` לנייבי `#0e2436` ב-4 עמודות RTL).
-  - פיצול `MuchicardExplorer.tsx` ויישום מלא של `/muchicard` (`MuchicardHubClient`) ו-`/muchicard/[country]` (`MuchicardCountryClient`) + `BusinessDetailSheet` גמיש במובייל ובדסקטופ.
-- [x] **שלב 3B — מדריכי מדינות (`/countries/[slug]`, Stage 5.2):**
-  - הטמעת `PageHeader` (`country-guide` — Hero נקי + שליף מהיר בירוק אנדים רך מתחת לתמונה במובייל ובצד שמאל בדסקטופ + Hero טיפוגרפי ליעדים משלימים) לכל 27 המדינות.
-  - שדרוג `PeruGuideInteractive.tsx` עם פס טאבים דביק בעל קו תחתון כחול + מד התקדמות קריאה, טקסט עריכתי פתוח על `#ffffff`, המרת בלוקי הקריאה הפנימיים ל-`InfoCard` אחיד (ללא פסי צד עבים), וסרגל צד דסקטופ עם `ActionBanner` וואטסאפ ומוצ׳יקארד.
-  - הוספת בנד `"חשוב לדעת לפני שיוצאים"` (`#eaf2f8`) עם אזהרות השטח והכספומטים של כל מדינה ב-`InfoCard` 3 רמות, ושדרוג `NextRouteSection` עם `<CountryFlag>` ו-`ChevronLeft`.
-- [x] **שלב 3C — פריסה רוחבית לכל שאר האתר (`/` | `/countries` | `/tools` | `/community`, Stage 5.3):**
-  - דף הבית (`/`): משטחי `#eaf2f8` לעדכונים ולשירותים, תגיות וחיצי `ChevronLeft`, ומיצג מוצ׳יקארד VIP עם סימן מים מצפן ותצוגת כרטיס VIP דיגיטלי בעברית בדסקטופ.
-  - עמוד פרו (`/countries/peru`): הוספת גריד ויזואלי של 4 מדריכי עוגן (`קוסקו והעמק הקדוש`, `הווארז והסנטה קרוז`, `לימה ומירהפלורס`, `וואקאצ׳ינה וארקיפה`) בראש העמוד עם 4 תמונות WebP ייעודיות (`public/images/peru-*.webp`) + שיבוץ שאר המדריכים הספציפיים של פרו (`src/data/peru-sub-guides.ts`) בתוך הפרקים המתאימים (`01`, `02`, `04`).
-  - אינדקס המדינות (`/countries`): כותרת קומפקטית בשורה אחת, סרגל דביק עם טאבים בעלי קו תחתון כחול (`הכל`, `דרום אמריקה`, `מרכז אמריקה`) וחיפוש יחיד שאינו כפול להדר, כרטיס פרו גלוי במלואו מעל הקפל במובייל, גריד תמונות ב-2 עמודות ליעדים המרכזיים, ובנד `#eaf2f8` של כרטיסי דגל ב-2 עמודות ל-21 היעדים הנוספים.
-  - שירותים לדרך (`/tools`): כותרת קומפקטית, סרגל טאבים דביק עם ScrollSpy (`StickySectionTabs`), כרטיסי Stitch נקיים ללא כפילות טקסט או הערות פיתוח עם יישור כפתורים אחיד, תיקון גלילה אופקית ב-`CurrencyCalculator`, ושורות Booking ו-Entrada מחולקות על משטח עדין.
-  - קהילה ומדריכים (`/community`): כותרת קומפקטית, 5 טאבי ScrollSpy קצרים ללא חיתוך במובייל (`קהילה · מבזקים · מדריכים · אזהרות · צור קשר`), כרטיסי וואטסאפ ופייסבוק סימטריים, מבזקים על `#eaf2f8`, מדריכים ב-`PhotoCard`, ואזהרות/דיס-המלצות ב-`InfoCard` 3 רמות עם הרחבה הדרגתית (`WarningsListClient`).
-- [x] **ביקורת והקשחת אבטחת מידע (שלב 1):** מניעת Open Redirect והסרת כלל מת ב-`src/proxy.ts`; הוספת Security Headers, CSP (כולל תאימות ל-Clarity ו-`blob:`/`data:` לקנבס הסלפי) ו-`X-Robots-Tag` ב-`next.config.ts`; ניקוי אחיד ל-JSON-LD (`serializeJsonLd`); חסימת `/design-lab` בפרודקשן; הגבלת אורך שאילתה ו-`Cache-Control` ב-`/api/muchicard`; ואימות סוג ומשקל קובץ (`JPG/PNG/WebP`, עד `5MB`) בהעלאת סלפי ב-`MuchicardSignupModal`.
-- [x] **ביקורת יציבות, ארכיטקטורה ולוגיקה (שלב 2):** הוספת `error.tsx` ו-`global-error.tsx` בעברית; מניעת ניפוח `unstable_cache` ל-slugs שגויים ב-`src/lib/data/index.ts`; תיקון מרוץ בקשות ושגיאות רשת בחיפוש ב-`MuchicardHubClient`; תפיסת שגיאות ייצוא PNG ב-`MuchicardSignupModal`; חסימת ערכים שליליים ב-`CurrencyCalculator`; וסגירה אוטומטית של `SearchOverlay` במעבר דפים ב-`SearchProvider`.
-- [x] **ביקורת ביצועים, תמונות, SEO וניקיון (שלב 3):** פתרון שגיאת ה-ESLint האחרונה ב-`MuchicardCountryClient` (`0` שגיאות בכל הפרויקט); קיבוע `SITE_LAST_MODIFIED` ב-`sitemap.ts`; השלמת מטא-דאטה `OpenGraph` ו-`Twitter` ב-`layout.tsx` ובעמודי המדינות ומוצ׳יקארד; הוספת `fetchPriority="high"` ל-Hero ב-`PageHeader` והמרת תמונות העסקים ב-`BusinessBenefitCard` וב-`BusinessDetailSheet` ל-`next/image`; וחסימת `/design-lab` ב-`robots.ts`.
+## השלבים הבאים (Pre-Launch & Production)
 
-## היסטוריית שלבים שהושלמו (POC v4.1: Stage 1–4.20)
-- [x] **שדרוג ואיחוד שפה עיצובית רוחבית (Stage 4.20):** החלפת הבז׳ הישן למשטח תכלת-אפור נקי (`--surface` / `--muted: #f4f7fa`, `--surface-chip: #eef2f6`, `--border-card: #dfe5ec` ו-`shadow-card`) בכל האתר; אחידות כותרות לבנות בעמודי תוכן (`bg-background`) ו-VIP כהה ל-`/muchicard` ולפוטר הגלובלי; פוטר כהה (`bg-vip-surface`) עם פלטת לוגו נקייה; באנר וואטסאפ מלא (`bg-nature`), אנטומיית כרטיסיית גג מובנית + תיקון Bidi ל-`#warnings`, וכרטיסיות צילום ללא מסגרת ל-`#guides` ב-`/community`; פריסת שפת הכרטיסיות והמשטח התכלת ל-`/muchicard`, `/muchicard/[country]`, `/tools`, דף הבית ו-`/countries`.
-- [x] **מפת מסלולים אינטראקטיבית לפרו (Stage 4.19):** הוספת רכיב מפת SVG וקטורית משלנו (`PeruRouteMap` + `src/data/peru-map.ts` וטיפוסים גנריים ב-`CountryMapData`) בראש פרק 02 בעמוד `/countries/peru`, עם סינון לפי 3 מסלולים (`המסלול המרכזי`, `צפון פרו`, `האמזונס`), תצוגת תקציר עיר וקפיצה + פתיחה אוטומטית של סעיף היעד במדריך.
-- [x] שלבי **Stage 1–4.15** הושלמו במלואם (כולל איחוד ניווט 4 עמודי תווך ב-`src/data/navigation.ts`, עמוד `/community` עצמאי, מיקוד `/tools`, דף בית מהודק עם פס עדכונים קומפקטי ו-4 שותפי דגל לצד מחשבון המט״ח, סרגל תחתון בן 4 טאבים ישירים, מגירת המבורגר בהדר, תשתית ISR ו-301, וביקורת SEO/SSR עם `0` שגיאות). פירוט היסטורי מלא שמור ב-`docs/CHANGELOG.md`.
-- [x] **סבב ליטוש UX/UI ותוכן (Stage 4.16):** העברת האזהרות והדיס-המלצות ממוצ׳יקארד לסקציית `#warnings` רגועה ב-`/community` (כולל ניווט ואינדקס חיפוש), איחוד הדר מוצ׳יקארד לרקע `bg-vip-surface` אחיד ללא תמונות רקע, דיוק גלילת `"איך זה עובד?"` מתחת לסרגלים הדביקים (תיקון שכבת CSS של `:target`), איחוד שאלות ה-FAQ וה-`FAQPage` JSON-LD למקור אמת אחד, ואחידות כפתורי `"הצטרפות למוצ׳יקארד"` (והסתרת הכפתור ב-`SiteHeader` בתוך `/muchicard`).
-- [x] **סבב ליטוש היררכיה וטיפוגרפיה (Stage 4.17):** דיאטת תגיות רוחבית (שמירת pills להנחות ממשיות, `24/7` והתראות חירום/קריטיות בלבד), באנר טיפוגרפי נקי בצבע `bg-vip-surface` ל-21 המדינות ללא תמונה ייעודית, הסרת פירורי הלחם מעמודי `/muchicard` (למניעת קפיצת כותרת בסינון מדינה), כפתור ראשי אחד לכל אזור + קישורי טקסט משניים, קווי הפרדה אנכיים לרצועת העדכונים בדסקטופ, תיקון אנימציית ההרמה בתיבת החיפוש (`transition-[translate,box-shadow]`), והעלאת תיאורי כרטיסים למינימום `14px` (`text-sm`).
-- [x] **הטמעת לוגואי שותפים וליטוש מגזיני (Stage 4.18):** שמירת לוגואי השותפים (`PassportCard`, `Max`, `Airalo`, `Booking.com`) ב-`public/logos/` עם רכיב `PartnerBrandMark` מאוזן אופטית ללא מסגרות מרובעות ואייקוני קו-דק לשירותים המשלימים; הסתרה וחשיפה חלקה של חיפוש ה-Header בדף הבית לפי נראות חיפוש ה-Hero (`IntersectionObserver`) והגדלת לוגו `MUCHILER` בהדר; עידון מגזיני של כרטיסיות הדגל ב-`/tools` (ללא רשימות `✓`, ללא `border-t` כבד וללא תיבה ירוקה בולטת ברופא `24/7`); וניקוי רוחבי של אייקון `ExternalLink` לטובת חצי `←` נקיים.
+1. **תשתית Vercel Production:**
+   - [ ] שדרוג לתוכנית **Vercel Pro** לפני עלייה מסחרית (תוכנית Hobby אסורה לשימוש מסחרי).
+2. **Supabase Production + Payload CMS v3** *(פירוט טכני מלא ב-[`docs/CMS_ARCHITECTURE.md`](./CMS_ARCHITECTURE.md))*:
+   - [ ] הקמת `Supabase Pro` (`PostgreSQL` Pooler + מיגרציות `pnpm payload migrate` ללא `push: true`), סגירת `PostgREST` / אכיפת `RLS` מלאה.
+   - [ ] הקמת דלי ציבורי `media` (דחיסה חד-פעמית ל-`WebP` בגדלים `400/800/1600px` ב-`sharp`, הגשה ישירה מה-CDN ומעבר ל-`images: { unoptimized: true }` ב-`next.config.ts`) + דלי פרטי `private-selfies` (`admin`-only + ניקוי לפי תיקון 13).
+   - [ ] התקנת `Payload CMS v3` (`src/app/(payload)/`, `/api/cms`, העברת האתר ל-`src/app/(frontend)/`, החרגה ב-`src/proxy.ts`, עברית RTL, עורך `Lexical`, הרשאות `admin`/`editor`, ו-`afterChange` -> `revalidateContent()`), וחיבור `src/lib/data/index.ts` ל-Payload Local API עם `ISR` + `CACHE_TAGS`.
+3. **הסבת תוכן מ-Joomla / K2 (ללא הזיות AI)** *(פירוט ב-[`docs/MIGRATION_RUNBOOK.md`](./MIGRATION_RUNBOOK.md))*:
+   - [ ] ניקוי HTML ושמירת טקסט מקורי כ-Source of Truth לכל 27 המדינות והמאמרים + פירוק 800+ עסקי מוצ׳יקארד (כולל `מסעדות` ו-`legacyId` ייחודי למיגרציה אידמפוטנטית). בעריכת טקסטים: מצב `Fact-Lock` + תצוגת `Diff` לאישור אנושי.
+4. **הרשמת `MuchiCard` בפרודקשן:**
+   - [ ] חיבור `MuchicardSignupModal` ל-Server Action השומר ב-`muchicard-applications` ומעלה סלפי ל-`private-selfies` -> הפניה ללינק התשלום של `Grow` (`pay.grow.link/...`, ללא שמירת אשראי).
+5. **פרוטוקול SEO ו-Cutover** *(פירוט ב-[`docs/MIGRATION_RUNBOOK.md`](./MIGRATION_RUNBOOK.md))*:
+   - [ ] זחילה מלאה + ייצוא `GSC`, תבנית תתי-מאמרים (`/countries/[slug]/[topic]`) בשיטת `Hub & Spoke`, וייבוא כל הכתובות ההיסטוריות ל-`src/data/redirects.json`.
+   - [ ] הרצת `pnpm audit:seo --expect-indexable` על 100% מ-`redirects.json` (`0` שגיאות `404` / שרשראות) לאישור (`Sign-off`) לפני החלפת DNS.
+   - [ ] הגדרות Production ב-Vercel: `NEXT_PUBLIC_SITE_URL` לדומיין הקנוני, `ALLOW_INDEXING=true` בפרודקשן בלבד, הפעלת **Vercel Firewall Bot Protection**, ו-**כיבוי/הסרת `NEXT_PUBLIC_CLARITY_ID` (ו-`PocAnalytics.tsx`)** לתאימות לתיקון 13.
+   - [ ] אופציונלי: `CollectionPage` + `BreadcrumbList` ל-`/countries` ו-`/tools`; `2–3` שעות Security Review על `Supabase RLS` ו-`private-selfies`; לוגר `404` ל-30 הימים הראשונים.
+6. **אנליטיקס והמרות (GA4 / GTM + UTMs):**
+   - [ ] בדיקת `/component/banners/click/*`, חיבור חשבון GA4/GTM הקיים של מוצ׳ילר, מעקב אירועים (וואטסאפ, קופונים, שותפים, הרשמת מוצ׳יקארד) ותיוג `UTM`.
+7. **ניקיון קוד וסקייל (לפני 800+ עסקים):**
+   - [ ] פיצול 3 קבצי הקליינט הגדולים (`MuchicardExplorer.tsx`, `AdminDashboardClient.tsx`, `MuchicardSignupModal.tsx`).
+   - [ ] עדכון מדיניות בוטי אימון AI ב-`src/app/robots.ts` לפי החלטת הבעלים ואיש ה-SEO.
 
-## השלבים הבאים (אחרי הפגישה עם בעלי מוצ׳ילר)
-1. **תשתית Vercel (POC חי + מעבר ל-Pro בפרודקשן):**
-   - [x] ה-POC כבר חי ופתוח ציבורית ב-[https://muchiler.vercel.app](https://muchiler.vercel.app) להצגה בנייד ובדסקטופ בפגישה.
-   - [ ] מעבר לתוכנית **Vercel Pro** עם העלייה לפרודקשן (תוכנית Hobby של Vercel אינה מותרת לשימוש מסחרי).
-2. **הקמת Supabase Production + תשתית Payload CMS v3 (לאחר חתימת חוזה):** הקמת `Supabase Pro` (`PostgreSQL` עם חיבור Pooler ומיגרציות `pnpm payload migrate` ללא `push: true`), סגירת חשיפת `PostgREST` / אכיפת `RLS` מלאה, הקמת דלי ציבורי `media` (עם דחיסה חד-פעמית ל-`WebP` איכות `80–82` ב-3 גדלים `400/800/1600px` דרך `sharp` ב-Payload, הגשה ישירה מה-CDN של Supabase ללא Supabase Transformations, ומעבר ל-`images: { unoptimized: true }` ב-`next.config.ts` למניעת צריכת מכסת Vercel Image Optimization) ודלי פרטי `private-selfies` דרך `@payloadcms/storage-s3`, וחיבור `src/lib/data/index.ts` אל Payload Local API עם `ISR` ו-`CACHE_TAGS`. פירוט מלא ב-[`docs/CMS_ARCHITECTURE.md`](./CMS_ARCHITECTURE.md).
-3. **סקריפט הסבת תוכן אוטומטי מ-Joomla / K2 (ללא הזיות AI):** ניקוי HTML ישן ושמירת הטקסט המקורי כ-Source of Truth ב-Supabase עבור כל 27 המדינות ומאות המאמרים + פירוק 800+ עסקי מוצ׳יקארד לטבלה מובנית (כולל קטגוריית `מסעדות` ושדה `legacyId` ייחודי למיגרציה אידמפוטנטית). אם עורכים/מארגנים טקסטים — עבודה במצב `Fact-Lock` (בדיקה אוטומטית שכל מספר/טלפון/מחיר/שם עסק קיים במקור) + תצוגת `Diff` לאישור אנושי.
-4. **הרשמת `MuchiCard` ופאנל ניהול `Payload CMS v3` ב-`/admin`:** טופס מובייל (`MuchicardSignupModal`) -> Server Action מאובטח לשמירת הרשמה ב-`muchicard-applications` והעלאת סלפי ל-`private-selfies` (עם מחיקה אוטומטית לפי תיקון 13) -> מעבר ללינק התשלום הקיים של `Grow` (`pay.grow.link/...`). במקביל, התקנת `Payload CMS v3` (`src/app/(payload)/` ומסלול API ב-`/api/cms` לצד העברת האתר הציבורי ל-`src/app/(frontend)/`, החרגה ב-`src/proxy.ts`, עברית RTL רשמית, עורך `Lexical` עם בלוקים מותאמים של מוצ׳ילר, הרשאות `admin`/`editor`, ו-`afterChange` hooks שקוראים ל-`revalidateContent()` ב-`src/lib/cache.ts`). פירוט מלא ב-[`docs/CMS_ARCHITECTURE.md`](./CMS_ARCHITECTURE.md).
-5. **פרוטוקול SEO ו-Cutover (`Hub & Spoke` + `GSC`):**
-   - **זחילה וייצוא מלא + תתי-מאמרים (`Hub & Spoke`):** זחילה מלאה (`Ahrefs Webmaster Tools` חינם / סקריפט זחילה עצמאי / `Screaming Frog` דרך איש המקצוע שלהם) + ייצוא Google Search Console מלא, בניית תבנית תתי-מאמרים (`/countries/[slug]/[topic]`) לשימור 1-ל-1 של מאמרי ערים/טרקים/קרנבל עם טראפיק (ללא איחוד עיוור), וייבוא כלל הכתובות ההיסטוריות מ-Joomla לתוך `src/data/redirects.json` (שכבת `src/proxy.ts` עם חיפוש O(1) ללא DB וללא מגבלת 1,000 הפניות).
-   - **אימות 301 אוטומטי לפני Cutover:** הרצת סקריפט הביקורת הקיים (`scripts/audit-site.mjs` / `pnpm audit:seo`, ובפרודקשן עם `--expect-indexable`) על 100% מהכתובות ב-`redirects.json` לאחר ייבוא כתובות `Joomla`, שמוודא שכל כתובת ישנה מחזירה `301` ישיר ליעד שמחזיר `200 OK` (`0` שגיאות `404` ו-`0` שרשראות הפניה), והפקת דוח נקי לאישור (`Sign-off`) של איש המקצוע לפני החלפת ה-DNS.
-   - **הגדרות Cutover בפרודקשן (`Canonical`, `Indexing`, `Robots` ו-`Firewall`):** הגדרת `NEXT_PUBLIC_SITE_URL=https://www.muchiler.co.il` (או הדומיין הקנוני הסופי) ב-Vercel Production עבור `Canonical`, `sitemap.xml` ו-`JSON-LD`; הגדרת `ALLOW_INDEXING=true` בפרודקשן בלבד (להסרת `noindex`/`X-Robots-Tag` ופתיחת `robots.txt` כולל מדיניות זחלני AI); הפעלת **Vercel Firewall Bot Protection** לחסימת סקרייפרים שמתעלמים מ-`robots.txt`; ווידוא שסביבות Preview/Staging נשארות נעולות ב-`noindex`; ו**כיבוי/הסרת `NEXT_PUBLIC_CLARITY_ID` ב-Vercel Production** (והסרת `src/components/analytics/PocAnalytics.tsx` במידת הצורך) לצורך תאימות לתיקון 13 והימנעות מעוגיות צד ג׳ והקלטות מסך מיותרות בפרודקשן.
-   - **השלמת `Schema Markup (JSON-LD)` (אופציונלי):** הוספת `CollectionPage` + `BreadcrumbList` ל-`/countries` ול-`/tools` (בנוסף ל-`Organization`, `WebSite`, `TouristDestination`, `FAQPage` ו-`BreadcrumbList` שכבר מוטמעים).
-   - **בקרת איכות, אבטחה ומעקב אחרי עלייה:** בקרת SEO טכני לפני Cutover מול איש המקצוע שלהם (`0 ₪`) או מומחה חיצוני כתוספת נפרדת + `2–3` שעות `Security Review` ממוקד על `Supabase RLS` ודלי הסלפי הפרטי לפני החלפת `DNS`, תיאום ציפיות מול הבעלים לתנודות קלות בדירוגים במשך 2–4 שבועות לאחר העלייה לאוויר, ולוגר `404` אוטומטי ל-30 הימים הראשונים.
-6. **אנליטיקס ומעקב המרות (GA4 / GTM + Events + UTMs + באנרים):** בדיקה האם קיימת מערכת מעקב קליקים פנימית מאחורי `/component/banners/click/*`, חיבור חשבון ה-Google Analytics / Tag Manager הקיים של מוצ׳ילר (לשמירת היסטוריית הנתונים), הוספת מעקב אירועים על קליקים לוואטסאפ במוצ׳יקארד, העתקת קופונים, יציאה לשותפים (`MuchiBus`, `Booking`, `FlyOut`, `Entrada`, `Max`, ביטוח) והרשמה ל-`MuchiCard`, לצד תיוג `UTM` מסודר לקישורים יוצאים. **תזכורת Cutover חשובה:** לפני עלייה לאוויר בפרודקשן יש לכבות ולהסיר את `NEXT_PUBLIC_CLARITY_ID` ממשתני הסביבה (ואת `src/components/analytics/PocAnalytics.tsx` אם אינו נדרש עוד), לשמירה על תאימות לתיקון 13, מניעת עוגיות צד ג׳ והקלטות מסך מיותרות, והסתמכות על ה-GA4/GTM הקיים של מוצ׳ילר.
-7. **אופטימיזציית סקייל וניקיון קוד לפני העמסת 800+ עסקים:**
-   - [x] העברת אינדקס החיפוש (`getQuickSearchIndex`) מתוך `src/app/layout.tsx` ו-`src/app/page.tsx` לטעינה לפי דרישה (`/api/search` בפתיחת/ריחוף החיפוש), איחוד למסך חיפוש אחיד (`SearchOverlay` + `SearchProvider`), ושדרוג למנוע חיפוש עברי חכם ב-TypeScript (`src/lib/search/engine.ts`).
-   - [ ] פיצול שלושת קובצי הקליינט הגדולים (`MuchicardExplorer.tsx`, `AdminDashboardClient.tsx`, `MuchicardSignupModal.tsx`) לתת-קומפוננטות ממוקדות.
-   - [ ] עדכון מדיניות בוטי אימון AI ב-`src/app/robots.ts` לפי החלטת הבעלים ואיש ה-SEO שלהם.
-
-## שלב ב׳ / תוספות עתידיות (Post-Launch & Add-ons)
-- `Grow Light API + Webhooks (ApproveTransaction)` + הנפקה אוטומטית של כרטיס ה-VIP למייל דרך `Resend`.
+## שלב ב׳ / תוספות עתידיות (Add-ons)
+- `Grow Light API + Webhooks (ApproveTransaction)` + הנפקת כרטיס VIP אוטומטית במייל (`Resend`).
 - כלי "סל חיסכון אישי" אינטראקטיבי במוצ׳יקארד.
-- מודול ניהול "שותפים, באנרים וחסויות" דינמי ב-`/admin` (כולל הזרקה עונתית לסעיפים).
-- אינדקס קבוצות וואטסאפ מסונן לפי מדינה ונושא (לאחר קבלת קישורי הקבוצות האמיתיים מהבעלים).
+- מודול ניהול "שותפים, באנרים וחסויות" דינמי ב-`/admin` (כולל הזרקה עונתית).
+- אינדקס קבוצות וואטסאפ מסונן לפי מדינה ונושא (לאחר קבלת קישורים אמיתיים).
 - מפת יבשת SVG אינטראקטיבית.
-- פיצול עמודי השוואה ייעודיים ל-SEO (`/insurance`, `/esim`, `/max`) במידה ונתוני `GSC` יצדיקו זאת.
+- פיצול עמודי השוואה ייעודיים ל-SEO (`/insurance`, `/esim`, `/max`) בהתאם לנתוני `GSC`.

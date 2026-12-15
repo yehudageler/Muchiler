@@ -117,13 +117,13 @@ export function HomeServicesSection({
                           href={tool.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={`inline-flex min-h-8 items-center gap-1 text-sm font-bold hover:underline ${
+                          className={`group inline-flex min-h-8 items-center gap-1 text-sm font-bold hover:underline ${
                             isNature ? "text-nature" : "text-primary"
                           }`}
                         >
                           <span>{actionLabel}</span>
                           <ChevronLeft
-                            className="h-4 w-4 shrink-0"
+                            className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
                             aria-hidden="true"
                           />
                           <span className="sr-only"> (נפתח בחלון חדש)</span>
@@ -131,11 +131,11 @@ export function HomeServicesSection({
                       ) : (
                         <Link
                           href={tool.href}
-                          className="inline-flex min-h-8 items-center gap-1 text-sm font-bold text-primary hover:underline"
+                          className="group inline-flex min-h-8 items-center gap-1 text-sm font-bold text-primary hover:underline"
                         >
                           <span>{actionLabel}</span>
                           <ChevronLeft
-                            className="h-4 w-4 shrink-0"
+                            className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
                             aria-hidden="true"
                           />
                         </Link>
@@ -149,12 +149,15 @@ export function HomeServicesSection({
             <div>
               <Link
                 href="/tools"
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover sm:min-h-10 sm:w-auto"
+                className="group inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover sm:min-h-10 sm:w-auto"
               >
                 <span>
                   לכל השירותים, הקופונים ו-<Bdi>eSIM</Bdi>
                 </span>
-                <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <ChevronLeft
+                  className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
+                  aria-hidden="true"
+                />
               </Link>
             </div>
           </div>

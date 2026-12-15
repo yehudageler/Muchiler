@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { AnimatePresence, useReducedMotion } from "motion/react";
+import * as m from "motion/react-m";
 import {
   ArrowDown,
   ArrowLeftRight,
@@ -18,7 +20,7 @@ import type {
   CountryMapRouteId,
   CountryMapStop,
 } from "@/types/muchiler";
-import { Bdi } from "@/components/motion/MotionPrimitives";
+import { Bdi, EASE_OUT, SPRING_SNAPPY } from "@/components/motion/MotionPrimitives";
 
 type RouteFilter = "all" | CountryMapRouteId;
 
@@ -160,6 +162,33 @@ export function PeruRouteMap({
   const [selectedStopId, setSelectedStopId] = React.useState<string>(
     mapData.defaultStopId
   );
+  const prefersReducedMotion = useReducedMotion();
+  const mapCanvasRef = React.useRef<HTMLDivElement>(null);
+  const [hasEnteredView, setHasEnteredView] = React.useState(false);
+
+  React.useEffect(() => {
+    if (prefersReducedMotion || hasEnteredView) {
+      setHasEnteredView(true);
+      return;
+    }
+    const node = mapCanvasRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      setHasEnteredView(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setHasEnteredView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [prefersReducedMotion, hasEnteredView]);
 
   const project = React.useMemo(() => createProjector(mapData), [mapData]);
 
@@ -380,7 +409,10 @@ export function PeruRouteMap({
       {/* Main Split: Interactive SVG Map + Selected Stop Detail Panel */}
       <div className="grid grid-cols-1 sm:grid-cols-12">
         {/* SVG Map Canvas */}
-        <div className="flex flex-col justify-center bg-primary-soft/75 p-2 sm:col-span-7 sm:p-4">
+        <div
+          ref={mapCanvasRef}
+          className="flex flex-col justify-center bg-primary-soft/75 p-2 sm:col-span-7 sm:p-4"
+        >
           <div
             dir="ltr"
             className="mx-auto w-full overflow-hidden rounded-lg border border-border/70 bg-primary-soft sm:max-w-[370px]"
@@ -613,26 +645,69 @@ export function PeruRouteMap({
                   : Boolean(seg.dashed) &&
                     (routeFilter === "all" || routeFilter !== seg.routeId);
 
+              const targetOpacity = isMatched
+                ? seg.dashed
+                  ? 0.72
+                  : 0.9
+                : 0.16;
+              const strokeWidth = isMatched
+                ? seg.routeId === "main" && !seg.dashed
+                  ? 2.75
+                  : 2.15
+                : 1.5;
+
+              if (isMatched && !useDashed) {
+                return (
+                  <m.path
+                    key={`${routeFilter}-${seg.routeId}-${idx}`}
+                    d={pathD}
+                    fill="none"
+                    stroke={isAmazon ? "var(--nature)" : "var(--primary)"}
+                    strokeWidth={strokeWidth}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    initial={
+                      prefersReducedMotion
+                        ? false
+                        : { pathLength: 0, strokeOpacity: 0.25 }
+                    }
+                    animate={
+                      hasEnteredView || prefersReducedMotion
+                        ? { pathLength: 1, strokeOpacity: targetOpacity }
+                        : { pathLength: 0, strokeOpacity: 0.25 }
+                    }
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : {
+                            pathLength: {
+                              duration: 0.65,
+                              ease: EASE_OUT,
+                              delay: Math.min(idx * 0.05, 0.25),
+                            },
+                            strokeOpacity: {
+                              duration: 0.25,
+                              ease: EASE_OUT,
+                            },
+                          }
+                    }
+                  />
+                );
+              }
+
               return (
-                <path
+                <m.path
                   key={`${seg.routeId}-${idx}`}
                   d={pathD}
                   fill="none"
                   stroke={isAmazon ? "var(--nature)" : "var(--primary)"}
-                  strokeWidth={
-                    isMatched
-                      ? seg.routeId === "main" && !seg.dashed
-                        ? 2.75
-                        : 2.15
-                      : 1.5
-                  }
-                  strokeOpacity={
-                    isMatched ? (seg.dashed ? 0.72 : 0.9) : 0.16
-                  }
+                  strokeWidth={strokeWidth}
+                  initial={false}
+                  animate={{ strokeOpacity: targetOpacity }}
+                  transition={{ duration: 0.25, ease: EASE_OUT }}
                   strokeDasharray={useDashed ? "5 4" : undefined}
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="transition-opacity duration-200"
                 />
               );
             })}
@@ -676,9 +751,24 @@ export function PeruRouteMap({
                   {/* Generous mobile tap area */}
                   <circle r="15" fill="transparent" />
 
-                  {/* Active selection halo */}
+                  {/* Active selection halo (compositor-only scale on fixed radius) */}
                   {isSelected && (
-                    <circle r="11.5" fill={pinColor} opacity="0.2" />
+                    <m.circle
+                      key={`halo-${stop.id}`}
+                      r={11.5}
+                      fill={pinColor}
+                      style={{
+                        transformBox: "fill-box",
+                        transformOrigin: "center",
+                      }}
+                      initial={
+                        prefersReducedMotion ? false : { scale: 0.6, opacity: 0 }
+                      }
+                      animate={{ scale: 1, opacity: 0.22 }}
+                      transition={
+                        prefersReducedMotion ? { duration: 0 } : SPRING_SNAPPY
+                      }
+                    />
                   )}
 
                   {/* Pin circle */}
@@ -759,7 +849,23 @@ export function PeruRouteMap({
 
         {/* Selected Stop Details */}
         <div className="flex flex-col justify-center border-t border-border bg-card p-4 sm:col-span-5 sm:border-s sm:border-t-0 sm:p-5">
-          <div className="space-y-3">
+          <AnimatePresence mode="wait" initial={false}>
+            <m.div
+              key={selectedStop.id}
+              initial={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 6 }
+              }
+              animate={{ opacity: 1, y: 0 }}
+              exit={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: -4 }
+              }
+              transition={{ duration: 0.18, ease: EASE_OUT }}
+              className="space-y-3"
+            >
             <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
               <MapPin
                 className="h-3.5 w-3.5 shrink-0 text-primary"
@@ -864,7 +970,8 @@ export function PeruRouteMap({
                 </div>
               )}
             </div>
-          </div>
+            </m.div>
+          </AnimatePresence>
         </div>
       </div>
 

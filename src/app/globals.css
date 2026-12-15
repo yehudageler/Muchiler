@@ -249,3 +249,264 @@ dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
 }
+
+/* ==========================================================================
+   Muchiler Motion Language — CSS-First Top-Layer, Parallax, VIP Sheen & Pulse
+   ========================================================================== */
+
+/* 1. Top-Layer Dialog & Bottom Sheet Transitions */
+dialog.muchiler-dialog,
+dialog.muchiler-sheet {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.muchiler-dialog {
+    transform: translateY(6px) scale(0.97);
+  }
+  dialog.muchiler-sheet {
+    transform: translateY(28px);
+  }
+  @media (min-width: 640px) {
+    dialog.muchiler-sheet {
+      transform: translateY(6px) scale(0.97);
+    }
+  }
+}
+
+:is(dialog.muchiler-dialog[open], dialog.muchiler-sheet[open]):where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.muchiler-dialog[open]:where(:not([data-closing])) {
+    @starting-style {
+      transform: translateY(6px) scale(0.97);
+    }
+  }
+
+  dialog.muchiler-sheet[open]:where(:not([data-closing])) {
+    @starting-style {
+      transform: translateY(28px);
+    }
+
+    @media (min-width: 640px) {
+      @starting-style {
+        transform: translateY(6px) scale(0.97);
+      }
+    }
+  }
+}
+
+dialog.muchiler-dialog::backdrop,
+dialog.muchiler-sheet::backdrop {
+  background-color: rgba(20, 25, 31, 0);
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+:is(dialog.muchiler-dialog[open], dialog.muchiler-sheet[open]):where(:not([data-closing]))::backdrop {
+  background-color: rgba(20, 25, 31, 0.55);
+  backdrop-filter: blur(3px);
+
+  @starting-style {
+    background-color: rgba(20, 25, 31, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.muchiler-dialog,
+  dialog.muchiler-sheet,
+  dialog.muchiler-dialog::backdrop,
+  dialog.muchiler-sheet::backdrop {
+    transition-duration: 0.1s;
+  }
+}
+
+/* 2. Hero Scroll-Driven Parallax (Desktop / Tablet md+ only) */
+@keyframes hero-parallax-drift {
+  from {
+    transform: translateY(0) scale(1.12);
+  }
+  to {
+    transform: translateY(24px) scale(1.12);
+  }
+}
+
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    .hero-parallax-section {
+      view-timeline: --hero-parallax block;
+    }
+
+    .hero-parallax-img {
+      will-change: transform;
+      animation: hero-parallax-drift linear both;
+      animation-timeline: --hero-parallax;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+/* 3. VIP Gold Sheen (two distinct keyframes so :hover always re-triggers cleanly) */
+@keyframes vip-sheen-enter {
+  0% {
+    opacity: 0;
+    transform: translateX(140%) skewX(-20deg);
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-140%) skewX(-20deg);
+  }
+}
+
+@keyframes vip-sheen-hover {
+  0% {
+    opacity: 0;
+    transform: translateX(140%) skewX(-20deg);
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-140%) skewX(-20deg);
+  }
+}
+
+.vip-sheen::after,
+.vip-sheen-layer::after {
+  content: "";
+  position: absolute;
+  inset: -10% -40%;
+  pointer-events: none;
+  z-index: 20;
+  background: linear-gradient(
+    105deg,
+    transparent 36%,
+    rgba(232, 188, 74, 0.22) 48%,
+    rgba(255, 255, 255, 0.24) 52%,
+    transparent 64%
+  );
+  opacity: 0;
+  transform: translateX(140%) skewX(-20deg);
+}
+
+@media (max-width: 767.98px) {
+  .vip-sheen-mobile-md::after {
+    content: "";
+    position: absolute;
+    inset: -10% -40%;
+    pointer-events: none;
+    z-index: 20;
+    background: linear-gradient(
+      105deg,
+      transparent 36%,
+      rgba(232, 188, 74, 0.22) 48%,
+      rgba(255, 255, 255, 0.24) 52%,
+      transparent 64%
+    );
+    opacity: 0;
+    transform: translateX(140%) skewX(-20deg);
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .vip-sheen-mobile-lg::after {
+    content: "";
+    position: absolute;
+    inset: -10% -40%;
+    pointer-events: none;
+    z-index: 20;
+    background: linear-gradient(
+      105deg,
+      transparent 36%,
+      rgba(232, 188, 74, 0.22) 48%,
+      rgba(255, 255, 255, 0.24) 52%,
+      transparent 64%
+    );
+    opacity: 0;
+    transform: translateX(140%) skewX(-20deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-sheen="active"] .vip-sheen::after,
+  .vip-sheen[data-sheen="active"]::after,
+  [data-sheen="active"] .vip-sheen-layer::after,
+  .vip-sheen-layer[data-sheen="active"]::after {
+    animation: vip-sheen-enter 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.15s 1 both;
+  }
+
+  @media (max-width: 767.98px) {
+    [data-sheen="active"] .vip-sheen-mobile-md::after,
+    .vip-sheen-mobile-md[data-sheen="active"]::after {
+      animation: vip-sheen-enter 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.15s 1 both;
+    }
+  }
+
+  @media (max-width: 1023.98px) {
+    [data-sheen="active"] .vip-sheen-mobile-lg::after,
+    .vip-sheen-mobile-lg[data-sheen="active"]::after {
+      animation: vip-sheen-enter 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.15s 1 both;
+    }
+  }
+
+  @media (hover: hover) {
+    .vip-sheen:hover::after,
+    .group:hover > .vip-sheen-layer::after,
+    .vip-sheen-layer:hover::after {
+      animation: vip-sheen-hover 0.85s cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+    }
+  }
+}
+
+/* 4. Live Updates Dot Pulse (3 cycles = 3.6s < 5s WCAG 2.2.2 limit) */
+@keyframes live-dot-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  70%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.live-dot-pulse {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot-pulse::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background-color: var(--nature);
+    pointer-events: none;
+    animation: live-dot-ring 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.25s 3 forwards;
+  }
+}

@@ -129,10 +129,13 @@ export function SectionHeading({
       ) : action ? (
         <Link
           href={action.href}
-          className="inline-flex w-fit items-center gap-1 text-sm font-bold text-primary hover:underline whitespace-nowrap shrink-0"
+          className="group inline-flex w-fit items-center gap-1 text-sm font-bold text-primary hover:underline whitespace-nowrap shrink-0"
         >
           <span>{action.label}</span>
-          <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <ChevronLeft
+            className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
+            aria-hidden="true"
+          />
         </Link>
       ) : null}
     </div>

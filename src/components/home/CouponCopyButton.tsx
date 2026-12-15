@@ -2,8 +2,7 @@
 
 import * as React from "react";
 import * as m from "motion/react-m";
-import { Copy } from "lucide-react";
-import { Bdi } from "@/components/motion/MotionPrimitives";
+import { Bdi, CopyFeedbackIcon } from "@/components/motion/MotionPrimitives";
 import { cn } from "@/lib/utils";
 
 interface CouponCopyButtonProps {
@@ -86,13 +85,17 @@ export function CouponCopyButton({
     >
       {copied ? (
         <span className="inline-flex items-center gap-1 font-bold">
-          <span>הועתק ✓</span>
+          <CopyFeedbackIcon
+            copied
+            checkClassName="text-nature-soft-foreground"
+          />
+          <span>הועתק</span>
         </span>
       ) : (
         <span className="inline-flex items-center gap-1.5">
-          <Copy
-            className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
-            aria-hidden="true"
+          <CopyFeedbackIcon
+            copied={false}
+            copyClassName="text-muted-foreground"
           />
           <Bdi className="font-sans font-bold tracking-wide tabular-nums">
             {code}

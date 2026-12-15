@@ -144,7 +144,7 @@ export function BusinessBenefitCard({
       type="button"
       onClick={() => onSelect(benefit)}
       className={cn(
-        "w-full text-start bg-card rounded-xl border border-card-edge p-3 shadow-card flex flex-col justify-between gap-2.5 cursor-pointer hover:border-primary/45 hover:shadow-card-hover active:scale-[0.99] transition-[border-color,box-shadow,transform] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+        "group w-full text-start bg-card rounded-xl border border-card-edge p-3 shadow-card flex flex-col justify-between gap-2.5 cursor-pointer hover:border-primary/45 hover:shadow-card-hover active:scale-[0.99] transition-[border-color,box-shadow,transform] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
         className
       )}
     >
@@ -198,7 +198,9 @@ export function BusinessBenefitCard({
           aria-hidden="true"
           className="w-9 h-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0"
         >
-          <ChevronLeft className="h-5 w-5" />
+          <ChevronLeft
+            className="h-5 w-5 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
+          />
         </span>
       </div>
 

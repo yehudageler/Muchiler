@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { X } from "lucide-react";
+import { cancelDialogClosing, closeDialogSmoothly } from "@/lib/dialog-motion";
 import { cn } from "@/lib/utils";
 
 interface NativeDialogProps {
@@ -42,10 +43,13 @@ export function NativeDialog({
     if (!dialog) return;
     openRef.current = open;
 
-    if (open && !dialog.open) {
-      dialog.showModal();
+    if (open) {
+      cancelDialogClosing(dialog);
+      if (!dialog.open) {
+        dialog.showModal();
+      }
     } else if (!open && dialog.open) {
-      dialog.close();
+      void closeDialogSmoothly(dialog);
     }
   }, [open]);
 
@@ -60,7 +64,12 @@ export function NativeDialog({
         onClose();
       }
     };
+    const handleCancel = (e: Event) => {
+      e.preventDefault();
+      void closeDialogSmoothly(dialog);
+    };
     dialog.addEventListener("close", handleClose);
+    dialog.addEventListener("cancel", handleCancel);
 
     // Fallback light-dismiss for browsers lacking native HTMLDialogElement.prototype.closedBy
     let cleanupFallback: (() => void) | undefined;
@@ -80,7 +89,7 @@ export function NativeDialog({
       };
       const onUp = (e: PointerEvent) => {
         if (pressedOutside && isOutside(e)) {
-          dialog.close();
+          void closeDialogSmoothly(dialog);
         }
       };
       dialog.addEventListener("pointerdown", onDown);
@@ -93,6 +102,7 @@ export function NativeDialog({
 
     return () => {
       dialog.removeEventListener("close", handleClose);
+      dialog.removeEventListener("cancel", handleCancel);
       cleanupFallback?.();
     };
   }, [onClose]);
@@ -103,7 +113,7 @@ export function NativeDialog({
       aria-labelledby={titleId}
       {...({ closedby: "any" } as React.DialogHTMLAttributes<HTMLDialogElement>)}
       className={cn(
-        "m-auto w-[calc(100dvw-1.5rem)] max-w-lg overflow-hidden rounded-xl border border-border bg-card p-0 text-card-foreground shadow-2xl open:flex open:flex-col max-h-[90dvh]",
+        "muchiler-dialog m-auto w-[calc(100dvw-1.5rem)] max-w-lg overflow-hidden rounded-xl border border-border bg-card p-0 text-card-foreground shadow-2xl open:flex open:flex-col max-h-[90dvh]",
         className
       )}
     >
@@ -118,7 +128,11 @@ export function NativeDialog({
         </div>
         <button
           type="button"
-          onClick={() => dialogRef.current?.close()}
+          onClick={() => {
+            if (dialogRef.current) {
+              void closeDialogSmoothly(dialogRef.current);
+            }
+          }}
           aria-label="סגור חלונית"
           className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground hover:text-foreground transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >

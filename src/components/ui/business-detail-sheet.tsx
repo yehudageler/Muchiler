@@ -5,9 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   AlertTriangle,
-  Check,
   ChevronLeft,
-  Copy,
   ExternalLink,
   Globe,
   MapPin,
@@ -16,7 +14,9 @@ import {
   X,
 } from "lucide-react";
 import type { MuchicardBenefit, WhatsAppLanguage } from "@/types/muchiler";
+import { closeDialogSmoothly } from "@/lib/dialog-motion";
 import { buildWhatsAppUrl, cn } from "@/lib/utils";
+import { CopyFeedbackIcon } from "@/components/motion/MotionPrimitives";
 import { Bdi, renderBidiText } from "@/components/ui/bdi";
 
 interface BusinessDetailSheetProps {
@@ -86,7 +86,12 @@ export function BusinessDetailSheet({
       dialog.returnValue = "";
       onClose();
     };
+    const handleCancel = (e: Event) => {
+      e.preventDefault();
+      void closeDialogSmoothly(dialog);
+    };
     dialog.addEventListener("close", handleClose);
+    dialog.addEventListener("cancel", handleCancel);
 
     // Fallback light-dismiss for browsers lacking HTMLDialogElement.prototype.closedBy
     let cleanupFallback: (() => void) | undefined;
@@ -106,7 +111,7 @@ export function BusinessDetailSheet({
       };
       const onUp = (e: PointerEvent) => {
         if (pressedOutside && isOutside(e)) {
-          dialog.close();
+          void closeDialogSmoothly(dialog);
         }
       };
       dialog.addEventListener("pointerdown", onDown);
@@ -119,6 +124,7 @@ export function BusinessDetailSheet({
 
     return () => {
       dialog.removeEventListener("close", handleClose);
+      dialog.removeEventListener("cancel", handleCancel);
       cleanupFallback?.();
     };
   }, [onClose]);
@@ -173,14 +179,18 @@ export function BusinessDetailSheet({
       ref={dialogRef}
       aria-labelledby={titleId}
       {...({ closedby: "any" } as React.DialogHTMLAttributes<HTMLDialogElement>)}
-      className="mt-auto mb-0 mx-0 w-full max-w-none overflow-hidden rounded-t-2xl rounded-b-none border-t border-card-edge bg-background p-0 text-foreground shadow-[0_-8px_28px_rgba(14,36,54,0.18)] open:flex open:flex-col max-h-[90dvh] sm:m-auto sm:w-[calc(100dvw-2rem)] sm:max-w-lg sm:rounded-xl sm:border sm:shadow-2xl sm:max-h-[88dvh]"
+      className="muchiler-sheet mt-auto mb-0 mx-0 w-full max-w-none overflow-hidden rounded-t-2xl rounded-b-none border-t border-card-edge bg-background p-0 text-foreground shadow-[0_-8px_28px_rgba(14,36,54,0.18)] open:flex open:flex-col max-h-[90dvh] sm:m-auto sm:w-[calc(100dvw-2rem)] sm:max-w-lg sm:rounded-xl sm:border sm:shadow-2xl sm:max-h-[88dvh]"
     >
       {/* Top Drag Handle + Close Button */}
       <div className="relative shrink-0 px-4 pt-3 pb-3 min-h-[44px] flex items-center justify-center">
         <div aria-hidden="true" className="w-10 h-1 rounded-sm bg-border sm:hidden" />
         <button
           type="button"
-          onClick={() => dialogRef.current?.close()}
+          onClick={() => {
+            if (dialogRef.current) {
+              void closeDialogSmoothly(dialogRef.current);
+            }
+          }}
           aria-label="סגירת פרטי העסק"
           className="absolute end-4 top-2.5 w-8 h-8 rounded-lg bg-surface-chip text-heading flex items-center justify-center hover:bg-border/70 active:scale-95 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
@@ -273,17 +283,10 @@ export function BusinessDetailSheet({
                 title="העתקת כתובת"
                 className="h-7 px-2 rounded-lg bg-surface-chip text-muted-foreground hover:text-heading hover:bg-border/60 active:scale-95 transition-all inline-flex items-center gap-1 shrink-0 text-xs font-medium cursor-pointer"
               >
-                {copiedField === "address" ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-nature" aria-hidden="true" />
-                    <span className="text-nature">הועתק</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>העתק</span>
-                  </>
-                )}
+                <CopyFeedbackIcon copied={copiedField === "address"} />
+                <span className={copiedField === "address" ? "text-nature" : undefined}>
+                  {copiedField === "address" ? "הועתק" : "העתק"}
+                </span>
               </button>
             </div>
           )}
@@ -326,17 +329,8 @@ export function BusinessDetailSheet({
                 onClick={() => handleCopy(benefit.couponCode!, "coupon")}
                 className="inline-flex items-center gap-1 rounded-md bg-accent-soft px-2.5 py-1 text-xs font-bold text-accent-soft-foreground hover:opacity-90 cursor-pointer"
               >
-                {copiedField === "coupon" ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-nature" aria-hidden="true" />
-                    <span>הועתק</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>העתק קוד</span>
-                  </>
-                )}
+                <CopyFeedbackIcon copied={copiedField === "coupon"} />
+                <span>{copiedField === "coupon" ? "הועתק" : "העתק קוד"}</span>
               </button>
             </div>
           )}
@@ -356,22 +350,28 @@ export function BusinessDetailSheet({
               <button
                 type="button"
                 onClick={onJoinMuchiCard}
-                className="inline-flex items-center gap-0.5 font-bold text-primary hover:underline cursor-pointer"
+                className="group inline-flex items-center gap-0.5 font-bold text-primary hover:underline cursor-pointer"
               >
                 <span>
                   עדיין אין לך? הצטרף ב-<Bdi>149 ₪</Bdi>
                 </span>
-                <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <ChevronLeft
+                  className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
+                  aria-hidden="true"
+                />
               </button>
             ) : (
               <Link
                 href="/muchicard?join=1"
-                className="inline-flex items-center gap-0.5 font-bold text-primary hover:underline"
+                className="group inline-flex items-center gap-0.5 font-bold text-primary hover:underline"
               >
                 <span>
                   עדיין אין לך? הצטרף ב-<Bdi>149 ₪</Bdi>
                 </span>
-                <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <ChevronLeft
+                  className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
+                  aria-hidden="true"
+                />
               </Link>
             )}
           </div>

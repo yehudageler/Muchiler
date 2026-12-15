@@ -667,6 +667,12 @@ export function MuchicardSignupModal({
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 bg-linear-to-tr from-transparent via-white/8 to-vip-gold/10 opacity-75 transition-opacity duration-300 group-hover:opacity-100"
                   />
+                  {/* One-time Gold Sheen sweep on entry + hover re-trigger */}
+                  <div
+                    aria-hidden="true"
+                    data-sheen="active"
+                    className="vip-sheen-layer pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
+                  />
 
                   <div className="relative z-10 grid h-full grid-cols-12 items-center gap-3 sm:gap-3.5">
                     {/* Left Column: Traveler Selfie + Gold Verified Seal + VALID THRU */}

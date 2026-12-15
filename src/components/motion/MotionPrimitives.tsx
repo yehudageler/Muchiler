@@ -2,12 +2,15 @@
 
 import * as React from "react";
 import {
+  AnimatePresence,
   LazyMotion,
   MotionConfig,
   domAnimation,
   type HTMLMotionProps,
 } from "motion/react";
 import * as m from "motion/react-m";
+import { Check, Copy } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export const SPRING_SNAPPY = {
   type: "spring" as const,
@@ -53,6 +56,103 @@ export function FadeInSection({
     >
       {children}
     </m.div>
+  );
+}
+
+export interface VipSheenTriggerProps {
+  children: React.ReactNode;
+  className?: string;
+  immediate?: boolean;
+}
+
+export function VipSheenTrigger({
+  children,
+  className,
+  immediate = false,
+}: VipSheenTriggerProps) {
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const [active, setActive] = React.useState(immediate);
+
+  React.useEffect(() => {
+    if (immediate || active) return;
+    const node = containerRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      setActive(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setActive(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.35 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [immediate, active]);
+
+  return (
+    <div
+      ref={containerRef}
+      data-sheen={active ? "active" : "idle"}
+      className={className}
+    >
+      {children}
+    </div>
+  );
+}
+
+export interface CopyFeedbackIconProps {
+  copied: boolean;
+  className?: string;
+  copyClassName?: string;
+  checkClassName?: string;
+}
+
+export function CopyFeedbackIcon({
+  copied,
+  className,
+  copyClassName,
+  checkClassName,
+}: CopyFeedbackIconProps) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "relative inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center",
+        className
+      )}
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        {copied ? (
+          <m.span
+            key="check"
+            initial={{ opacity: 0, scale: 0.75 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.75 }}
+            transition={{ duration: 0.14, ease: EASE_OUT }}
+            className="inline-flex items-center justify-center"
+          >
+            <Check className={cn("h-3.5 w-3.5 text-nature", checkClassName)} />
+          </m.span>
+        ) : (
+          <m.span
+            key="copy"
+            initial={{ opacity: 0, scale: 0.75 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.75 }}
+            transition={{ duration: 0.14, ease: EASE_OUT }}
+            className="inline-flex items-center justify-center"
+          >
+            <Copy className={cn("h-3.5 w-3.5", copyClassName)} />
+          </m.span>
+        )}
+      </AnimatePresence>
+    </span>
   );
 }
 
