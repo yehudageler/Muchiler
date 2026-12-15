@@ -58,6 +58,12 @@ export const metadata: Metadata = {
     description:
       "מדריכים ל-27 מדינות, רשימת 800+ הטבות מוצ׳יקארד, הזמנת אוטובוסים ואטרקציות בעברית.",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "מוצ׳ילר | המדריך המלא לדרום ומרכז אמריקה ומועדון מוצ׳יקארד",
+    description:
+      "מדריכים ל-27 מדינות, רשימת 800+ הטבות מוצ׳יקארד, הזמנת אוטובוסים ואטרקציות בעברית.",
+  },
 };
 
 export default function RootLayout({

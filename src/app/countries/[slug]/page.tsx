@@ -21,6 +21,7 @@ import { PeruGuideInteractive } from "@/components/country/PeruGuideInteractive"
 import { Bdi, renderBidiText } from "@/components/ui/bdi";
 import { getCountryImage, getCountryImageOrNull } from "@/lib/country-images";
 import { SITE_URL } from "@/lib/site";
+import { serializeJsonLd } from "@/lib/utils";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionBand, SectionHeading } from "@/components/ui/section-band";
 import { InfoCard } from "@/components/ui/info-card";
@@ -223,16 +224,40 @@ export async function generateMetadata({
   }
 
   const nameHe = country?.nameHe ?? unseeded!.nameHe;
+  const pageTitle = `${nameHe} - מפה, מסלולים, מזג אוויר, ערים והמלצות לינה`;
   const description =
     country?.tagline ??
     unseeded?.tagline ??
     `מדריך מוצ׳ילר ל${nameHe}: מסלולים, מזג אוויר, הוסטלים מומלצים, קהילות וואטסאפ והנחות מוצ׳יקארד.`;
+  const ogImage = getCountryImage(slug, nameHe);
 
   return {
-    title: `${nameHe} - מפה, מסלולים, מזג אוויר, ערים והמלצות לינה`,
+    title: pageTitle,
     description,
     alternates: {
       canonical: `/countries/${slug}`,
+    },
+    openGraph: {
+      type: "article",
+      locale: "he_IL",
+      siteName: "מוצ׳ילר - דרום ומרכז אמריקה",
+      url: `/countries/${slug}`,
+      title: `${pageTitle} | מוצ׳ילר`,
+      description,
+      images: [
+        {
+          url: ogImage.src.src,
+          width: ogImage.src.width,
+          height: ogImage.src.height,
+          alt: ogImage.alt,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${pageTitle} | מוצ׳ילר`,
+      description,
+      images: [ogImage.src.src],
     },
   };
 }
@@ -290,7 +315,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
       <div className="bg-background">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }}
         />
 
         <PageHeader
@@ -558,7 +583,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
+            __html: serializeJsonLd({
               "@context": "https://schema.org",
               "@graph": jsonLdGraph,
             }),
@@ -637,7 +662,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: serializeJsonLd({
             "@context": "https://schema.org",
             "@graph": jsonLdGraph,
           }),

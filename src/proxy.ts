@@ -19,10 +19,11 @@ const COUNTRY_SLUG_ALIASES: Record<string, string> = {
   puertorico: "puerto-rico",
 };
 
-/** Normalize pathname to lowercase without trailing slash (preserving "/"). */
+/** Normalize pathname to lowercase with a single leading slash and no trailing slash (preserving "/"). */
 function normalizePathname(pathname: string): string {
-  if (pathname === "/") return "/";
-  return pathname.toLowerCase().replace(/\/+$/, "") || "/";
+  const collapsed = pathname.replace(/^\/+/, "/");
+  if (collapsed === "/") return "/";
+  return collapsed.toLowerCase().replace(/\/+$/, "") || "/";
 }
 
 function resolveCountrySlug(rawSlug: string): string {
@@ -65,13 +66,8 @@ function resolvePatternRedirect(normalizedPath: string): string | null {
 export function proxy(request: NextRequest) {
   const normalizedPath = normalizePathname(request.nextUrl.pathname);
 
-  // Exclude /admin and /api/cms from Joomla redirect lookups; keep admin strictly noindex.
-  if (
-    normalizedPath === "/admin" ||
-    normalizedPath.startsWith("/admin/") ||
-    normalizedPath === "/api/cms" ||
-    normalizedPath.startsWith("/api/cms/")
-  ) {
+  // Exclude /admin from Joomla redirect lookups; keep admin strictly noindex.
+  if (normalizedPath === "/admin" || normalizedPath.startsWith("/admin/")) {
     return nextResponseWithRobotsHeader(true);
   }
 
@@ -81,15 +77,22 @@ export function proxy(request: NextRequest) {
 
   if (!destination) {
     if (request.nextUrl.pathname.length > 1 && request.nextUrl.pathname.endsWith("/")) {
-      const cleanPathname = request.nextUrl.pathname.replace(/\/+$/, "") || "/";
-      const canonicalUrl = new URL(cleanPathname, request.url);
+      const cleanPathname =
+        request.nextUrl.pathname.replace(/^\/+/, "/").replace(/\/+$/, "") || "/";
+      const canonicalUrl = new URL(cleanPathname, request.nextUrl.origin);
       canonicalUrl.search = request.nextUrl.search;
+      if (canonicalUrl.origin !== request.nextUrl.origin) {
+        return nextResponseWithRobotsHeader();
+      }
       return NextResponse.redirect(canonicalUrl, 301);
     }
     return nextResponseWithRobotsHeader();
   }
 
-  const targetUrl = new URL(destination, request.url);
+  const targetUrl = new URL(destination, request.nextUrl.origin);
+  if (targetUrl.origin !== request.nextUrl.origin) {
+    return nextResponseWithRobotsHeader();
+  }
 
   // Preserve incoming tracking/query parameters without overwriting destination defaults.
   for (const [key, value] of request.nextUrl.searchParams.entries()) {

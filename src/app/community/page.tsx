@@ -7,6 +7,7 @@ import {
   getSafetyWarnings,
 } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
+import { serializeJsonLd } from "@/lib/utils";
 import { renderBidiText } from "@/components/ui/bdi";
 import { FadeInSection } from "@/components/motion/MotionPrimitives";
 import { SectionBand, SectionHeading } from "@/components/ui/section-band";
@@ -91,7 +92,7 @@ export default async function CommunityPage() {
     <div dir="rtl" lang="he" className="bg-background">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
       {/* Compact Page Header Band */}

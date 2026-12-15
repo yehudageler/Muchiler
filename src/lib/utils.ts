@@ -7,6 +7,14 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
+ * Serializes structured data for inline <script type="application/ld+json"> tags,
+ * escaping "<" to prevent premature </script> breakout while remaining valid JSON.
+ */
+export function serializeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+/**
  * Sanitizes phone numbers (stripping spaces, +, and hidden bidi characters like %E2%81%A9)
  * and builds a pre-filled wa.me link tailored to the business's support language.
  */

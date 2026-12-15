@@ -1,10 +1,18 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getCountries, getMuchicardBenefits } from "@/lib/data";
 
+const MAX_QUERY_LENGTH = 100;
+const CACHE_HEADERS = {
+  "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+};
+
 export async function GET(request: NextRequest) {
-  const q = (request.nextUrl.searchParams.get("q") ?? "").trim().toLowerCase();
+  const q = (request.nextUrl.searchParams.get("q") ?? "")
+    .trim()
+    .slice(0, MAX_QUERY_LENGTH)
+    .toLowerCase();
   if (!q) {
-    return NextResponse.json({ benefits: [] });
+    return NextResponse.json({ benefits: [] }, { headers: CACHE_HEADERS });
   }
 
   const [countries, benefits] = await Promise.all([
@@ -30,5 +38,8 @@ export async function GET(request: NextRequest) {
     );
   });
 
-  return NextResponse.json({ benefits: matches.slice(0, 40) });
+  return NextResponse.json(
+    { benefits: matches.slice(0, 40) },
+    { headers: CACHE_HEADERS }
+  );
 }

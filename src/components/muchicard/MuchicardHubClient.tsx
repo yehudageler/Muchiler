@@ -117,10 +117,18 @@ export function MuchicardHubClient({
   >(null);
   const [selectedBenefit, setSelectedBenefit] =
     React.useState<MuchicardBenefit | null>(null);
-  const [searchResults, setSearchResults] = React.useState<MuchicardBenefit[]>(
-    []
-  );
-  const [isSearching, setIsSearching] = React.useState(false);
+  const [searchState, setSearchState] = React.useState<{
+    query: string;
+    retryTick: number;
+    results: MuchicardBenefit[];
+    error: boolean;
+  }>({
+    query: "",
+    retryTick: 0,
+    results: [],
+    error: false,
+  });
+  const [searchRetryTick, setSearchRetryTick] = React.useState(0);
 
   const urlModalMode: "new" | "renew" | null =
     searchParams.get("renew") === "1"
@@ -159,32 +167,53 @@ export function MuchicardHubClient({
   }, [searchParams, updateSearchParams]);
 
   const q = searchQuery.trim();
+  const isSearching =
+    Boolean(q) &&
+    (searchState.query !== q || searchState.retryTick !== searchRetryTick);
+  const searchResults =
+    q && searchState.query === q && !searchState.error
+      ? searchState.results
+      : [];
+  const searchError =
+    Boolean(q) &&
+    searchState.query === q &&
+    searchState.retryTick === searchRetryTick &&
+    searchState.error;
 
   React.useEffect(() => {
-    if (!q) {
-      setSearchResults([]);
-      setIsSearching(false);
-      return;
-    }
+    if (!q) return;
 
     const controller = new AbortController();
-    setIsSearching(true);
     const timer = setTimeout(async () => {
       try {
         const res = await fetch(
           `/api/muchicard?q=${encodeURIComponent(q)}`,
           { signal: controller.signal }
         );
-        if (res.ok) {
-          const data = (await res.json()) as { benefits?: MuchicardBenefit[] };
-          setSearchResults(data.benefits ?? []);
+        if (!res.ok) {
+          throw new Error(`Muchicard search failed (${res.status})`);
+        }
+        const data = (await res.json()) as { benefits?: MuchicardBenefit[] };
+        if (!controller.signal.aborted) {
+          setSearchState({
+            query: q,
+            retryTick: searchRetryTick,
+            results: data.benefits ?? [],
+            error: false,
+          });
         }
       } catch (err) {
-        if (!(err instanceof DOMException && err.name === "AbortError")) {
-          setSearchResults([]);
+        if (
+          !controller.signal.aborted &&
+          !(err instanceof DOMException && err.name === "AbortError")
+        ) {
+          setSearchState({
+            query: q,
+            retryTick: searchRetryTick,
+            results: [],
+            error: true,
+          });
         }
-      } finally {
-        setIsSearching(false);
       }
     }, 150);
 
@@ -192,7 +221,7 @@ export function MuchicardHubClient({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [q]);
+  }, [q, searchRetryTick]);
 
   const southAmericaCards = React.useMemo(
     () => countrySummaries.filter((c) => c.region === "south-america"),
@@ -338,6 +367,8 @@ export function MuchicardHubClient({
                 <p className="font-heading text-sm sm:text-base font-bold text-heading">
                   {isSearching ? (
                     "מחפש הטבות..."
+                  ) : searchError ? (
+                    "שגיאה בטעינת תוצאות החיפוש"
                   ) : (
                     <>
                       נמצאו <Bdi>{searchResults.length}</Bdi> הטבות עבור &ldquo;{q}&rdquo;
@@ -354,7 +385,23 @@ export function MuchicardHubClient({
                 </button>
               </div>
 
-              {searchResults.length > 0 ? (
+              {searchError ? (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-danger-soft-border bg-danger-soft p-6 text-center space-y-3 shadow-card"
+                >
+                  <p className="text-sm font-medium text-danger-foreground">
+                    לא הצלחנו לטעון את תוצאות החיפוש. בדקו את החיבור ונסו שוב.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSearchRetryTick((t) => t + 1)}
+                    className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground hover:bg-primary-hover transition-colors cursor-pointer"
+                  >
+                    נסו שוב
+                  </button>
+                </div>
+              ) : searchResults.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
                   {searchResults.map((benefit) => (
                     <BusinessBenefitCard

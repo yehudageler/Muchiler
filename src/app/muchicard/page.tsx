@@ -4,6 +4,7 @@ import {
   getMuchicardFaqItems,
 } from "@/lib/data";
 import { MuchicardHubClient } from "@/components/muchicard/MuchicardHubClient";
+import { serializeJsonLd } from "@/lib/utils";
 
 export const revalidate = 3600;
 
@@ -40,7 +41,7 @@ export default async function MuchicardPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c"),
+          __html: serializeJsonLd(faqJsonLd),
         }}
       />
       <MuchicardHubClient

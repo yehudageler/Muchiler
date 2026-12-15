@@ -31,6 +31,13 @@ import {
 const SHOW_DEMO_FILL = process.env.NEXT_PUBLIC_DEMO_MODE !== "false";
 const GROW_PAYMENT_LINK_URL = process.env.NEXT_PUBLIC_GROW_PAYMENT_URL || "";
 
+const ALLOWED_SELFIE_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
+const MAX_SELFIE_BYTES = 5 * 1024 * 1024; // 5MB
+
 const SIGNUP_STEPS = [
   { num: 1 as const, label: "פרטים וסלפי", hasBrand: false },
   { num: 2 as const, label: "מעבר ל-", brand: "Grow", hasBrand: true },
@@ -65,9 +72,11 @@ export function MuchicardSignupModal({
   const [selfiePreviewUrl, setSelfiePreviewUrl] = React.useState<string | null>(
     null
   );
+  const [selfieError, setSelfieError] = React.useState<string | null>(null);
   const [useDemoAvatar, setUseDemoAvatar] = React.useState(true);
   const [downloading, setDownloading] = React.useState(false);
   const [savedNotice, setSavedNotice] = React.useState(false);
+  const [downloadError, setDownloadError] = React.useState<string | null>(null);
   const [validThru, setValidThru] = React.useState("12/27");
 
   const nameInputRef = React.useRef<HTMLInputElement>(null);
@@ -110,6 +119,20 @@ export function MuchicardSignupModal({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    if (!ALLOWED_SELFIE_TYPES.has(file.type)) {
+      setSelfieError("יש לבחור תמונה בפורמט JPG, PNG או WebP בלבד.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_SELFIE_BYTES) {
+      setSelfieError("גודל התמונה המקסימלי הוא 5MB.");
+      e.target.value = "";
+      return;
+    }
+
+    setSelfieError(null);
     if (selfiePreviewUrl) {
       URL.revokeObjectURL(selfiePreviewUrl);
     }
@@ -131,6 +154,8 @@ export function MuchicardSignupModal({
       setDirection(1);
       setPrivacyConsent(false);
       setSavedNotice(false);
+      setSelfieError(null);
+      setDownloadError(null);
     }, 200);
   }, [onClose]);
 
@@ -147,6 +172,8 @@ export function MuchicardSignupModal({
 
   const handleDownloadCard = async () => {
     setDownloading(true);
+    setDownloadError(null);
+    setSavedNotice(false);
     try {
       await downloadVipCardPng({
         fullNameEn: displayCardName,
@@ -154,6 +181,8 @@ export function MuchicardSignupModal({
         selfieUrl: selfiePreviewUrl,
       });
       setSavedNotice(true);
+    } catch {
+      setDownloadError("לא הצלחנו ליצור את קובץ הכרטיס. נסו שוב.");
     } finally {
       setDownloading(false);
     }
@@ -247,31 +276,41 @@ export function MuchicardSignupModal({
         </Button>
       </div>
     ) : (
-      <div className="flex flex-col-reverse gap-2 sm:flex-row">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={downloading}
-          onClick={handleDownloadCard}
-          className="min-h-11 sm:min-h-10"
-        >
-          <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>
-            {downloading
-              ? "מייצר תמונה..."
-              : savedNotice
-              ? "נשמר בגלריה ✓"
-              : "שמירת תצוגה מקדימה"}
-          </span>
-        </Button>
-        <Button
-          type="button"
-          variant="default"
-          onClick={handleClose}
-          className="flex-1 min-h-11 sm:min-h-10 font-bold"
-        >
-          סיום וחזרה להטבות
-        </Button>
+      <div className="space-y-2">
+        <div className="flex flex-col-reverse gap-2 sm:flex-row">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={downloading}
+            onClick={handleDownloadCard}
+            className="min-h-11 sm:min-h-10"
+          >
+            <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>
+              {downloading
+                ? "מייצר תמונה..."
+                : savedNotice
+                ? "נשמר בגלריה ✓"
+                : "שמירת תצוגה מקדימה"}
+            </span>
+          </Button>
+          <Button
+            type="button"
+            variant="default"
+            onClick={handleClose}
+            className="flex-1 min-h-11 sm:min-h-10 font-bold"
+          >
+            סיום וחזרה להטבות
+          </Button>
+        </div>
+        {downloadError && (
+          <p
+            role="alert"
+            className="text-center text-xs font-semibold text-danger-foreground"
+          >
+            {downloadError}
+          </p>
+        )}
       </div>
     );
 
@@ -423,16 +462,25 @@ export function MuchicardSignupModal({
                     </span>
                     <input
                       type="file"
-                      accept="image/*"
+                      accept="image/jpeg,image/png,image/webp"
                       onChange={handleFileChange}
                       className="sr-only"
                     />
                   </label>
-                  <p className="text-xs leading-snug text-muted-foreground">
-                    {selfiePreviewUrl
-                      ? "התמונה נטענה ותופיע בתצוגה המקדימה של הכרטיס."
-                      : "התמונה משמשת לזיהוי אישי בקבלה בהוסטלים ובאטרקציות."}
-                  </p>
+                  {selfieError ? (
+                    <p
+                      role="alert"
+                      className="text-xs font-semibold leading-snug text-danger-foreground"
+                    >
+                      {selfieError}
+                    </p>
+                  ) : (
+                    <p className="text-xs leading-snug text-muted-foreground">
+                      {selfiePreviewUrl
+                        ? "התמונה נטענה ותופיע בתצוגה המקדימה של הכרטיס."
+                        : "התמונה משמשת לזיהוי אישי בקבלה בהוסטלים ובאטרקציות."}
+                    </p>
+                  )}
                 </div>
               </div>
             </div>

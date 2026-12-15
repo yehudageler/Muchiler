@@ -351,6 +351,7 @@ export function PageHeader(props: PageHeaderProps) {
             alt={props.heroImage.alt}
             fill
             preload
+            fetchPriority="high"
             placeholder={
               typeof props.heroImage.src !== "string" ? "blur" : undefined
             }

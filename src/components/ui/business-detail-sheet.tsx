@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -191,12 +192,14 @@ export function BusinessDetailSheet({
       <div className="min-h-0 flex-1 overflow-y-auto px-4 sm:px-5 pb-5 space-y-4">
         {/* Conditional Full-Width HD Cover Photo (future CMS high-res uploads) */}
         {benefit.coverImageUrl && (
-          <div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+          <div className="relative w-full h-[160px] overflow-hidden rounded-xl bg-surface-chip">
+            <Image
               src={benefit.coverImageUrl}
               alt={benefit.nameHe}
-              className="w-full h-[160px] rounded-xl object-cover bg-surface-chip"
+              fill
+              sizes="(max-width: 640px) 100vw, 512px"
+              quality={75}
+              className="object-cover"
             />
           </div>
         )}
@@ -205,12 +208,13 @@ export function BusinessDetailSheet({
         <div className="space-y-2.5 text-start">
           <div className="flex items-start gap-3.5">
             {!benefit.coverImageUrl && benefit.imageUrl && (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img
+              <Image
                 src={benefit.imageUrl}
                 alt={benefit.nameHe}
                 width={92}
                 height={92}
+                sizes="92px"
+                quality={75}
                 className={cn(
                   "w-[84px] h-[84px] sm:w-[92px] sm:h-[92px] rounded-xl border border-card-edge shrink-0",
                   benefit.isLogoImage

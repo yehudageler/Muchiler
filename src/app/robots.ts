@@ -12,28 +12,29 @@ export default function robots(): MetadataRoute.Robots {
   }
 
   const baseUrl = SITE_URL;
+  const DISALLOW_PATHS = ["/admin", "/api/", "/design-lab"];
 
   return {
     rules: [
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin", "/api/"],
+        disallow: DISALLOW_PATHS,
       },
       {
         userAgent: "OAI-SearchBot",
         allow: "/",
-        disallow: ["/admin", "/api/"],
+        disallow: DISALLOW_PATHS,
       },
       {
         userAgent: "PerplexityBot",
         allow: "/",
-        disallow: ["/admin", "/api/"],
+        disallow: DISALLOW_PATHS,
       },
       {
         userAgent: "Claude-SearchBot",
         allow: "/",
-        disallow: ["/admin", "/api/"],
+        disallow: DISALLOW_PATHS,
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

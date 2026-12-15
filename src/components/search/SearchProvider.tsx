@@ -79,6 +79,20 @@ function extractCountrySlugFromPath(pathname: string): string | null {
 export function SearchProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = React.useState(false);
+  const [prevPathname, setPrevPathname] = React.useState(pathname);
+
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
+    if (isOpen) {
+      setIsOpen(false);
+    }
+  }
+
+  React.useEffect(() => {
+    if (!isOpen) {
+      document.body.style.overflow = "";
+    }
+  }, [isOpen]);
   const [items, setItems] = React.useState<QuickSearchItem[]>(
     () => cachedSearchItems ?? []
   );

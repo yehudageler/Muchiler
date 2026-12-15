@@ -5,7 +5,9 @@ import {
   getMuchicardCountrySummaries,
   getMuchicardFaqItems,
 } from "@/lib/data";
+import { getCountryImage } from "@/lib/country-images";
 import { SITE_URL } from "@/lib/site";
+import { serializeJsonLd } from "@/lib/utils";
 import { MuchicardCountryClient } from "@/components/muchicard/MuchicardCountryClient";
 
 export const revalidate = 3600;
@@ -49,12 +51,37 @@ export async function generateMetadata({
   }
 
   const citySample = meta.cities.slice(0, 3).join(", ");
+  const pageTitle = `מוצ׳יקארד ${meta.nameHe} - הנחות להוסטלים, טרקים ואטרקציות`;
+  const description = `אינדקס ההטבות של מוצ׳יקארד ב${meta.nameHe}: ${meta.benefitCount} הטבות נבחרות ב-${meta.cityCount} ערים (${citySample}) מתוך 800+ הנחות במועדון - הוסטלים, טרקים ואטרקציות עם סינון מענה בעברית.`;
+  const ogImage = getCountryImage(meta.slug, meta.nameHe);
 
   return {
-    title: `מוצ׳יקארד ${meta.nameHe} - הנחות להוסטלים, טרקים ואטרקציות`,
-    description: `אינדקס ההטבות של מוצ׳יקארד ב${meta.nameHe}: ${meta.benefitCount} הטבות נבחרות ב-${meta.cityCount} ערים (${citySample}) מתוך 800+ הנחות במועדון - הוסטלים, טרקים ואטרקציות עם סינון מענה בעברית.`,
+    title: pageTitle,
+    description,
     alternates: {
       canonical: `/muchicard/${meta.slug}`,
+    },
+    openGraph: {
+      type: "website",
+      locale: "he_IL",
+      siteName: "מוצ׳ילר - דרום ומרכז אמריקה",
+      url: `/muchicard/${meta.slug}`,
+      title: `${pageTitle} | מוצ׳ילר`,
+      description,
+      images: [
+        {
+          url: ogImage.src.src,
+          width: ogImage.src.width,
+          height: ogImage.src.height,
+          alt: ogImage.alt,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${pageTitle} | מוצ׳ילר`,
+      description,
+      images: [ogImage.src.src],
     },
   };
 }
@@ -114,13 +141,13 @@ export default async function MuchicardCountryPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbLd).replace(/</g, "\\u003c"),
+          __html: serializeJsonLd(breadcrumbLd),
         }}
       />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c"),
+          __html: serializeJsonLd(faqJsonLd),
         }}
       />
 

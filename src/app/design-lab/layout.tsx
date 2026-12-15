@@ -50,6 +50,10 @@ export const metadata: Metadata = {
 export default function DesignLabLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  if (process.env.NODE_ENV === "production") {
+    return <>{children}</>;
+  }
+
   const fontVariables = [
     frankRuhl.variable,
     suezOne.variable,

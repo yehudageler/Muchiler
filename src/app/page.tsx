@@ -15,6 +15,7 @@ import {
 } from "@/lib/data";
 import { getLiveCurrencyRates } from "@/lib/rates";
 import { SITE_URL } from "@/lib/site";
+import { serializeJsonLd } from "@/lib/utils";
 import { HomeSearchTrigger } from "@/components/home/HomeSearchTrigger";
 import { HomeServicesSection } from "@/components/home/HomeServicesSection";
 import { Bdi } from "@/components/ui/bdi";
@@ -65,7 +66,7 @@ export default async function HomePage() {
     <div className="bg-background">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(homeJsonLd) }}
       />
 
       {/* Band 1 — Tightened Minimalist Hero */}

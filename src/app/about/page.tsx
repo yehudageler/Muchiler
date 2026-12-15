@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { getPartnerTools } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
+import { serializeJsonLd } from "@/lib/utils";
 import { Bdi } from "@/components/ui/bdi";
 import { SectionBand, SectionHeading } from "@/components/ui/section-band";
 import { ActionBanner } from "@/components/ui/action-banner";
@@ -60,7 +61,7 @@ export default async function AboutPage() {
     <div dir="rtl" lang="he" className="bg-background">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
       <header className="bg-background pt-6 pb-5 sm:pt-10 sm:pb-8">

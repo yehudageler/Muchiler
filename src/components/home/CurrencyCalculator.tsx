@@ -40,6 +40,11 @@ function getQuickPresets(
   return FOREIGN_PRESETS_BY_CODE[code] ?? [20, 50, 100, 500];
 }
 
+function parseSafeAmount(raw: string): number {
+  const parsed = Number.parseFloat(raw);
+  return Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
+}
+
 export function CurrencyCalculator({
   rates,
   isLive = false,
@@ -59,7 +64,7 @@ export function CurrencyCalculator({
     return null;
   }
 
-  const numericAmount = Number.parseFloat(amountStr) || 0;
+  const numericAmount = parseSafeAmount(amountStr);
 
   const convertedValue =
     direction === "ilsToForeign"
@@ -83,7 +88,7 @@ export function CurrencyCalculator({
     setSelectedCode(code);
     if (direction === "foreignToIls") {
       const nextPresets = getQuickPresets("foreignToIls", code);
-      const currVal = Number.parseFloat(amountStr) || 0;
+      const currVal = parseSafeAmount(amountStr);
       if (currVal < nextPresets[0] / 2 || currVal > nextPresets[3] * 10) {
         setAmountStr(String(nextPresets[1]));
       }
@@ -96,7 +101,7 @@ export function CurrencyCalculator({
     setDirection(nextDir);
     setSwapCount((c) => c + 1);
     const nextPresets = getQuickPresets(nextDir, selectedCurrency.code);
-    const currVal = Number.parseFloat(amountStr) || 0;
+    const currVal = parseSafeAmount(amountStr);
     if (
       nextDir === "foreignToIls" &&
       currVal < nextPresets[0] / 2
@@ -192,9 +197,14 @@ export function CurrencyCalculator({
             <input
               id="fx-amount-input"
               type="number"
+              min="0"
               inputMode="decimal"
               value={amountStr}
-              onChange={(e) => setAmountStr(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                if (next.startsWith("-")) return;
+                setAmountStr(next);
+              }}
               className="w-full min-w-0 bg-transparent text-lg sm:text-xl font-extrabold tabular-nums text-foreground focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           </div>

@@ -81,7 +81,7 @@ export function MuchicardCountryClient({
 
   const [mobileSearchOpen, setMobileSearchOpen] = React.useState(false);
   const mobileSearchInputRef = React.useRef<HTMLInputElement>(null);
-  const [selectedBenefit, setSelectedBenefit] =
+  const [manualBenefit, setManualBenefit] =
     React.useState<MuchicardBenefit | null>(null);
   const [signupModalOpen, setSignupModalOpen] = React.useState(false);
 
@@ -174,19 +174,19 @@ export function MuchicardCountryClient({
     [pathname, queryString, router]
   );
 
-  // Auto-open BusinessDetailSheet when navigated with ?benefit=<id>
-  React.useEffect(() => {
-    if (!urlBenefitId) return;
-    const match = benefits.find(
-      (b) => b.id === urlBenefitId || b.legacyId === urlBenefitId
+  const urlBenefit = React.useMemo(() => {
+    if (!urlBenefitId) return null;
+    return (
+      benefits.find(
+        (b) => b.id === urlBenefitId || b.legacyId === urlBenefitId
+      ) ?? null
     );
-    if (match) {
-      setSelectedBenefit(match);
-    }
   }, [benefits, urlBenefitId]);
 
+  const selectedBenefit = manualBenefit ?? urlBenefit;
+
   const handleCloseSheet = React.useCallback(() => {
-    setSelectedBenefit(null);
+    setManualBenefit(null);
     if (searchParams.has("benefit")) {
       updateSearchParams({ benefit: null });
     }
@@ -736,7 +736,7 @@ export function MuchicardCountryClient({
                         <BusinessBenefitCard
                           key={benefit.id}
                           benefit={benefit}
-                          onSelect={setSelectedBenefit}
+                          onSelect={setManualBenefit}
                         />
                       ))}
                     </div>
@@ -749,7 +749,7 @@ export function MuchicardCountryClient({
                   <BusinessBenefitCard
                     key={benefit.id}
                     benefit={benefit}
-                    onSelect={setSelectedBenefit}
+                    onSelect={setManualBenefit}
                     showCity={selectedCity === "all"}
                   />
                 ))}

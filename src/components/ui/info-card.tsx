@@ -1,4 +1,5 @@
 import * as React from "react";
+import Image from "next/image";
 import {
   AlertTriangle,
   BedDouble,
@@ -149,14 +150,13 @@ export function BusinessBenefitCard({
     >
       <div className="flex w-full items-center gap-3">
         {benefit.imageUrl ? (
-          /* eslint-disable-next-line @next/next/no-img-element */
-          <img
+          <Image
             src={benefit.imageUrl}
             alt={benefit.nameHe}
             width={84}
             height={84}
-            loading="lazy"
-            decoding="async"
+            sizes="84px"
+            quality={75}
             className={cn(
               "h-[84px] w-[84px] rounded-lg shrink-0",
               benefit.isLogoImage

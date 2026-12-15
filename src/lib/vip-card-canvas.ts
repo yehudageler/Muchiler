@@ -100,7 +100,9 @@ export async function downloadVipCardPng({
   canvas.height = height;
 
   const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+  if (!ctx) {
+    throw new Error("Canvas 2D context unavailable");
+  }
 
   const displayName = fullNameEn.trim().toUpperCase() || "ISRAELI TRAVELER";
 

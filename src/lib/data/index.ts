@@ -67,16 +67,21 @@ export const getCountries = unstable_cache(
   }
 );
 
+const getAllCountriesFull = unstable_cache(
+  async (): Promise<Country[]> => COUNTRIES_DATA,
+  ["muchiler:countries:full"],
+  {
+    revalidate: CACHE_REVALIDATE_SECONDS,
+    tags: [CACHE_TAGS.countries],
+  }
+);
+
+// Uses module-level cache instead of per-slug unstable_cache keys so arbitrary 404 probes
+// cannot bloat memory. When swapping to Payload/Supabase, validate slug against known slugs first.
 export async function getCountryBySlug(slug: string): Promise<Country | null> {
   const normalized = slug.toLowerCase();
-  return unstable_cache(
-    async () => COUNTRIES_DATA.find((c) => c.slug === normalized) ?? null,
-    ["muchiler:country", normalized],
-    {
-      revalidate: CACHE_REVALIDATE_SECONDS,
-      tags: [CACHE_TAGS.countries, CACHE_TAGS.country(normalized)],
-    }
-  )();
+  const countries = await getAllCountriesFull();
+  return countries.find((c) => c.slug === normalized) ?? null;
 }
 
 export function getUnseededCountryMeta(
@@ -102,15 +107,8 @@ export async function getMuchicardBenefitsByCountry(
   countrySlug: string
 ): Promise<MuchicardBenefit[]> {
   const normalized = countrySlug.toLowerCase();
-  return unstable_cache(
-    async () =>
-      MUCHICARD_BENEFITS_DATA.filter((b) => b.countrySlug === normalized),
-    ["muchiler:muchicard:benefits:country", normalized],
-    {
-      revalidate: CACHE_REVALIDATE_SECONDS,
-      tags: [CACHE_TAGS.muchicard, CACHE_TAGS.muchicardCountry(normalized)],
-    }
-  )();
+  const benefits = await getMuchicardBenefits();
+  return benefits.filter((b) => b.countrySlug === normalized);
 }
 
 const FEATURED_MUCHICARD_EXTRA_SLUGS = [
@@ -164,27 +162,24 @@ export const getMuchicardFaqItems = unstable_cache(
   }
 );
 
+const getAllSafetyWarnings = unstable_cache(
+  async (): Promise<SafetyWarning[]> => SAFETY_WARNINGS_DATA,
+  ["muchiler:muchicard:warnings"],
+  {
+    revalidate: CACHE_REVALIDATE_SECONDS,
+    tags: [CACHE_TAGS.muchicard],
+  }
+);
+
 export async function getSafetyWarnings(
   countrySlug?: string
 ): Promise<SafetyWarning[]> {
-  const normalized =
-    !countrySlug || countrySlug === "all" ? "all" : countrySlug.toLowerCase();
-  const tags =
-    normalized === "all"
-      ? [CACHE_TAGS.muchicard]
-      : [CACHE_TAGS.muchicard, CACHE_TAGS.muchicardCountry(normalized)];
-
-  return unstable_cache(
-    async () =>
-      normalized === "all"
-        ? SAFETY_WARNINGS_DATA
-        : SAFETY_WARNINGS_DATA.filter((w) => w.countrySlug === normalized),
-    ["muchiler:muchicard:warnings", normalized],
-    {
-      revalidate: CACHE_REVALIDATE_SECONDS,
-      tags,
-    }
-  )();
+  const warnings = await getAllSafetyWarnings();
+  if (!countrySlug || countrySlug === "all") {
+    return warnings;
+  }
+  const normalized = countrySlug.toLowerCase();
+  return warnings.filter((w) => w.countrySlug === normalized);
 }
 
 export const getPartnerTools = unstable_cache(
