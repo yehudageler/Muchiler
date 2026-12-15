@@ -364,112 +364,102 @@ dialog.muchiler-sheet::backdrop {
   }
 }
 
-/* 3. VIP Gold Sheen (two distinct keyframes so :hover always re-triggers cleanly) */
-@keyframes vip-sheen-enter {
+/* 3. VIP Gold Sheen (::before for one-time entry, ::after for hover — zero mouse-out replay) */
+@keyframes vip-sheen-glide {
   0% {
     opacity: 0;
-    transform: translateX(140%) skewX(-20deg);
+    transform: translateX(100%);
   }
-  15%,
-  85% {
+  20%,
+  80% {
     opacity: 1;
   }
   100% {
     opacity: 0;
-    transform: translateX(-140%) skewX(-20deg);
+    transform: translateX(-100%);
   }
 }
 
-@keyframes vip-sheen-hover {
-  0% {
-    opacity: 0;
-    transform: translateX(140%) skewX(-20deg);
-  }
-  15%,
-  85% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(-140%) skewX(-20deg);
-  }
-}
-
+.vip-sheen::before,
 .vip-sheen::after,
+.vip-sheen-layer::before,
 .vip-sheen-layer::after {
   content: "";
   position: absolute;
-  inset: -10% -40%;
+  inset: 0;
   pointer-events: none;
   z-index: 20;
   background: linear-gradient(
-    105deg,
-    transparent 36%,
-    rgba(232, 188, 74, 0.22) 48%,
-    rgba(255, 255, 255, 0.24) 52%,
-    transparent 64%
+    110deg,
+    transparent 22%,
+    rgba(232, 188, 74, 0.14) 44%,
+    rgba(255, 255, 255, 0.16) 50%,
+    rgba(232, 188, 74, 0.1) 56%,
+    transparent 78%
   );
   opacity: 0;
-  transform: translateX(140%) skewX(-20deg);
+  transform: translateX(100%);
 }
 
 @media (max-width: 767.98px) {
-  .vip-sheen-mobile-md::after {
+  .vip-sheen-mobile-md::before {
     content: "";
     position: absolute;
-    inset: -10% -40%;
+    inset: 0;
     pointer-events: none;
     z-index: 20;
     background: linear-gradient(
-      105deg,
-      transparent 36%,
-      rgba(232, 188, 74, 0.22) 48%,
-      rgba(255, 255, 255, 0.24) 52%,
-      transparent 64%
+      110deg,
+      transparent 22%,
+      rgba(232, 188, 74, 0.14) 44%,
+      rgba(255, 255, 255, 0.16) 50%,
+      rgba(232, 188, 74, 0.1) 56%,
+      transparent 78%
     );
     opacity: 0;
-    transform: translateX(140%) skewX(-20deg);
+    transform: translateX(100%);
   }
 }
 
 @media (max-width: 1023.98px) {
-  .vip-sheen-mobile-lg::after {
+  .vip-sheen-mobile-lg::before {
     content: "";
     position: absolute;
-    inset: -10% -40%;
+    inset: 0;
     pointer-events: none;
     z-index: 20;
     background: linear-gradient(
-      105deg,
-      transparent 36%,
-      rgba(232, 188, 74, 0.22) 48%,
-      rgba(255, 255, 255, 0.24) 52%,
-      transparent 64%
+      110deg,
+      transparent 22%,
+      rgba(232, 188, 74, 0.14) 44%,
+      rgba(255, 255, 255, 0.16) 50%,
+      rgba(232, 188, 74, 0.1) 56%,
+      transparent 78%
     );
     opacity: 0;
-    transform: translateX(140%) skewX(-20deg);
+    transform: translateX(100%);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-sheen="active"] .vip-sheen::after,
-  .vip-sheen[data-sheen="active"]::after,
-  [data-sheen="active"] .vip-sheen-layer::after,
-  .vip-sheen-layer[data-sheen="active"]::after {
-    animation: vip-sheen-enter 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.15s 1 both;
+  [data-sheen="active"] .vip-sheen::before,
+  .vip-sheen[data-sheen="active"]::before,
+  [data-sheen="active"] .vip-sheen-layer::before,
+  .vip-sheen-layer[data-sheen="active"]::before {
+    animation: vip-sheen-glide 1.55s cubic-bezier(0.42, 0, 0.25, 1) 0.25s 1 both;
   }
 
   @media (max-width: 767.98px) {
-    [data-sheen="active"] .vip-sheen-mobile-md::after,
-    .vip-sheen-mobile-md[data-sheen="active"]::after {
-      animation: vip-sheen-enter 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.15s 1 both;
+    [data-sheen="active"] .vip-sheen-mobile-md::before,
+    .vip-sheen-mobile-md[data-sheen="active"]::before {
+      animation: vip-sheen-glide 1.55s cubic-bezier(0.42, 0, 0.25, 1) 0.25s 1 both;
     }
   }
 
   @media (max-width: 1023.98px) {
-    [data-sheen="active"] .vip-sheen-mobile-lg::after,
-    .vip-sheen-mobile-lg[data-sheen="active"]::after {
-      animation: vip-sheen-enter 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.15s 1 both;
+    [data-sheen="active"] .vip-sheen-mobile-lg::before,
+    .vip-sheen-mobile-lg[data-sheen="active"]::before {
+      animation: vip-sheen-glide 1.55s cubic-bezier(0.42, 0, 0.25, 1) 0.25s 1 both;
     }
   }
 
@@ -477,7 +467,7 @@ dialog.muchiler-sheet::backdrop {
     .vip-sheen:hover::after,
     .group:hover > .vip-sheen-layer::after,
     .vip-sheen-layer:hover::after {
-      animation: vip-sheen-hover 0.85s cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+      animation: vip-sheen-glide 1.35s cubic-bezier(0.42, 0, 0.25, 1) 1 both;
     }
   }
 }
