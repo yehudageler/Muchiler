@@ -1,6 +1,35 @@
 # יומן שינויים היסטורי — פרויקט מוצ׳ילר (`Muchiler`)
 
-מסמך זה מתעד את פירוט העבודה ההיסטורית שהושלמה בשלב ה-POC (Stages 1–4.14). למצב הנוכחי ולשלבים הבאים, ראו `docs/PROJECT_ROADMAP.md`.
+מסמך זה מתעד את פירוט העבודה ההיסטורית שהושלמה בשלב ה-POC (`POC v4.4`: Stages 1–4.20 + Stage 3 Stitch). למצב הנוכחי ולשלבים הבאים, ראו `docs/PROJECT_ROADMAP.md`.
+
+## POC v4.4 — Stage 3 (Stitch 3A + 3B + 3C), ביקורות איכות, חיפוש ו-Motion
+- [x] **שלב 3A — עיצוב מחדש לפי Google Stitch ("שיטת וויקס", Stage 5.1):**
+  - עדכון טוקנים ב-`src/app/globals.css` וב-`docs/DESIGN_SYSTEM.md` (`--surface: #eaf2f8`, `--border-card: #d2e0ec`, `--heading: #0e2436`, גבולות רכים, והרחבת משקלי `Rubik`/`Heebo` ב-`layout.tsx`).
+  - חילוץ **6 רכיבי UI נעולים** ב-`src/components/ui/` (`PageHeader`, `SectionBand` + `SectionHeading`, `InfoCard` + `BusinessBenefitCard`, `PhotoCard`, `ActionBanner`, `BusinessDetailSheet` + `CountryFlag`).
+  - שדרוג הניווט והפוטר הגלובליים (`SiteHeader`, `BottomNav`, `MobileMenuDrawer`, והפרדת `SiteFooter` לנייבי `#0e2436` ב-4 עמודות RTL).
+  - פיצול `MuchicardExplorer.tsx` ויישום מלא של `/muchicard` (`MuchicardHubClient`) ו-`/muchicard/[country]` (`MuchicardCountryClient`) + `BusinessDetailSheet` גמיש במובייל ובדסקטופ.
+- [x] **שלב 3B — מדריכי מדינות (`/countries/[slug]`, Stage 5.2):**
+  - הטמעת `PageHeader` (`country-guide` — Hero נקי + שליף מהיר בירוק אנדים רך מתחת לתמונה במובייל ובצד שמאל בדסקטופ + Hero טיפוגרפי ליעדים משלימים) לכל 27 המדינות.
+  - שדרוג `PeruGuideInteractive.tsx` עם פס טאבים דביק בעל קו תחתון כחול + מד התקדמות קריאה, טקסט עריכתי פתוח על `#ffffff`, המרת בלוקי הקריאה הפנימיים ל-`InfoCard` אחיד (ללא פסי צד עבים), וסרגל צד דסקטופ עם `ActionBanner` וואטסאפ ומוצ׳יקארד.
+  - הוספת בנד `"חשוב לדעת לפני שיוצאים"` (`#eaf2f8`) עם אזהרות השטח והכספומטים של כל מדינה ב-`InfoCard` 3 רמות, ושדרוג `NextRouteSection` עם `<CountryFlag>` ו-`ChevronLeft`.
+- [x] **שלב 3C — פריסה רוחבית לכל שאר האתר (`/` | `/countries` | `/tools` | `/community`, Stage 5.3):**
+  - דף הבית (`/`): משטחי `#eaf2f8` לעדכונים ולשירותים, תגיות וחיצי `ChevronLeft`, ומיצג מוצ׳יקארד VIP עם סימן מים מצפן ותצוגת כרטיס VIP דיגיטלי בעברית בדסקטופ.
+  - עמוד פרו (`/countries/peru`): הוספת גריד ויזואלי של 4 מדריכי עוגן (`קוסקו והעמק הקדוש`, `הווארז והסנטה קרוז`, `לימה ומירהפלורס`, `וואקאצ׳ינה וארקיפה`) בראש העמוד עם 4 תמונות WebP ייעודיות (`public/images/peru-*.webp`) + שיבוץ שאר המדריכים הספציפיים של פרו (`src/data/peru-sub-guides.ts`) בתוך הפרקים המתאימים (`01`, `02`, `04`).
+  - אינדקס המדינות (`/countries`): כותרת קומפקטית בשורה אחת, סרגל דביק עם טאבים בעלי קו תחתון כחול (`הכל`, `דרום אמריקה`, `מרכז אמריקה`) וחיפוש יחיד שאינו כפול להדר, כרטיס פרו גלוי במלואו מעל הקפל במובייל, גריד תמונות ב-2 עמודות ליעדים המרכזיים, ובנד `#eaf2f8` של כרטיסי דגל ב-2 עמודות ל-21 היעדים הנוספים.
+  - שירותים לדרך (`/tools`): כותרת קומפקטית, סרגל טאבים דביק עם ScrollSpy (`StickySectionTabs`), כרטיסי Stitch נקיים ללא כפילות טקסט או הערות פיתוח עם יישור כפתורים אחיד, תיקון גלילה אופקית ב-`CurrencyCalculator`, ושורות Booking ו-Entrada מחולקות על משטח עדין.
+  - קהילה ומדריכים (`/community`): כותרת קומפקטית, 5 טאבי ScrollSpy קצרים ללא חיתוך במובייל (`קהילה · מבזקים · מדריכים · אזהרות · צור קשר`), כרטיסי וואטסאפ ופייסבוק סימטריים, מבזקים על `#eaf2f8`, מדריכים ב-`PhotoCard`, ואזהרות/דיס-המלצות ב-`InfoCard` 3 רמות עם הרחבה הדרגתית (`WarningsListClient`).
+- [x] **ביקורת והקשחת אבטחת מידע (שלב 1):** מניעת Open Redirect והסרת כלל מת ב-`src/proxy.ts`; הוספת Security Headers, CSP (כולל תאימות ל-Clarity ו-`blob:`/`data:` לקנבס הסלפי) ו-`X-Robots-Tag` ב-`next.config.ts`; ניקוי אחיד ל-JSON-LD (`serializeJsonLd`); חסימת `/design-lab` בפרודקשן; הגבלת אורך שאילתה ו-`Cache-Control` ב-`/api/muchicard`; ואימות סוג ומשקל קובץ (`JPG/PNG/WebP`, עד `5MB`) בהעלאת סלפי ב-`MuchicardSignupModal`.
+- [x] **ביקורת יציבות, ארכיטקטורה ולוגיקה (שלב 2):** הוספת `error.tsx` ו-`global-error.tsx` בעברית; מניעת ניפוח `unstable_cache` ל-slugs שגויים ב-`src/lib/data/index.ts`; תיקון מרוץ בקשות ושגיאות רשת בחיפוש ב-`MuchicardHubClient`; תפיסת שגיאות ייצוא PNG ב-`MuchicardSignupModal`; חסימת ערכים שליליים ב-`CurrencyCalculator`; וסגירה אוטומטית של `SearchOverlay` במעבר דפים ב-`SearchProvider`.
+- [x] **ביקורת ביצועים, תמונות, SEO וניקיון (שלב 3):** פתרון שגיאת ה-ESLint האחרונה ב-`MuchicardCountryClient` (`0` שגיאות בכל הפרויקט); קיבוע `SITE_LAST_MODIFIED` ב-`sitemap.ts`; השלמת מטא-דאטה `OpenGraph` ו-`Twitter` ב-`layout.tsx` ובעמודי המדינות ומוצ׳יקארד; הוספת `fetchPriority="high"` ל-Hero ב-`PageHeader` והמרת תמונות העסקים ב-`BusinessBenefitCard` וב-`BusinessDetailSheet` ל-`next/image`; וחסימת `/design-lab` ב-`robots.ts`.
+- [x] **מנוע חיפוש עברי ושפת Motion מערכתית:** העברת אינדקס החיפוש (`getQuickSearchIndex`) מתוך `layout.tsx` ו-`page.tsx` לטעינה לפי דרישה (`/api/search`), איחוד ל-`SearchOverlay` + `SearchProvider` ומנוע חיפוש עברי חכם (`src/lib/search/engine.ts`); אנימציות `@starting-style` + `closeDialogSmoothly` ל-`NativeDialog`/`BusinessDetailSheet`, אינדיקטורים מחליקים ב-RTL (`StickySectionTabs`, `BottomNav`), `CopyFeedbackIcon`, Hero Parallax (`md+`), פעימת `"חי מהשטח"`, הברקת `Gold Sheen` וציור מסלול ב-`PeruRouteMap`.
+
+## POC v4.1 (Stage 4.15–4.20 הושלמו)
+- [x] **שדרוג ואיחוד שפה עיצובית רוחבית (Stage 4.20):** החלפת הבז׳ הישן למשטח תכלת-אפור נקי בכל האתר; אחידות כותרות לבנות בעמודי תוכן (`bg-background`) ו-VIP כהה ל-`/muchicard` ולפוטר הגלובלי; פוטר כהה (`bg-vip-surface`) עם פלטת לוגו נקייה; באנר וואטסאפ מלא (`bg-nature`), אנטומיית כרטיסיית גג מובנית + תיקון Bidi ל-`#warnings`, וכרטיסיות צילום ללא מסגרת ל-`#guides` ב-`/community`.
+- [x] **מפת מסלולים אינטראקטיבית לפרו (Stage 4.19):** הוספת רכיב מפת SVG וקטורית (`PeruRouteMap` + `src/data/peru-map.ts` וטיפוסים גנריים ב-`CountryMapData`) בראש פרק 02 בעמוד `/countries/peru`, עם סינון לפי 3 מסלולים (`המסלול המרכזי`, `צפון פרו`, `האמזונס`) וקפיצה אוטומטית ליעד במדריך.
+- [x] **הטמעת לוגואי שותפים וליטוש מגזיני (Stage 4.18):** שמירת לוגואי שותפים ב-`public/logos/` עם `PartnerBrandMark`; הסתרה וחשיפה של חיפוש ההדר בדף הבית לפי `IntersectionObserver`; עידון מגזיני של כרטיסיות הדגל ב-`/tools`; וניקוי רוחבי של `ExternalLink` לטובת חצי `←` נקיים.
+- [x] **סבב ליטוש היררכיה וטיפוגרפיה (Stage 4.17):** דיאטת תגיות רוחבית, באנר טיפוגרפי נקי (`bg-vip-surface`) ל-21 המדינות ללא תמונה ייעודית, הסרת פירורי לחם מ-`/muchicard`, כפתור ראשי יחיד לכל אזור, תיקון אנימציית תיבת החיפוש, ורצפת `14px` (`text-sm`) לתיאורי כרטיסים.
+- [x] **סבב ליטוש UX/UI ותוכן (Stage 4.16):** העברת אזהרות ודיס-המלצות ל-`/community#warnings`, איחוד הדר מוצ׳יקארד ל-`bg-vip-surface`, תיקון גלילת `:target`, איחוד FAQ ו-`FAQPage` JSON-LD למקור אמת אחד, ואחידות כפתורי `"הצטרפות למוצ׳יקארד"`.
+- [x] **Stage 4.15:** איחוד ניווט 4 עמודי תווך ב-`src/data/navigation.ts`, עמוד `/community` עצמאי, מיקוד `/tools`, דף בית מהודק, סרגל תחתון בן 4 טאבים ישירים ומגירת המבורגר בהדר.
 
 ## POC v4 מלוטש (Stage 1–4.14 הושלמו)
 - [x] מחקר עומק וסריקה חיה של `muchiler.co.il` (זיהוי `Joomla 1.5` + `PHP 5.3.29`, צבעי מותג, סליקת `Grow`, תמונת `CardSample.jpg`, ודליית תוכן אמיתי מ-4 מדינות).
