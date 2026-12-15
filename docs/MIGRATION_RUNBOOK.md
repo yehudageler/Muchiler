@@ -99,7 +99,7 @@ Complete these codebase updates before running any Payload media upload or Seed 
      - Legacy webroot directory listing (catches standalone PDFs, custom scripts, or hidden folders shared in WhatsApp groups).
 
 4. **Lock `url_master.csv` (3-Source Triangulation):**
-   - Union URLs from: (a) Screaming Frog live crawl, (b) Google Search Console 16-month export (all URLs with clicks or impressions), (c) active rows from `jos_content`, `jos_k2_items`, `jos_menu`, `jos_k2_categories`, and `jos_redirection`, plus popular PDF/map URLs under `/media/k2/attachments/`.
+   - Union URLs from: (a) live crawl via Screaming Frog (if Muchiler's SEO team has a licensed export) **or** a polite local Python crawler (`scripts/migration/00_crawl_live.py`, rate-limited to ~3–5 req/s to protect the legacy Joomla server, bypassing Screaming Frog's 500-URL free cap), (b) Google Search Console 16-month export (all URLs with clicks or impressions), (c) active rows from `jos_content`, `jos_k2_items`, `jos_menu`, `jos_k2_categories`, and `jos_redirection`, plus popular PDF/map URLs under `/media/k2/attachments/`.
    - Columns: `old_url`, `legacy_id`, `http_status`, `title`, `meta_description`, `h1`, `content_type` (`country` | `sub-guide` | `muchicard` | `static` | `ignore`), `new_canonical_url`, `redirect_action` (`301` | `410`).
    - Generate redirect config via `scripts/migration/build_redirects.py`.
    - **Exit Gate:** `url_master.csv` locked with 0 unmapped GSC URLs and 0 `#fragment` destinations for traffic-bearing pages.
