@@ -19,6 +19,16 @@ const COUNTRY_SLUG_ALIASES: Record<string, string> = {
   puertorico: "puerto-rico",
 };
 
+const LIVE_MUCHICARD_COUNTRIES = new Set([
+  "peru",
+  "colombia",
+  "argentina",
+  "brazil",
+  "mexico",
+  "nicaragua",
+  "chile",
+]);
+
 /** Normalize pathname to lowercase with a single leading slash and no trailing slash (preserving "/"). */
 function normalizePathname(pathname: string): string {
   const collapsed = pathname.replace(/^\/+/, "/");
@@ -36,7 +46,10 @@ function resolvePatternRedirect(normalizedPath: string): string | null {
     /^\/muchicard-(?:sa|ca)\/([^/]+)\.html$/,
   );
   if (muchicardRegionalMatch) {
-    return `/muchicard/${resolveCountrySlug(muchicardRegionalMatch[1])}`;
+    const countrySlug = resolveCountrySlug(muchicardRegionalMatch[1]);
+    return LIVE_MUCHICARD_COUNTRIES.has(countrySlug)
+      ? `/muchicard/${countrySlug}`
+      : "/muchicard";
   }
 
   if (/^\/muchicard-il\/[^/]+\.html$/.test(normalizedPath)) {
