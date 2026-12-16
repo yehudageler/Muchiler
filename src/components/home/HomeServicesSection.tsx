@@ -8,6 +8,7 @@ import { CouponCopyButton } from "@/components/home/CouponCopyButton";
 import { CurrencyCalculator } from "@/components/home/CurrencyCalculator";
 import { PartnerBrandMark } from "@/components/tools/PartnerBrandMark";
 import { PartnerToolAction } from "@/components/tools/PartnerToolAction";
+import { cn } from "@/lib/utils";
 
 interface HomeServicesSectionProps {
   partnerTools: PartnerTool[];
@@ -22,6 +23,9 @@ const HOME_FEATURED_IDS = [
   "muchibus",
   "doctor-insurance",
 ] as const;
+
+const STRETCHED_LINK =
+  "after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary";
 
 export function HomeServicesSection({
   partnerTools,
@@ -44,12 +48,25 @@ export function HomeServicesSection({
           action={{ label: "לכל השירותים והכלים", href: "/tools" }}
         />
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
-          <div className="space-y-4 lg:col-span-6">
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              {featuredTools.map((tool) => {
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
+          <div className="lg:col-span-6">
+            <ul
+              role="list"
+              className="grid h-full grid-cols-1 gap-px overflow-hidden rounded-2xl border border-card-edge bg-card-edge shadow-card sm:grid-cols-2"
+            >
+              {featuredTools.map((tool, index) => {
                 const isNature = tool.id === "doctor-insurance";
                 const isExternal = tool.href.startsWith("http");
+                const isLastOdd =
+                  featuredTools.length % 2 === 1 &&
+                  index === featuredTools.length - 1;
+                const title = tool.cardTitle ?? tool.name;
+                const displayTitle = isNature
+                  ? title.replace(/\s*24\/7\s*/g, " ").trim()
+                  : title;
+                const displayBadge = isNature
+                  ? tool.badge?.replace(/\s*24\/7\s*/g, " ").trim()
+                  : tool.badge;
                 const actionLabel =
                   tool.id === "travel-insurance"
                     ? "לפרטים והצעה"
@@ -62,9 +79,12 @@ export function HomeServicesSection({
                           : tool.ctaLabel ?? "לפרטים";
 
                 return (
-                  <div
+                  <li
                     key={tool.id}
-                    className="flex flex-col justify-between gap-3.5 rounded-xl border border-card-edge bg-card p-4 shadow-card"
+                    className={cn(
+                      "group/cell relative flex flex-col gap-3 bg-card p-4 transition-colors duration-200 sm:p-5",
+                      isLastOdd && "sm:col-span-2"
+                    )}
                   >
                     <div className="space-y-2.5 text-start">
                       <div className="flex items-center justify-between gap-2">
@@ -86,14 +106,21 @@ export function HomeServicesSection({
                                 <Bdi>10%</Bdi> הנחה
                               </>
                             ) : (
-                              renderBidiText(tool.badge)
+                              renderBidiText(displayBadge)
                             )}
                           </span>
                         )}
                       </div>
                       <div className="space-y-1">
-                        <h3 className="font-heading text-sm font-bold leading-snug text-heading sm:text-base">
-                          {renderBidiText(tool.cardTitle ?? tool.name)}
+                        <h3
+                          className={cn(
+                            "font-heading text-sm font-bold leading-snug text-heading transition-colors duration-200 sm:text-base",
+                            isNature
+                              ? "group-hover/cell:text-nature"
+                              : "group-hover/cell:text-primary"
+                          )}
+                        >
+                          {renderBidiText(displayTitle)}
                         </h3>
                         <p className="text-sm leading-relaxed text-foreground/85">
                           {renderBidiText(tool.cardSummary ?? tool.tagline)}
@@ -101,29 +128,33 @@ export function HomeServicesSection({
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
                       {tool.couponCode && (
-                        <CouponCopyButton code={tool.couponCode} />
+                        <div className="relative z-10">
+                          <CouponCopyButton code={tool.couponCode} />
+                        </div>
                       )}
                       {tool.opensDetailSheet ? (
                         <PartnerToolAction
                           tool={tool}
                           label={actionLabel}
                           variant="outline"
-                          className="h-auto min-h-8 border-0 bg-transparent px-0 py-0 text-sm font-bold text-primary hover:bg-transparent hover:underline"
+                          className={`h-auto min-h-8 border-0 bg-transparent px-0 py-0 text-sm font-bold text-primary hover:bg-transparent hover:underline group-hover/cell:underline [&>svg]:transition-transform [&>svg]:duration-200 group-hover/cell:[&>svg]:-translate-x-1 motion-reduce:[&>svg]:transform-none ${STRETCHED_LINK}`}
                         />
                       ) : isExternal ? (
                         <a
                           href={tool.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={`group inline-flex min-h-8 items-center gap-1 text-sm font-bold hover:underline ${
-                            isNature ? "text-nature" : "text-primary"
-                          }`}
+                          className={cn(
+                            "inline-flex min-h-8 items-center gap-1 text-sm font-bold hover:underline group-hover/cell:underline",
+                            isNature ? "text-nature" : "text-primary",
+                            STRETCHED_LINK
+                          )}
                         >
                           <span>{actionLabel}</span>
                           <ChevronLeft
-                            className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
+                            className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover/cell:-translate-x-1 motion-reduce:transform-none"
                             aria-hidden="true"
                           />
                           <span className="sr-only"> (נפתח בחלון חדש)</span>
@@ -131,35 +162,23 @@ export function HomeServicesSection({
                       ) : (
                         <Link
                           href={tool.href}
-                          className="group inline-flex min-h-8 items-center gap-1 text-sm font-bold text-primary hover:underline"
+                          className={cn(
+                            "inline-flex min-h-8 items-center gap-1 text-sm font-bold text-primary hover:underline group-hover/cell:underline",
+                            STRETCHED_LINK
+                          )}
                         >
                           <span>{actionLabel}</span>
                           <ChevronLeft
-                            className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
+                            className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover/cell:-translate-x-1 motion-reduce:transform-none"
                             aria-hidden="true"
                           />
                         </Link>
                       )}
                     </div>
-                  </div>
+                  </li>
                 );
               })}
-            </div>
-
-            <div>
-              <Link
-                href="/tools"
-                className="group inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover sm:min-h-10 sm:w-auto"
-              >
-                <span>
-                  לכל השירותים, הקופונים ו-<Bdi>eSIM</Bdi>
-                </span>
-                <ChevronLeft
-                  className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
-                  aria-hidden="true"
-                />
-              </Link>
-            </div>
+            </ul>
           </div>
 
           <div className="lg:col-span-6">
@@ -167,6 +186,7 @@ export function HomeServicesSection({
               rates={rates}
               isLive={isLive}
               updatedLabel={updatedLabel}
+              className="h-full"
             />
           </div>
         </div>

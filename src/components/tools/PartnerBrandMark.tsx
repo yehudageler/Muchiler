@@ -1,4 +1,5 @@
 import type * as React from "react";
+import { Bdi } from "@/components/ui/bdi";
 import {
   Bus,
   Compass,
@@ -66,8 +67,8 @@ const FALLBACK_ICONS: Record<
 };
 
 /**
- * Renders an optically balanced partner brand logo or a clean thin-stroke icon
- * inside a uniform 32px-tall brand slot without heavy square containers.
+ * Renders an optically balanced partner brand logo, typographic/badge mark,
+ * or a clean thin-stroke icon inside a uniform 32px-tall brand slot.
  */
 export function PartnerBrandMark({
   toolId,
@@ -80,6 +81,45 @@ export function PartnerBrandMark({
   tone?: "primary" | "nature";
   className?: string;
 }) {
+  if (toolId === "muchibus") {
+    return (
+      <div className={`flex h-8 items-center ${className}`}>
+        <span
+          role="img"
+          aria-label="MuchiBus"
+          dir="ltr"
+          className="inline-flex items-center gap-1.5 font-heading text-[19px] font-extrabold leading-none tracking-tight text-heading"
+        >
+          <Bus
+            strokeWidth={2.4}
+            className="h-[18px] w-[18px] shrink-0 text-primary"
+            aria-hidden="true"
+          />
+          <span aria-hidden="true">
+            Muchi<span className="text-primary">Bus</span>
+          </span>
+        </span>
+      </div>
+    );
+  }
+
+  if (toolId === "doctor-insurance") {
+    return (
+      <div className={`flex h-8 items-center ${className}`}>
+        <span className="inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md bg-nature px-2.5 text-[13px] font-bold leading-none text-nature-foreground">
+          <Stethoscope
+            strokeWidth={2.2}
+            className="h-4 w-4 shrink-0"
+            aria-hidden="true"
+          />
+          <span>
+            רופא <Bdi>24/7</Bdi>
+          </span>
+        </span>
+      </div>
+    );
+  }
+
   const logo = PARTNER_LOGOS[toolId];
 
   if (logo) {

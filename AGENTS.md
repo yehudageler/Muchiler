@@ -5,6 +5,7 @@
 - `docs/CMS_ARCHITECTURE.md` — read only for Payload CMS / Supabase tasks.
 - `docs/MIGRATION_RUNBOOK.md` — read only for Joomla migration / SEO cutover.
 - `docs/PROJECT_ROADMAP.md` — read only when planning a new phase (completed POC history lives in `docs/CHANGELOG.md`).
+- **Milestone Docs:** After completing a major feature or milestone (unless told not to touch `docs/`), briefly offer to log a summary in `docs/CHANGELOG.md` (and update `docs/PROJECT_ROADMAP.md` only if future phases changed).
 
 ## 1. Architecture & Data Layer
 - **Stack:** Next.js (App Router) + TypeScript + Tailwind CSS (`pnpm`, or `npx -y pnpm@latest <cmd>` if not in `$PATH`). Production-ready POC designed 1:1 for production.

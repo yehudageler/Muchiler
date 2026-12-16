@@ -83,25 +83,35 @@ export function CouponCopyButton({
         className
       )}
     >
-      {copied ? (
-        <span className="inline-flex items-center gap-1 font-bold">
-          <CopyFeedbackIcon
-            copied
-            checkClassName="text-nature-soft-foreground"
-          />
-          <span>הועתק</span>
+      <span className="inline-flex items-center gap-1.5">
+        <CopyFeedbackIcon
+          copied={copied}
+          copyClassName="text-muted-foreground"
+          checkClassName="text-nature-soft-foreground"
+        />
+        <span className="inline-grid">
+          <span
+            aria-hidden={copied}
+            className={cn(
+              "col-start-1 row-start-1",
+              copied && "invisible"
+            )}
+          >
+            <Bdi className="font-sans font-bold tracking-wide tabular-nums">
+              {code}
+            </Bdi>
+          </span>
+          <span
+            aria-hidden={!copied}
+            className={cn(
+              "col-start-1 row-start-1 text-center font-bold",
+              !copied && "invisible"
+            )}
+          >
+            הועתק
+          </span>
         </span>
-      ) : (
-        <span className="inline-flex items-center gap-1.5">
-          <CopyFeedbackIcon
-            copied={false}
-            copyClassName="text-muted-foreground"
-          />
-          <Bdi className="font-sans font-bold tracking-wide tabular-nums">
-            {code}
-          </Bdi>
-        </span>
-      )}
+      </span>
     </m.button>
   );
 }

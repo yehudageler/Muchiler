@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ChevronLeft, MessageCircle } from "lucide-react";
 import { getPartnerTools } from "@/lib/data";
 import { getLiveCurrencyRates } from "@/lib/rates";
-import { renderBidiText } from "@/components/ui/bdi";
+import { Bdi, renderBidiText } from "@/components/ui/bdi";
 import { CouponCopyButton } from "@/components/home/CouponCopyButton";
 import { CurrencyCalculator } from "@/components/home/CurrencyCalculator";
 import { PartnerBrandMark } from "@/components/tools/PartnerBrandMark";
@@ -31,14 +31,30 @@ function FlagshipToolCard({
   tone?: "primary" | "nature";
 }) {
   const isExternal = tool.href.startsWith("http");
-  const ctaLabel = tool.ctaLabel ?? "לפרטים נוספים";
   const isNature = tone === "nature";
+  const isDoctor = tool.id === "doctor-insurance";
+  const isMuchibus = tool.id === "muchibus";
   const showBadge = Boolean(tool.highlightBadge);
+
+  const rawTitle = tool.cardTitle ?? tool.name;
+  const displayTitle = isDoctor
+    ? rawTitle.replace(/\s*24\/7\s*/g, " ").trim()
+    : rawTitle;
+  const displayBadge = isDoctor
+    ? tool.badge?.replace(/\s*24\/7\s*/g, " ").trim()
+    : tool.badge;
+  const displayNote =
+    isDoctor && tool.cardNote
+      ? tool.cardNote.replace(/\s*24\/7\s*/g, " ").trim()
+      : tool.cardNote;
+  const ctaLabel = isMuchibus
+    ? "להזמנה"
+    : tool.ctaLabel ?? "לפרטים נוספים";
 
   return (
     <article
       id={tool.id}
-      className="scroll-mt-24 flex flex-col justify-between gap-4 rounded-xl border border-card-edge bg-card p-4 sm:p-5 shadow-card"
+      className="scroll-mt-24 flex flex-col justify-between gap-4 bg-card p-5 sm:p-6"
     >
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-3">
@@ -56,27 +72,37 @@ function FlagshipToolCard({
                   : "border border-accent-soft-border bg-accent-soft text-accent-soft-foreground"
               }`}
             >
-              {renderBidiText(tool.badge)}
+              {isMuchibus ? (
+                <>
+                  <Bdi>10%</Bdi> הנחה
+                </>
+              ) : (
+                renderBidiText(displayBadge)
+              )}
             </span>
           )}
         </div>
 
         <div className="space-y-1.5">
           <h3 className="font-heading text-base font-bold leading-snug text-heading sm:text-lg">
-            {renderBidiText(tool.cardTitle ?? tool.name)}
+            {renderBidiText(displayTitle)}
           </h3>
           <p className="text-sm leading-relaxed text-foreground/85">
             {renderBidiText(tool.cardSummary ?? tool.tagline)}
           </p>
-          {tool.cardNote && (
+          {displayNote && (
             <p className="text-xs leading-relaxed text-muted-foreground">
-              {renderBidiText(tool.cardNote)}
+              {renderBidiText(displayNote)}
             </p>
           )}
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2.5 border-t border-border/70 pt-3.5">
+      <div
+        className={`flex items-center gap-2 border-t border-border/70 pt-3.5 ${
+          tool.couponCode ? "flex-nowrap" : "flex-wrap"
+        }`}
+      >
         {tool.opensDetailSheet ? (
           <PartnerToolAction tool={tool} label={ctaLabel} variant="primary" />
         ) : isExternal ? (
@@ -84,7 +110,11 @@ function FlagshipToolCard({
             href={tool.href}
             target="_blank"
             rel="noopener noreferrer"
-            className={`inline-flex w-full sm:w-auto min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-bold transition ${
+            className={`group inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg text-sm font-bold transition ${
+              tool.couponCode
+                ? "flex-1 min-w-0 whitespace-nowrap px-3"
+                : "w-full sm:w-auto px-4"
+            } ${
               isNature
                 ? "bg-nature text-nature-foreground hover:bg-nature-hover"
                 : "bg-primary text-primary-foreground hover:bg-primary-hover"
@@ -101,7 +131,10 @@ function FlagshipToolCard({
             ) : (
               <>
                 <span>{ctaLabel}</span>
-                <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <ChevronLeft
+                  className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
+                  aria-hidden="true"
+                />
               </>
             )}
             <span className="sr-only"> (נפתח בחלון חדש)</span>
@@ -109,14 +142,22 @@ function FlagshipToolCard({
         ) : (
           <Link
             href={tool.href}
-            className="inline-flex w-full sm:w-auto min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover"
+            className="group inline-flex w-full sm:w-auto min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover"
           >
             <span>{ctaLabel}</span>
-            <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <ChevronLeft
+              className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
+              aria-hidden="true"
+            />
           </Link>
         )}
 
-        {tool.couponCode && <CouponCopyButton code={tool.couponCode} />}
+        {tool.couponCode && (
+          <CouponCopyButton
+            code={tool.couponCode}
+            className="min-h-11 sm:min-h-10 px-2.5"
+          />
+        )}
       </div>
     </article>
   );
@@ -132,59 +173,67 @@ function AiryToolRow({ tool }: { tool: PartnerTool }) {
       id={tool.id}
       className="scroll-mt-24 flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:py-5"
     >
-      <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:gap-5">
-        <div className="sm:w-28 sm:shrink-0 sm:pt-0.5">
-          <PartnerBrandMark toolId={tool.id} iconName={tool.iconName} />
+      <div className="min-w-0 flex-1 space-y-1.5 text-start">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <PartnerBrandMark
+            toolId={tool.id}
+            iconName={tool.iconName}
+            className="shrink-0"
+          />
+          <h3 className="font-heading text-sm font-bold leading-snug text-heading sm:text-base">
+            {renderBidiText(tool.name)}
+          </h3>
+          {showRowBadge &&
+            (tool.highlightBadge ? (
+              <span className="rounded-md border border-accent-soft-border bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-soft-foreground">
+                {renderBidiText(tool.badge)}
+              </span>
+            ) : (
+              <span className="text-xs font-medium text-muted-foreground">
+                {renderBidiText(tool.badge)}
+              </span>
+            ))}
         </div>
-        <div className="min-w-0 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-heading text-sm font-bold text-heading sm:text-base">
-              {renderBidiText(tool.name)}
-            </h3>
-            {showRowBadge &&
-              (tool.highlightBadge ? (
-                <span className="rounded-md border border-accent-soft-border bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-soft-foreground">
-                  {renderBidiText(tool.badge)}
-                </span>
-              ) : (
-                <span className="text-sm text-muted-foreground">
-                  {renderBidiText(tool.badge)}
-                </span>
-              ))}
-          </div>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            {renderBidiText(tool.cardSummary ?? tool.tagline)}
-          </p>
-        </div>
+        <p className="text-sm leading-relaxed text-foreground/85">
+          {renderBidiText(tool.cardSummary ?? tool.tagline)}
+        </p>
       </div>
 
-      <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto sm:shrink-0">
-        {tool.couponCode && <CouponCopyButton code={tool.couponCode} />}
+      <div className="flex flex-wrap items-center gap-3 sm:flex-col sm:items-end sm:justify-center sm:gap-2 sm:shrink-0">
+        {tool.couponCode && (
+          <CouponCopyButton code={tool.couponCode} className="bg-card" />
+        )}
         {tool.opensDetailSheet ? (
           <PartnerToolAction
             tool={tool}
             label={ctaLabel}
             variant="outline"
-            className="flex-1 sm:flex-initial"
+            className="h-auto min-h-10 sm:min-h-8 border-0 bg-transparent px-0 py-0 text-sm font-bold text-primary hover:bg-transparent hover:underline [&>svg]:transition-transform [&>svg]:duration-200 hover:[&>svg]:-translate-x-0.5 motion-reduce:[&>svg]:transform-none"
           />
         ) : isExternal ? (
           <a
             href={tool.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex flex-1 sm:flex-initial min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg border border-card-edge bg-card px-3.5 text-sm font-bold text-primary transition hover:border-primary hover:bg-primary hover:text-primary-foreground"
+            className="group inline-flex min-h-10 sm:min-h-8 items-center gap-1 whitespace-nowrap text-sm font-bold text-primary hover:underline"
           >
             <span>{ctaLabel}</span>
-            <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <ChevronLeft
+              className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
+              aria-hidden="true"
+            />
             <span className="sr-only"> (נפתח בחלון חדש)</span>
           </a>
         ) : (
           <Link
             href={tool.href}
-            className="inline-flex flex-1 sm:flex-initial min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg border border-card-edge bg-card px-3.5 text-sm font-bold text-primary transition hover:border-primary hover:bg-primary hover:text-primary-foreground"
+            className="group inline-flex min-h-10 sm:min-h-8 items-center gap-1 whitespace-nowrap text-sm font-bold text-primary hover:underline"
           >
             <span>{ctaLabel}</span>
-            <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <ChevronLeft
+              className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
+              aria-hidden="true"
+            />
           </Link>
         )}
       </div>
@@ -265,13 +314,13 @@ export default async function ToolsPage() {
                 subtitle="ביטוח נסיעות, כרטיס אשראי 1% עמלה, כרטיס יציאה לצ׳ק-אין, eSIM ותקשורת לוויינית."
               />
 
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-card-edge bg-card-edge shadow-card md:grid-cols-2">
                 {beforeFlightFlagship.map((tool) => (
                   <FlagshipToolCard key={tool.id} tool={tool} />
                 ))}
               </div>
 
-              <div className="divide-y divide-border rounded-xl border border-card-edge bg-card px-4 shadow-card sm:px-5">
+              <div className="border-t border-card-edge divide-y divide-card-edge">
                 {beforeFlightRows.map((tool) => (
                   <AiryToolRow key={tool.id} tool={tool} />
                 ))}
@@ -291,7 +340,7 @@ export default async function ToolsPage() {
                   subtitle="אוטובוסים, רופא עד ההוסטל 24/7, לינה ואטרקציות בעברית."
                 />
 
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-card-edge bg-card-edge shadow-card md:grid-cols-2">
                   {muchibusTool && (
                     <FlagshipToolCard tool={muchibusTool} tone="primary" />
                   )}
@@ -300,7 +349,7 @@ export default async function ToolsPage() {
                   )}
                 </div>
 
-                <div className="divide-y divide-border rounded-xl border border-card-edge bg-card px-4 shadow-card sm:px-5">
+                <div className="border-t border-card-edge divide-y divide-card-edge">
                   {onTheRoadRows.map((tool) => (
                     <AiryToolRow key={tool.id} tool={tool} />
                   ))}
@@ -313,7 +362,7 @@ export default async function ToolsPage() {
           <aside
             id="currency-calculator"
             aria-label="מחשבון מט״ח"
-            className="scroll-mt-24 lg:col-span-5 lg:sticky lg:top-20"
+            className="scroll-mt-24 lg:col-span-5 lg:sticky lg:top-20 lg:mt-[85px]"
           >
             <CurrencyCalculator
               rates={liveRates.rates}

@@ -1,14 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  Award,
-  ChevronLeft,
-  Compass,
-  Mail,
-  MessageCircle,
-  ShieldCheck,
-  Users,
-} from "lucide-react";
+import { ChevronLeft, Mail, MessageCircle, Users } from "lucide-react";
 import { getPartnerTools } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
 import { serializeJsonLd } from "@/lib/utils";
@@ -89,13 +81,15 @@ export default async function AboutPage() {
             subtitle="שקיפות מלאה מול המטיילים ומול העסקים בשטח."
           />
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <article className="rounded-xl border border-card-edge bg-card p-5 shadow-card space-y-2 text-start">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-soft text-primary">
-                <Award className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <h3 className="font-heading text-base font-bold text-heading">
-                <Bdi>0%</Bdi> עמלה מעסקים במוצ׳יקארד
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-10">
+            <article className="space-y-2 border-t border-heading/20 pt-5 text-start">
+              <h3 className="space-y-2">
+                <span className="block font-heading text-3xl font-extrabold leading-none tracking-tight text-primary tabular-nums sm:text-4xl">
+                  <Bdi>0%</Bdi>
+                </span>
+                <span className="block font-heading text-base font-bold leading-snug text-heading">
+                  עמלה מעסקים במוצ׳יקארד
+                </span>
               </h3>
               <p className="text-sm leading-relaxed text-muted-foreground">
                 בתי עסק לא משלמים כדי להופיע במועדון. ההנחה שאתם מקבלים היא נטו
@@ -103,12 +97,14 @@ export default async function AboutPage() {
               </p>
             </article>
 
-            <article className="rounded-xl border border-card-edge bg-card p-5 shadow-card space-y-2 text-start">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-nature-soft text-nature">
-                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <h3 className="font-heading text-base font-bold text-heading">
-                אזהרות ודיס-המלצות בלי פילטרים
+            <article className="space-y-2 border-t border-heading/20 pt-5 text-start">
+              <h3 className="space-y-2">
+                <span className="block font-heading text-3xl font-extrabold leading-none tracking-tight text-nature tabular-nums sm:text-4xl">
+                  <Bdi>100%</Bdi>
+                </span>
+                <span className="block font-heading text-base font-bold leading-snug text-heading">
+                  שקיפות ואזהרות בלי פילטרים
+                </span>
               </h3>
               <p className="text-sm leading-relaxed text-muted-foreground">
                 סוכנויות או ספקים שפוגעים במטיילים נכנסים לרשימת האזהרות הפומבית
@@ -116,12 +112,14 @@ export default async function AboutPage() {
               </p>
             </article>
 
-            <article className="rounded-xl border border-card-edge bg-card p-5 shadow-card space-y-2 text-start">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft text-accent-soft-foreground">
-                <Compass className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <h3 className="font-heading text-base font-bold text-heading">
-                מעל <Bdi>15</Bdi> שנות שטח ביבשת
+            <article className="space-y-2 border-t border-heading/20 pt-5 text-start">
+              <h3 className="space-y-2">
+                <span className="block font-heading text-3xl font-extrabold leading-none tracking-tight text-heading tabular-nums sm:text-4xl">
+                  <Bdi>15+</Bdi>
+                </span>
+                <span className="block font-heading text-base font-bold leading-snug text-heading">
+                  שנות שטח ביבשת
+                </span>
               </h3>
               <p className="text-sm leading-relaxed text-muted-foreground">
                 מדריכי המדינות, המסלולים, הכספומטים והקופונים מתעדכנים שוטף לפי
@@ -146,27 +144,33 @@ export default async function AboutPage() {
               subtitle="נתקלתם בעסק שסירב לכבד הנחה, שינוי במחיר, או מקרה שמצריך אזהרה? כתבו לנו ונעדכן את האתר."
             />
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="border-t border-card-edge divide-y divide-card-edge">
               <a
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-between gap-3 rounded-xl border border-card-edge bg-surface p-4 hover:border-primary/45 transition-colors"
+                className="group flex min-h-14 items-center justify-between gap-4 py-4 transition-colors"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-nature text-nature-foreground">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-nature-soft text-nature">
                     <MessageCircle className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <div className="font-heading text-sm font-bold text-heading">
+                    <div className="font-heading text-sm font-bold text-heading transition-colors group-hover:text-nature sm:text-base">
                       ערוץ הוואטסאפ הרשמי
                     </div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="text-xs text-muted-foreground sm:text-sm">
                       עדכוני שטח והודעות בזמן אמת
                     </div>
                   </div>
                 </div>
-                <ChevronLeft className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
+                <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-nature sm:text-sm">
+                  <span>להצטרפות</span>
+                  <ChevronLeft
+                    className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
+                    aria-hidden="true"
+                  />
+                </span>
                 <span className="sr-only"> (נפתח בחלון חדש)</span>
               </a>
 
@@ -174,67 +178,88 @@ export default async function AboutPage() {
                 href="https://www.facebook.com/groups/359722214216952/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-between gap-3 rounded-xl border border-card-edge bg-surface p-4 hover:border-primary/45 transition-colors"
+                className="group flex min-h-14 items-center justify-between gap-4 py-4 transition-colors"
               >
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex items-center gap-3.5 min-w-0">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
                     <Users className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <div className="font-heading text-sm font-bold text-heading">
+                    <div className="font-heading text-sm font-bold text-heading transition-colors group-hover:text-primary sm:text-base">
                       קהילת הפייסבוק
                     </div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="text-xs text-muted-foreground sm:text-sm">
                       התייעצות וחיפוש שותפים
                     </div>
                   </div>
                 </div>
-                <ChevronLeft className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
+                <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-primary sm:text-sm">
+                  <span>לקבוצה</span>
+                  <ChevronLeft
+                    className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
+                    aria-hidden="true"
+                  />
+                </span>
                 <span className="sr-only"> (נפתח בחלון חדש)</span>
               </a>
 
               <a
                 href="mailto:muchiler@muchiler.co.il"
-                className="sm:col-span-2 flex items-center justify-between gap-3 rounded-xl border border-card-edge bg-card p-4 shadow-card hover:border-primary/45 transition-colors"
+                className="group flex min-h-14 items-center justify-between gap-4 py-4 transition-colors"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-heading">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface text-heading">
                     <Mail className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <div className="font-heading text-sm font-bold text-heading">
+                    <div className="font-heading text-sm font-bold text-heading transition-colors group-hover:text-primary sm:text-base">
                       פנייה למערכת / שיתופי פעולה / דיווח על עסק
                     </div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="text-xs text-muted-foreground sm:text-sm">
                       <Bdi>muchiler@muchiler.co.il</Bdi>
                     </div>
                   </div>
                 </div>
-                <ChevronLeft className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
+                <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-primary sm:text-sm">
+                  <span>שליחת מייל</span>
+                  <ChevronLeft
+                    className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
+                    aria-hidden="true"
+                  />
+                </span>
               </a>
             </div>
 
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1">
               <Link
                 href="/countries"
-                className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
+                className="group inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
               >
                 <span>מדריכי המדינות</span>
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                <ChevronLeft
+                  className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
+                  aria-hidden="true"
+                />
               </Link>
               <Link
                 href="/community#warnings"
-                className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
+                className="group inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
               >
                 <span>אזהרות ודיס-המלצות</span>
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                <ChevronLeft
+                  className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
+                  aria-hidden="true"
+                />
               </Link>
               <Link
                 href="/tools"
-                className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
+                className="group inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
               >
                 <span>שירותים וקופונים</span>
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                <ChevronLeft
+                  className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
+                  aria-hidden="true"
+                />
               </Link>
             </div>
           </div>
