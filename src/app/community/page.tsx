@@ -334,7 +334,7 @@ export default async function CommunityPage() {
                     )}
                     title={formatWarningTitle(warn.title)}
                   >
-                    <p className="max-w-4xl">{renderBidiText(warn.details)}</p>
+                    <p className="max-w-prose">{renderBidiText(warn.details)}</p>
                   </InfoCard>
                 </div>
               ))}

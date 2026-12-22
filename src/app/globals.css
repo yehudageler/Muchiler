@@ -171,6 +171,16 @@
     letter-spacing: -0.015em;
   }
 
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
   /* Hide native browser search clear button so custom RTL clear button never duplicates */
   input[type="search"]::-webkit-search-cancel-button,
   input[type="search"]::-webkit-search-decoration {
