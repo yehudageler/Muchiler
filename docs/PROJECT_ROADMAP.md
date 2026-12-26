@@ -2,43 +2,54 @@
 
 **סטטוס נוכחי:** `POC v4.5` הושלם וחי ציבורית ב-[https://muchiler.vercel.app](https://muchiler.vercel.app) (שפת Stitch + שדרוג עריכתי רוחבי + מחשבון XE דו-כיווני + 3 סבבי ביקורת אבטחה/יציבות/SEO עם `0` שגיאות). היסטוריית שלבים מלאה שמורה ב-[`docs/CHANGELOG.md`](./CHANGELOG.md).
 
-## השלבים הבאים (Pre-Launch & Production — בסדר ביצוע מחייב)
+## השלבים הבאים (Pre-Launch & Production — 3 אבני דרך מחייבות)
 
-1. **`Phase 0` — אבחון `Joomla`, נעילת `url_master.csv` וארכיטקטורת תוכן (לפני בניית סכמת Payload):**
-   - [ ] קבלת גיבוי `MySQL Dump` + תיקיות מדיה + גישות `GSC`/`GA4` + בדיקה האם קיים גיליון **Excel / Google Sheet** של עסקי מוצ׳יקארד (טופס והודעת בקשה מוכנים ב-[`docs/CLIENT_ONBOARDING.md`](./CLIENT_ONBOARDING.md)).
-   - [ ] הרצת סקריפט הביופסיה `00_db_biopsy.py` (אימות קידוד UTF-8, `K2 Extra Fields`, `jos_redirection`, `jos_banner`, ודומייני אפיליאייט יוצאים).
-   - [ ] החלטת מוצר ו-SEO מבוססת נתוני `GSC` על `234` פריטי **`/proffesor/*/item/*`** (חב״ד/התנדבות/דואר) ועל `113` המאמרים הכלליים — נתיב ייעודי ב-CMS מול איחוד `301` (ללא Soft 404).
-   - [ ] נעילת `url_master.csv` (מקור אמת יחיד לכל הכתובות וההפניות לפני הקמת הקולקציות).
-2. **`Supabase Production` + `Payload CMS v3` והתאמת הקוד הקיים** *(פירוט טכני מלא ב-[`docs/CMS_ARCHITECTURE.md`](./CMS_ARCHITECTURE.md))*:
-   - [ ] הקמת `Supabase Pro`: בזמן ריצה חיבור דרך **Transaction Pooler (פורט `6543`)**; מיגרציות אך ורק דרך `pnpm payload migrate` מול **Direct / Session Pooler (פורט `5432`)** ללא `push: true`; סגירת `PostgREST` / אכיפת `RLS` מלאה.
-   - [ ] הקמת דלי ציבורי `media` (דחיסה חד-פעמית ל-`WebP` בגדלים `400/800/1600px` ב-`sharp`, הגשה ישירה מה-CDN ומעבר ל-`images: { unoptimized: true }` ב-`next.config.ts`) + דלי פרטי `private-selfies` (`admin`-only + מחיקה אוטומטית **גם** X ימים לאחר אישור הכרטיס **וגם** אחרי `48–72` שעות לבקשות `pending_payment` נטושות בהתאם לתיקון 13).
-   - [ ] התקנת `Payload CMS v3` יציב (`v3.94.2+` / `v3.97+`, **לא** `v4` beta) תחת `src/app/(payload)/` (`routes.api = '/api/cms'`), העברת האתר ל-`src/app/(frontend)/`, החרגה ב-`src/proxy.ts`, `blocksAsJSON: true`, `versions: { drafts: true, maxPerDoc: 10 }`, עברית RTL כולל תיקון באג `Lexical` (`#19710`), הרשאות `admin`/`editor`, ו-`afterChange` → `revalidateContent()` (הישארות על **`unstable_cache` + `revalidateTag`**, ללא `cacheComponents: true`).
-   - [ ] התאמת `next.config.ts`: עדכון **`Content-Security-Policy`** (`img-src` לדומיין Supabase Storage CDN, `frame-src` ל-YouTube/Google Maps עבור `EmbedBlock`, דומייני GA4/GTM והסרת `clarity.ms`, והחלפת `X-Frame-Options: DENY` / `frame-ancestors 'none'` ב-`SAMEORIGIN` / `'self'` אם מופעל Live Preview); **הסרת הכלל הגורף `turbopack.rules["*.css"]`** (מעבר ל-`@tailwindcss/postcss`) וכיבוי **`experimental.inlineCss: true`** למניעת התנגשויות עם CSS של `/admin`.
-   - [ ] התאמת שכבת הנתונים וחיפוש לסקייל: מעבר ב-`src/lib/data/index.ts` לשליפות Payload פר-מדינה (`where` + `select` מצומצם) כדי לא לחרוג מתקרת ה-**`2MB` Data Cache** של Next.js, והעברת `GET /api/search` לסינון צד-שרת (`?q=...`, החזרת `Top ~25` תוצאות) במקום הורדת ~`1,500` פריטים לנייד.
-3. **הסבת תוכן מ-`Joomla` / `K2` (ללא הזיות AI)** *(פירוט ב-[`docs/MIGRATION_RUNBOOK.md`](./MIGRATION_RUNBOOK.md))*:
+### אבן דרך `M1` — אבחון (`Phase 0`), תשתית `Payload`/`Supabase` ומדינה אחת חיה
+
+1. **`Phase 0` — אבחון `Joomla`, נעילת `url_master.csv` וארכיטקטורת תוכן (לפני בניית קולקציות):**
+   - [ ] קבלת `MySQL Dump` מסונן (`--ignore-table` לטבלאות PII + העברה מוצפנת, עם חלופת סקריפט PHP/שיתוף מסך אם אין SSH) + תיקיות מדיה + גישות `GSC`/`GA4` + בדיקת אקסל מוצ׳יקארד ([`docs/CLIENT_ONBOARDING.md`](./CLIENT_ONBOARDING.md)).
+   - [ ] הרצת `00_db_biopsy.py` (אימות קידוד UTF-8, `K2 Extra Fields`, `jos_redirection`, `jos_banner`, ודומייני אפיליאייט יוצאים).
+   - [ ] אישור `GSC` מול ארכיטקטורת 4 התבניות ו-2 הקולקציות (`articles` + `directory-items`) שכבר מתוכננת ב-[`docs/CMS_ARCHITECTURE.md`](./CMS_ARCHITECTURE.md) (סעיף 3.1) לכיסוי `234` פריטי **`/proffesor/*/item/*`** ו-`113` המאמרים הכלליים — סימון אילו Stubs ריקים מאוחדים ב-`301`.
+   - [ ] נעילת `url_master.csv` (מקור אמת יחיד לכל הכתובות וההפניות, כולל תיקון `redirects.json` עבור `chabad`/`postoffice` והסרת wildcards רחבים).
+2. **הקמת `Supabase Pro` + `Payload CMS v3` מוקשח (2 ספקים בלבד: `Vercel Pro` + `Supabase Pro`)** *(פירוט מלא ב-[`docs/CMS_ARCHITECTURE.md`](./CMS_ARCHITECTURE.md))*:
+   - [ ] `Supabase Pro`: בזמן ריצה חיבור **Supavisor Transaction Pooler (`6543`)** עם **`pool: { max: 2, idleTimeoutMillis: 10000 }`** בסכמת **`public`** (לא `payload`!) + נעילת PostgREST (`ENABLE ROW LEVEL SECURITY` + `REVOKE ALL ON SCHEMA public FROM anon, authenticated`). מיגרציות דרך `pnpm payload migrate` מול פורט `5432` לאחר **`pg_dump` אוטומטי ב-CI**. *(לתקצב `Supabase Small` — `2GB RAM`, +$15/חודש — אם `/admin` + `pg_trgm` ממלאים `Micro 1GB`.)*
+   - [ ] **אחסון `Supabase Storage` (שני דליים נפרדים):**
+     - `media` ציבורי (`Cache-Control: immutable`, `~15–30GB`/חודש מתוך `250GB` הכלולים ב-`Supabase Pro`, + **גיבוי תקופתי מקומי/חיצוני** כי גיבוי Supabase מגבה DB בלבד).
+     - `private-selfies` פרטי (`admin`-only, `afterRead` audit log).
+   - [ ] התקנת `Payload CMS v3` יציב (`v3.94.2+`/`v3.97+`, **לא** `v4` beta) תחת `src/app/(payload)/` (`routes.api = '/api/cms'`), העברת האתר ל-`src/app/(frontend)/`, **`graphQL: { disable: true }`**, query-constraint `read` (`_status: { equals: 'published' }`), הרשאת שדה `isAdmin` על `users.roles` ועל שדות סטטוס ב-`muchicard-applications`, `maxLoginAttempts: 5`, `admin.group` (3 קבוצות נקיות; ללא `drafts` בקולקציות הקטנות), `blocksAsJSON: true`, `versions: { drafts: true, maxPerDoc: 10 }` רק בארוכות, ותיקון באג `Lexical` (`#19710`). הישארות על **`unstable_cache` + `revalidateTag(tag, "max")`** (ללא `cacheComponents: true`).
+   - [ ] התאמת `next.config.ts`: `CSP` **משמר-ISR** (ללא nonce גלובלי; `img-src` לדומיין Supabase Storage CDN, `frame-src` ל-YouTube/Google Maps + `sandbox` ב-`EmbedBlock`, חסימת `javascript:` ב-Lexical, שמירת `X-Frame-Options: DENY` על `/admin`), מעבר ל-`@tailwindcss/postcss` (הסרת `turbopack.rules["*.css"]`), כיבוי `experimental.inlineCss: true`, `outputFileTracingExcludes`, `sharp.concurrency(1)`, `maxDuration = 60` על `/api/cms`, והעברת `X-Robots-Tag` מותנה (`ALLOW_INDEXING !== 'true'`) ל-`/:path*` **לפני** צמצום `proxy.ts`.
+
+### אבן דרך `M2` — מיגרציה מלאה, סקייל ו-QA ב-Staging
+
+3. **התאמת שכבת נתונים, `<PayloadImage>`, APIs והסבת תוכן מ-`Joomla`/`K2`** *(פירוט ב-[`docs/MIGRATION_RUNBOOK.md`](./MIGRATION_RUNBOOK.md))*:
+   - [ ] `src/lib/data/index.ts` פר-מדינה + `React.cache()` (שמירה מתחת לתקרת `2MB` Data Cache); העברת **`/api/search` וגם `/api/muchicard`** ל-`pg_trgm` צד-שרת (`q.length >= 2`, null guards מלאים ל-`nameEn`/`description`, Rate Limiting); עימוד 24 כרטיסים ב-`MuchicardCountryClient`; רכיב **`<PayloadImage>`** עם `srcSet` טבעי מ-`media.sizes` (`thumb`/`card`/`hero`); והגנת `try/catch` ב-`src/lib/cache.ts` + allowlist ב-`/api/revalidate`.
    - [ ] תרגול Seed מלא ב-**Docker Postgres מקומי** לפני Supabase Staging.
-   - [ ] **מסלול A (100% דטרמיניסטי, 0% AI):** הסבת 27 המדינות, תתי-המדריכים והמאמרים הכלליים / `proffesor` (שנקבעו ב-Phase 0) עם `legacyId` ייחודי (Namespace) — **תוך שימור מלא של המבנה המשודרג ו-`PeruRouteMap` של מדריך פרו (ללא דריסה עיוורת ע״י פלט Joomla גולמי)**. בעריכת טקסטים: מצב `Fact-Lock` + תצוגת `Diff` לאישור אנושי.
-   - [ ] **מסלול B (800+ עסקי מוצ׳יקארד ואזהרות):** ייבוא דטרמיניסטי מאקסל אם קיים, או חילוץ `Dual-Run Gemini` + `evidence_quotes` + `review_queue.csv` + שכבת תיקונים קבועה `manual_overrides.json`.
-4. **הרשמת `MuchiCard` בפרודקשן:**
-   - [ ] חיבור `MuchicardSignupModal` עם **הקטנה/דחיסת סלפי בצד הלקוח** (`~1000px`, `<400KB`, פתרון לגבול `1MB` של Server Actions / `4.5MB` של Vercel ולתמונות אייפון בפורמט `HEIC`) או העלאה ישירה ב-Signed Upload URL ל-Supabase.
-   - [ ] הפעלת הגנת בוטים / Rate Limiting (Turnstile / Vercel WAF) לפני שמירה ב-`muchicard-applications` והעלאה ל-`private-selfies`.
-   - [ ] הפניה ללינק התשלום של `Grow` (`pay.grow.link/...`, ללא שמירת אשראי) עם מזהה/תהליך מוסכם להצלבת תשלום גם כששם המשלם או המייל שונים, בתוספת Job ניקוי אוטומטי לסלפי מאושרים (אחרי X ימים) ולסלפי נטושים (`pending_payment`, אחרי `48–72` שעות).
-5. **אנליטיקס, תיקון 13, ניקיון קוד וסקייל:**
-   - [ ] **הסרה/כיבוי של `NEXT_PUBLIC_CLARITY_ID` ו-`PocAnalytics.tsx`** לפני העלייה לאוויר.
-   - [ ] בדיקת `/component/banners/click/*`, חיבור חשבון `GA4`/`GTM` הקיים של מוצ׳ילר, מעקב אירועים (וואטסאפ, קופונים, שותפים, הרשמת מוצ׳יקארד) ותיוג `UTM` — **משולב עם רכיב Cookie Consent Banner / Google Consent Mode v2** בהתאם להנחיית היועץ המשפטי של הלקוח (תיקון 13).
-   - [ ] פיצול קבצי הקוד הגדולים לפני סקייל: `MuchicardCountryClient.tsx`, `MuchicardSignupModal.tsx`, `SearchOverlay.tsx`, ו-`src/app/countries/[slug]/page.tsx`.
-   - [ ] **הסרת נתיב הפיתוח `src/app/design-lab` ו-`src/components/design-lab`** לפני העלייה לפרודקשן.
-   - [ ] עדכון מדיניות בוטי אימון AI ב-`src/app/robots.ts` לפי החלטת הבעלים ואיש ה-SEO.
-6. **תשתית `Vercel Pro`, פרוטוקול SEO ו-Cutover** *(פירוט ב-[`docs/MIGRATION_RUNBOOK.md`](./MIGRATION_RUNBOOK.md))*:
-   - [ ] שדרוג לתוכנית **Vercel Pro** לפני Staging סופי/עלייה מסחרית (חובה לשימוש מסחרי; כוללת מכסה חינמית של **`1,000` Bulk Redirects**) + הפעלת **Vercel Firewall Bot Protection**.
-   - [ ] ייצוא כל הכתובות הסטטיות 1:1 (כולל כתובות ללא `.html` כמו `/max`, `/proffesor/*`, `/general/*`) ל-Vercel Bulk Redirects (`0ms` ב-Edge), ושמירת `src/proxy.ts` ל-`/index.php`, `410`, נתיבי עברית/דינמיים ו-`/:path+/`.
-   - [ ] בדיקת Playwright במובייל (`390x844`) + דסקטופ, Round-Trip ב-`/admin` Lexical, ו-`2–3` שעות Security Review על הרשאות Payload, `Supabase RLS` ו-`private-selfies`.
-   - [ ] הגדרות Production ב-Vercel: `NEXT_PUBLIC_SITE_URL` לדומיין הקנוני, `ALLOW_INDEXING=true` + **Redeploy** (כדי ש-`headers()` ב-`next.config.ts` יסיר את `X-Robots-Tag: noindex`).
-   - [ ] החלפת DNS (`A`/`CNAME` בלבד, ללא שינוי MX/SPF/DKIM), הרצת `pnpm audit:seo --expect-indexable` על 100% מהכתובות וההפניות (`0` שגיאות `404` / שרשראות), מחיקת Dump עם PII ממכונות פיתוח, והפעלת לוגר `404` ל-30 הימים הראשונים.
-   - [ ] אופציונלי: הוספת `CollectionPage` + `BreadcrumbList` ל-`/countries` ו-`/tools`.
+   - [ ] **מסלול A (100% דטרמיניסטי, 0% AI):** המרת `countries` (**כולל המרת פרו לפרקי Lexical ברי-עריכה + `PeruRouteMap` מחוברת לנתיבי `/countries/peru/[subSlug]`**), `articles`, ו-`directory-items` — כולל אימות אוטומטי של **100%** מה-Lexical מול `parseEditorState`, וקישורי HTML לזחילה ל-`/directory/*` ול-`/guides/*`.
+   - [ ] **מסלול B (800+ עסקי מוצ׳יקארד ואזהרות):** ייבוא דטרמיניסטי מאקסל אם קיים, או `Dual-Run Gemini` (paid zero-retention tier + **PII regex redaction** + `[IMG_n]`/`[LINK_n]` placeholders + `hash` עם `citySlug` + `legacy_id_map.json` + **שער מילות מפתח בטיחות בעברית**).
+   - [ ] **מניעת לופ אפיליאייט ביום ההשקה:** החלפת 7 כתובות `muchiler.co.il` הישנות ב-`src/data/partners-and-updates.ts` (`partner-tools`/`subOffers`) בקישורי שותפים אמיתיים מתוך `jos_banner` + שער Phase 4 שפוסל כל `muchiler.co.il` בתוכן השותפים.
+   - [ ] `src/app/sitemap.ts` דינמי (`revalidate = 3600` + `updatedAt` אמיתי מ-Payload); `generateStaticParams` מוגבל ל-~`80–100` העמודים המובילים מ-GSC (השאר ISR + warmup).
+   - [ ] QA ממוקד: **5 מדינות ההכנסה המובילות + אזהרות `critical` חוסמות השקה** (שאר שורות `review_queue.csv` יכולות לעלות כטיוטות לאחר Cutover כדי לא לעכב השקה בשבועות).
+
+### אבן דרך `M3` — מוצ׳יקארד מוקשח, `GA4`/תיקון 13, `Vercel Pro` ו-Cutover
+
+4. **הרשמת `MuchiCard` בפרודקשן (אבטחה והמרות):**
+   - [ ] **ביטול זיוף כרטיס VIP בחינם:** הסרת `downloadVipCardPng()` (`✓ VERIFIED`) מה-bundle הציבורי בפרודקשן (ייצור כרטיס סופי בשרת בלבד אחרי אימות תשלום) + הפיכת `SHOW_DEMO_FILL` ל-opt-in קשיח (`=== "true" && NODE_ENV !== "production"`).
+   - [ ] העלאת סלפי **`required`** דרך Server Action מוגן Turnstile + Rate Limit (דחיסת לקוח `<400KB`, טיפול ב-`HEIC`) + **אימות magic bytes וקידוד מחדש ב-`sharp` (מוחק EXIF/GPS — ללא Signed Upload URL ישיר!)**.
+   - [ ] בדיקת **prefill + Return URL (`/muchicard/thank-you`)** ב-`Grow` (אם אינם קיימים — **שקילת הקדמת `Grow Light API` ל-Phase 1** למניעת צניחת המרות של `25–45%`!), התראה מיידית על `wantsInsurance: true`, **`unique: true` על `growTransactionId`**, ומחיקה אוטומטית כפולה (מאושרים X ימים + `pending_payment` נטושים אחרי `48–72` שעות + סריקת אובייקטים יתומים).
+5. **אנליטיקס, תיקון 13, וניקיון קוד:**
+   - [ ] **הסרת `NEXT_PUBLIC_CLARITY_ID` ו-`PocAnalytics.tsx`**, יישור **`src/app/privacy/page.tsx`** (סתירת תקופת שמירה + פרטים סטטוטוריים של תיקון 13).
+   - [ ] חיבור **`GA4` ישיר (`gtag.js`)** או GTM נעול (אירוע `partner_click` להחלפת `jos_banner.clicks`) + **Cookie Consent Banner / Consent Mode v2** במצב **`denied` כברירת מחדל** עד אישור עו״ד הלקוח.
+   - [ ] **הסרת `src/app/design-lab` ו-`src/components/design-lab`** לפני Cutover; עדכון מדיניות בוטי AI ב-`src/app/robots.ts`.
+   - [ ] פיצול קבצים גדולים *(רק מה שנדרש לחיווט Payload לפני השקה; השאר ניתן לדחייה אחרי Cutover)*: `PeruGuideInteractive.tsx` (`1,111` שורות), `SearchOverlay.tsx`, `MuchicardSignupModal.tsx`, `MuchicardCountryClient.tsx`, ו-`src/app/countries/[slug]/page.tsx`.
+6. **`Vercel Pro`, פרוטוקול SEO ו-Cutover:**
+   - [ ] שדרוג ל-**Vercel Pro** + הפעלת **Vercel Firewall Bot Protection**.
+   - [ ] מפת O(1) מאוחדת ב-`src/proxy.ts` (כיסוי `/media/k2/:path*`, `*.pdf`, `/Page-\d+\.html`, `/itemlist/*`, `/index.php`, `410`, `/:path+/`, וסינון פרמטרי זבל של Joomla ב-1-hop).
+   - [ ] הרצת `scripts/audit-site.mjs` המורחב (100% מ-`sitemap.xml` + `url_master.csv` + מוטציות `?Itemid=99`/עברית/אותיות גדולות + בדיקת `canonical` מלא + דומיין Supabase Storage CDN ל-`og:image`), Playwright (`390x844` + דסקטופ), ו-`2–3` שעות Security Review.
+   - [ ] הגדרת `NEXT_PUBLIC_SITE_URL` + `ALLOW_INDEXING=true` + **Redeploy** + אימות בו-זמני של `<meta name="robots">`, `X-Robots-Tag`, ו-`/robots.txt`.
+   - [ ] החלפת DNS (`A`/`CNAME` בלבד, ללא שינוי MX/SPF/DKIM), הרצת `pnpm audit:seo --expect-indexable`, מחיקת Dump מקומי עם שאריות PII, ולוגר `404` ל-30 ימים.
 
 ## שלב ב׳ / תוספות עתידיות (Add-ons)
-- `Grow Light API + Webhooks (ApproveTransaction)` + הנפקת כרטיס VIP אוטומטית במייל (`Resend`).
+- `Grow Light API + Webhooks (ApproveTransaction)` *(במידה ולא הוקדם ל-Phase 1)* + הנפקת כרטיס VIP אוטומטית במייל (`Resend`).
 - כלי "סל חיסכון אישי" אינטראקטיבי במוצ׳יקארד.
 - מודול ניהול "שותפים, באנרים וחסויות" דינמי ב-`/admin` (כולל הזרקה עונתית).
 - אינדקס קבוצות וואטסאפ מסונן לפי מדינה ונושא (לאחר קבלת קישורים אמיתיים).
