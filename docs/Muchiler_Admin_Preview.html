@@ -1401,7 +1401,7 @@
           <div class="view-head">
             <div>
               <h1>הרשמות מוצ׳יקארד</h1>
-              <p>מסך מוגן למנהלים ראשיים בלבד (עורכי תוכן לא רואים אותו). תמונת הסלפי עוברת ניקוי מטא-דאטה מיקום (<bdi class="ltr">EXIF/GPS</bdi>), נשמרת בדלי פרטי עם תיעוד גישה (<bdi class="ltr">Audit Log</bdi>), ונמחקת אוטומטית לאחר האישור — ובקשות שננטשו לפני תשלום נמחקות תוך 48–72 שעות (תיקון 13).</p>
+              <p>מסך מוגן למנהלים ראשיים בלבד (עורכי תוכן לא רואים אותו). תמונת הסלפי עוברת ניקוי מטא-דאטה מיקום (<bdi class="ltr">EXIF/GPS</bdi>), נשמרת בדלי פרטי עם תיעוד גישה (<bdi class="ltr">Audit Log</bdi>), ונמחקת אוטומטית לאחר האישור — ובקשות שננטשו לפני תשלום נמחקות תוך 48–72 שעות (תיקון 13). <strong>בשלב א׳:</strong> תור הרשמות מאובטח להצלבה מול <bdi class="ltr">Grow</bdi> והנפקה ידנית כמו היום; <strong>בשלב ב׳ (<bdi class="ltr">Add-on</bdi>):</strong> אישור תשלום אוטומטי ב-<bdi class="ltr">Grow Light API</bdi>, הנפקת+שליחת כרטיס אוטומטית במייל ואופציית <bdi class="ltr">QR</bdi>.</p>
             </div>
           </div>
 
@@ -1422,14 +1422,14 @@
                   <td><span class="status-pill status-pub"><span class="status-dot"></span>שולם</span></td>
                   <td id="selfie-1">מאובטח בדלי פרטי</td>
                   <td id="app-st-1"><span class="status-pill status-draft"><span class="status-dot"></span>ממתין לאישור</span></td>
-                  <td><button class="btn btn-nature" onclick="approveApplication(1)">אשר והנפק כרטיס</button></td>
+                  <td><button class="btn btn-nature" onclick="approveApplication(1)">סמן כטופל ונשלח</button></td>
                 </tr>
                 <tr>
                   <td style="font-weight:700;"><bdi class="ltr">Maya Levi</bdi></td>
                   <td><span class="status-pill status-pub"><span class="status-dot"></span>שולם</span></td>
                   <td id="selfie-2">מאובטח בדלי פרטי</td>
                   <td id="app-st-2"><span class="status-pill status-draft"><span class="status-dot"></span>ממתין לאישור</span></td>
-                  <td><button class="btn btn-nature" onclick="approveApplication(2)">אשר והנפק כרטיס</button></td>
+                  <td><button class="btn btn-nature" onclick="approveApplication(2)">סמן כטופל ונשלח</button></td>
                 </tr>
                 <tr>
                   <td style="font-weight:700;"><bdi class="ltr">Omer Mizrahi</bdi></td>
@@ -1778,7 +1778,7 @@
       document.getElementById('app-st-' + n).innerHTML = '<span class="status-pill status-pub"><span class="status-dot"></span>אושר ונשלח</span>';
       document.getElementById('selfie-' + n).textContent = 'סומן למחיקה אוטומטית (תיקון 13)';
       document.getElementById('selfie-' + n).style.color = 'var(--muted)';
-      toast('הכרטיס אושר והסלפי סומן למחיקה אוטומטית');
+      toast('הבקשה סומנה כטופלה והסלפי סומן למחיקה אוטומטית');
     }
 
     let uploadCounter = 1;

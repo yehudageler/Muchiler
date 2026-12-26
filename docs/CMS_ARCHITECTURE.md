@@ -110,7 +110,7 @@
 
 1. **הרשאות ועורכים:** כמה אנשים נכנסים לעדכן את האתר, והאם צריך תפקיד "עורך טיוטות" שדורש אישור לפני פרסום?
 2. **ניהול 800+ עסקים:** האם הם עורכים עסק אחד בכל פעם או שחשוב להם גם ייצוא/ייבוא מאקסל (`CSV`) במכה?
-3. **תהליך אישור מוצ׳יקארד והצלבת תשלום מול `Grow`:** מהם השלבים המדויקים אחרי תשלום ב-`Grow` והעלאת סלפי, כיצד מצליבים תשלום ב-Phase 1 כשאין Webhook ושם המשלם/המייל שונים מהטופס (query param / שדה הערה / מזהה הפניה), וכמה זמן נדרש לשמור תמונה מאושרת (תיקון 13, לצד מחיקת בקשות `pending_payment` נטושות אחרי `48–72` שעות)?
+3. **תהליך אישור מוצ׳יקארד, `Grow` והנפקת כרטיס:** לקישורי `pay.grow.link` סטטיים (`149 ₪` / הארכה `15 ₪` לחודש) **אין** תמיכה ב-`prefill` דרך URL (התמיכה של `Grow` יכולה להפעיל Return URL ו-Webhook בסיסי על קישור ספציפי, בעוד `prefill` מלא + `cField1` דורשים **`Grow Light API`** עם `userId` + `pageCode`). לברר: האם יש להם כבר גישת `Light API` או שנשארים בקישורים הקיימים ב-Phase 1, כיצד הצוות מפיק ושולח היום את תמונת הכרטיס (ידנית?), וכיצד מצליבים תשלום כשאין Webhook (או אם מפעילים Webhook בסיסי), וכמה זמן נדרש לשמור תמונה מאושרת (תיקון 13, לצד מחיקת בקשות `pending_payment` נטושות אחרי `48–72` שעות)?
 4. **אפיליאייט וקופונים:** כמה פעמים בשנה משתנים קופונים/קישורי שותפים, והאם ירצו ניהול מרוכז ממסך אחד?
 5. **כאבים מ-Joomla:** מה הפעולה שהכי מתסכלת אותם היום במערכת הישנה שהיו רוצים לפתור קודם כול?
 6. **אנליטיקס ותיקון 13 (`GA4`/`GTM`):** האם היועץ המשפטי של הלקוח דורש **Cookie Consent Banner / Google Consent Mode v2** עבור `GA4`/`GTM` לפני העלייה לאוויר?
@@ -124,7 +124,7 @@
    - הסבת שכבת הנתונים (`src/lib/data/index.ts` פר-מדינה + `React.cache`), העברת `/api/search` ו-`/api/muchicard` ל-`pg_trgm` צד-שרת עם null guards, בניית `<PayloadImage>`, והרצת `MIGRATION_RUNBOOK.md` (Docker Postgres → Seed אידמפוטנטי מול פורט `5432` עם `pg_dump` מקדים). המרת מדריך פרו לתוכן Lexical בר-עריכה + `PeruRouteMap`.
    - הרצת `scripts/audit-site.mjs` המורחב + Playwright (`390x844` + דסקטופ) + QA ממוקד (5 מדינות ההכנסה המובילות + אזהרות `critical` חוסמות השקה).
 3. **`M3` — מוצ׳יקארד מוקשח, `GA4`/תיקון 13, `Vercel Pro` ו-Cutover:**
-   - הסרת `downloadVipCardPng()` מהקליינט וקיבוע `SHOW_DEMO_FILL` כ-opt-in בלבד, חיבור `MuchicardSignupModal` ב-Server Action מוגן Turnstile + `sharp` (מחיקת EXIF/GPS) + `afterRead` audit log + מחיקה אוטומטית כפולה (`48–72h` לנטושים + X ימים למאושרים), חיבור `Grow` (`prefill`/Return URL או `Grow Light API`) + התראת `wantsInsurance` + `unique: true` על `growTransactionId`, ועדכון `src/app/privacy/page.tsx`.
+   - קיבוע `SHOW_DEMO_FILL` כ-opt-in בלבד (`downloadVipCardPng()` כבר הוסרה ב-POC), חיבור `MuchicardSignupModal` ב-Server Action מוגן Turnstile + `sharp` (מחיקת EXIF/GPS) + `afterRead` audit log + מחיקה אוטומטית כפולה (`48–72h` לנטושים + X ימים למאושרים), חיבור שני קישורי `Grow` (`NEXT_PUBLIC_GROW_PAYMENT_URL` + `NEXT_PUBLIC_GROW_RENEW_URL`, או `Grow Light API` ל-`prefill` מלא) + התראת `wantsInsurance` + `unique: true` על `growTransactionId`, ועדכון `src/app/privacy/page.tsx`.
    - הסרת `NEXT_PUBLIC_CLARITY_ID`, חיבור `GA4` ישיר (או GTM נעול) + `Consent Mode v2` (`denied` כברירת מחדל עד אישור עו״ד), מעבר ל-**Vercel Pro** + Bot Protection, `ALLOW_INDEXING=true` + **Redeploy** (אימות `meta`/`X-Robots-Tag`/`robots.txt`), החלפת DNS (`A`/`CNAME` בלבד), הרצת `pnpm audit:seo --expect-indexable` ומחיקת Dump מקומי.
 
 ## 6. כללי כתיבה להכנה חלקה לשדרוג עתידי ל-Payload v4 (אומת מול מדריך המעבר הרשמי)

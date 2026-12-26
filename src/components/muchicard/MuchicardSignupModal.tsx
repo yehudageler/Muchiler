@@ -911,8 +911,8 @@ export function MuchicardSignupModal({
                     aria-hidden="true"
                   />
                   <span>
-                    צוות מוצ׳ילר מאמת את התשלום ב-<Bdi>Grow</Bdi> ומנפיק את
-                    הכרטיס הרשמי (לא מונפק כרטיס אוטומטי לפני אישור תשלום).
+                    צוות מוצ׳ילר עובר על הפרטים והתשלום ב-<Bdi>Grow</Bdi> ומנפיק את
+                    הכרטיס האישי שלכם.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5 leading-relaxed">
@@ -943,9 +943,9 @@ export function MuchicardSignupModal({
               <div className="flex items-start gap-2 rounded-xl border border-primary/25 bg-primary-soft/50 p-3 text-start text-xs leading-relaxed text-primary-soft-foreground">
                 <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <p>
-                  מצב תצוגת <Bdi>POC</Bdi>: לא בוצע חיוב אמיתי ולא הונפק כרטיס.
+                  מצב תצוגת <Bdi>POC</Bdi>: לא בוצע חיוב אמיתי ולא נשלחה בקשה.
                   בפרודקשן שלב <Bdi>2</Bdi> מפנה לעמוד הסליקה המאובטח של{" "}
-                  <Bdi>Grow</Bdi>, והכרטיס מופק ונשלח למייל רק לאחר אישור
+                  <Bdi>Grow</Bdi>, והכרטיס נשלח למייל על ידי צוות מוצ׳ילר לאחר
                   התשלום.
                 </p>
               </div>

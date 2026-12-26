@@ -36,7 +36,7 @@
    - [x] **ביטול מחולל כרטיס VIP בצד לקוח (`downloadVipCardPng`):** הוסר מ-POC (`2026-12-26`) והוחלף במסך אישור נקי עם חובת סלפי וזרימת הארכת תוקף חודשית (`15 ₪` לחודש).
    - [ ] **הקשחת ייצור כרטיס ודמו לפרודקשן:** הפיכת `SHOW_DEMO_FILL` ל-opt-in קשיח (`=== "true" && NODE_ENV !== "production"`) וייצור/שליחת הכרטיס הסופי בשרת בלבד אחרי אימות תשלום.
    - [ ] העלאת סלפי **`required`** דרך Server Action מוגן Turnstile + Rate Limit (דחיסת לקוח `<400KB`, טיפול ב-`HEIC`) + **אימות magic bytes וקידוד מחדש ב-`sharp` (מוחק EXIF/GPS — ללא Signed Upload URL ישיר!)**.
-   - [ ] בדיקת **prefill + Return URL (`/muchicard/thank-you`)** ב-`Grow` (אם אינם קיימים — **שקילת הקדמת `Grow Light API` ל-Phase 1** למניעת צניחת המרות של `25–45%`!), התראה מיידית על `wantsInsurance: true`, **`unique: true` על `growTransactionId`**, ומחיקה אוטומטית כפולה (מאושרים X ימים + `pending_payment` נטושים אחרי `48–72` שעות + סריקת אובייקטים יתומים).
+   - [ ] **חיבור `Grow` (`149 ₪` / הארכה `15 ₪` לחודש):** לקישורי `pay.grow.link` סטטיים **אין** `prefill` ב-URL — בשלב א׳ מחברים את שני הקישורים (`NEXT_PUBLIC_GROW_PAYMENT_URL` + `NEXT_PUBLIC_GROW_RENEW_URL`) + Return URL (`/muchicard/thank-you`) ו/או Webhook בסיסי דרך תמיכת `Grow`, **או** מקדימים **`Grow Light API`** (`CreatePaymentProcess` / `CreatePaymentLink`) ל-`pageField` prefill מלא + `cField1` למניעת מילוי כפול. בנוסף: התראה מיידית על `wantsInsurance: true`, **`unique: true` על `growTransactionId`**, ומחיקה אוטומטית כפולה (מאושרים X ימים + `pending_payment` נטושים אחרי `48–72` שעות + סריקת אובייקטים יתומים).
 5. **אנליטיקס, תיקון 13, וניקיון קוד:**
    - [ ] **הסרת `NEXT_PUBLIC_CLARITY_ID` ו-`PocAnalytics.tsx`**, יישור **`src/app/privacy/page.tsx`** (סתירת תקופת שמירה + פרטים סטטוטוריים של תיקון 13).
    - [ ] חיבור **`GA4` ישיר (`gtag.js`)** או GTM נעול (אירוע `partner_click` להחלפת `jos_banner.clicks`) + **Cookie Consent Banner / Consent Mode v2** במצב **`denied` כברירת מחדל** עד אישור עו״ד הלקוח.
@@ -50,7 +50,7 @@
    - [ ] החלפת DNS (`A`/`CNAME` בלבד, ללא שינוי MX/SPF/DKIM), הרצת `pnpm audit:seo --expect-indexable`, מחיקת Dump מקומי עם שאריות PII, ולוגר `404` ל-30 ימים.
 
 ## שלב ב׳ / תוספות עתידיות (Add-ons)
-- `Grow Light API + Webhooks (ApproveTransaction)` *(במידה ולא הוקדם ל-Phase 1)* + הנפקת כרטיס VIP אוטומטית במייל (`Resend`).
+- `Grow Light API + Webhooks (ApproveTransaction)` עם `prefill` מלא (מניעת מילוי כפול) *(במידה ולא הוקדם ל-Phase 1)* + הנפקה ושליחה אוטומטית של כרטיס VIP בשרת במייל (`Resend`) + אופציה למספר חבר ייחודי ו-`QR Code` לאימות מול עסקים (עדיין עובד אופליין בגלריה).
 - כלי "סל חיסכון אישי" אינטראקטיבי במוצ׳יקארד.
 - מודול ניהול "שותפים, באנרים וחסויות" דינמי ב-`/admin` (כולל הזרקה עונתית).
 - אינדקס קבוצות וואטסאפ מסונן לפי מדינה ונושא (לאחר קבלת קישורים אמיתיים).
