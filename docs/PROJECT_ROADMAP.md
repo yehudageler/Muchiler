@@ -22,7 +22,7 @@
 6. **אנליטיקס והמרות (GA4 / GTM + UTMs):**
    - [ ] בדיקת `/component/banners/click/*`, חיבור חשבון GA4/GTM הקיים של מוצ׳ילר, מעקב אירועים (וואטסאפ, קופונים, שותפים, הרשמת מוצ׳יקארד) ותיוג `UTM`.
 7. **ניקיון קוד וסקייל (לפני 800+ עסקים):**
-   - [ ] פיצול 3 קבצי הקליינט הגדולים (`MuchicardExplorer.tsx`, `AdminDashboardClient.tsx`, `MuchicardSignupModal.tsx`).
+   - [ ] פיצול 2 קבצי הקליינט הגדולים הנותרים (`MuchicardExplorer.tsx`, `MuchicardSignupModal.tsx`).
    - [ ] עדכון מדיניות בוטי אימון AI ב-`src/app/robots.ts` לפי החלטת הבעלים ואיש ה-SEO.
 
 ## שלב ב׳ / תוספות עתידיות (Add-ons)

@@ -166,15 +166,16 @@ export function PeruRouteMap({
   const mapCanvasRef = React.useRef<HTMLDivElement>(null);
   const [hasEnteredView, setHasEnteredView] = React.useState(false);
 
+  const isMapRevealed = hasEnteredView || Boolean(prefersReducedMotion);
+
   React.useEffect(() => {
-    if (prefersReducedMotion || hasEnteredView) {
-      setHasEnteredView(true);
-      return;
-    }
+    if (isMapRevealed) return;
     const node = mapCanvasRef.current;
     if (!node || typeof IntersectionObserver === "undefined") {
-      setHasEnteredView(true);
-      return;
+      const frameId = window.requestAnimationFrame(() =>
+        setHasEnteredView(true)
+      );
+      return () => window.cancelAnimationFrame(frameId);
     }
 
     const observer = new IntersectionObserver(
@@ -188,7 +189,7 @@ export function PeruRouteMap({
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [prefersReducedMotion, hasEnteredView]);
+  }, [isMapRevealed]);
 
   const project = React.useMemo(() => createProjector(mapData), [mapData]);
 
@@ -672,7 +673,7 @@ export function PeruRouteMap({
                         : { pathLength: 0, strokeOpacity: 0.25 }
                     }
                     animate={
-                      hasEnteredView || prefersReducedMotion
+                      isMapRevealed
                         ? { pathLength: 1, strokeOpacity: targetOpacity }
                         : { pathLength: 0, strokeOpacity: 0.25 }
                     }
@@ -987,7 +988,7 @@ export function PeruRouteMap({
                 type="button"
                 aria-label="התחנה הקודמת במסלול"
                 onClick={() => handleStepStop(-1)}
-                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted"
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted sm:h-8 sm:w-8"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -995,7 +996,7 @@ export function PeruRouteMap({
                 type="button"
                 aria-label="התחנה הבאה במסלול"
                 onClick={() => handleStepStop(1)}
-                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted"
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted sm:h-8 sm:w-8"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>

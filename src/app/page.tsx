@@ -133,7 +133,7 @@ export default async function HomePage() {
 
             <Link
               href="/community"
-              className="group inline-flex min-h-8 shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
+              className="group inline-flex min-h-10 shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
             >
               <span>קהילה ואזהרות</span>
               <ChevronLeft
@@ -198,7 +198,7 @@ export default async function HomePage() {
               </h2>
               <Link
                 href="/countries"
-                className="group inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs sm:text-sm font-bold text-primary hover:underline"
+                className="group inline-flex min-h-10 shrink-0 items-center gap-1 whitespace-nowrap text-sm font-bold text-primary hover:underline"
               >
                 <span>
                   לכל <Bdi>27</Bdi> המדינות
@@ -237,7 +237,7 @@ export default async function HomePage() {
 
                 <div className="space-y-2.5 text-start lg:col-span-5">
                   <p className="text-sm font-semibold text-nature">
-                    מדריך מלא · <Bdi>16</Bdi> נושאים
+                    מדריך מלא · <Bdi>6</Bdi> פרקים · <Bdi>20</Bdi> נושאים
                   </p>
 
                   <h3 className="font-heading text-2xl font-bold leading-tight text-heading transition group-hover:text-primary sm:text-3xl">

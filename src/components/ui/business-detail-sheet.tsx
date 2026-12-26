@@ -182,7 +182,7 @@ export function BusinessDetailSheet({
       className="muchiler-sheet mt-auto mb-0 mx-0 w-full max-w-none overflow-hidden rounded-t-2xl rounded-b-none border-t border-card-edge bg-background p-0 text-foreground shadow-[0_-8px_28px_rgba(14,36,54,0.18)] open:flex open:flex-col max-h-[90dvh] sm:m-auto sm:w-[calc(100dvw-2rem)] sm:max-w-lg sm:rounded-xl sm:border sm:shadow-2xl sm:max-h-[88dvh]"
     >
       {/* Top Drag Handle + Close Button */}
-      <div className="relative shrink-0 px-4 pt-3 pb-3 min-h-[44px] flex items-center justify-center">
+      <div className="relative shrink-0 px-4 pt-3 pb-3 min-h-[52px] flex items-center justify-center">
         <div aria-hidden="true" className="w-10 h-1 rounded-sm bg-border sm:hidden" />
         <button
           type="button"
@@ -192,7 +192,7 @@ export function BusinessDetailSheet({
             }
           }}
           aria-label="סגירת פרטי העסק"
-          className="absolute end-4 top-2.5 w-8 h-8 rounded-lg bg-surface-chip text-heading flex items-center justify-center hover:bg-border/70 active:scale-95 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="absolute end-3 top-2 min-h-10 min-w-10 w-10 h-10 rounded-lg bg-surface-chip text-heading flex items-center justify-center hover:bg-border/70 active:scale-95 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -281,7 +281,7 @@ export function BusinessDetailSheet({
                 onClick={() => handleCopy(benefit.address!, "address")}
                 aria-label="העתקת כתובת"
                 title="העתקת כתובת"
-                className="h-7 px-2 rounded-lg bg-surface-chip text-muted-foreground hover:text-heading hover:bg-border/60 active:scale-95 transition-all inline-flex items-center gap-1 shrink-0 text-xs font-medium cursor-pointer"
+                className="min-h-10 min-w-10 px-2.5 rounded-lg bg-surface-chip text-muted-foreground hover:text-heading hover:bg-border/60 active:scale-95 transition-all inline-flex items-center justify-center gap-1 shrink-0 text-xs font-medium cursor-pointer"
               >
                 <CopyFeedbackIcon copied={copiedField === "address"} />
                 <span className={copiedField === "address" ? "text-nature" : undefined}>
@@ -327,7 +327,7 @@ export function BusinessDetailSheet({
               <button
                 type="button"
                 onClick={() => handleCopy(benefit.couponCode!, "coupon")}
-                className="inline-flex items-center gap-1 rounded-md bg-accent-soft px-2.5 py-1 text-xs font-bold text-accent-soft-foreground hover:opacity-90 cursor-pointer"
+                className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-md bg-accent-soft px-3 py-1 text-xs font-bold text-accent-soft-foreground hover:opacity-90 cursor-pointer"
               >
                 <CopyFeedbackIcon copied={copiedField === "coupon"} />
                 <span>{copiedField === "coupon" ? "הועתק" : "העתק קוד"}</span>
@@ -428,7 +428,7 @@ export function BusinessDetailSheet({
                 rel="noopener noreferrer"
                 className="flex-1 min-w-[100px] h-10 px-3 rounded-lg bg-muted text-foreground text-sm font-bold flex items-center justify-center gap-1.5 hover:bg-surface-chip active:scale-[0.98] transition-all whitespace-nowrap"
               >
-                <ExternalLink className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
+                <ExternalLink className="h-4 w-4 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
                 <span>השוואה ב-<Bdi>Booking</Bdi></span>
               </a>
             )}
@@ -482,7 +482,7 @@ export function BusinessDetailSheet({
                 rel="noopener noreferrer"
                 className="w-full h-12 rounded-lg bg-primary text-primary-foreground text-[15px] font-bold flex items-center justify-center gap-2 hover:bg-primary-hover active:scale-[0.98] transition-all"
               >
-                <ExternalLink className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
+                <ExternalLink className="h-5 w-5 rtl:-scale-x-100" aria-hidden="true" />
                 <span>להזמנה באתר העסק</span>
               </a>
             )

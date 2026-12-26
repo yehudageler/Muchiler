@@ -14,12 +14,28 @@ import type { PartnerTool } from "@/types/muchiler";
 
 export const revalidate = 3600;
 
+const PAGE_TITLE = "שירותים לדרך, קופונים ומחשבון מט״ח";
+const PAGE_DESCRIPTION =
+  "שירותי חובה וקודי הנחה למטיילים בדרום ומרכז אמריקה: לפני הטיסה (ביטוח, כרטיס Max 1%, FlyOut, eSIM, לוויין Magnus) ובשטח (MuchiBus, Booking, Entrada, רופא 24/7 ומחשבון מט״ח חי).";
+
 export const metadata: Metadata = {
-  title: "שירותים לדרך, קופונים ומחשבון מט״ח",
-  description:
-    "שירותי חובה וקודי הנחה למטיילים בדרום ומרכז אמריקה: לפני הטיסה (ביטוח, כרטיס Max 1%, FlyOut, eSIM, לוויין Magnus) ובשטח (MuchiBus, Booking, Entrada, רופא 24/7 ומחשבון מט״ח חי).",
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
   alternates: {
     canonical: "/tools",
+  },
+  openGraph: {
+    type: "website",
+    locale: "he_IL",
+    siteName: "מוצ׳ילר - דרום ומרכז אמריקה",
+    url: "/tools",
+    title: `${PAGE_TITLE} | מוצ׳ילר`,
+    description: PAGE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${PAGE_TITLE} | מוצ׳ילר`,
+    description: PAGE_DESCRIPTION,
   },
 };
 
@@ -308,11 +324,14 @@ export default async function ToolsPage() {
               aria-labelledby="before-flight-heading"
               className="scroll-mt-24 space-y-5"
             >
-              <SectionHeading
-                id="before-flight-heading"
-                title="לפני הטיסה"
-                subtitle="ביטוח נסיעות, כרטיס אשראי 1% עמלה, כרטיס יציאה לצ׳ק-אין, eSIM ותקשורת לוויינית."
-              />
+              <div className="space-y-1">
+                <SectionHeading id="before-flight-heading" title="לפני הטיסה" />
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {renderBidiText(
+                    "ביטוח נסיעות, כרטיס אשראי 1% עמלה, כרטיס יציאה לצ׳ק-אין, eSIM ותקשורת לוויינית."
+                  )}
+                </p>
+              </div>
 
               <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-card-edge bg-card-edge shadow-card md:grid-cols-2">
                 {beforeFlightFlagship.map((tool) => (
@@ -334,11 +353,14 @@ export default async function ToolsPage() {
               className="scroll-mt-24 space-y-5 pt-2 border-t border-card-edge"
             >
               <div className="space-y-5">
-                <SectionHeading
-                  id="on-the-road-heading"
-                  title="כבר בשטח"
-                  subtitle="אוטובוסים, רופא עד ההוסטל 24/7, לינה ואטרקציות בעברית."
-                />
+                <div className="space-y-1">
+                  <SectionHeading id="on-the-road-heading" title="כבר בשטח" />
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {renderBidiText(
+                      "אוטובוסים, רופא עד ההוסטל 24/7, לינה ואטרקציות בעברית."
+                    )}
+                  </p>
+                </div>
 
                 <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-card-edge bg-card-edge shadow-card md:grid-cols-2">
                   {muchibusTool && (

@@ -77,7 +77,10 @@ export function BottomNav() {
   );
 
   React.useLayoutEffect(() => {
-    measureIndicator(true);
+    // Measure in the next frame so state updates happen in a callback (not
+    // synchronously in the effect body) while the RTL slide still animates.
+    const frameId = window.requestAnimationFrame(() => measureIndicator(true));
+    return () => window.cancelAnimationFrame(frameId);
   }, [measureIndicator]);
 
   React.useEffect(() => {

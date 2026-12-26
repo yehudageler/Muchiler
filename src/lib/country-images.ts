@@ -32,7 +32,7 @@ export const COUNTRY_IMAGES: Record<string, CountryImageAsset> = {
   },
   brazil: {
     src: countryBrazil,
-    alt: "קו החוף והנוף הטרופי של ריו דה ז׳ניירו בברזיל",
+    alt: "קו החוף והנוף הטרופי של ריו דה ז׳נרו בברזיל",
   },
   argentina: {
     src: countryArgentina,

@@ -7,13 +7,30 @@ import {
   Info,
   Keyboard,
 } from "lucide-react";
+import { SectionBand } from "@/components/ui/section-band";
+
+const PAGE_TITLE = "הצהרת נגישות";
+const PAGE_DESCRIPTION =
+  "הצהרת הנגישות של פורטל מוצ׳ילר בהתאם לתקן הישראלי ת״י 5568 והנחיות WCAG 2.0 ברמה AA, כולל פירוט התאמות הנגישות המובנות בקוד האתר.";
 
 export const metadata: Metadata = {
-  title: "הצהרת נגישות",
-  description:
-    "הצהרת הנגישות של פורטל מוצ׳ילר בהתאם לתקן הישראלי ת״י 5568 והנחיות WCAG 2.0 ברמה AA, כולל פירוט התאמות הנגישות המובנות בקוד האתר.",
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
   alternates: {
     canonical: "/accessibility",
+  },
+  openGraph: {
+    type: "website",
+    locale: "he_IL",
+    siteName: "מוצ׳ילר - דרום ומרכז אמריקה",
+    url: "/accessibility",
+    title: `${PAGE_TITLE} | מוצ׳ילר`,
+    description: PAGE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${PAGE_TITLE} | מוצ׳ילר`,
+    description: PAGE_DESCRIPTION,
   },
 };
 
@@ -62,13 +79,16 @@ const BUILT_IN_FEATURES = [
 
 export default function AccessibilityPage() {
   return (
-    <div
-      dir="rtl"
-      lang="he"
-      className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12 space-y-8"
-    >
-      <header className="space-y-3 border-b border-border pb-6">
-        <div className="inline-flex items-center gap-2 rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary-soft-foreground">
+    <div dir="rtl" lang="he" className="bg-background">
+      <SectionBand
+        surface="white"
+        bordered={false}
+        padding="compact"
+        className="sm:py-12"
+        containerClassName="max-w-3xl"
+      >
+      <header className="space-y-3">
+        <div className="inline-flex items-center gap-2 rounded-lg bg-primary-soft px-3 py-1 text-xs font-semibold text-primary-soft-foreground">
           <Accessibility className="h-3.5 w-3.5" aria-hidden="true" />
           <span>נגישות ושוויון הזדמנויות</span>
         </div>
@@ -82,10 +102,13 @@ export default function AccessibilityPage() {
           עצמאית ונוחה לכלל הגולשים.
         </p>
       </header>
+      </SectionBand>
+
+      <SectionBand surface="slate" containerClassName="max-w-3xl space-y-6">
 
       <section
         aria-labelledby="standard-heading"
-        className="rounded-xl border border-border bg-card p-5 sm:p-6 space-y-3"
+        className="rounded-xl border border-card-edge bg-card p-5 shadow-card sm:p-6 space-y-3"
       >
         <h2
           id="standard-heading"
@@ -109,7 +132,7 @@ export default function AccessibilityPage() {
 
       <section
         aria-labelledby="code-accessibility-heading"
-        className="rounded-xl border border-border bg-card p-5 sm:p-6 space-y-4"
+        className="rounded-xl border border-card-edge bg-card p-5 shadow-card sm:p-6 space-y-4"
       >
         <div className="flex items-start gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
@@ -152,7 +175,7 @@ export default function AccessibilityPage() {
 
       <aside
         aria-labelledby="coordinator-note-heading"
-        className="rounded-xl border border-border bg-muted p-4 sm:p-5 space-y-3"
+        className="rounded-xl border border-card-edge bg-card p-4 shadow-card sm:p-5 space-y-3"
       >
         <div className="flex items-start gap-2.5">
           <Info
@@ -180,20 +203,21 @@ export default function AccessibilityPage() {
 
         <div className="flex flex-wrap items-center gap-3 pt-1">
           <Link
-            href="/community#contact"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            href="/about#contact"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold sm:w-auto text-primary-foreground hover:bg-primary-hover transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <span>יצירת קשר ופנייה למוצ׳ילר</span>
           </Link>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-background transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-card-edge bg-card px-4 text-sm font-semibold text-foreground hover:bg-surface sm:w-auto transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             <span>חזרה לדף הבית</span>
           </Link>
         </div>
       </aside>
+      </SectionBand>
     </div>
   );
 }

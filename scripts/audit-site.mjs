@@ -40,6 +40,7 @@ const ROUTES = [
   { path: "/community", minMainText: 500, requireH1: true },
   { path: "/accessibility", minMainText: 400, requireH1: true },
   { path: "/privacy", minMainText: 400, requireH1: true },
+  { path: "/about", minMainText: 400, requireH1: true },
 ];
 
 const errors = [];

@@ -22,7 +22,10 @@ export function HomeSearchTrigger() {
           aria-hidden="true"
         />
         <span className="min-w-0 truncate text-sm font-medium text-muted-foreground transition-colors group-hover:text-foreground sm:text-base">
-          לאן טסים? פרו, מאצ׳ו פיצ׳ו, אוטובוס או כשר...
+          <span className="sm:hidden">חיפוש יעד, טרק או הטבה...</span>
+          <span className="hidden sm:inline">
+            לאן טסים? פרו, מאצ׳ו פיצ׳ו, אוטובוס או כשר...
+          </span>
         </span>
       </div>
       <span className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground transition-colors group-hover:bg-primary-hover sm:h-11 sm:px-5">

@@ -123,6 +123,8 @@ function CurrencySelect({
   const containerRef = React.useRef<HTMLDivElement>(null);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const listRef = React.useRef<HTMLDivElement>(null);
+  const listboxId = React.useId();
+  const getOptionId = (idx: number) => `${listboxId}-option-${idx}`;
 
   const selectedIndex = Math.max(
     0,
@@ -234,8 +236,11 @@ function CurrencySelect({
       <button
         ref={triggerRef}
         type="button"
+        role="combobox"
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-controls={open ? listboxId : undefined}
+        aria-activedescendant={open ? getOptionId(activeIndex) : undefined}
         aria-label={ariaLabel}
         onClick={() => (open ? setOpen(false) : openMenu())}
         className={cn(
@@ -257,6 +262,7 @@ function CurrencySelect({
       {open && (
         <div
           ref={listRef}
+          id={listboxId}
           role="listbox"
           aria-label={ariaLabel}
           className={cn(
@@ -270,7 +276,9 @@ function CurrencySelect({
             return (
               <button
                 key={c.code}
+                id={getOptionId(idx)}
                 type="button"
+                tabIndex={-1}
                 role="option"
                 aria-selected={isSelected}
                 onMouseEnter={() => setActiveIndex(idx)}
@@ -535,7 +543,7 @@ export function CurrencyCalculator({
           href="/tools#max-card"
           className="inline-flex items-center gap-0.5 font-bold text-primary hover:underline"
         >
-          <span>לפרטי כרטיס Max</span>
+          <span>לפרטי כרטיס <Bdi>Max</Bdi></span>
           <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         </Link>
       </div>

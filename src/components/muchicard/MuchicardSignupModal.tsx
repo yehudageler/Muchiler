@@ -66,6 +66,7 @@ export function MuchicardSignupModal({
   const [direction, setDirection] = React.useState<1 | -1>(1);
   const [email, setEmail] = React.useState("");
   const [phone, setPhone] = React.useState("");
+  const [phoneError, setPhoneError] = React.useState<string | null>(null);
   const [fullNameEn, setFullNameEn] = React.useState("");
   const [privacyConsent, setPrivacyConsent] = React.useState(false);
   const [wantsInsurance, setWantsInsurance] = React.useState(false);
@@ -80,11 +81,32 @@ export function MuchicardSignupModal({
   const [validThru, setValidThru] = React.useState("12/27");
 
   const nameInputRef = React.useRef<HTMLInputElement>(null);
+  const phoneInputRef = React.useRef<HTMLInputElement>(null);
+  const closeResetTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
 
   const goToStep = (next: 1 | 2 | 3) => {
     setDirection(next >= step ? 1 : -1);
     setStep(next);
   };
+
+  // Cancel any pending close-reset timer if the modal is reopened
+  React.useEffect(() => {
+    if (open && closeResetTimerRef.current) {
+      clearTimeout(closeResetTimerRef.current);
+      closeResetTimerRef.current = null;
+    }
+  }, [open]);
+
+  // Clear pending close-reset timer on unmount
+  React.useEffect(() => {
+    return () => {
+      if (closeResetTimerRef.current) {
+        clearTimeout(closeResetTimerRef.current);
+      }
+    };
+  }, []);
 
   // Focus the first field when modal opens on Step 1 so focus never sits on the close X button
   React.useEffect(() => {
@@ -144,16 +166,22 @@ export function MuchicardSignupModal({
   const handleFillDemoDetails = () => {
     setFullNameEn("OMER COHEN");
     setPhone("054-6281190");
+    setPhoneError(null);
     setEmail("omer.cohen@gmail.com");
   };
 
   const handleClose = React.useCallback(() => {
     onClose();
-    setTimeout(() => {
+    if (closeResetTimerRef.current) {
+      clearTimeout(closeResetTimerRef.current);
+    }
+    closeResetTimerRef.current = setTimeout(() => {
+      closeResetTimerRef.current = null;
       setStep(1);
       setDirection(1);
       setPrivacyConsent(false);
       setSavedNotice(false);
+      setPhoneError(null);
       setSelfieError(null);
       setDownloadError(null);
     }, 200);
@@ -336,6 +364,13 @@ export function MuchicardSignupModal({
             onSubmit={(e) => {
               e.preventDefault();
               if (!privacyConsent) return;
+              const digitsCount = phone.replace(/\D/g, "").length;
+              if (digitsCount < 9) {
+                setPhoneError("יש להזין מספר טלפון תקין (לפחות 9 ספרות).");
+                phoneInputRef.current?.focus();
+                return;
+              }
+              setPhoneError(null);
               goToStep(2);
             }}
             className="space-y-3.5 text-start"
@@ -382,16 +417,32 @@ export function MuchicardSignupModal({
                   טלפון נייד (וואטסאפ) *
                 </label>
                 <input
+                  ref={phoneInputRef}
                   id="mc-phone"
                   type="tel"
+                  inputMode="tel"
                   required
                   autoComplete="tel"
                   dir="ltr"
+                  aria-invalid={Boolean(phoneError)}
+                  aria-describedby={phoneError ? "mc-phone-error" : undefined}
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    if (phoneError) setPhoneError(null);
+                  }}
                   placeholder="054-0000000"
                   className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
                 />
+                {phoneError && (
+                  <p
+                    id="mc-phone-error"
+                    role="alert"
+                    className="text-xs font-semibold leading-snug text-danger-foreground"
+                  >
+                    {phoneError}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-1">

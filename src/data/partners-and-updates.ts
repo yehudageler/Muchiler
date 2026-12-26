@@ -164,7 +164,7 @@ export const PARTNER_TOOLS_DATA: PartnerTool[] = [
   },
   {
     id: "doctor-insurance",
-    name: "רופא עד ההוסטל + ביטוח מטיילים",
+    name: "רופא עד ההוסטל 24/7",
     shortTitle: "רופא להוסטל וביטוח",
     cardTitle: "רופא עד ההוסטל 24/7",
     tagline:

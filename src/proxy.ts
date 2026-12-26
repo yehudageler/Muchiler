@@ -19,15 +19,7 @@ const COUNTRY_SLUG_ALIASES: Record<string, string> = {
   puertorico: "puerto-rico",
 };
 
-const LIVE_MUCHICARD_COUNTRIES = new Set([
-  "peru",
-  "colombia",
-  "argentina",
-  "brazil",
-  "mexico",
-  "nicaragua",
-  "chile",
-]);
+const LIVE_MUCHICARD_COUNTRIES = new Set(["peru"]);
 
 /** Normalize pathname to lowercase with a single leading slash and no trailing slash (preserving "/"). */
 function normalizePathname(pathname: string): string {

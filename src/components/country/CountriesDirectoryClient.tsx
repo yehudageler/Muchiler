@@ -169,7 +169,7 @@ export function CountriesDirectoryClient({
           <div className="flex flex-wrap items-center justify-between gap-2.5 md:flex-nowrap md:gap-3">
             {/* Region Filter Underline Tabs */}
             <div
-              role="tablist"
+              role="group"
               aria-label="סינון יעדים לפי אזור"
               className="flex min-w-0 flex-1 items-center gap-4 overflow-x-auto no-scrollbar sm:gap-7"
             >
@@ -179,8 +179,7 @@ export function CountriesDirectoryClient({
                   <button
                     key={tab.id}
                     type="button"
-                    role="tab"
-                    aria-selected={isActive}
+                    aria-pressed={isActive}
                     onClick={() => setRegionFilter(tab.id)}
                     className={`shrink-0 cursor-pointer whitespace-nowrap border-b-2 py-3 text-sm transition-colors md:py-3.5 ${
                       isActive
@@ -213,7 +212,7 @@ export function CountriesDirectoryClient({
                 isMobileSearchVisible ? "סגירת חיפוש" : "חיפוש מדינה או יעד"
               }
               aria-expanded={isMobileSearchVisible}
-              className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors md:hidden ${
+              className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors md:hidden ${
                 isMobileSearchVisible
                   ? "bg-primary-soft text-primary"
                   : "text-heading hover:bg-surface"
@@ -429,7 +428,7 @@ export function CountriesDirectoryClient({
         )}
       </div>
 
-      {/* Full-Bleed Sky-Slate Band (#eaf2f8) for the 21 Additional Destinations */}
+      {/* Full-Bleed Warm-Stone Band (bg-surface #f6f5f1, border-card-edge #e4e0d6) for the 21 Additional Destinations */}
       {filteredAdditional.length > 0 && (
         <SectionBand surface="slate" ariaLabelledBy="more-countries-heading">
           <div className="space-y-6 sm:space-y-8">
@@ -473,7 +472,7 @@ export function CountriesDirectoryClient({
                         >
                           <div className="flex min-w-0 items-center gap-2">
                             <CountryFlag slug={dest.slug} label={dest.nameHe} />
-                            <span className="truncate font-heading text-sm font-bold text-heading transition-colors group-hover:text-primary sm:text-[15px]">
+                            <span className="line-clamp-2 break-words font-heading text-sm font-bold leading-snug text-heading transition-colors group-hover:text-primary sm:text-[15px]">
                               {dest.nameHe}
                             </span>
                           </div>

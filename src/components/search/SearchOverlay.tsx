@@ -306,6 +306,12 @@ export function SearchOverlay({
       ? activeIndex
       : -1;
 
+  const isListboxVisible = displayedResults.length > 0;
+  const activeDescendantId =
+    isListboxVisible && resolvedActiveIndex >= 0
+      ? getSearchOptionId(resolvedActiveIndex)
+      : undefined;
+
   React.useEffect(() => {
     if (resolvedActiveIndex >= 0) {
       itemRefs.current[resolvedActiveIndex]?.scrollIntoView({
@@ -454,6 +460,11 @@ export function SearchOverlay({
                 onKeyDown={handleInputKeyDown}
                 placeholder="חיפוש מדינה, טרק, כספומט, מוצ׳יקארד או כלי..."
                 aria-label="שורת חיפוש"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={isListboxVisible}
+                aria-controls={SEARCH_LISTBOX_ID}
+                aria-activedescendant={activeDescendantId}
                 className="h-14 w-full rounded-xl border border-primary bg-background ps-11 pe-11 text-base font-medium text-foreground shadow-xs ring-2 ring-primary/15 placeholder:text-muted-foreground focus:outline-none focus:ring-primary/25"
               />
               {query.length > 0 && (
@@ -652,10 +663,16 @@ export function SearchOverlay({
                         : "קיצורי דרך ליעדים וכלים מובילים"}
                     </span>
                   </div>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div
+                    id={SEARCH_LISTBOX_ID}
+                    role="listbox"
+                    aria-label="קיצורי דרך מומלצים"
+                    className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+                  >
                     {shortcutItems.map((item, idx) => (
                       <SearchResultRow
                         key={item.id}
+                        id={getSearchOptionId(idx)}
                         item={item}
                         query=""
                         isSelected={resolvedActiveIndex === idx}
@@ -716,7 +733,7 @@ export function SearchOverlay({
             </div>
           ) : (
             /* Active Search Results */
-            <div className="space-y-2.5" role="listbox" aria-label="תוצאות חיפוש">
+            <div className="space-y-2.5">
               {searchResult.detectedCorrection && (
                 <div className="flex items-center gap-2 rounded-lg border border-primary/20 bg-primary-soft px-3 py-2 text-xs font-semibold text-primary-soft-foreground">
                   <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -726,10 +743,16 @@ export function SearchOverlay({
                 </div>
               )}
 
-              <div className="space-y-2">
+              <div
+                id={SEARCH_LISTBOX_ID}
+                role="listbox"
+                aria-label="תוצאות חיפוש"
+                className="space-y-2"
+              >
                 {searchResult.items.map((item, idx) => (
                   <SearchResultRow
                     key={item.id}
+                    id={getSearchOptionId(idx)}
                     item={item}
                     query={searchResult.detectedCorrection ?? query}
                     isSelected={resolvedActiveIndex === idx}
@@ -750,7 +773,14 @@ export function SearchOverlay({
   );
 }
 
+const SEARCH_LISTBOX_ID = "search-results-listbox";
+
+function getSearchOptionId(idx: number) {
+  return `search-result-option-${idx}`;
+}
+
 interface SearchResultRowProps {
+  id: string;
   item: QuickSearchItem;
   query: string;
   isSelected: boolean;
@@ -760,6 +790,7 @@ interface SearchResultRowProps {
 }
 
 function SearchResultRow({
+  id,
   item,
   query,
   isSelected,
@@ -777,6 +808,7 @@ function SearchResultRow({
   return (
     <Link
       ref={linkRef}
+      id={id}
       href={item.href}
       role="option"
       aria-selected={isSelected}

@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { ALL_LATAM_DESTINATIONS, COUNTRIES_DATA } from "@/data/countries";
+import { PERU_SUB_GUIDES } from "@/data/peru-sub-guides";
 import {
   MUCHICARD_BENEFITS_DATA,
   MUCHICARD_FAQ_ITEMS,
@@ -266,6 +267,19 @@ export const getQuickSearchIndex = unstable_cache(
       }
     }
 
+    for (const sg of PERU_SUB_GUIDES) {
+      items.push({
+        id: `sub-guide-peru-${sg.id}`,
+        kind: "guide",
+        title: sg.title,
+        subtitle: `מדריך פרו • ${sg.subtitle}`,
+        href: "/countries/peru#sub-guides",
+        keywords: `${sg.title} ${sg.subtitle} ${sg.categoryLabel ?? ""} פרו מדריך טרק יעד`.trim(),
+        countrySlug: "peru",
+        countryNameHe: "פרו",
+      });
+    }
+
     for (const extra of Object.values(ALL_LATAM_DESTINATIONS)) {
       items.push({
         id: `extra-${extra.slug}`,
@@ -293,7 +307,11 @@ export const getQuickSearchIndex = unstable_cache(
         href: `/muchicard/${b.countrySlug}?benefit=${encodeURIComponent(b.id)}`,
         keywords: `${b.nameHe} ${b.nameEn} ${b.city} ${b.countryNameHe} ${b.categoryLabel} ${
           b.isKosherFriendly ? "כשר חבד שבת מסעדה אוכל" : ""
-        } ${b.whatsappLang === "he" ? "עברית מענה בעברית" : ""}`.trim(),
+        } ${b.whatsappLang === "he" ? "עברית מענה בעברית" : ""} ${(
+          b.discountItems ?? []
+        ).join(" ")} ${b.description.slice(0, 160)}`
+          .replace(/\s+/g, " ")
+          .trim(),
         countrySlug: b.countrySlug,
         countryNameHe: b.countryNameHe,
         city: b.city,

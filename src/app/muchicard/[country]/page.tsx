@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import {
   getMuchicardBenefitsByCountry,
   getMuchicardCountrySummaries,
-  getMuchicardFaqItems,
 } from "@/lib/data";
 import { getCountryImage } from "@/lib/country-images";
 import { SITE_URL } from "@/lib/site";
@@ -18,6 +17,12 @@ interface MuchicardCountryPageProps {
 
 async function getCountryMeta(countrySlug: string) {
   const normalized = countrySlug.toLowerCase();
+  const summaries = await getMuchicardCountrySummaries();
+  const isLive = summaries.some(
+    (c) => c.slug === normalized && c.isMuchiCardLive,
+  );
+  if (!isLive) return null;
+
   const matching = await getMuchicardBenefitsByCountry(normalized);
   if (matching.length === 0) return null;
 
@@ -34,7 +39,7 @@ async function getCountryMeta(countrySlug: string) {
 export async function generateStaticParams() {
   const summaries = await getMuchicardCountrySummaries();
   return summaries
-    .filter((c) => c.count > 0)
+    .filter((c) => c.isMuchiCardLive && c.count > 0)
     .map((c) => ({ country: c.slug }));
 }
 
@@ -46,7 +51,7 @@ export async function generateMetadata({
 
   if (!meta) {
     return {
-      title: "היעד לא נמצא | מוצ׳יקארד",
+      title: "היעד לא נמצא במוצ׳יקארד",
     };
   }
 
@@ -96,23 +101,7 @@ export default async function MuchicardCountryPage({
     notFound();
   }
 
-  const [countryBenefits, faqItems] = await Promise.all([
-    getMuchicardBenefitsByCountry(meta.slug),
-    getMuchicardFaqItems(),
-  ]);
-
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqItems.map((item) => ({
-      "@type": "Question",
-      name: item.q,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: item.a,
-      },
-    })),
-  };
+  const countryBenefits = await getMuchicardBenefitsByCountry(meta.slug);
 
   const siteUrl = SITE_URL;
 
@@ -142,12 +131,6 @@ export default async function MuchicardCountryPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: serializeJsonLd(breadcrumbLd),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: serializeJsonLd(faqJsonLd),
         }}
       />
 

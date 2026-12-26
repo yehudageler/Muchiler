@@ -10,12 +10,28 @@ import { ActionBanner } from "@/components/ui/action-banner";
 
 export const revalidate = 3600;
 
+const PAGE_TITLE = "אודות מוצ׳ילר וצור קשר";
+const PAGE_DESCRIPTION =
+  "הסיפור של מוצ׳ילר מאז 2011, המודל של 0% עמלה מבתי העסק, דרכי יצירת קשר, דיווח על עסק בשטח וקבוצות הקהילה הרשמיות.";
+
 export const metadata: Metadata = {
-  title: "אודות מוצ׳ילר וצור קשר",
-  description:
-    "הסיפור של מוצ׳ילר מאז 2011, המודל של 0% עמלה מבתי העסק, דרכי יצירת קשר, דיווח על עסק בשטח וקבוצות הקהילה הרשמיות.",
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
   alternates: {
     canonical: "/about",
+  },
+  openGraph: {
+    type: "website",
+    locale: "he_IL",
+    siteName: "מוצ׳ילר - דרום ומרכז אמריקה",
+    url: "/about",
+    title: `${PAGE_TITLE} | מוצ׳ילר`,
+    description: PAGE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${PAGE_TITLE} | מוצ׳ילר`,
+    description: PAGE_DESCRIPTION,
   },
 };
 

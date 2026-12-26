@@ -71,6 +71,7 @@ function renderInlineLinks(text: string, keyPrefix: string): React.ReactNode[] {
           className="font-semibold text-primary underline decoration-primary/40 underline-offset-2 transition hover:text-primary-hover hover:decoration-primary"
         >
           {label}
+          <span className="sr-only"> (נפתח בחלון חדש)</span>
         </a>
       );
     } else {
@@ -649,7 +650,7 @@ export function PeruGuideInteractive({
                   href="#sub-guides"
                   aria-current={activeChapterId === "sub-guides" ? "true" : undefined}
                   onClick={(e) => handleAnchorJump(e, "sub-guides")}
-                  className={`relative z-10 rounded-lg px-2.5 py-1.5 text-sm whitespace-nowrap shrink-0 transition-colors ${
+                  className={`relative z-10 inline-flex min-h-10 items-center rounded-lg px-2.5 py-1.5 text-sm whitespace-nowrap md:min-h-0 shrink-0 transition-colors ${
                     activeChapterId === "sub-guides"
                       ? pillIndicator.ready
                         ? "font-bold text-primary"
@@ -672,7 +673,7 @@ export function PeruGuideInteractive({
                     href={`#${ch.id}`}
                     aria-current={isCurrent ? "true" : undefined}
                     onClick={(e) => handleAnchorJump(e, ch.id)}
-                    className={`relative z-10 rounded-lg px-2.5 py-1.5 text-sm whitespace-nowrap shrink-0 transition-colors ${
+                    className={`relative z-10 inline-flex min-h-10 items-center rounded-lg px-2.5 py-1.5 text-sm whitespace-nowrap md:min-h-0 shrink-0 transition-colors ${
                       isCurrent
                         ? pillIndicator.ready
                           ? "font-bold text-primary"
@@ -688,7 +689,7 @@ export function PeruGuideInteractive({
               {hasWarnings && (
                 <a
                   href="#country-warnings"
-                  className="relative z-10 rounded-lg px-2.5 py-1.5 text-sm font-medium text-muted-foreground whitespace-nowrap shrink-0 hover:bg-surface hover:text-heading transition-colors"
+                  className="relative z-10 inline-flex min-h-10 items-center rounded-lg px-2.5 py-1.5 text-sm md:min-h-0 font-medium text-muted-foreground whitespace-nowrap shrink-0 hover:bg-surface hover:text-heading transition-colors"
                 >
                   אזהרות שטח
                 </a>
@@ -696,7 +697,7 @@ export function PeruGuideInteractive({
 
               <Link
                 href={muchicardHref}
-                className="relative z-10 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-primary whitespace-nowrap shrink-0 hover:bg-primary-soft/60 transition-colors"
+                className="relative z-10 inline-flex min-h-10 items-center rounded-lg px-2.5 py-1.5 text-sm md:min-h-0 font-semibold text-primary whitespace-nowrap shrink-0 hover:bg-primary-soft/60 transition-colors"
               >
                 הטבות מוצ׳יקארד
               </Link>

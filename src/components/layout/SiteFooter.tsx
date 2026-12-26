@@ -38,7 +38,7 @@ export function SiteFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="ערוץ הוואטסאפ של מוצ׳ילר"
-                className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/15 transition-colors"
+                className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/15 transition-colors"
               >
                 <svg
                   aria-hidden="true"
@@ -53,7 +53,7 @@ export function SiteFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="קהילת הפייסבוק של מוצ׳ילר"
-                className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/15 transition-colors"
+                className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/15 transition-colors"
               >
                 <svg
                   aria-hidden="true"

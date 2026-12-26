@@ -47,6 +47,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
   const { openSearch, prefetchSearchIndex } = useSearch();
   const [openPillarId, setOpenPillarId] = React.useState<NavPillarId | null>(null);
   const closeButtonRef = React.useRef<HTMLButtonElement>(null);
+  const dialogRef = React.useRef<HTMLDivElement>(null);
   const previousFocusRef = React.useRef<HTMLElement | null>(null);
 
   const handleClose = React.useCallback(() => {
@@ -54,10 +55,25 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
     onClose();
   }, [onClose]);
 
+  // Stable handler so parent re-renders (inline onClose) never re-run the
+  // open/close effect and bounce focus.
+  const onEscapeClose = React.useEffectEvent(() => {
+    handleClose();
+  });
+
+  // Capture the opener (hamburger) synchronously on open, before focus moves.
+  React.useLayoutEffect(() => {
+    if (!open) return;
+    const active = document.activeElement;
+    previousFocusRef.current =
+      active instanceof HTMLElement && active !== document.body
+        ? active
+        : null;
+  }, [open]);
+
   React.useEffect(() => {
     if (!open) return;
 
-    previousFocusRef.current = document.activeElement as HTMLElement | null;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
@@ -68,7 +84,31 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        handleClose();
+        onEscapeClose();
+        return;
+      }
+
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement;
+        const isInside =
+          active instanceof Node && dialogRef.current.contains(active);
+
+        if (e.shiftKey && (active === first || !isInside)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (active === last || !isInside)) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
 
@@ -78,9 +118,18 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
       cancelAnimationFrame(focusTimer);
       document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", onKeyDown);
-      previousFocusRef.current?.focus();
+
+      const previous = previousFocusRef.current;
+      const target =
+        previous && previous.isConnected
+          ? previous
+          : document.querySelector<HTMLElement>(
+              'button[aria-haspopup="dialog"][aria-label="פתיחת תפריט ניווט"]'
+            );
+      previousFocusRef.current = null;
+      target?.focus();
     };
-  }, [open, handleClose]);
+  }, [open]);
 
   const handleSearchClick = () => {
     handleClose();
@@ -102,6 +151,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
           />
 
           <m.div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label="תפריט ניווט ראשי"

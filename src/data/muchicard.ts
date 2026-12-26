@@ -108,7 +108,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     discountBadge: "20 סול הנחה",
     discountBadgeEn: "20 PEN discount",
     description:
-      "סוכנות טיולים לשייט לאיי פאלומינו, ״הגלפגוס של לימה״. צפייה בפינגווינים ובעלי כנף ייחודיים, שחייה עם אריות ים לרמת נגיעה, כולל חליפת הצלה, חליפת צלילה והסעות הלוך וחזור. בניהולו של בנחמין.",
+      "סוכנות טיולים לשייט לאיי פאלומינו, ״הגלאפגוס של לימה״. צפייה בפינגווינים ובעלי כנף ייחודיים, שחייה עם אריות ים לרמת נגיעה, כולל חליפת הצלה, חליפת צלילה והסעות הלוך וחזור. בניהולו של בנחמין.",
     whatsappPhone: "51931430105",
     whatsappLang: "en",
     address: "Coronel Inclán 399, Miraflores, Lima",
@@ -250,7 +250,7 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
     categoryLabel: "לינה והוסטלים",
     nameHe: "הוסטל רוצ׳ה וואקאצ׳ינה",
     nameEn: "Hospedaje Rocha Huacachina",
-    discountBadge: "10% הנחה על הלינה בווטסאפ ובבוקינג",
+    discountBadge: "10% הנחה על הלינה בוואטסאפ ובבוקינג",
     discountBadgeEn: "10% accommodation discount",
     description:
       "ממוקם בנווה המדבר 100 מטר מהאגם. חדרים פרטיים בלבד עם שירותים ומקלחת פרטיים, בריכה, בר, פרגולה, פינות ישיבה וערסלים. הוסטל פשוט ובסיסי בניהולו של אדוארדו.",
@@ -262,6 +262,8 @@ export const MUCHICARD_BENEFITS_DATA: MuchicardBenefit[] = [
       "https://www.booking.com/hotel/pe/hospedaje-rocha.he.html?aid=1902994&no_rooms=1&group_adults=1",
     reviewsUrl:
       "https://drive.google.com/drive/folders/1BMQyjMQnzqc4IMFmdnJA7cBqIJfwuMdB?usp=sharing",
+    exclusionNote:
+      "יש לוודא זכאות להנחה בהזמנה ישירה מול ההוסטל לפני הזמנה ב-Booking",
   },
   {
     id: "pe-12",
@@ -620,7 +622,7 @@ export const SAFETY_WARNINGS_DATA: SafetyWarning[] = [
     severity: "critical",
     title: "סכנת חיים: אטרקציית דאון לא מוסמכת ביבשת (ריו וקולומביה)",
     details:
-      "דיס-המלצה קריטית: בעקבות תאונה קטלנית בריו ב-21.2.2026 שבה נהרגו טייס ותייר ותאונה קטלנית נוספת ב-2026 ליד מדג׳ין בקולומביה, אין לסגור רחיפת דאון אצל מאכרים בחוף, אלא אך ורק מול מדריכים מוסמכים ומבוטחים המופיעים ברשימה הבדוקה.",
+      "דיס-המלצה קריטית: בעקבות תאונה קטלנית בריו ב-21.2.2026 שבה נהרגו טייס ותייר ותאונה קטלנית נוספת ב-2026 ליד מדיין בקולומביה, אין לסגור רחיפת דאון אצל מאכרים בחוף, אלא אך ורק מול מדריכים מוסמכים ומבוטחים המופיעים ברשימה הבדוקה.",
   },
   {
     id: "warn-cl-1",
@@ -646,9 +648,9 @@ export const SAFETY_WARNINGS_DATA: SafetyWarning[] = [
     id: "warn-br-3",
     countrySlug: "brazil",
     countryNameHe: "ברזיל",
-    city: "אילייה גראנדה",
+    city: "איליה גרנג׳י",
     severity: "warning",
-    title: "דיס-המלצה באילייה גראנדה: סוכנויות כריס נילדו ומרטין סנרייז",
+    title: "דיס-המלצה באיליה גרנג׳י: סוכנויות כריס נילדו ומרטין סנרייז",
     details:
       "דיס-המלצה על סוכנויות כריס נילדו ומרטין סנרייז לטרק הזריחה (פיקו דו פאפאגיו) עקב יחס פרו-פלסטיני.",
   },
@@ -806,9 +808,9 @@ export const SAFETY_WARNINGS_DATA: SafetyWarning[] = [
     id: "warn-co-2",
     countrySlug: "colombia",
     countryNameHe: "קולומביה",
-    city: "מדג׳ין",
+    city: "מדיין",
     severity: "warning",
-    title: "דיס-המלצה במדג׳ין: הוסטל ארקדיה ופליפה עיצוב שיער",
+    title: "דיס-המלצה במדיין: הוסטל ארקדיה ופליפה עיצוב שיער",
     details:
       "דיווחים על גירוש ישראלים בהוסטל ארקדיה ועוקץ באשראי אצל פליפה עיצוב שיער (וכן יחס לא נוח לישראלים ב-Cloud 9 והוסטל קיווי).",
   },

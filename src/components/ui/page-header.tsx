@@ -240,7 +240,7 @@ export function PageHeader(props: PageHeaderProps) {
               <Link
                 href={props.backHref ?? "/muchicard"}
                 aria-label="חזרה למוצ׳יקארד"
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-heading hover:bg-surface active:scale-95 transition-all shrink-0"
+                className="min-h-10 min-w-10 w-10 h-10 rounded-lg flex items-center justify-center text-heading hover:bg-surface active:scale-95 transition-all shrink-0"
               >
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
@@ -265,7 +265,7 @@ export function PageHeader(props: PageHeaderProps) {
                 aria-expanded={isSearchVisible}
                 onClick={props.onSearchToggle}
                 className={cn(
-                  "w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer",
+                  "min-h-10 min-w-10 w-10 h-10 rounded-lg flex items-center justify-center transition-colors cursor-pointer",
                   isSearchVisible
                     ? "bg-primary-soft text-primary"
                     : "text-heading hover:bg-surface"
@@ -307,7 +307,7 @@ export function PageHeader(props: PageHeaderProps) {
           )}
 
           <div
-            role="tablist"
+            role="group"
             aria-label="סינון לפי קטגוריה"
             className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3"
           >
@@ -317,11 +317,10 @@ export function PageHeader(props: PageHeaderProps) {
                 <button
                   key={cat.id}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
+                  aria-pressed={active}
                   onClick={() => props.onCategoryChange(cat.id)}
                   className={cn(
-                    "h-8 sm:h-9 px-3 sm:px-3.5 rounded-lg border text-sm whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
+                    "min-h-10 h-10 sm:h-9 px-3 sm:px-3.5 rounded-lg border text-sm whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
                     active
                       ? "bg-primary border-primary text-primary-foreground font-bold"
                       : "bg-background border-card-edge text-muted-foreground font-medium hover:bg-surface hover:text-heading"
@@ -418,34 +417,44 @@ export function PageHeader(props: PageHeaderProps) {
       ) : (
         <section
           aria-label={props.title}
-          className="relative overflow-hidden bg-vip-surface py-8 md:py-14 text-vip-foreground"
+          className="relative overflow-hidden border-b border-card-edge bg-surface py-8 md:py-14 text-heading"
         >
           <div className="max-w-6xl mx-auto px-4 md:px-6 space-y-2 text-start">
             {props.breadcrumbs && props.breadcrumbs.length > 0 && (
-              <div className="hidden md:flex items-center gap-2 text-[13px] text-white/75 font-medium">
+              <div className="hidden md:flex items-center gap-2 text-[13px] text-muted-foreground font-medium">
                 {props.breadcrumbs.map((crumb, idx) => (
                   <React.Fragment key={crumb.label}>
                     {idx > 0 && <span aria-hidden="true">/</span>}
                     {crumb.href ? (
                       <Link
                         href={crumb.href}
-                        className="hover:text-white transition-colors"
+                        className="hover:text-heading transition-colors"
                       >
                         {crumb.label}
                       </Link>
                     ) : (
-                      <span className="text-white font-semibold">
+                      <span className="text-heading font-semibold">
                         {crumb.label}
                       </span>
                     )}
                   </React.Fragment>
                 ))}
+                {props.lastUpdated && (
+                  <>
+                    <span aria-hidden="true" className="text-border">
+                      ·
+                    </span>
+                    <span className="text-muted-foreground">
+                      עודכן: {props.lastUpdated}
+                    </span>
+                  </>
+                )}
               </div>
             )}
-            <h1 className="font-heading text-3xl md:text-5xl font-bold leading-tight text-white">
+            <h1 className="font-heading text-3xl md:text-5xl font-bold leading-tight text-heading">
               {props.title}
             </h1>
-            <p className="text-sm md:text-lg text-white/85">{props.subtitle}</p>
+            <p className="text-sm md:text-lg text-muted-foreground">{props.subtitle}</p>
           </div>
         </section>
       )}
@@ -469,7 +478,7 @@ export function PageHeader(props: PageHeaderProps) {
             {props.tabs.map((tab) => {
               const active = props.activeTabId === tab.id;
               const tabClass = cn(
-                "py-3 md:py-3.5 border-b-2 text-sm whitespace-nowrap shrink-0 transition-colors",
+                "inline-flex min-h-10 items-center py-2.5 md:py-3.5 border-b-2 text-sm whitespace-nowrap shrink-0 transition-colors",
                 active
                   ? "border-primary text-primary font-bold"
                   : "border-transparent text-muted-foreground font-medium hover:text-heading"

@@ -12,12 +12,28 @@ import { CountriesDirectoryClient } from "@/components/country/CountriesDirector
 
 export const revalidate = 3600;
 
+const PAGE_TITLE = "מדריכי מדינות והכנה לדרום ומרכז אמריקה";
+const PAGE_DESCRIPTION =
+  "כל מדריכי המדינות של מוצ׳ילר למטיילים בדרום ומרכז אמריקה: פרו, ברזיל, ארגנטינה, קולומביה, מקסיקו, ניקרגואה ועוד 21 יעדים ביבשת, לצד מדריכי הכנה כלליים לטיול.";
+
 export const metadata: Metadata = {
-  title: "מדריכי מדינות והכנה לדרום ומרכז אמריקה",
-  description:
-    "כל מדריכי המדינות של מוצ׳ילר למטיילים בדרום ומרכז אמריקה: פרו, ברזיל, ארגנטינה, קולומביה, מקסיקו, ניקרגואה ועוד 21 יעדים ביבשת, לצד מדריכי הכנה כלליים לטיול.",
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
   alternates: {
     canonical: "/countries",
+  },
+  openGraph: {
+    type: "website",
+    locale: "he_IL",
+    siteName: "מוצ׳ילר - דרום ומרכז אמריקה",
+    url: "/countries",
+    title: `${PAGE_TITLE} | מוצ׳ילר`,
+    description: PAGE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${PAGE_TITLE} | מוצ׳ילר`,
+    description: PAGE_DESCRIPTION,
   },
 };
 

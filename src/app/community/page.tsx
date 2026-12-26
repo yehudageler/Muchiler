@@ -19,12 +19,28 @@ import { WarningsListClient } from "@/components/community/WarningsListClient";
 
 export const revalidate = 3600;
 
+const PAGE_TITLE = "קהילה, מבזקי שטח ואזהרות";
+const PAGE_DESCRIPTION =
+  "ערוץ העדכונים הרשמי של מוצ׳ילר בוואטסאפ, קהילת הפייסבוק, מבזקי שטח בזמן אמת ואזהרות ודיס-המלצות למטיילים בדרום ומרכז אמריקה.";
+
 export const metadata: Metadata = {
-  title: "קהילה, מבזקי שטח ואזהרות",
-  description:
-    "ערוץ העדכונים הרשמי של מוצ׳ילר בוואטסאפ, קהילת הפייסבוק, מבזקי שטח בזמן אמת ואזהרות ודיס-המלצות למטיילים בדרום ומרכז אמריקה.",
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
   alternates: {
     canonical: "/community",
+  },
+  openGraph: {
+    type: "website",
+    locale: "he_IL",
+    siteName: "מוצ׳ילר - דרום ומרכז אמריקה",
+    url: "/community",
+    title: `${PAGE_TITLE} | מוצ׳ילר`,
+    description: PAGE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${PAGE_TITLE} | מוצ׳ילר`,
+    description: PAGE_DESCRIPTION,
   },
 };
 
@@ -314,7 +330,7 @@ export default async function CommunityPage() {
             />
             <Link
               href="/about#contact"
-              className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
+              className="inline-flex min-h-10 shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
             >
               <span>דיווח על מקרה חדש</span>
               <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />

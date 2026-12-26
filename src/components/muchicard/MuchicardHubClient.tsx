@@ -266,7 +266,7 @@ export function MuchicardHubClient({
               </span>
             </div>
             <div className="text-xs text-muted-foreground mt-1">
-              <span className="font-semibold text-primary">בקרוב · יוטען במיגרציה</span>
+              <span className="font-semibold text-primary">זמין בקרוב</span>
             </div>
           </div>
         </div>
@@ -287,7 +287,15 @@ export function MuchicardHubClient({
             </span>
           </div>
           <div className="text-xs sm:text-[13px] text-muted-foreground mt-1">
-            <Bdi>{country.count}</Bdi> הטבות פעילות
+            {country.slug === "peru" && country.count < 20 ? (
+              <>
+                <Bdi>{country.count}</Bdi> לדוגמה (מתוך <Bdi>85+</Bdi>)
+              </>
+            ) : (
+              <>
+                <Bdi>{country.count}</Bdi> הטבות פעילות
+              </>
+            )}
           </div>
         </div>
         <ChevronLeft className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
@@ -417,6 +425,11 @@ export function MuchicardHubClient({
                   <p className="text-sm font-medium text-muted-foreground">
                     לא נמצאו הטבות התואמות לחיפוש &ldquo;{q}&rdquo;.
                   </p>
+                  {/כשר(?:ה|ות)?/.test(q) && (
+                    <p className="text-sm text-foreground">
+                      הטבות כשרות בארגנטינה ובמדינות נוספות יעלו לאתר בקרוב
+                    </p>
+                  )}
                   <button
                     type="button"
                     onClick={handleClearSearch}

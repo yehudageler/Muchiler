@@ -7,6 +7,7 @@ import {
   Coins,
   CreditCard,
   FileCheck2,
+  Info,
   MapPin,
 } from "lucide-react";
 import {
@@ -142,6 +143,73 @@ function splitFactDetail(text: string): { primary: string; secondary?: string } 
   return { primary: text };
 }
 
+type SafetyWarningList = Awaited<ReturnType<typeof getSafetyWarnings>>;
+
+function SafetyWarningsBand({
+  nameHe,
+  warnings,
+  zeroFeeAtms,
+}: {
+  nameHe: string;
+  warnings: SafetyWarningList;
+  zeroFeeAtms?: string[];
+}) {
+  return (
+    <SectionBand
+      id="country-warnings"
+      surface="slate"
+      ariaLabel="חשוב לדעת לפני שיוצאים"
+      className="scroll-mt-28"
+    >
+      <div className="space-y-5 sm:space-y-7">
+        <SectionHeading
+          title="חשוב לדעת לפני שיוצאים"
+          endSlot={
+            <Link
+              href="/community#warnings"
+              className="group inline-flex min-h-10 w-fit shrink-0 items-center gap-1 whitespace-nowrap text-sm font-bold text-primary hover:underline"
+            >
+              <span>לכל אזהרות השטח</span>
+              <ChevronLeft
+                className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
+                aria-hidden="true"
+              />
+            </Link>
+          }
+        />
+
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {zeroFeeAtms && zeroFeeAtms.length > 0 && (
+            <InfoCard
+              tier="neutral"
+              eyebrow="טיפ שטח"
+              location={nameHe}
+              title="כספומטים ללא עמלה מקומית"
+            >
+              <p>
+                למשיכת מזומן מומלץ להעדיף כספומטים של{" "}
+                <Bdi>{zeroFeeAtms.join(", ")}</Bdi> הפטורים מעמלת שימוש מקומית.
+              </p>
+            </InfoCard>
+          )}
+
+          {warnings.map((w) => (
+            <InfoCard
+              key={w.id}
+              tier={w.severity === "critical" ? "danger" : "caution"}
+              eyebrow={w.severity === "critical" ? "אזהרת בטיחות" : "שימו לב"}
+              location={w.city}
+              title={formatWarningTitle(w.title)}
+            >
+              <p>{w.details}</p>
+            </InfoCard>
+          ))}
+        </div>
+      </div>
+    </SectionBand>
+  );
+}
+
 function NextRouteSection({
   currentNameHe,
   items,
@@ -166,7 +234,20 @@ function NextRouteSection({
           id="next-route-heading"
           title={`היעד הבא במסלול מ${currentNameHe}`}
           subtitle="מדינות סמוכות ותחנות המשך נפוצות ביבשת"
-          action={{ label: "לכל 27 המדינות", href: "/countries" }}
+          endSlot={
+            <Link
+              href="/countries"
+              className="group inline-flex min-h-10 w-fit shrink-0 items-center gap-1 whitespace-nowrap text-sm font-bold text-primary hover:underline"
+            >
+              <span>
+                לכל <Bdi>27</Bdi> המדינות
+              </span>
+              <ChevronLeft
+                className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
+                aria-hidden="true"
+              />
+            </Link>
+          }
         />
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
@@ -174,7 +255,7 @@ function NextRouteSection({
             <Link
               key={item.slug}
               href={`/countries/${item.slug}`}
-              className="group bg-card rounded-xl border border-card-edge p-3.5 sm:p-4 shadow-card flex items-center justify-between gap-2 hover:border-primary/50 active:scale-[0.98] transition-all"
+              className="group bg-card rounded-xl border border-card-edge p-3.5 sm:p-4 shadow-card flex min-h-11 items-center justify-between gap-2 hover:border-primary/50 active:scale-[0.98] transition-all"
             >
               <div className="min-w-0 text-start">
                 <div className="flex items-center gap-2">
@@ -224,7 +305,12 @@ export async function generateMetadata({
   }
 
   const nameHe = country?.nameHe ?? unseeded!.nameHe;
-  const pageTitle = `${nameHe} - מפה, מסלולים, מזג אוויר, ערים והמלצות לינה`;
+  const isSummaryTier = country?.guideTier === "summary";
+  const pageTitle = country?.isFullGuideReady
+    ? `${nameHe} - מפה, מסלולים, מזג אוויר, ערים והמלצות לינה`
+    : isSummaryTier
+      ? `${nameHe} - תמצית יעד, עונה מומלצת, ויזה והטבות מוצ׳יקארד`
+      : `${nameHe} - מדריך, מוקדי עניין, קהילה והטבות מוצ׳יקארד`;
   const description =
     country?.tagline ??
     unseeded?.tagline ??
@@ -288,6 +374,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
 
   // 1. Additional LATAM & Caribbean destinations (21 destinations)
   if (!country && unseeded) {
+    const unseededWarnings = await getSafetyWarnings(unseeded.slug);
     const breadcrumbLd = {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -395,6 +482,13 @@ export default async function CountryPage({ params }: CountryPageProps) {
           </div>
         </SectionBand>
 
+        {unseededWarnings.length > 0 && (
+          <SafetyWarningsBand
+            nameHe={unseeded.nameHe}
+            warnings={unseededWarnings}
+          />
+        )}
+
         <NextRouteSection
           currentNameHe={unseeded.nameHe}
           items={relatedDestinations}
@@ -446,7 +540,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
             href="/tools#flyout"
             className="text-primary underline decoration-primary/40 underline-offset-2 hover:text-primary-hover"
           >
-            (+ כרטיס יציאה FlyOut)
+            (+ כרטיס יציאה <Bdi>FlyOut</Bdi>)
           </Link>
         </span>
       ) : (
@@ -500,80 +594,12 @@ export default async function CountryPage({ params }: CountryPageProps) {
     },
   ];
 
-  if (c.slug === "peru") {
-    jsonLdGraph.push({
-      "@type": "FAQPage",
-      mainEntity: [
-        {
-          "@type": "Question",
-          name: "מתי העונה הכי טובה לטוס ולעשות טרקים בפרו?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "חודשי יוני-ספטמבר (החורף בהרים) הם העונה היבשה והמומלצת ביותר לטרקים בהווארז ובקוסקו.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "האם יש כספומטים ללא עמלה מקומית בפרו?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "כן, כספומטי Banco de la Nación (MultiRed) ו-BanBif פטורים מעמלת משיכה מקומית.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "האם חייבים כרטיס יציאה מפרו?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "כן, חברות התעופה דורשות הצגת כרטיס יציאה בתוקף בצ׳ק-אין לטיסה לפרו. חברי מוצ׳יקארד מקבלים כרטיס יציאה חינם ב-FlyOut.",
-          },
-        },
-      ],
-    });
-  }
-
   const warningsSection = hasWarningsBand && (
-    <SectionBand
-      id="country-warnings"
-      surface="slate"
-      ariaLabel="חשוב לדעת לפני שיוצאים"
-      className="scroll-mt-28"
-    >
-      <div className="space-y-5 sm:space-y-7">
-        <SectionHeading
-          title="חשוב לדעת לפני שיוצאים"
-          action={{ label: "לכל אזהרות השטח", href: "/community#warnings" }}
-        />
-
-        <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {c.zeroFeeAtms && c.zeroFeeAtms.length > 0 && (
-            <InfoCard
-              tier="neutral"
-              eyebrow="טיפ שטח"
-              location={c.nameHe}
-              title="כספומטים ללא עמלה מקומית"
-            >
-              <p>
-                למשיכת מזומן מומלץ להעדיף כספומטים של{" "}
-                <Bdi>{c.zeroFeeAtms.join(", ")}</Bdi> הפטורים מעמלת שימוש מקומית.
-              </p>
-            </InfoCard>
-          )}
-
-          {countryWarnings.map((w) => (
-            <InfoCard
-              key={w.id}
-              tier={w.severity === "critical" ? "danger" : "caution"}
-              eyebrow={w.severity === "critical" ? "אזהרת בטיחות" : "שימו לב"}
-              location={w.city}
-              title={formatWarningTitle(w.title)}
-            >
-              <p>{w.details}</p>
-            </InfoCard>
-          ))}
-        </div>
-      </div>
-    </SectionBand>
+    <SafetyWarningsBand
+      nameHe={c.nameHe}
+      warnings={countryWarnings}
+      zeroFeeAtms={c.zeroFeeAtms}
+    />
   );
 
   // Full Guide Country (Peru)
@@ -620,14 +646,14 @@ export default async function CountryPage({ params }: CountryPageProps) {
 
         <SectionBand
           surface="white"
-          ariaLabel={`קבוצת הוואטסאפ של ${c.nameHe}`}
+          ariaLabel="ערוץ העדכונים של מוצ׳ילר בוואטסאפ"
           className="lg:hidden"
         >
           <ActionBanner
             variant="community"
-            title={`קבוצת הוואטסאפ של ${c.nameHe}`}
+            title="ערוץ העדכונים של מוצ׳ילר בוואטסאפ"
             subtitle="עדכוני שטח, שותפים לטרקים והמלצות בזמן אמת."
-            ctaLabel="להצטרפות לקבוצה"
+            ctaLabel="להצטרפות לערוץ"
             href={c.whatsappGroupUrl}
           />
         </SectionBand>
@@ -636,27 +662,12 @@ export default async function CountryPage({ params }: CountryPageProps) {
           currentNameHe={c.nameHe}
           items={relatedDestinations}
           surface="slate"
-          className="lg:bg-background"
         />
       </div>
     );
   }
 
   // Seeded Country Preview (Brazil, Argentina, Colombia, Mexico, Nicaragua)
-  const previewTabs = [
-    { id: "highlights", label: "מוקדי עניין", href: "#highlights" },
-    ...(hasWarningsBand
-      ? [{ id: "warnings", label: "חשוב לדעת", href: "#country-warnings" }]
-      : []),
-    { id: "community", label: "קהילה", href: "#community-banner" },
-    {
-      id: "muchicard",
-      label: "הטבות מוצ׳יקארד",
-      href: muchicardHref,
-      isRoute: true,
-    },
-  ];
-
   return (
     <div className="bg-background">
       <script
@@ -682,8 +693,6 @@ export default async function CountryPage({ params }: CountryPageProps) {
         ]}
         cheatSheetAriaLabel={`שליף מהיר על ${c.nameHe}`}
         cheatSheetItems={cheatSheetItems}
-        tabs={previewTabs}
-        activeTabId="highlights"
       />
 
       <SectionBand
@@ -693,7 +702,21 @@ export default async function CountryPage({ params }: CountryPageProps) {
         ariaLabel={`מוקדי העניין המרכזיים ב${c.nameHe}`}
         className="scroll-mt-28"
       >
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12 items-start">
+        <div className="space-y-6">
+          <div
+            role="note"
+            className="flex items-start gap-2.5 rounded-lg border border-card-edge bg-surface px-3.5 py-2.5 text-sm leading-relaxed text-muted-foreground text-start"
+          >
+            <Info
+              className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+              aria-hidden="true"
+            />
+            <span>
+              תמצית יעד - המדריך המורחב המלא יעלה לאתר בקרוב
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12 items-start">
           <div className="space-y-6 lg:col-span-7 text-start">
             <div className="space-y-2">
               <h2 className="font-heading text-xl font-bold leading-snug text-heading sm:text-[28px]">
@@ -744,7 +767,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
                           ? `/muchicard/${c.slug}?cat=carnival`
                           : "/muchicard"
                       }
-                      className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-vip-gold px-4 text-sm font-bold text-vip-gold-foreground transition hover:bg-vip-gold-hover sm:w-auto"
+                      className="inline-flex min-h-11 sm:min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-vip-gold px-4 text-sm font-bold text-vip-gold-foreground transition hover:bg-vip-gold-hover sm:w-auto"
                     >
                       <span>
                         להטבות וכרטיסי קרנבל <Bdi>2027</Bdi>
@@ -753,9 +776,9 @@ export default async function CountryPage({ params }: CountryPageProps) {
                     </Link>
                     <Link
                       href="/tools#booking"
-                      className="inline-flex min-h-10 w-full items-center justify-center rounded-lg border border-card-edge bg-card px-4 text-sm font-semibold text-heading transition hover:bg-surface sm:w-auto"
+                      className="inline-flex min-h-11 sm:min-h-10 w-full items-center justify-center rounded-lg border border-card-edge bg-card px-4 text-sm font-semibold text-heading transition hover:bg-surface sm:w-auto"
                     >
-                      <span>הזמנת לינה מראש ב-Booking</span>
+                      <span>הזמנת לינה מראש ב-<Bdi>Booking</Bdi></span>
                     </Link>
                   </div>
                 </InfoCard>
@@ -779,9 +802,9 @@ export default async function CountryPage({ params }: CountryPageProps) {
           >
             <ActionBanner
               variant="community"
-              title={`קבוצת הוואטסאפ של ${c.nameHe}`}
+              title="ערוץ העדכונים של מוצ׳ילר בוואטסאפ"
               subtitle="עדכוני שטח, שותפים לטיול והמלצות בזמן אמת."
-              ctaLabel="להצטרפות לקבוצה"
+              ctaLabel="להצטרפות לערוץ"
               href={c.whatsappGroupUrl}
             />
 
@@ -801,6 +824,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
               }}
             />
           </div>
+          </div>
         </div>
       </SectionBand>
 
@@ -809,7 +833,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
       <NextRouteSection
         currentNameHe={c.nameHe}
         items={relatedDestinations}
-        surface={hasWarningsBand ? "white" : "slate"}
+        surface="slate"
       />
     </div>
   );

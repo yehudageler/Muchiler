@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Check, ChevronLeft, ExternalLink, X } from "lucide-react";
 import type { PartnerTool } from "@/types/muchiler";
+import { closeDialogSmoothly } from "@/lib/dialog-motion";
 import { Bdi, renderBidiText } from "@/components/ui/bdi";
 import { CouponCopyButton } from "@/components/home/CouponCopyButton";
 import { PartnerBrandMark } from "@/components/tools/PartnerBrandMark";
@@ -28,7 +29,12 @@ export function PartnerDetailSheet({ tool, onClose }: PartnerDetailSheetProps) {
       dialog.returnValue = "";
       onClose();
     };
+    const handleCancel = (e: Event) => {
+      e.preventDefault();
+      void closeDialogSmoothly(dialog);
+    };
     dialog.addEventListener("close", handleClose);
+    dialog.addEventListener("cancel", handleCancel);
 
     let cleanupFallback: (() => void) | undefined;
     if (!("closedBy" in HTMLDialogElement.prototype)) {
@@ -47,7 +53,7 @@ export function PartnerDetailSheet({ tool, onClose }: PartnerDetailSheetProps) {
       };
       const onUp = (e: PointerEvent) => {
         if (pressedOutside && isOutside(e)) {
-          dialog.close();
+          void closeDialogSmoothly(dialog);
         }
       };
       dialog.addEventListener("pointerdown", onDown);
@@ -60,6 +66,7 @@ export function PartnerDetailSheet({ tool, onClose }: PartnerDetailSheetProps) {
 
     return () => {
       dialog.removeEventListener("close", handleClose);
+      dialog.removeEventListener("cancel", handleCancel);
       cleanupFallback?.();
     };
   }, [onClose]);
@@ -72,16 +79,20 @@ export function PartnerDetailSheet({ tool, onClose }: PartnerDetailSheetProps) {
       ref={dialogRef}
       aria-labelledby={titleId}
       {...({ closedby: "any" } as React.DialogHTMLAttributes<HTMLDialogElement>)}
-      className="mt-auto mb-0 mx-0 w-full max-w-none overflow-hidden rounded-t-2xl rounded-b-none border-t border-card-edge bg-background p-0 text-foreground shadow-[0_-8px_28px_rgba(14,36,54,0.18)] open:flex open:flex-col max-h-[90dvh] sm:m-auto sm:w-[calc(100dvw-2rem)] sm:max-w-lg sm:rounded-xl sm:border sm:shadow-2xl sm:max-h-[88dvh]"
+      className="muchiler-sheet mt-auto mb-0 mx-0 w-full max-w-none overflow-hidden rounded-t-2xl rounded-b-none border-t border-card-edge bg-background p-0 text-foreground shadow-[0_-8px_28px_rgba(14,36,54,0.18)] open:flex open:flex-col max-h-[90dvh] sm:m-auto sm:w-[calc(100dvw-2rem)] sm:max-w-lg sm:rounded-xl sm:border sm:shadow-2xl sm:max-h-[88dvh]"
     >
       {/* Top Drag Handle + Close Button */}
-      <div className="relative shrink-0 px-4 pt-3 pb-3 min-h-[44px] flex items-center justify-center border-b border-border/60">
+      <div className="relative shrink-0 px-4 pt-3 pb-3 min-h-[52px] flex items-center justify-center border-b border-border/60">
         <div aria-hidden="true" className="w-10 h-1 rounded-sm bg-border sm:hidden" />
         <button
           type="button"
-          onClick={() => dialogRef.current?.close()}
+          onClick={() => {
+            if (dialogRef.current) {
+              void closeDialogSmoothly(dialogRef.current);
+            }
+          }}
           aria-label="סגירת פרטי השירות"
-          className="absolute end-4 top-2.5 w-8 h-8 rounded-lg bg-surface-chip text-heading flex items-center justify-center hover:bg-border/70 active:scale-95 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="absolute end-3 top-2 min-h-10 min-w-10 w-10 h-10 rounded-lg bg-surface-chip text-heading flex items-center justify-center hover:bg-border/70 active:scale-95 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -189,7 +200,7 @@ export function PartnerDetailSheet({ tool, onClose }: PartnerDetailSheetProps) {
             className="w-full h-11 rounded-lg bg-primary text-primary-foreground text-sm font-bold flex items-center justify-center gap-2 hover:bg-primary-hover active:scale-[0.98] transition-all"
           >
             <span>{tool.ctaLabel ?? "מעבר לשירות"}</span>
-            <ExternalLink className="h-4 w-4 rtl:rotate-180 shrink-0" aria-hidden="true" />
+            <ExternalLink className="h-4 w-4 rtl:-scale-x-100 shrink-0" aria-hidden="true" />
             <span className="sr-only"> (נפתח בחלון חדש)</span>
           </a>
         </div>

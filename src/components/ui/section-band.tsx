@@ -29,8 +29,9 @@ const PADDING_CLASSES: Record<NonNullable<SectionBandProps["padding"]>, string> 
 };
 
 /**
- * Alternates page sections cleanly between crisp white (#ffffff), sky-slate (#eaf2f8),
- * and VIP navy (#0e2436) with consistent 1px borders and generous spacing.
+ * Alternates page sections cleanly between crisp white (#ffffff), warm-stone
+ * `--surface` (#f6f5f1, "slate" variant), and VIP navy (#0e2436) with consistent
+ * 1px `--border-card` (#e4e0d6) borders and generous spacing.
  */
 export function SectionBand({
   surface = "white",

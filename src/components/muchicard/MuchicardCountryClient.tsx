@@ -266,6 +266,9 @@ export function MuchicardCountryClient({
 
   const isMobileSearchVisible = mobileSearchOpen || searchQuery.length > 0;
 
+  // Peru currently ships a curated sample of the full 85+ benefit club.
+  const isPeruSample = countrySlug === "peru" && benefits.length < 20;
+
   return (
     <div className="bg-surface min-h-[70vh]">
       <React.Suspense fallback={null}>
@@ -280,7 +283,7 @@ export function MuchicardCountryClient({
               <Link
                 href="/muchicard"
                 aria-label="חזרה למוצ׳יקארד"
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-heading hover:bg-surface active:scale-95 transition-all shrink-0"
+                className="w-10 h-10 rounded-lg flex items-center justify-center text-heading hover:bg-surface active:scale-95 transition-all shrink-0"
               >
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
@@ -315,7 +318,7 @@ export function MuchicardCountryClient({
                   setMobileSearchOpen((prev) => !prev);
                 }}
                 className={cn(
-                  "lg:hidden w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer",
+                  "lg:hidden w-10 h-10 rounded-lg flex items-center justify-center transition-colors cursor-pointer",
                   isMobileSearchVisible
                     ? "bg-primary-soft text-primary"
                     : "text-heading hover:bg-surface"
@@ -359,7 +362,7 @@ export function MuchicardCountryClient({
 
           {/* Mobile Category Chips Row (Desktop uses the sticky 280px sidebar) */}
           <div
-            role="tablist"
+            role="group"
             aria-label="סינון לפי קטגוריה"
             className="flex lg:hidden items-center gap-2 overflow-x-auto no-scrollbar pb-3"
           >
@@ -369,8 +372,7 @@ export function MuchicardCountryClient({
                 <button
                   key={cat.id}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
+                  aria-pressed={active}
                   onClick={() =>
                     updateSearchParams({
                       cat: cat.id === "all" ? null : cat.id,
@@ -378,7 +380,7 @@ export function MuchicardCountryClient({
                     })
                   }
                   className={cn(
-                    "h-8 sm:h-9 px-3 sm:px-3.5 rounded-lg border text-sm whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
+                    "h-10 px-3 sm:px-3.5 rounded-lg border text-sm whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
                     active
                       ? "bg-primary border-primary text-primary-foreground font-bold"
                       : "bg-background border-card-edge text-muted-foreground font-medium hover:bg-surface hover:text-heading"
@@ -397,7 +399,7 @@ export function MuchicardCountryClient({
           {/* Desktop (lg+) Sticky Inline-Start Filter Sidebar */}
           <aside
             aria-label="סינון הטבות"
-            className="hidden lg:block lg:sticky lg:top-20 space-y-4"
+            className="hidden lg:block lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:overscroll-contain space-y-4"
           >
             <div className="rounded-xl border border-card-edge bg-card p-4 shadow-card space-y-5 text-start">
               {/* Always-open Desktop Search */}
@@ -604,16 +606,26 @@ export function MuchicardCountryClient({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-heading text-base sm:text-lg font-bold text-heading whitespace-nowrap">
                 <Bdi>{filteredBenefits.length}</Bdi> הטבות
-                <span
-                  className={
-                    selectedCity !== "all"
-                      ? "hidden sm:inline"
-                      : "hidden min-[360px]:inline"
-                  }
-                >
-                  {" "}
-                  ב{countryNameHe}
-                </span>
+                {isPeruSample ? (
+                  <>
+                    {" "}
+                    לדוגמה{" "}
+                    <span className="text-sm font-semibold text-muted-foreground">
+                      (מתוך <Bdi>85+</Bdi>)
+                    </span>
+                  </>
+                ) : (
+                  <span
+                    className={
+                      selectedCity !== "all"
+                        ? "hidden sm:inline"
+                        : "hidden min-[360px]:inline"
+                    }
+                  >
+                    {" "}
+                    ב{countryNameHe}
+                  </span>
+                )}
               </h2>
 
               <div className="flex lg:hidden flex-wrap items-center gap-2 shrink-0">
@@ -628,7 +640,7 @@ export function MuchicardCountryClient({
                         })
                       }
                       className={cn(
-                        "h-9 appearance-none [-webkit-appearance:none] bg-none rounded-lg border bg-card ps-2.5 pe-7 text-xs sm:text-sm font-semibold text-heading transition-colors cursor-pointer focus:border-primary focus:outline-none",
+                        "h-10 appearance-none [-webkit-appearance:none] bg-none rounded-lg border bg-card ps-2.5 pe-7 text-xs sm:text-sm font-semibold text-heading transition-colors cursor-pointer focus:border-primary focus:outline-none",
                         selectedCity !== "all"
                           ? "border-primary bg-primary-soft text-primary-soft-foreground"
                           : "border-card-edge hover:bg-surface-chip"
@@ -656,7 +668,7 @@ export function MuchicardCountryClient({
                     updateSearchParams({ he: hebrewOnly ? null : "1" })
                   }
                   className={cn(
-                    "h-9 px-2.5 sm:px-3 rounded-lg border text-xs sm:text-sm font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
+                    "h-10 px-2.5 sm:px-3 rounded-lg border text-xs sm:text-sm font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
                     hebrewOnly
                       ? "bg-nature border-nature text-nature-foreground"
                       : "bg-card border-nature text-nature hover:bg-nature-soft"
@@ -675,7 +687,7 @@ export function MuchicardCountryClient({
                       updateSearchParams({ kosher: kosherOnly ? null : "1" })
                     }
                     className={cn(
-                      "h-9 px-2.5 sm:px-3 rounded-lg border text-xs sm:text-sm font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
+                      "h-10 px-2.5 sm:px-3 rounded-lg border text-xs sm:text-sm font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
                       kosherOnly
                         ? "bg-primary border-primary text-primary-foreground"
                         : "bg-card border-card-edge text-heading hover:bg-primary-soft"

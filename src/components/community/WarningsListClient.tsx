@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { renderBidiText } from "@/components/ui/bdi";
+import { Bdi, renderBidiText } from "@/components/ui/bdi";
 import { InfoCard } from "@/components/ui/info-card";
 import { cn } from "@/lib/utils";
 
@@ -96,14 +96,13 @@ export function WarningsListClient({
 
       {countries.length > 1 && (
         <div
-          role="tablist"
+          role="group"
           aria-label="סינון אזהרות לפי מדינה"
           className="flex flex-wrap items-center gap-2"
         >
           <button
             type="button"
-            role="tab"
-            aria-selected={selectedCountry === "all"}
+            aria-pressed={selectedCountry === "all"}
             onClick={() => setSelectedCountry("all")}
             className={cn(
               "h-9 rounded-lg border px-3 text-xs sm:text-sm font-semibold transition-colors cursor-pointer",
@@ -112,7 +111,7 @@ export function WarningsListClient({
                 : "border-card-edge bg-card text-heading hover:bg-primary-soft"
             )}
           >
-            כל המדינות ({warnings.length})
+            כל המדינות <Bdi>({warnings.length})</Bdi>
           </button>
           {countries.map((c) => {
             const active = selectedCountry === c.slug;
@@ -120,8 +119,7 @@ export function WarningsListClient({
               <button
                 key={c.slug}
                 type="button"
-                role="tab"
-                aria-selected={active}
+                aria-pressed={active}
                 onClick={() => setSelectedCountry(c.slug)}
                 className={cn(
                   "h-9 rounded-lg border px-3 text-xs sm:text-sm font-semibold transition-colors cursor-pointer",
@@ -176,9 +174,13 @@ export function WarningsListClient({
             className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-card-edge bg-card px-4 text-sm font-bold text-primary shadow-card transition hover:border-primary/50 hover:bg-primary-soft"
           >
             <span>
-              {expanded
-                ? "צמצום הרשימה"
-                : `הצגת עוד ${remainingCount} דיווחים מהשטח`}
+              {expanded ? (
+                "צמצום הרשימה"
+              ) : (
+                <>
+                  הצגת עוד <Bdi>{remainingCount}</Bdi> דיווחים מהשטח
+                </>
+              )}
             </span>
             {expanded ? (
               <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />

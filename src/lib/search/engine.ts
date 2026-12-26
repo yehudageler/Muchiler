@@ -133,6 +133,13 @@ const SYNONYM_GROUPS: string[][] = [
   ["מוציקארד", "הנחה", "הנחות", "הטבה", "הטבות", "מועדון", "vip", "muchicard"],
 ];
 
+/** Common short-typo spellings mapped to the canonical normalized token (safe, no fuzzy matching on short words). */
+const TOKEN_ALIASES: Record<string, string[]> = {
+  פצו: ["פיצו"],
+  מצו: ["מאצו"],
+  מאצו: ["מאצו"],
+};
+
 const WARNING_INTENT_TOKENS = new Set([
   "אזהרה",
   "אזהרות",
@@ -223,6 +230,10 @@ function expandQueryToken(token: string): TokenVariant[] {
     seen.add(value);
     variants.push({ value, weight, allowFuzzy });
   };
+
+  for (const alias of TOKEN_ALIASES[token] ?? []) {
+    addVariant(alias, 0.95, true);
+  }
 
   if (token.length >= 3 && HEBREW_PREFIXES.has(token[0])) {
     const stripped = token.slice(1);
@@ -453,13 +464,18 @@ function scoreNormalizedQuery(
     let totalScore = 0;
     let allTokensMatched = true;
     let titleMatchCount = 0;
+    let allTokensDirect = true;
 
     for (const variants of tokenExpansions) {
       let tokenBest = 0;
+      let tokenDirect = 0;
       for (const variant of variants) {
         const s = scoreVariantAgainstItem(variant, entry);
         if (s > tokenBest) tokenBest = s;
+        // Non-synonym variants (original token, prefix-stripped, aliases) are "direct" matches
+        if (variant.allowFuzzy && s > tokenDirect) tokenDirect = s;
       }
+      if (tokenDirect <= 0) allTokensDirect = false;
 
       if (tokenBest <= 0) {
         // Fallback: if whole multi-word query matched a phrase synonym, allow single match on phrase
@@ -501,6 +517,11 @@ function scoreNormalizedQuery(
 
     if (titleMatchCount === tokenExpansions.length && tokenExpansions.length > 1) {
       totalScore += 20;
+    }
+
+    // Direct (non-synonym) matches always outrank synonym-only matches regardless of kind bonus
+    if (allTokensDirect) {
+      totalScore += 200;
     }
 
     totalScore += getKindHierarchyBonus(entry.item, hasWarningIntent);
