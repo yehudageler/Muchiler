@@ -23,16 +23,23 @@
 
 Complete these codebase updates before running any Payload media upload or Seed script:
 
-1. **Install Payload CMS v3 with Exact Version Pinning & `blocksAsJSON: true`:**
-   - Install `payload`, `@payloadcms/richtext-lexical`, `@payloadcms/plugin-seo`, `@payloadcms/db-postgres`, and `@payloadcms/storage-s3` pinned to the **exact same version** (no `^` caret in `package.json`, avoiding S3 adapter mismatch errors).
+1. **Install Payload CMS v3 (Stable) with Exact Version Pinning, `blocksAsJSON: true`, `versions.maxPerDoc` & `next.config.ts` Fixes:**
+   - Install `payload`, `@payloadcms/richtext-lexical`, `@payloadcms/plugin-seo`, `@payloadcms/db-postgres`, and `@payloadcms/storage-s3` pinned to the **exact same stable 3.x version** (`v3.94.2+` / `v3.97+`, NOT v4 beta; no `^` caret in `package.json`, avoiding S3 adapter mismatch errors).
    - Enable `blocksAsJSON: true` on `@payloadcms/db-postgres` **before** running the very first `pnpm payload migrate` (avoids heavy joins on block-rich guides).
+   - Set `versions: { drafts: true, maxPerDoc: 10 }` on every versioned collection so Supabase Micro (`1GB RAM`) Postgres version tables do not bloat over time.
    - Set `disableLocalStorage: true` on the `media` collection.
+   - Keep `unstable_cache` + `revalidateTag` (do **NOT** enable Next.js 16 `cacheComponents: true` due to known Payload v3 streaming/404 status-code quirks and `/admin` flashes).
+   - Update `next.config.ts`:
+     - Remove the global `turbopack.rules["*.css"]` wildcard (switch to `@tailwindcss/postcss` and scope `@import "tailwindcss";` to `src/app/(frontend)/globals.css` only) so it does not hijack Payload CSS Modules or admin tables.
+     - Disable `experimental.inlineCss: true` (conflicts globally with Payload `/admin` styles).
+     - Update **`Content-Security-Policy`**: allow the Supabase Storage CDN hostname in `img-src`, add **`frame-src`** for YouTube / Google Maps (`EmbedBlock`), allow GA4/GTM domains while removing `clarity.ms`, and switch `X-Frame-Options: DENY` / `frame-ancestors 'none'` to `SAMEORIGIN` / `'self'` if Payload Live Preview is enabled.
    - Verify a minimal standalone CLI script (`tsx`) loads `payload.config.ts` cleanly on Node 24 + Next.js 16 before writing the full seed script.
 
-2. **Resolve Chapter Types, `PeruRouteMap` Anchors, `MuchicardBenefit` Optionals & Lexical Media Renderer:**
+2. **Resolve Chapter Types, Peru Gold-Standard Preservation, Cache Limits, Search Scale & Lexical Media Renderer:**
    - Align `Country` / `GuideChapter` (`src/types/muchiler.ts`) and frontend components to a **single Lexical rich-text field per chapter** (supporting custom blocks `ActionCard`, `QuickLinks`, `WarningBox`, `DataTableBlock`, `EmbedBlock`) as defined in `docs/CMS_ARCHITECTURE.md`, replacing the nested `GuideSubSection[]` POC structure.
+   - **Preserve POC Peru Gold-Standard (`/countries/peru`):** Do **NOT** blindly overwrite Peru with raw Joomla Track A output — maintain a dedicated seed/override preserving Peru's upgraded editorial structure, quick-nav chapters, and interactive `PeruRouteMap` (`CountryMapStop.guideItemId` mapped either to deterministic `id` anchors emitted by the Lexical `H2`/`H3` React renderer or directly to `/countries/peru/[subSlug]`).
    - Keep `sub-guides` as a **single flat Lexical `content` field** (no `chapters[]`) with an auto-generated table of contents derived from `H2` headings.
-   - Define `PeruRouteMap` (`CountryMapStop.guideItemId`) linking after removing `GuideSubSection[]`: map each stop either to a deterministic `id` anchor emitted by the Lexical `H2`/`H3` React renderer or directly to its `/countries/peru/[subSlug]` route.
+   - Refactor `src/lib/data/index.ts` to per-country Payload queries (`where` + tight `select`) instead of caching all 27 full guides or 800+ businesses inside a single `unstable_cache` entry (prevents silently exceeding Next.js's **`2MB` Data Cache limit**), and switch `GET /api/search` to server-side filtering (`?q=...`, returning top ~25 hits via Postgres `pg_trgm` or server-cached index) instead of shipping ~1,500 items (~`0.7–1.2MB` JSON) to mobile clients.
    - In `MuchicardBenefit` (`src/types/muchiler.ts`), make potentially missing legacy fields optional (`nameEn?`, `discountBadgeEn?`, `whatsappPhone?`, `whatsappLang?`) and audit `BusinessBenefitCard`, `BusinessDetailSheet`, and `getQuickSearchIndex` so `null`/`undefined` never renders broken `wa.me/` links or empty labels.
    - Ensure the Lexical `upload` React node renderer selects pre-generated Payload WebP sizes (`card` `800px` or `hero` `1600px`) and renders explicit `width` and `height` attributes from the `media` document (matching `CMS_ARCHITECTURE.md`'s `images: { unoptimized: true }` strategy and preventing CLS).
 
@@ -41,20 +48,21 @@ Complete these codebase updates before running any Payload media upload or Seed 
    - Add a permanent `beforeValidate` / `beforeOperation` hook on `media` that sanitizes every filename to safe ASCII (`[a-zA-Z0-9._-]`, e.g., `k2-{legacyId}-{sha256_8}.{ext}`) while preserving the original Hebrew filename in `alt` / `originalFilename`.
    - Add `sourceHash` (`type: 'text', unique: true, index: true`) to `media` for DB-level idempotency.
 
-4. **Full Sub-Guides Wiring, Remote Image Patterns & Revalidation Endpoint:**
+4. **Full Sub-Guides, General Articles & `/proffesor/*` Wiring, Remote Image Patterns & Revalidation Endpoint:**
    - Create dynamic sub-guide route `src/app/countries/[slug]/[subSlug]/page.tsx` (currently only `src/app/countries/[slug]/page.tsx` exists).
-   - Wire sub-guides into all 4 supporting places so they are not orphaned:
+   - **Phase 0 Disposition for `234` `/proffesor/*/item/*` items + `113` General Articles (`347/563` legacy URLs):** Based on GSC clicks/impressions, explicitly decide whether to serve them via dedicated CMS routes/collections (e.g., `articles` / `directory-items` or extended `sub-guides` with optional `country` + `section`) or consolidate low-traffic items via targeted `301` redirects — avoiding Soft 404s.
+   - Wire sub-guides (and any added general/directory routes) into all 4 supporting places so they are not orphaned:
      1. `src/app/sitemap.ts` (emit all published `/countries/[slug]/[subSlug]` URLs).
-     2. `src/lib/data/index.ts` (`getSubGuideBySlug`, `getSubGuidesByCountry`, and feed sub-guides into `getQuickSearchIndex`).
+     2. `src/lib/data/index.ts` (`getSubGuideBySlug`, `getSubGuidesByCountry`, and feed sub-guides into the server-side search index).
      3. `src/lib/cache.ts` (add `CACHE_TAGS.subGuides` and `CACHE_TAGS.subGuide(countrySlug, subSlug)`).
      4. `src/data/peru-sub-guides.ts` (replace the 13 hardcoded external `https://www.muchiler.co.il/...html` links with internal routes).
    - Add Supabase Storage domain to `images.remotePatterns` in `next.config.ts` (production sets `images: { unoptimized: true }` per `CMS_ARCHITECTURE.md`; `skipTrailingSlashRedirect: true` is already configured).
-   - Create token-protected `POST /api/revalidate` invoking `revalidateContent()` from `src/lib/cache.ts` (standalone CLI scripts cannot call Next.js `revalidateTag`/`revalidatePath` directly).
+   - **Revalidation Endpoint (Already Implemented):** `POST /api/revalidate` already exists in `src/app/api/revalidate/route.ts` with `timingSafeEqual` protection calling `revalidateContent()` from `src/lib/cache.ts`. Do **not** recreate it — simply ensure `REVALIDATE_SECRET` is configured in Staging/Production and `.env.migration`.
 
 5. **Harden `src/proxy.ts`, Single-Generator Redirects & `next.config.ts` `headers()`:**
    - Generate redirect files from **one source of truth** (`url_master.csv` -> `scripts/migration/build_redirects.py`):
      - Narrow `src/proxy.ts` `matcher` to legacy patterns (`/index.php`, `*.html`, dynamic/Hebrew fallback paths, `410` paths) **PLUS `/:path+/`**. Because `skipTrailingSlashRedirect: true` is set in `next.config.ts`, keeping `/:path+/` in `matcher` guarantees `/countries/peru/` -> `/countries/peru` `301` normalization stays active while 99.9% of clean modern page views bypass the Node.js proxy.
-     - *(Optional / Conditional Vercel Bulk Redirects)*: If static 1:1 ASCII redirects fit cleanly within Vercel Pro's free **1,000-redirect quota**, `build_redirects.py` may auto-export up to **950** top GSC-traffic ASCII 1:1 URLs into `vercel.json` (`bulkRedirectsPath`), routing long-tail, percent-encoded Hebrew, `/index.php?option=...`, and `410` paths to `src/data/redirects.json`. If total static redirects exceed 1,000, keep all redirects in `src/data/redirects.json` inside the narrowed `proxy.ts` (avoids dual-file splits and the $50/mo overage). Never maintain redirect rules manually in two files.
+     - **Warning on Extensionless Legacy URLs & Vercel Bulk Redirects:** Legacy Joomla URLs include paths **without `.html` and without Hebrew** (e.g., `/max`, `/proffesor/*`, `/general/*`, `/brazil/carnival/*`). Never narrow `matcher` blindly without covering them. Because the live site has ~563 active pages, static 1:1 URLs should fit cleanly within Vercel Pro's free **1,000-redirect Bulk Redirects quota** — have `build_redirects.py` auto-export up to **950** static 1:1 URLs into `vercel.json` (`bulkRedirectsPath`, 0ms Edge lookup), routing long-tail, percent-encoded Hebrew, `/index.php?option=...`, and `410` paths to `src/data/redirects.json`. Verify during Staging audit how Bulk Redirects interacts with Joomla junk query params (`?Itemid=...`, `?start=...`). If total static redirects exceed 1,000, keep all redirects in `src/data/redirects.json` inside `proxy.ts` (avoiding the $50/mo overage). Never maintain redirect rules manually in two files.
    - Move `X-Robots-Tag: noindex, nofollow` (for Staging and `/admin`) into `headers()` in `next.config.ts`. **Operational note:** `headers()` is evaluated at **build time**, so flipping `ALLOW_INDEXING=true` at cutover **requires a Redeploy** (not just an env var toggle).
    - Fix these 5 items in `src/proxy.ts`:
      1. Wrap `decodeURIComponent(pathname)` in `try/catch` (prevents HTTP 500 `URIError` on malformed bot URLs) and apply Unicode `NFC` normalization + lowercase + strip trailing slash.
@@ -226,10 +234,12 @@ Complete these codebase updates before running any Payload media upload or Seed 
    - **48h prior:** Lower DNS TTL to `300` seconds. Keep legacy Joomla server running warm for at least 30 days post-launch.
    - **DNS & Email Safety:** Do **NOT** change Nameservers and do **NOT** modify `MX`, `SPF`, `DKIM`, or email records — update **only** the `@` `A` record and `www` `CNAME` to Vercel so `@muchiler.co.il` email stays uninterrupted.
    - **Cutover Checklist:**
-     1. Verify Vercel primary canonical domain (`www` vs. apex) matches the GSC-indexed domain 100%.
-     2. Disable/remove `NEXT_PUBLIC_CLARITY_ID` in Vercel Production (Amendment 13 compliance).
-     3. Set `ALLOW_INDEXING=true` in Vercel Production and **trigger a Redeploy** (required so `next.config.ts` `headers()` removes `X-Robots-Tag: noindex, nofollow`).
-     4. Switch DNS `A`/`CNAME` records.
-     5. Run `pnpm audit:seo --url=https://www.muchiler.co.il --expect-indexable`.
-     6. Purge raw Joomla SQL dump containing user PII from local machines once cutover is verified.
-     7. Monitor GSC & Vercel Logs for 404s over the first 14–30 days.
+     1. Remove development routes (`src/app/design-lab` and `src/components/design-lab`) and confirm `src/app/admin/page.tsx` POC stub is replaced by Payload `(payload)`.
+     2. Verify MuchiCard signup hardening: client-side selfie resize/compression (`~1000px`, `<400KB`, handling `HEIC`) or Signed Upload URL, bot protection/rate limiting (Turnstile / Vercel WAF), `Grow` payment-to-application matching workflow, and automated deletion of **both** post-approval selfies (X days) **and** abandoned `pending_payment` orphans (48–72h).
+     3. Verify Vercel primary canonical domain (`www` vs. apex) matches the GSC-indexed domain 100%.
+     4. Disable/remove `NEXT_PUBLIC_CLARITY_ID` (and `PocAnalytics.tsx`) in Vercel Production, and confirm `GA4`/`GTM` + **Cookie Consent Banner / Google Consent Mode v2** configuration with the client's legal counsel (Amendment 13 compliance).
+     5. Set `ALLOW_INDEXING=true` in Vercel Production and **trigger a Redeploy** (required so `next.config.ts` `headers()` removes `X-Robots-Tag: noindex, nofollow`).
+     6. Switch DNS `A`/`CNAME` records.
+     7. Run `pnpm audit:seo --url=https://www.muchiler.co.il --expect-indexable`.
+     8. Purge raw Joomla SQL dump containing user PII from local machines once cutover is verified.
+     9. Monitor GSC & Vercel Logs for 404s over the first 14–30 days.
