@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מוצ׳ילר CMS - הדמיית פאנל ניהול (Payload v3)</title>
+  <style>
+    :root {
+      /* Muchiler Locked Design Tokens (POC v4.5 Warm Stone) + Payload v3 Restraint */
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --surface-subtle: #faf9f6;
+      --surface-chip: #f0ede6;
+      --border: #eae6de;
+      --border-card: #e4e0d6;
+      --heading: #0e2436;
+      --text: #14191f;
+      --muted: #525e6b;
+
+      --primary: #0e5a8a;
+      --primary-hover: #0a466d;
+      --primary-soft: #eef5fa;
+      --primary-soft-border: #bdd6ea;
+
+      --nature: #1b5e3f;
+      --nature-soft: #ecf5f0;
+      --nature-border: #cde3d7;
+
+      --vip: #0e2436;
+      --vip-gold: #e8bc4a;
+      --vip-gold-soft: #fdf7e6;
+      --vip-gold-border: #edd79b;
+      --vip-gold-text: #7a5607;
+
+      --danger: #c42b2b;
+      --danger-soft: #fdf2f2;
+      --danger-border: #f5c2c2;
+      --danger-text: #961d1d;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --shadow-card: 0 1px 3px rgba(14, 36, 54, 0.05);
+      --shadow-hover: 0 6px 18px rgba(14, 36, 54, 0.08);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+      --font-sans: "Heebo", "Arial Hebrew", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-heading: "Rubik", "Heebo", "Arial Hebrew", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select { font-family: inherit; }
+    h1, h2, h3, .font-heading { font-family: var(--font-heading); color: var(--heading); letter-spacing: -0.015em; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .ltr { direction: ltr; unicode-bidi: isolate; }
+
+    /* Top Demo Ribbon */
+    .demo-bar {
+      background: var(--vip);
+      color: #e2e8f0;
+      font-size: 13px;
+      padding: 7px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .demo-bar strong { color: #ffffff; font-weight: 700; }
+    .demo-bar-tag {
+      color: var(--vip-gold);
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    /* App Layout */
+    .app-shell {
+      display: flex;
+      flex: 1;
+      min-height: calc(100vh - 36px);
+    }
+
+    /* Sidebar (RTL Start / Right) */
+    .sidebar {
+      width: 256px;
+      background: var(--surface);
+      border-inline-end: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .sidebar-brand {
+      height: 58px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-md);
+      background: var(--primary);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-name { font-family: var(--font-heading); font-size: 16px; font-weight: 800; color: var(--heading); line-height: 1.1; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+
+    .sidebar-nav {
+      padding: 14px 10px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .nav-section { margin-bottom: 18px; }
+    .nav-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 0 10px 6px;
+    }
+    .nav-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+      text-align: start;
+    }
+    .nav-item:hover { background: var(--bg); }
+    .nav-item.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .nav-item-main {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .nav-item svg { width: 17px; height: 17px; flex-shrink: 0; opacity: 0.78; }
+    .nav-item.active svg { opacity: 1; color: var(--primary); }
+    .nav-count {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-item.active .nav-count { color: var(--primary); }
+
+    .sidebar-user {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .user-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--vip);
+      color: var(--vip-gold);
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .user-name { font-size: 13.5px; font-weight: 700; color: var(--heading); line-height: 1.2; }
+    .user-role { font-size: 12px; color: var(--muted); }
+
+    /* Main Column */
+    .main-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      height: 58px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .breadcrumbs strong { color: var(--heading); font-weight: 700; }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-card);
+      background: var(--surface);
+      color: var(--heading);
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .btn:hover { background: var(--bg); border-color: #cfc9bc; }
+    .btn svg { width: 15px; height: 15px; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-nature {
+      background: var(--nature);
+      border-color: var(--nature);
+      color: #ffffff;
+    }
+    .btn-nature:hover { background: #144930; border-color: #144930; }
+    .btn-toggle.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Workspace Content */
+    .workspace {
+      padding: 24px 28px 48px;
+      max-width: 1260px;
+      width: 100%;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .view-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .view-head h1 { font-size: 26px; font-weight: 800; line-height: 1.2; }
+    .view-head p { font-size: 14px; color: var(--muted); margin-top: 4px; max-width: 64ch; }
+
+    /* Payload v3 Dashboard Collection Cards */
+    .group-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--heading);
+      margin-bottom: 10px;
+      margin-top: 22px;
+    }
+    .group-title:first-of-type { margin-top: 0; }
+
+    .collection-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 14px;
+    }
+    .col-card {
+      background: var(--surface);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 160ms var(--ease), box-shadow 160ms var(--ease), border-color 160ms var(--ease);
+    }
+    .col-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--primary);
+    }
+    .col-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .col-card-title { font-family: var(--font-heading); font-size: 16px; font-weight: 700; color: var(--heading); }
+    .col-card-plus {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+    .col-card:hover .col-card-plus {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary-soft-border);
+    }
+    .col-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .col-card-count { font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
+
+    /* Recent Activity List (Clean Divided List) */
+    .activity-panel {
+      margin-top: 26px;
+      background: var(--surface);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .panel-head h2 { font-size: 15px; font-weight: 700; }
+    .activity-row {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease);
+    }
+    .activity-row:last-child { border-bottom: none; }
+    .activity-row:hover { background: var(--surface-subtle); }
+    .activity-title { font-weight: 600; color: var(--heading); }
+    .activity-meta { font-size: 13px; color: var(--muted); }
+
+    /* Status Semantic Text / Pills (Tables & Document Header Only) */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--radius-md);
+      white-space: nowrap;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .status-pub { background: var(--nature-soft); color: var(--nature); border: 1px solid var(--nature-border); }
+    .status-pub .status-dot { background: var(--nature); }
+    .status-draft { background: var(--vip-gold-soft); color: var(--vip-gold-text); border: 1px solid var(--vip-gold-border); }
+    .status-draft .status-dot { background: #b45309; }
+    .status-danger { background: var(--danger-soft); color: var(--danger-text); border: 1px solid var(--danger-border); }
+
+    /* Split Editor + Live Mobile Preview */
+    .editor-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 22px;
+      align-items: start;
+    }
+    .editor-layout.preview-hidden {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .editor-layout.preview-hidden .live-preview-col {
+      display: none;
+    }
+
+    .doc-card {
+      background: var(--surface);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .doc-tabs {
+      display: flex;
+      gap: 2px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      overflow-x: auto;
+    }
+    .doc-tab {
+      border: none;
+      background: transparent;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+    .doc-tab:hover { color: var(--heading); }
+    .doc-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    .doc-panel { padding: 20px 22px; }
+    .subtab { display: none; }
+    .subtab.active { display: block; }
+
+    /* Form Controls */
+    .field { margin-bottom: 18px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--heading);
+      margin-bottom: 6px;
+    }
+    .field-help { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
+    .input, .textarea, .select {
+      width: 100%;
+      font-size: 14px;
+      padding: 9px 12px;
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease);
+    }
+    .input:focus, .textarea:focus, .select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(14, 90, 138, 0.12);
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    /* Lexical Rich Text Editor */
+    .lexical-box {
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .lexical-bar {
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .lex-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--heading);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 130ms var(--ease), color 130ms var(--ease);
+    }
+    .lex-btn:hover { background: var(--surface-chip); }
+    .lex-sep { width: 1px; height: 18px; background: var(--border); margin: 0 2px; }
+    .lex-block-btn {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary-soft-border);
+    }
+    .lex-block-btn:hover { background: #dfeef8; }
+
+    .lexical-canvas {
+      padding: 18px 20px;
+      min-height: 280px;
+      font-size: 14.5px;
+      line-height: 1.75;
+      outline: none;
+    }
+    .lexical-canvas h2 { font-size: 18px; margin-bottom: 8px; }
+    .lexical-canvas p { margin-bottom: 12px; }
+
+    .cms-block {
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin: 14px 0;
+      background: var(--surface);
+    }
+    .cms-block-head {
+      padding: 7px 12px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--heading);
+    }
+    .cms-block.warn { border-color: var(--danger-border); }
+    .cms-block.warn .cms-block-head { background: var(--danger-soft); color: var(--danger-text); border-bottom-color: var(--danger-border); }
+    .cms-block.coupon { border-color: var(--vip-gold-border); }
+    .cms-block.coupon .cms-block-head { background: var(--vip-gold-soft); color: var(--vip-gold-text); border-bottom-color: var(--vip-gold-border); }
+    .cms-block-body { padding: 10px 12px; font-size: 13.5px; outline: none; }
+    .block-del {
+      border: none;
+      background: transparent;
+      color: inherit;
+      opacity: 0.7;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .block-del:hover { opacity: 1; text-decoration: underline; }
+
+    /* Live Mobile Preview Frame (Payload v3 Killer Feature) */
+    .live-preview-col {
+      position: sticky;
+      top: 76px;
+    }
+    .phone-frame {
+      background: var(--vip);
+      border-radius: 28px;
+      padding: 11px;
+      box-shadow: 0 14px 36px rgba(14, 36, 54, 0.18);
+    }
+    .phone-screen {
+      background: #ffffff;
+      border-radius: 20px;
+      overflow: hidden;
+      height: 590px;
+      display: flex;
+      flex-direction: column;
+    }
+    .phone-status {
+      background: #ffffff;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .phone-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 20px;
+    }
+    .pv-hero {
+      background: var(--vip);
+      color: #ffffff;
+      padding: 20px 16px 18px;
+    }
+    .pv-hero-sub { font-size: 12px; opacity: 0.85; margin-bottom: 4px; }
+    .pv-hero-title { font-family: var(--font-heading); font-size: 20px; font-weight: 800; line-height: 1.2; color: #ffffff; }
+    .pv-cheatsheet {
+      margin: 12px 12px 0;
+      background: var(--nature-soft);
+      border: 1px solid var(--nature-border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      font-size: 12.5px;
+    }
+    .pv-cheatsheet-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 3px 0;
+      border-bottom: 1px solid rgba(27, 94, 63, 0.12);
+    }
+    .pv-cheatsheet-row:last-child { border-bottom: none; }
+    .pv-cheatsheet-k { color: var(--nature); font-weight: 700; }
+    .pv-cheatsheet-v { color: var(--heading); text-align: end; }
+    .pv-article { padding: 14px 14px 0; font-size: 13px; line-height: 1.65; color: var(--text); }
+    .pv-article h2 { font-size: 15.5px; margin-bottom: 6px; color: var(--heading); }
+    .pv-article p { margin-bottom: 10px; }
+    .pv-warn {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
+      margin: 10px 0;
+      font-size: 12.5px;
+      color: var(--danger-text);
+    }
+    .pv-coupon {
+      background: var(--vip-gold-soft);
+      border: 1px solid var(--vip-gold-border);
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
+      margin: 10px 0;
+      font-size: 12.5px;
+      color: var(--vip-gold-text);
+    }
+    .preview-caption {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    /* Data Table */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .filter-row .input { max-width: 280px; }
+    .filter-row .select { max-width: 170px; }
+
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td {
+      padding: 12px 16px;
+      text-align: start;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--surface-subtle);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr { cursor: pointer; transition: background-color 120ms var(--ease); }
+    tbody tr:hover { background: var(--surface-subtle); }
+
+    /* MuchiCard Live Card Preview (Matches DESIGN_SYSTEM.md BusinessBenefitCard) */
+    .mc-edit-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 18px;
+      margin-top: 18px;
+      align-items: start;
+    }
+    .mc-live-card {
+      background: var(--surface);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+    .mc-live-top {
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .mc-live-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-md);
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .mc-live-gold {
+      background: var(--vip-gold);
+      color: var(--vip);
+      padding: 9px 14px;
+      font-weight: 800;
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Media Library Grid */
+    .upload-zone {
+      background: var(--surface);
+      border: 1.5px dashed var(--primary-soft-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 18px;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .upload-zone:hover { background: var(--primary-soft); border-color: var(--primary); }
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .media-card {
+      background: var(--surface);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+    .media-thumb {
+      height: 112px;
+      display: flex;
+      align-items: flex-end;
+      padding: 10px 12px;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .media-meta { padding: 11px 12px; font-size: 12.5px; }
+    .media-file { font-weight: 700; color: var(--heading); direction: ltr; text-align: start; margin-bottom: 3px; }
+
+    /* Google Snippet Preview */
+    .google-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      max-width: 600px;
+    }
+    .g-url { font-size: 12.5px; color: #3c4043; margin-bottom: 3px; }
+    .g-title { font-size: 18px; color: #1a0dab; font-weight: 600; margin-bottom: 4px; }
+    .g-desc { font-size: 13.5px; color: #4d5156; line-height: 1.5; }
+
+    /* Warnings Read-Only List */
+    .warn-list { display: flex; flex-direction: column; gap: 12px; }
+    .warn-card {
+      background: var(--surface);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      padding: 15px 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .warn-card.critical {
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+    }
+    .warn-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .warn-loc {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .warn-card.critical .warn-loc { color: var(--danger-text); }
+    .warn-title {
+      font-family: var(--font-heading);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--heading);
+      margin-bottom: 5px;
+    }
+    .warn-card.critical .warn-title { color: var(--danger-text); }
+    .warn-details { font-size: 13.5px; color: var(--text); line-height: 1.6; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      inset-inline-end: 22px;
+      background: var(--vip);
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(14, 36, 54, 0.24);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1060px) {
+      .editor-layout, .mc-edit-grid { grid-template-columns: 1fr; }
+      .live-preview-col { position: static; max-width: 360px; }
+    }
+    @media (max-width: 820px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; border-inline-end: none; border-bottom: 1px solid var(--border); }
+      .workspace { padding: 18px 16px 40px; }
+      .row-2 { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="demo-bar">
+    <div><strong>מוצ׳ילר CMS - תצוגה מקדימה של פאנל הניהול</strong> | ניתן לערוך את מדריך פרו ולראות את התצוגה במובייל מתעדכנת בזמן אמת</div>
+    <span class="demo-bar-tag">הדמיית פאנל ניהול - Payload CMS v3</span>
+  </div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">מוצ׳ילר CMS</div>
+          <div class="brand-sub">ניהול תוכן בעברית</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="תפריט ניהול">
+        <div class="nav-section">
+          <div class="nav-section-title">כללי</div>
+          <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+            <span class="nav-item-main">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+              <span>לוח בקרה</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">תוכן ומדריכים</div>
+          <button class="nav-item" data-view="guide" onclick="switchView('guide')">
+            <span class="nav-item-main">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <span>מדינות ומדריכים</span>
+            </span>
+            <span class="nav-count">27</span>
+          </button>
+          <button class="nav-item" onclick="switchView('guide')">
+            <span class="nav-item-main">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span>מאמרים ותתי-מדריכים</span>
+            </span>
+            <span class="nav-count">296</span>
+          </button>
+          <button class="nav-item" onclick="toast('234 פריטי חב״ד, התנדבות ודואר — מעדכנים פעם אחת ומופיעים אוטומטית גם בעמוד המדינה וגם באינדקס')">
+            <span class="nav-item-main">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>חב״ד, התנדבות ודואר</span>
+            </span>
+            <span class="nav-count">234</span>
+          </button>
+          <button class="nav-item" data-view="warnings" onclick="switchView('warnings')">
+            <span class="nav-item-main">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span>אזהרות ודיס-המלצה</span>
+            </span>
+            <span class="nav-count">26</span>
+          </button>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">מוצ׳יקארד</div>
+          <button class="nav-item" data-view="benefits" onclick="switchView('benefits')">
+            <span class="nav-item-main">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              <span>עסקי מוצ׳יקארד</span>
+            </span>
+            <span class="nav-count">812</span>
+          </button>
+          <button class="nav-item" data-view="applications" onclick="switchView('applications')">
+            <span class="nav-item-main">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>הרשמות מוצ׳יקארד</span>
+            </span>
+            <span class="nav-count">3</span>
+          </button>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">מדיה והגדרות</div>
+          <button class="nav-item" data-view="media" onclick="switchView('media')">
+            <span class="nav-item-main">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>ספריית תמונות</span>
+            </span>
+            <span class="nav-count">1,285</span>
+          </button>
+          <button class="nav-item" onclick="toast('מסך מרוכז לעדכון קופונים, קישורי אפיליאייט ובאנר עליון')">
+            <span class="nav-item-main">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>קופונים והגדרות אתר</span>
+            </span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-user">
+        <div class="user-avatar">מ</div>
+        <div>
+          <div class="user-name">צוות מוצ׳ילר</div>
+          <div class="user-role">מנהל ראשי (Admin)</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="breadcrumbs" id="breadcrumbs">
+          <span>מוצ׳ילר</span>
+          <span>/</span>
+          <strong>לוח בקרה</strong>
+        </div>
+        <div class="topbar-actions" id="topbar-actions">
+          <button class="btn" onclick="switchView('guide')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            <span>עריכת מדריך פרו (בלייב)</span>
+          </button>
+          <button class="btn btn-primary" onclick="switchView('benefits')">
+            <span>ניהול מוצ׳יקארד</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view active">
+          <div class="view-head">
+            <div>
+              <h1>לוח בקרה</h1>
+              <p>כל תוכן האתר מנוהל ממקום אחד בעברית מלאה. בחר קולקציה לעריכה או צור פריט חדש בלחיצה.</p>
+            </div>
+          </div>
+
+          <h2 class="group-title">תוכן ומדריכים</h2>
+          <div class="collection-grid">
+            <div class="col-card" onclick="switchView('guide')">
+              <div class="col-card-top">
+                <span class="col-card-title">מדינות ומדריכים</span>
+                <span class="col-card-plus" title="חדש">+</span>
+              </div>
+              <div class="col-card-meta">
+                <span>מדריכי Hub ראשיים</span>
+                <span class="col-card-count">27 מדינות</span>
+              </div>
+            </div>
+
+            <div class="col-card" onclick="switchView('guide')">
+              <div class="col-card-top">
+                <span class="col-card-title">מאמרים ותתי-מדריכים</span>
+                <span class="col-card-plus" title="חדש">+</span>
+              </div>
+              <div class="col-card-meta">
+                <span>ערים, טרקים ומדריכי הכנה</span>
+                <span class="col-card-count">296 מאמרים</span>
+              </div>
+            </div>
+
+            <div class="col-card" onclick="toast('234 פריטי חב״ד, התנדבות ודואר — מסונכרנים אוטומטית לעמודי המדינה עם כותרות SEO ייחודיות')">
+              <div class="col-card-top">
+                <span class="col-card-title">חב״ד, התנדבות ודואר</span>
+                <span class="col-card-plus" title="צפייה">→</span>
+              </div>
+              <div class="col-card-meta">
+                <span>אינדקס אוטומטי לעמודי המדינה</span>
+                <span class="col-card-count">234 פריטים</span>
+              </div>
+            </div>
+
+            <div class="col-card" onclick="switchView('warnings')">
+              <div class="col-card-top">
+                <span class="col-card-title">אזהרות ודיס-המלצה</span>
+                <span class="col-card-plus" title="צפייה">→</span>
+              </div>
+              <div class="col-card-meta">
+                <span>התרעות שטח פעילות</span>
+                <span class="col-card-count">26 אזהרות</span>
+              </div>
+            </div>
+          </div>
+
+          <h2 class="group-title">מוצ׳יקארד ומדיה</h2>
+          <div class="collection-grid">
+            <div class="col-card" onclick="switchView('benefits')">
+              <div class="col-card-top">
+                <span class="col-card-title">עסקי מוצ׳יקארד</span>
+                <span class="col-card-plus" title="חדש">+</span>
+              </div>
+              <div class="col-card-meta">
+                <span>הוסטלים, סוכנויות ומסעדות</span>
+                <span class="col-card-count">812 עסקים</span>
+              </div>
+            </div>
+
+            <div class="col-card" onclick="switchView('applications')">
+              <div class="col-card-top">
+                <span class="col-card-title">הרשמות מוצ׳יקארד</span>
+                <span class="col-card-plus" title="צפייה">→</span>
+              </div>
+              <div class="col-card-meta">
+                <span>אזור מנהלים מאובטח</span>
+                <span class="col-card-count">3 ממתינות</span>
+              </div>
+            </div>
+
+            <div class="col-card" onclick="switchView('media')">
+              <div class="col-card-top">
+                <span class="col-card-title">ספריית תמונות</span>
+                <span class="col-card-plus" title="העלאה">+</span>
+              </div>
+              <div class="col-card-meta">
+                <span>כיווץ WebP אוטומטי</span>
+                <span class="col-card-count">1,285 קבצים</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="activity-panel">
+            <div class="panel-head">
+              <h2>עודכנו לאחרונה</h2>
+              <span style="font-size:12.5px; color:var(--muted);">רענון מיידי לאתר ולחיפוש</span>
+            </div>
+            <div class="activity-row" onclick="switchView('guide')">
+              <div>
+                <div class="activity-title">מדריך פרו (Peru) - פרק מאצ׳ו פיצ׳ו</div>
+                <div class="activity-meta">מדינות ומדריכים · עודכן על ידי צוות מוצ׳ילר היום ב-14:20</div>
+              </div>
+              <span class="status-pill status-pub"><span class="status-dot"></span>מפורסם</span>
+            </div>
+            <div class="activity-row" onclick="switchView('benefits')">
+              <div>
+                <div class="activity-title">תכל׳ס פרו - סוכנות טיולים וטרקים (30 סול לטרקים)</div>
+                <div class="activity-meta">עסקי מוצ׳יקארד · עודכן אתמול ב-19:05</div>
+              </div>
+              <span class="status-pill status-pub"><span class="status-dot"></span>מפורסם</span>
+            </div>
+            <div class="activity-row" onclick="switchView('applications')">
+              <div>
+                <div class="activity-title">הרשמת מוצ׳יקארד חדשה: Noam Cohen</div>
+                <div class="activity-meta">הרשמות מוצ׳יקארד · תשלום Grow אושר לפני 12 דקות</div>
+              </div>
+              <span class="status-pill status-draft"><span class="status-dot"></span>ממתין לאישור</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: GUIDE EDITOR + LIVE MOBILE PREVIEW -->
+        <section id="view-guide" class="view">
+          <div class="view-head">
+            <div>
+              <h1>פרו (Peru)</h1>
+              <div style="display:flex; align-items:center; gap:10px; margin-top:6px; flex-wrap:wrap;">
+                <span class="status-pill status-pub" id="doc-status-pill"><span class="status-dot"></span>מפורסם</span>
+                <span style="font-size:13px; color:var(--muted);">נתיב באתר: <bdi class="ltr">/countries/peru</bdi></span>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-toggle active" id="toggle-preview-btn" onclick="toggleLivePreview()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                <span>תצוגה חיה במובייל</span>
+              </button>
+              <button class="btn" onclick="setDocStatus('draft')">שמור כטיוטה</button>
+              <button class="btn btn-primary" onclick="setDocStatus('pub')">פרסם שינויים</button>
+            </div>
+          </div>
+
+          <div class="editor-layout" id="editor-layout">
+            <!-- Editor Card -->
+            <div class="doc-card">
+              <div class="doc-tabs">
+                <button class="doc-tab active" onclick="switchDocTab('tab-editorial', this)">תוכן ופרקים</button>
+                <button class="doc-tab" onclick="switchDocTab('tab-cheat', this)">שליף מהיר</button>
+                <button class="doc-tab" onclick="switchDocTab('tab-seo', this)">קידום בגוגל (SEO)</button>
+                <button class="doc-tab" onclick="switchDocTab('tab-versions', this)">היסטוריית גרסאות (4)</button>
+              </div>
+
+              <!-- Subtab: Editorial Lexical -->
+              <div class="doc-panel subtab active" id="tab-editorial">
+                <div class="field">
+                  <label for="guide-title-in">כותרת המדריך הראשית</label>
+                  <input class="input" id="guide-title-in" value="פרו: המדריך המלא למטיילים" oninput="syncLivePreview()" />
+                </div>
+
+                <div class="field">
+                  <label>פרק 1: תכנון מסלול, טיסות ומאצ׳ו פיצ׳ו</label>
+                  <div class="lexical-box">
+                    <div class="lexical-bar">
+                      <button class="lex-btn" onclick="formatText('bold')"><strong>מודגש</strong></button>
+                      <button class="lex-btn" onclick="formatText('italic')"><em>נטוי</em></button>
+                      <button class="lex-btn" onclick="toast('מסמן שורה ככותרת משנה (H2) שנכנסת לתוכן העניינים')">כותרת H2</button>
+                      <button class="lex-btn" onclick="switchView('media')">הוסף תמונה</button>
+                      <span class="lex-sep"></span>
+                      <button class="lex-btn lex-block-btn" onclick="addLexBlock('warn')">+ תיבת אזהרה</button>
+                      <button class="lex-btn lex-block-btn" onclick="addLexBlock('coupon')">+ כרטיס קופון</button>
+                    </div>
+                    <div class="lexical-canvas" id="lex-canvas" contenteditable="true" oninput="syncLivePreview()">
+                      <h2>איך מתחילים את הטיול בפרו?</h2>
+                      <p>רוב המטיילים נוחתים בלימה וממשיכים דרומה לוואקצ׳ינה, ארקיפה וקוסקו כדי להתאקלם לגובה בהדרגה. מומלץ לא לטוס ישירות מלימה לקוסקו ביום הראשון.</p>
+
+                      <div class="cms-block warn" data-block="warn" contenteditable="false">
+                        <div class="cms-block-head">
+                          <span>תיבת אזהרה (עיצוב אוטומטי במובייל)</span>
+                          <button class="block-del" onclick="removeBlock(this)">הסר</button>
+                        </div>
+                        <div class="cms-block-body" contenteditable="true" oninput="syncLivePreview()">כרטיסים למאצ׳ו פיצ׳ו (מסלול 2) נגמרים לעיתים חודשיים מראש בעונה. מומלץ להזמין מראש ולא לחכות לקוסקו.</div>
+                      </div>
+
+                      <div class="cms-block coupon" data-block="coupon" contenteditable="false">
+                        <div class="cms-block-head">
+                          <span>כרטיס פעולה וקופון · MUCHIBUS10</span>
+                          <button class="block-del" onclick="removeBlock(this)">הסר</button>
+                        </div>
+                        <div class="cms-block-body" contenteditable="true" oninput="syncLivePreview()">10% הנחה על אוטובוסים מאובטחים בפרו לחברי מוצ׳ילר - הקישור מתעדכן מרכזית ממסך השותפים.</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="field-help">הקלד ישירות בתוך העורך או לחץ על "+ תיבת אזהרה" וראה את התצוגה במובייל מתעדכנת מיד.</div>
+                </div>
+              </div>
+
+              <!-- Subtab: Cheat Sheet -->
+              <div class="doc-panel subtab" id="tab-cheat">
+                <div class="row-2">
+                  <div class="field">
+                    <label for="cs-season">עונה מומלצת</label>
+                    <input class="input" id="cs-season" value="מאי עד אוקטובר" oninput="syncLivePreview()" />
+                  </div>
+                  <div class="field">
+                    <label for="cs-currency">מטבע מקומי</label>
+                    <input class="input" id="cs-currency" value="סול פרואני (PEN)" oninput="syncLivePreview()" />
+                  </div>
+                </div>
+                <div class="row-2">
+                  <div class="field">
+                    <label for="cs-visa">ויזה לישראלים</label>
+                    <input class="input" id="cs-visa" value="ללא ויזה מראש (עד 90 יום)" oninput="syncLivePreview()" />
+                  </div>
+                  <div class="field">
+                    <label for="cs-atm">כספומט ללא עמלה</label>
+                    <input class="input" id="cs-atm" value="Banco de la Nacion" oninput="syncLivePreview()" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Subtab: SEO -->
+              <div class="doc-panel subtab" id="tab-seo">
+                <div class="field">
+                  <label for="seo-t">כותרת לגוגל (Meta Title)</label>
+                  <input class="input" id="seo-t" value="מדריך פרו למטיילים 2026: מסלולים, מאצ׳ו פיצ׳ו ועלויות" oninput="syncSeoBox()" />
+                  <div class="field-help">המערכת מוסיפה "| מוצ׳ילר" אוטומטית בלי כפילות.</div>
+                </div>
+                <div class="field">
+                  <label for="seo-d">תיאור לגוגל ולוואטסאפ</label>
+                  <textarea class="textarea" id="seo-d" rows="3" oninput="syncSeoBox()">המדריך המלא של מוצ׳ילר לפרו: מסלול מומלץ, טרקים בקוסקו והוארז, כרטיסים למאצ׳ו פיצ׳ו והנחות מוצ׳יקארד.</textarea>
+                </div>
+                <div class="field">
+                  <label>תצוגה מקדימה בתוצאות גוגל</label>
+                  <div class="google-box">
+                    <div class="g-url ltr" style="text-align:end;">muchiler.co.il › countries › peru</div>
+                    <div class="g-title" id="g-title-out">מדריך פרו למטיילים 2026: מסלולים, מאצ׳ו פיצ׳ו ועלויות | מוצ׳ילר</div>
+                    <div class="g-desc" id="g-desc-out">המדריך המלא של מוצ׳ילר לפרו: מסלול מומלץ, טרקים בקוסקו והוארז, כרטיסים למאצ׳ו פיצ׳ו והנחות מוצ׳יקארד.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Subtab: Versions -->
+              <div class="doc-panel subtab" id="tab-versions">
+                <p style="color:var(--muted); margin-bottom:14px;">כל שמירה נשמרת אוטומטית בהיסטוריה. תמיד אפשר לחזור לגרסה קודמת בלחיצה אחת.</p>
+                <div class="table-card" style="box-shadow:none;">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>תאריך ושעה</th>
+                        <th>עורך</th>
+                        <th>סטטוס</th>
+                        <th>פעולה</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="tabular">היום, 14:20</td>
+                        <td>צוות מוצ׳ילר (Admin)</td>
+                        <td><span class="status-pill status-pub"><span class="status-dot"></span>גרסה נוכחית</span></td>
+                        <td style="color:var(--muted);">פעיל באתר</td>
+                      </tr>
+                      <tr>
+                        <td class="tabular">10/12/2026, 11:05</td>
+                        <td>עורך תוכן (Editor)</td>
+                        <td><span class="status-pill status-draft"><span class="status-dot"></span>טיוטה</span></td>
+                        <td><button class="btn" onclick="toast('גרסת 10/12 שוחזרה לטיוטה לעיון לפני פרסום')">שחזר גרסה</button></td>
+                      </tr>
+                      <tr>
+                        <td class="tabular">02/12/2026, 18:40</td>
+                        <td>צוות מוצ׳ילר (Admin)</td>
+                        <td><span style="color:var(--muted);">ארכיון</span></td>
+                        <td><button class="btn" onclick="toast('גרסת 02/12 שוחזרה לטיוטה לעיון לפני פרסום')">שחזר גרסה</button></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Mobile Preview Column -->
+            <aside class="live-preview-col" aria-label="תצוגה חיה במובייל">
+              <div class="phone-frame">
+                <div class="phone-screen">
+                  <div class="phone-status">
+                    <strong>תצוגה חיה · מוצ׳ילר</strong>
+                    <span class="tabular">390px</span>
+                  </div>
+                  <div class="phone-scroll">
+                    <div class="pv-hero">
+                      <div class="pv-hero-sub">דרום אמריקה · מדריך מעודכן</div>
+                      <div class="pv-hero-title" id="pv-title">פרו: המדריך המלא למטיילים</div>
+                    </div>
+                    <div class="pv-cheatsheet">
+                      <div class="pv-cheatsheet-row">
+                        <span class="pv-cheatsheet-k">עונה מומלצת</span>
+                        <span class="pv-cheatsheet-v" id="pv-season">מאי עד אוקטובר</span>
+                      </div>
+                      <div class="pv-cheatsheet-row">
+                        <span class="pv-cheatsheet-k">מטבע</span>
+                        <span class="pv-cheatsheet-v" id="pv-currency">סול פרואני (PEN)</span>
+                      </div>
+                      <div class="pv-cheatsheet-row">
+                        <span class="pv-cheatsheet-k">ויזה</span>
+                        <span class="pv-cheatsheet-v" id="pv-visa">ללא ויזה מראש (עד 90 יום)</span>
+                      </div>
+                      <div class="pv-cheatsheet-row">
+                        <span class="pv-cheatsheet-k">כספומט ללא עמלה</span>
+                        <span class="pv-cheatsheet-v" id="pv-atm">Banco de la Nacion</span>
+                      </div>
+                    </div>
+                    <div class="pv-article" id="pv-article"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="preview-caption">העיצוב נעול אוטומטית למובייל - מתעדכן בזמן אמת תוך כדי הקלדה</div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- VIEW 3: MUCHICARD BENEFITS -->
+        <section id="view-benefits" class="view">
+          <div class="view-head">
+            <div>
+              <h1>עסקי מוצ׳יקארד</h1>
+              <p>סינון מיידי לפי מדינה ועיר. לחץ על כל עסק לעריכה מהירה עם תצוגה חיה של כרטיס ההטבה.</p>
+            </div>
+            <button class="btn btn-primary" onclick="openBizEditor(null)">+ הוסף עסק חדש</button>
+          </div>
+
+          <div class="filter-row">
+            <input class="input" id="biz-q" placeholder="חיפוש לפי שם עסק או עיר..." oninput="renderBizTable()" />
+            <select class="select" id="biz-country" onchange="renderBizTable()">
+              <option value="">כל המדינות</option>
+              <option value="פרו">פרו</option>
+              <option value="ברזיל">ברזיל</option>
+              <option value="קולומביה">קולומביה</option>
+              <option value="ארגנטינה">ארגנטינה</option>
+              <option value="מקסיקו">מקסיקו</option>
+              <option value="ניקרגואה">ניקרגואה</option>
+            </select>
+          </div>
+
+          <div class="table-card">
+            <table>
+              <thead>
+                <tr>
+                  <th>שם העסק</th>
+                  <th>מדינה ועיר</th>
+                  <th>קטגוריה</th>
+                  <th>הטבת מוצ׳יקארד</th>
+                  <th>סטטוס</th>
+                </tr>
+              </thead>
+              <tbody id="biz-rows"></tbody>
+            </table>
+          </div>
+
+          <div class="mc-edit-grid" id="biz-edit-wrap" style="display:none;">
+            <div class="doc-card">
+              <div class="panel-head">
+                <h2 id="biz-edit-heading">עריכת עסק</h2>
+                <button class="btn" onclick="document.getElementById('biz-edit-wrap').style.display='none'">סגור</button>
+              </div>
+              <div class="doc-panel">
+                <div class="row-2">
+                  <div class="field">
+                    <label>שם העסק</label>
+                    <input class="input" id="f-biz-name" oninput="syncBizCard()" />
+                  </div>
+                  <div class="field">
+                    <label>תגית הנחה (מופיעה בפס הזהב)</label>
+                    <input class="input" id="f-biz-disc" oninput="syncBizCard()" />
+                  </div>
+                </div>
+                <div class="row-2">
+                  <div class="field">
+                    <label for="f-biz-loc">מדינה ועיר</label>
+                    <input class="input" id="f-biz-loc" oninput="syncBizCard()" />
+                  </div>
+                  <div class="field">
+                    <label for="f-biz-cat">קטגוריה</label>
+                    <select class="select" id="f-biz-cat">
+                      <option value="לינה והוסטלים">לינה והוסטלים</option>
+                      <option value="אטרקציות וטרקים">אטרקציות וטרקים</option>
+                      <option value="תחבורה והסעות">תחבורה והסעות</option>
+                      <option value="מסעדות">מסעדות</option>
+                      <option value="קרנבל ואירועים">קרנבל ואירועים</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="f-biz-phone">טלפון וואטסאפ</label>
+                  <input class="input ltr" id="f-biz-phone" style="text-align:start;" />
+                </div>
+                <button class="btn btn-primary" onclick="saveBiz()">שמור ופרסם באתר</button>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:12.5px; font-weight:700; color:var(--muted); margin-bottom:8px;">איך העסק נראה בכרטיס באתר:</div>
+              <div class="mc-live-card">
+                <div class="mc-live-top">
+                  <div class="mc-live-thumb" id="pv-biz-init">ה</div>
+                  <div style="min-width:0; flex:1;">
+                    <div style="font-family:var(--font-heading); font-weight:700; font-size:15px; color:var(--heading);" id="pv-biz-name">שם העסק</div>
+                    <div style="font-size:13px; color:var(--muted);" id="pv-biz-loc">פרו, קוסקו</div>
+                    <div style="font-size:12.5px; color:var(--nature); font-weight:600; margin-top:2px;" id="pv-biz-lang">✓ מענה בעברית</div>
+                  </div>
+                </div>
+                <div class="mc-live-gold">
+                  <span id="pv-biz-disc">15% הנחה</span>
+                  <span style="font-size:12px;">מוצ׳יקארד</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: APPLICATIONS (ADMIN ONLY) -->
+        <section id="view-applications" class="view">
+          <div class="view-head">
+            <div>
+              <h1>הרשמות מוצ׳יקארד</h1>
+              <p>מסך מוגן למנהלים ראשיים בלבד (עורכי תוכן לא רואים אותו). תמונת הסלפי עוברת ניקוי מטא-דאטה מיקום (<bdi class="ltr">EXIF/GPS</bdi>), נשמרת בדלי פרטי עם תיעוד גישה (<bdi class="ltr">Audit Log</bdi>), ונמחקת אוטומטית לאחר האישור — ובקשות שננטשו לפני תשלום נמחקות תוך 48–72 שעות (תיקון 13).</p>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <table>
+              <thead>
+                <tr>
+                  <th>שם באנגלית (להנפקת כרטיס)</th>
+                  <th>תשלום ב-Grow</th>
+                  <th>פרטיות תמונת סלפי</th>
+                  <th>סטטוס</th>
+                  <th>פעולה</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-weight:700;"><bdi class="ltr">Noam Cohen</bdi></td>
+                  <td><span class="status-pill status-pub"><span class="status-dot"></span>שולם</span></td>
+                  <td id="selfie-1">מאובטח בדלי פרטי</td>
+                  <td id="app-st-1"><span class="status-pill status-draft"><span class="status-dot"></span>ממתין לאישור</span></td>
+                  <td><button class="btn btn-nature" onclick="approveApplication(1)">אשר והנפק כרטיס</button></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:700;"><bdi class="ltr">Maya Levi</bdi></td>
+                  <td><span class="status-pill status-pub"><span class="status-dot"></span>שולם</span></td>
+                  <td id="selfie-2">מאובטח בדלי פרטי</td>
+                  <td id="app-st-2"><span class="status-pill status-draft"><span class="status-dot"></span>ממתין לאישור</span></td>
+                  <td><button class="btn btn-nature" onclick="approveApplication(2)">אשר והנפק כרטיס</button></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:700;"><bdi class="ltr">Omer Mizrahi</bdi></td>
+                  <td><span class="status-pill status-pub"><span class="status-dot"></span>שולם</span></td>
+                  <td style="color:var(--muted);">נמחק אוטומטית (תיקון 13)</td>
+                  <td><span class="status-pill status-pub"><span class="status-dot"></span>אושר ונשלח</span></td>
+                  <td style="color:var(--muted);">הושלם</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW 5: MEDIA LIBRARY -->
+        <section id="view-media" class="view">
+          <div class="view-head">
+            <div>
+              <h1>ספריית תמונות ומדיה</h1>
+              <p>כל תמונה שמועלית מהמחשב (אפילו עם שם קובץ בעברית) מומרת אוטומטית ל-WebP בשלושה גדלים למובייל ומקבלת שם קובץ תקין.</p>
+            </div>
+          </div>
+
+          <div class="upload-zone" onclick="simulateUpload()">
+            <div style="font-family:var(--font-heading); font-size:15.5px; font-weight:700; color:var(--primary); margin-bottom:4px;">לחץ כאן להדמיית העלאת תמונה מהמחשב ("תמונה מקוסקו.jpg")</div>
+            <div style="font-size:13px; color:var(--muted);">המערכת מכווצת אוטומטית ל-WebP ושומרת את התיאור בעברית לטובת Google Images ונגישות</div>
+          </div>
+
+          <div class="media-grid" id="media-grid">
+            <div class="media-card">
+              <div class="media-thumb" style="background:linear-gradient(155deg,#123524,#1b5e3f);">מאצ׳ו פיצ׳ו בזריחה</div>
+              <div class="media-meta">
+                <div class="media-file">peru-machu-picchu.webp</div>
+                <div style="color:var(--muted);">142KB · WebP אוטומטי</div>
+              </div>
+            </div>
+            <div class="media-card">
+              <div class="media-thumb" style="background:linear-gradient(155deg,#0e2436,#0e5a8a);">לגונה 69 הוארז</div>
+              <div class="media-meta">
+                <div class="media-file">peru-laguna-69.webp</div>
+                <div style="color:var(--muted);">118KB · WebP אוטומטי</div>
+              </div>
+            </div>
+            <div class="media-card">
+              <div class="media-thumb" style="background:linear-gradient(155deg,#5a3e10,#9c6f19);">וואקצ׳ינה דיונות</div>
+              <div class="media-meta">
+                <div class="media-file">peru-huacachina.webp</div>
+                <div style="color:var(--muted);">96KB · WebP אוטומטי</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: SAFETY WARNINGS (READ-ONLY PREVIEW) -->
+        <section id="view-warnings" class="view">
+          <div class="view-head">
+            <div>
+              <h1>אזהרות ודיס-המלצה</h1>
+              <p>תצוגת קריאה בלבד של 26 אזהרות השטח והדיס-המלצות הפעילות באתר - מסונכרנות אוטומטית לעמוד <bdi class="ltr">/community#warnings</bdi> ולמדריכי המדינות הרלוונטיים.</p>
+            </div>
+            <span class="status-pill status-danger">2 התרעות קריטיות · 26 סה״כ</span>
+          </div>
+
+          <div class="filter-row">
+            <input class="input" id="warn-q" placeholder="חיפוש לפי מדינה, עיר או עסק..." oninput="renderWarningsList()" />
+            <select class="select" id="warn-country" onchange="renderWarningsList()">
+              <option value="">כל המדינות (26)</option>
+              <option value="צ׳ילה">צ׳ילה (6)</option>
+              <option value="פרו">פרו (6)</option>
+              <option value="ברזיל">ברזיל (6)</option>
+              <option value="קולומביה">קולומביה (3)</option>
+              <option value="ארגנטינה">ארגנטינה (3)</option>
+              <option value="מקסיקו">מקסיקו (1)</option>
+              <option value="ניקרגואה">ניקרגואה (1)</option>
+            </select>
+            <select class="select" id="warn-sev" onchange="renderWarningsList()">
+              <option value="">כל רמות החומרה</option>
+              <option value="critical">קריטית (סכנת חיים)</option>
+              <option value="warning">אזהרה / דיס-המלצה</option>
+            </select>
+          </div>
+
+          <div class="warn-list" id="warn-list"></div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const bizData = [
+      { id: 1, name: "הוסטל תל אביב קוסקו", country: "פרו", city: "קוסקו", cat: "לינה והוסטלים", disc: "10% הנחה על הלינה", phone: "+51 960 361 478", lang: "en", pub: true },
+      { id: 2, name: "תכל׳ס פרו - סוכנות טיולים וטרקים", country: "פרו", city: "קוסקו", cat: "אטרקציות וטרקים", disc: "30 סול לטרקים | 10 סול לטיולי יום", phone: "+51 949 333 910", lang: "he", pub: true },
+      { id: 3, name: "דה פוינט לימה", country: "פרו", city: "לימה", cat: "לינה והוסטלים", disc: "10% הנחה על הלינה", phone: "+51 983 278 155", lang: "he", pub: true },
+      { id: 4, name: "קבוצת אלפמיו - וואי וואש ופסגת המתאו", country: "פרו", city: "הווארז", cat: "אטרקציות וטרקים", disc: "15% הנחה לוואי וואש ופסגת המתאו", phone: "+51 942 646 424", lang: "en", pub: true }
+    ];
+
+    const warningsData = [
+      { country: "ברזיל", city: "ריו דה ז׳נרו", severity: "critical", title: "סכנת חיים: אטרקציית דאון לא מוסמכת ביבשת (ריו וקולומביה)", details: "דיס-המלצה קריטית: בעקבות תאונה קטלנית בריו ב-21.2.2026 שבה נהרגו טייס ותייר ותאונה קטלנית נוספת ב-2026 ליד מדג׳ין בקולומביה, אין לסגור רחיפת דאון אצל מאכרים בחוף, אלא אך ורק מול מדריכים מוסמכים ומבוטחים המופיעים ברשימה הבדוקה." },
+      { country: "צ׳ילה", city: "כללי וטורס דל פיינה", severity: "critical", title: "סכנת חיים ואכיפה חמורה בצ׳ילה: הדלקת אש בשמורות והגנה ברשתות לחיילים", details: "בשמורות הטבע (ובפרט בטורס דל פיינה) חל איסור מוחלט להדליק אש, להשתמש בגזיות או לעשן מחוץ לאזורים מורשים, עם גל הרחקות, קנסות של מיליון פסו (מעל 1,000$) ועד 3 שנות מאסר. בנוסף, אזהרה חמורה למטיילים יוצאי צבא: גורמים פרו-פלסטיניים מאתרים חיילים ומגישים תלונות משפטיות, ולכן חובה לסגור אינסטגרם ורשתות חברתיות לזרים, לא לתייג מיקום ולהסתיר תמונות מהשירות." },
+      { country: "פרו", city: "קוסקו", severity: "warning", title: "דיס-המלצה בקוסקו: ד״ר סנטיאגו", details: "הצטברו תלונות חמורות של מטיילים בקוסקו על אבחנות שגויות, חיובים מנופחים והתנהלות רפואית בעייתית. הזמינו רופא להוסטל רק דרך המוקד הבדוק של מוצ׳ילר או חברת הביטוח." },
+      { country: "פרו", city: "קוסקו", severity: "warning", title: "דיס-המלצה בקוסקו: סוכנות של שלומי, מסעדת Qura והוסטל באר פקר", details: "תלונות חריפות על שירות בסוכנות שלומי ויחס אנטי-ישראלי במסעדת Qura ובהוסטל באר פקר." },
+      { country: "פרו", city: "פיסאק (העמק הקדוש)", severity: "warning", title: "דיס-המלצה בפיסאק: El Parche, Wolf Totem, Pisac Inn, Timoteo's וקפה Kula", details: "דיווחים על יחס פרו-פלסטיני בהוסטלים ובמלונות El Parche, Wolf Totem ו-Pisac Inn, וכן במסעדת Timoteo's ובקפה Kula." },
+      { country: "פרו", city: "העמק הקדוש", severity: "warning", title: "דיס-המלצה בעמק הקדוש: אורי כהן המדריך", details: "דיווחי מטיילים על תמיכה בפלסטינים והתנהלות לא ראויה כלפי ישראלים." },
+      { country: "פרו", city: "הווארז", severity: "warning", title: "הערת זהירות בהווארז: סוכנות קיילב (וואי וואש וסנטה קרוז)", details: "בעונת 2026 התקבלו מספר דיס-המלצות לצד המלצות טובות על חוסר סדר במסלול, בעיות לוגיסטיקה וציוד לקוי. בעל הסוכנות הבטיח לתקן את הליקויים, אך מומלץ לבדוק את הציוד ובלוני החמצן מראש לפני היציאה." },
+      { country: "פרו", city: "איקיטוס (אמזונס)", severity: "warning", title: "דיס-המלצה באיקיטוס: המדריך ראול", details: "תלונות של מטיילים על גניבות והתנהלות לקויה במהלך סיורים באמזונס." },
+      { country: "צ׳ילה", city: "פוקון", severity: "warning", title: "דיס-המלצה בפוקון: סוכנות מונטנייה דל סור (רודריגו), Terra ריצ׳ארד ו-Termal Botanico", details: "תלונות על הטרדות מיניות בסוכנות מונטנייה דל סור של רודריגו, ויחס פרו-פלסטיני בסוכנות Terra ריצ׳ארד ובמעיינות החמים Termal Botanico." },
+      { country: "צ׳ילה", city: "פוטלפו", severity: "warning", title: "דיס-המלצה בפוטלפו: פיצרייה La Fabrica", details: "דיווחי מטיילים על יחס פרו-פלסטיני במקום." },
+      { country: "צ׳ילה", city: "פוארטו נטאלס", severity: "warning", title: "דיס-המלצה בפוארטו נטאלס: Last Hope, Erratic Rock, Kiooshtem וקפה קאייקן", details: "דיווחים על יחס פרו-פלסטיני בהוסטלים Last Hope, Erratic Rock ו-Kiooshtem ובקפה קאייקן." },
+      { country: "צ׳ילה", city: "פונטה ארנס", severity: "warning", title: "דיס-המלצה בפונטה ארנס: הוסטל Aventura Patagonica", details: "דיווחי מטיילים על יחס פרו-פלסטיני בהוסטל." },
+      { country: "צ׳ילה", city: "סן פדרו דה אטקמה", severity: "warning", title: "דיס-המלצה בסן פדרו: Campo Base, קאסה Voyage, לה פסקנה ומיסקי וואסי", details: "דיווחים על דגל פלסטין ויחס פרו-פלסטיני בהוסטל Campo Base ובהוסטל קאסה Voyage, וסירוב לקבל ישראלים בלה פסקנה ובמיסקי וואסי." },
+      { country: "ברזיל", city: "מורו דה סאו פאולו", severity: "warning", title: "דיס-המלצה במורו: פוסאדה נטיבו, Ilha de Saudade, ברזיליאן קאלצ׳ר, Caju ופדרו", details: "דיווחי מטיילים על גניבות מחדרים בפוסאדה נטיבו, התנהגות לא ראויה לישראלים בפוסאדת Ilha de Saudade, כלים תקולים ותאונות בטיול הטרקטורונים של פדרו, ויחס פרו-פלסטיני במתחם דירות Caju ובמכון הקפוארה ברזיליאן קאלצ׳ר." },
+      { country: "ברזיל", city: "אילייה גראנדה", severity: "warning", title: "דיס-המלצה באילייה גראנדה: סוכנויות כריס נילדו ומרטין סנרייז", details: "דיס-המלצה על סוכנויות כריס נילדו ומרטין סנרייז לטרק הזריחה (פיקו דו פאפאגיו) עקב יחס פרו-פלסטיני." },
+      { country: "ברזיל", city: "איטקרה", severity: "warning", title: "דיס-המלצה באיטקרה: הוסטל בננה והוסטל מארה מנסו", details: "דיווחי מטיילים על יחס פרו-פלסטיני בשני ההוסטלים הללו." },
+      { country: "ברזיל", city: "איגואסו", severity: "warning", title: "דיס-המלצה באיגואסו: מלון נאשיונאל פאלאס", details: "דיווחי מטיילים על יחס פרו-פלסטיני כלפי אורחים מישראל." },
+      { country: "ברזיל", city: "סאו פאולו", severity: "warning", title: "דיס-המלצה בסאו פאולו: הוסטל Rehla", details: "דיווחי מטיילים על יחס פרו-פלסטיני בהוסטל." },
+      { country: "קולומביה", city: "בוגוטה", severity: "warning", title: "דיס-המלצה בבוגוטה: מסעדת Taj Arabe", details: "מקום המזוהה עם פעילות אנטי-ישראלית ויחס עוין למטיילים מישראל. מומלץ להימנע." },
+      { country: "קולומביה", city: "מדג׳ין", severity: "warning", title: "דיס-המלצה במדג׳ין: הוסטל ארקדיה ופליפה עיצוב שיער", details: "דיווחים על גירוש ישראלים בהוסטל ארקדיה ועוקץ באשראי אצל פליפה עיצוב שיער (וכן יחס לא נוח לישראלים ב-Cloud 9 והוסטל קיווי)." },
+      { country: "קולומביה", city: "סנטה מרתה ופאלומינו", severity: "warning", title: "דיס-המלצה בחוף הקריבי: הוסטל Dreamer", details: "לצד המלצות ותיקות טובות, הצטברו לאחרונה דיווחים שליליים על יחס לישראלים וגניבות בהוסטל." },
+      { country: "ארגנטינה", city: "אל צ׳אלטן", severity: "warning", title: "דיס-המלצה באל צ׳אלטן: הוסטל La Comarca ומסעדת Rancho Grande", details: "דיווחים חוזרים מהשטח על יחס אנטי-ישראלי מובהק כלפי מטיילים בשני המקומות הללו." },
+      { country: "ארגנטינה", city: "אושואיה", severity: "warning", title: "דיס-המלצה באושואיה: פאב דאבלין", details: "דיווחי מטיילים על יחס פרו-פלסטיני במקום." },
+      { country: "ארגנטינה", city: "קורדובה", severity: "warning", title: "דיס-המלצה בקורדובה: באבל האוס (Airbnb)", details: "דיווחי מטיילים על יחס פרו-פלסטיני כלפי אורחים מישראל." },
+      { country: "מקסיקו", city: "פלאיה דל כרמן ואיסלה מוחרס", severity: "warning", title: "דיס-המלצה בצד הקריבי: הסוכן תמיר (Cielo Tours) והסוכן קרלוס", details: "דיס-המלצות חוזרות על שירות אצל Cielo Tours ודיווחים על הערות אנטישמיות אצל הסוכן קרלוס." },
+      { country: "ניקרגואה", city: "כללי", severity: "warning", title: "דיס-המלצה בניקרגואה: השכרת רכב El Chele", details: "דיווחי מטיילים על עוקץ כספי בהשכרת רכב." }
+    ];
+    let activeBizId = null;
+
+    function switchView(id) {
+      document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-' + id).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-view') === id);
+      });
+      const titles = {
+        dashboard: 'לוח בקרה',
+        guide: 'מדינות ומדריכים / פרו',
+        warnings: 'אזהרות ודיס-המלצה',
+        benefits: 'עסקי מוצ׳יקארד',
+        applications: 'הרשמות מוצ׳יקארד',
+        media: 'ספריית תמונות'
+      };
+      document.getElementById('breadcrumbs').innerHTML = `<span>מוצ׳ילר</span><span>/</span><strong>${titles[id]}</strong>`;
+      if (id === 'guide') syncLivePreview();
+      if (id === 'benefits') renderBizTable();
+      if (id === 'warnings') renderWarningsList();
+    }
+
+    function renderWarningsList() {
+      const q = (document.getElementById('warn-q').value || '').trim().toLowerCase();
+      const c = document.getElementById('warn-country').value;
+      const sev = document.getElementById('warn-sev').value;
+      const list = warningsData.filter(w =>
+        (!c || w.country === c) &&
+        (!sev || w.severity === sev) &&
+        (!q || w.title.toLowerCase().includes(q) || w.details.toLowerCase().includes(q) || w.city.toLowerCase().includes(q) || w.country.toLowerCase().includes(q))
+      );
+      const wrap = document.getElementById('warn-list');
+      if (!list.length) {
+        wrap.innerHTML = '<div class="warn-card"><div class="warn-details" style="color:var(--muted);">לא נמצאו אזהרות תואמות לסינון הנוכחי.</div></div>';
+        return;
+      }
+      wrap.innerHTML = list.map(w => `
+        <article class="warn-card ${w.severity === 'critical' ? 'critical' : ''}">
+          <div class="warn-card-top">
+            <span class="warn-loc">${escapeHtml(w.country)} · ${escapeHtml(w.city)}</span>
+            <span class="status-pill ${w.severity === 'critical' ? 'status-danger' : 'status-draft'}">${w.severity === 'critical' ? 'התרעה קריטית' : 'דיס-המלצה / אזהרה'}</span>
+          </div>
+          <div class="warn-title">${escapeHtml(w.title)}</div>
+          <div class="warn-details">${escapeHtml(w.details)}</div>
+        </article>
+      `).join('');
+    }
+
+    function switchDocTab(tabId, btn) {
+      document.querySelectorAll('.subtab').forEach(s => s.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      document.querySelectorAll('.doc-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function toggleLivePreview() {
+      const layout = document.getElementById('editor-layout');
+      const btn = document.getElementById('toggle-preview-btn');
+      const hidden = layout.classList.toggle('preview-hidden');
+      btn.classList.toggle('active', !hidden);
+    }
+
+    function setDocStatus(mode) {
+      const pill = document.getElementById('doc-status-pill');
+      if (mode === 'pub') {
+        pill.className = 'status-pill status-pub';
+        pill.innerHTML = '<span class="status-dot"></span>מפורסם';
+        toast('המדריך פורסם והאתר התעדכן מיד');
+      } else {
+        pill.className = 'status-pill status-draft';
+        pill.innerHTML = '<span class="status-dot"></span>טיוטה';
+        toast('נשמר כטיוטה פרטית לפני פרסום');
+      }
+    }
+
+    function formatText(cmd) {
+      document.execCommand(cmd, false, null);
+      syncLivePreview();
+    }
+
+    function addLexBlock(kind) {
+      const canvas = document.getElementById('lex-canvas');
+      const wrap = document.createElement('div');
+      wrap.className = 'cms-block ' + kind;
+      wrap.setAttribute('data-block', kind);
+      wrap.setAttribute('contenteditable', 'false');
+      if (kind === 'warn') {
+        wrap.innerHTML = `<div class="cms-block-head"><span>תיבת אזהרה חדשה (עיצוב אוטומטי)</span><button class="block-del" onclick="removeBlock(this)">הסר</button></div><div class="cms-block-body" contenteditable="true" oninput="syncLivePreview()">אזהרה חדשה למטיילים בפרו - ניתן לערוך כאן את הטקסט...</div>`;
+        toast('תיבת אזהרה נוספה למדריך ולתצוגה החיה במובייל');
+      } else {
+        wrap.innerHTML = `<div class="cms-block-head"><span>כרטיס קופון חדש · MUCHILER</span><button class="block-del" onclick="removeBlock(this)">הסר</button></div><div class="cms-block-body" contenteditable="true" oninput="syncLivePreview()">הטבה חדשה לחברי מוצ׳ילר - ניתן לערוך כאן את התיאור...</div>`;
+        toast('כרטיס קופון נוסף למדריך ולתצוגה החיה במובייל');
+      }
+      canvas.appendChild(wrap);
+      syncLivePreview();
+    }
+
+    function removeBlock(btn) {
+      btn.closest('.cms-block').remove();
+      syncLivePreview();
+    }
+
+    function syncLivePreview() {
+      document.getElementById('pv-title').textContent = document.getElementById('guide-title-in').value || 'פרו';
+      document.getElementById('pv-season').textContent = document.getElementById('cs-season').value;
+      document.getElementById('pv-currency').textContent = document.getElementById('cs-currency').value;
+      document.getElementById('pv-visa').textContent = document.getElementById('cs-visa').value;
+      document.getElementById('pv-atm').textContent = document.getElementById('cs-atm').value;
+
+      const canvas = document.getElementById('lex-canvas');
+      const out = document.getElementById('pv-article');
+      let html = '';
+      canvas.childNodes.forEach(node => {
+        if (node.nodeType === 1) {
+          const btype = node.getAttribute('data-block');
+          if (btype === 'warn') {
+            const txt = node.querySelector('.cms-block-body')?.textContent || '';
+            html += `<div class="pv-warn"><strong>שימו לב:</strong> ${escapeHtml(txt)}</div>`;
+          } else if (btype === 'coupon') {
+            const txt = node.querySelector('.cms-block-body')?.textContent || '';
+            html += `<div class="pv-coupon"><strong>הטבת שותפים:</strong> ${escapeHtml(txt)}</div>`;
+          } else if (node.tagName === 'H2' || node.tagName === 'P') {
+            html += `<${node.tagName.toLowerCase()}>${node.innerHTML}</${node.tagName.toLowerCase()}>`;
+          }
+        }
+      });
+      out.innerHTML = html;
+    }
+
+    function syncSeoBox() {
+      const t = document.getElementById('seo-t').value.trim();
+      const d = document.getElementById('seo-d').value.trim();
+      document.getElementById('g-title-out').textContent = t + ' | מוצ׳ילר';
+      document.getElementById('g-desc-out').textContent = d;
+    }
+
+    function renderBizTable() {
+      const q = (document.getElementById('biz-q').value || '').trim();
+      const c = document.getElementById('biz-country').value;
+      const list = bizData.filter(b => (!q || b.name.includes(q) || b.city.includes(q)) && (!c || b.country === c));
+      if (!list.length) {
+        document.getElementById('biz-rows').innerHTML = `
+          <tr>
+            <td colspan="5" style="text-align:center; color:var(--muted); padding:20px;">
+              בהדמיית ה-POC טעונות 4 הטבות לדוגמה מפרו - בחרו "פרו" או לחצו "+ הוסף עסק חדש" להדגמת הוספה למדינה זו.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      document.getElementById('biz-rows').innerHTML = list.map(b => `
+        <tr onclick="openBizEditor(${b.id})">
+          <td style="font-weight:700; color:var(--heading);">${escapeHtml(b.name)}</td>
+          <td>${escapeHtml(b.country)}, ${escapeHtml(b.city)}</td>
+          <td>${escapeHtml(b.cat)}</td>
+          <td style="font-weight:600; color:var(--primary);">${escapeHtml(b.disc)}</td>
+          <td><span class="status-pill ${b.pub ? 'status-pub' : 'status-draft'}"><span class="status-dot"></span>${b.pub ? 'מפורסם' : 'טיוטה'}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function openBizEditor(id) {
+      activeBizId = id;
+      const wrap = document.getElementById('biz-edit-wrap');
+      wrap.style.display = 'grid';
+      if (id === null) {
+        document.getElementById('biz-edit-heading').textContent = 'הוספת עסק חדש';
+        document.getElementById('f-biz-name').value = '';
+        document.getElementById('f-biz-disc').value = '10% הנחה לחברי מוצ׳יקארד';
+        document.getElementById('f-biz-loc').value = 'פרו, קוסקו';
+        document.getElementById('f-biz-cat').value = 'לינה והוסטלים';
+        document.getElementById('f-biz-phone').value = '+51 ';
+      } else {
+        const b = bizData.find(x => x.id === id);
+        document.getElementById('biz-edit-heading').textContent = 'עריכת עסק: ' + b.name;
+        document.getElementById('f-biz-name').value = b.name;
+        document.getElementById('f-biz-disc').value = b.disc;
+        document.getElementById('f-biz-loc').value = b.country + ', ' + b.city;
+        document.getElementById('f-biz-cat').value = b.cat || 'לינה והוסטלים';
+        document.getElementById('f-biz-phone').value = b.phone;
+      }
+      syncBizCard();
+      wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function syncBizCard() {
+      const name = document.getElementById('f-biz-name').value.trim() || 'שם העסק החדש';
+      const disc = document.getElementById('f-biz-disc').value.trim() || 'הטבת מוצ׳יקארד';
+      const loc = document.getElementById('f-biz-loc').value.trim() || 'דרום אמריקה';
+      const activeBiz = activeBizId !== null ? bizData.find(x => x.id === activeBizId) : null;
+      document.getElementById('pv-biz-name').textContent = name;
+      document.getElementById('pv-biz-disc').textContent = disc;
+      document.getElementById('pv-biz-loc').textContent = loc;
+      document.getElementById('pv-biz-init').textContent = name.charAt(0);
+      const langEl = document.getElementById('pv-biz-lang');
+      if (langEl) {
+        langEl.textContent = !activeBiz || activeBiz.lang === 'he' ? '✓ מענה בעברית' : 'מענה באנגלית (וואטסאפ)';
+        langEl.style.color = !activeBiz || activeBiz.lang === 'he' ? 'var(--nature)' : 'var(--muted)';
+      }
+    }
+
+    function saveBiz() {
+      const name = document.getElementById('f-biz-name').value.trim();
+      const disc = document.getElementById('f-biz-disc').value.trim();
+      const loc = document.getElementById('f-biz-loc').value.trim().split(',');
+      const cat = document.getElementById('f-biz-cat').value;
+      const phone = document.getElementById('f-biz-phone').value.trim();
+      if (!name) return toast('יש להזין שם עסק');
+      if (activeBizId === null) {
+        bizData.unshift({ id: Date.now(), name, country: (loc[0] || 'פרו').trim(), city: (loc[1] || 'קוסקו').trim(), cat, disc, phone, lang: 'he', pub: true });
+      } else {
+        const b = bizData.find(x => x.id === activeBizId);
+        if (b) { b.name = name; b.disc = disc; b.country = (loc[0] || b.country).trim(); b.city = (loc[1] || b.city).trim(); b.cat = cat; b.phone = phone; b.pub = true; }
+      }
+      renderBizTable();
+      toast('העסק נשמר והתעדכן מיד באתר ובחיפוש');
+    }
+
+    function approveApplication(n) {
+      document.getElementById('app-st-' + n).innerHTML = '<span class="status-pill status-pub"><span class="status-dot"></span>אושר ונשלח</span>';
+      document.getElementById('selfie-' + n).textContent = 'סומן למחיקה אוטומטית (תיקון 13)';
+      document.getElementById('selfie-' + n).style.color = 'var(--muted)';
+      toast('הכרטיס אושר והסלפי סומן למחיקה אוטומטית');
+    }
+
+    let uploadCounter = 1;
+    function simulateUpload() {
+      const grid = document.getElementById('media-grid');
+      const card = document.createElement('div');
+      card.className = 'media-card';
+      card.innerHTML = `
+        <div class="media-thumb" style="background:linear-gradient(155deg,#0e5a8a,#1b5e3f);">תמונה מקוסקו (${uploadCounter})</div>
+        <div class="media-meta">
+          <div class="media-file">cusco-upload-${uploadCounter}.webp</div>
+          <div style="color:var(--nature); font-weight:600;">הומר אוטומטית ל-WebP (88KB)</div>
+        </div>
+      `;
+      grid.prepend(card);
+      uploadCounter++;
+      toast('הקובץ "תמונה מקוסקו.jpg" הומר ל-WebP וקיבל שם תקין אוטומטית');
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    let toastTimer;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    syncLivePreview();
+  </script>
+</body>
+</html>
