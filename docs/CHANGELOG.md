@@ -2,6 +2,10 @@
 
 מסמך זה מתעד את פירוט העבודה ההיסטורית שהושלמה בשלב ה-POC (`POC v4.5`: Stages 1–4.20 + Stage 3 Stitch + Editorial Anti-AI Polish). למצב הנוכחי ולשלבים הבאים, ראו `docs/PROJECT_ROADMAP.md`.
 
+## ביקורת יכולות Payload CMS v3 ויישור חומרי הפגישה (`2026-12-26`)
+- [x] **ביקורת טכנית וארכיטקטונית (`docs/CMS_ARCHITECTURE.md` כמקור אמת יחיד):** נעילת גרסת `Payload CMS v3` ל-`v3.97.0+`, הפרדה לשני מופעי `s3Storage()` נפרדים (`media` ציבורי מול `private-selfies` עם `clientUploads: false` חובה לשמירת ניקוי `EXIF/GPS`), נעילת `users.access.unlock: isAdmin`, החלפת `afterRead` בנתיב הורדת סלפי מאומת (`/api/admin/selfie/[id]` + `audit-logs` + Signed URL), `Vercel Cron` למחיקה כפולה, הרצת `src/lib/search/engine.ts` בצד השרת ב-`/api/search?q=...`, הוספת `trash: true`, `lastVerifiedAt`, `expiresAt`, `privacyConsentAt`, `embassy`, ושדות חנויות ציוד בישראל (`/muchicard/israel`), ואישור `Google My Maps` (`/maps/d/embed`) ב-`frame-src`.
+- [x] **יישור חומרי הדגמה והפגישה (`MEETING_PLAYBOOK.md`, `PROJECT_ROADMAP.md`, `Muchiler_Admin_Preview.html`, PDFs):** הבהרת גבול גזרה אחיד — תצוגה מקדימה בלחיצה (`admin.preview`) + כרטיס עסק חי בטופס מוצ׳יקארד בשלב א׳, ו-`Live Preview` צמוד למסך העריכה כ-Add-on בשלב ב׳; הסרת הבטחות יתר ב-`Muchiler_Admin_Preview.html` (סטטוס `Grow` ידני בשלב א׳, 10 גרסאות אחרונות + סל מחזור, רענון תוך שניות, שמות קבצים תקניים) והסרת הבטחת Publishing Workflows של Enterprise.
+
 ## POC v4.5 — שדרוג עריכתי רוחבי, מחשבון XE דו-כיווני וגמילה מ-"Card-itis" (`2026-12-16`)
 - [x] **משטח חם ומסגרות מעודנות (`globals.css`, `docs/DESIGN_SYSTEM.md`):** החלפת `--surface` מ-`#eaf2f8` לאבן חמה (`#f6f5f1`) ו-`--border-card` ל-`#e4e0d6`, ותיעוד כללי ה-Editorial Restraint (Bento מאוחד, רשימות פתוחות עם עוגן ויזואלי, hover נקי על כותרת+חץ, ושמירת VIP נייבי+זהב למוצ׳יקארד בלבד).
 - [x] **עמוד הבית (`HomeServicesSection.tsx`, `PartnerBrandMark.tsx`, `CouponCopyButton.tsx`):** איחוד 4 שירותי הדגל לגריד Bento אחד (`gap-px`) בגובה זהה למחשבון, הסרת הכפתור התחתון הכפול, קליקאביליות מלאה לתאים עם hover נקי, איזון ויזואלי בלוגואי `MuchiBus` ו-`רופא 24/7` (ללא כפילות `24/7`), ונעילת רוחב `inline-grid` ב-`CouponCopyButton` למניעת קפיצת רוחב (`0px` layout shift) בלחיצה.

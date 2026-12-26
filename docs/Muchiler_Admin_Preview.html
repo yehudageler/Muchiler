@@ -853,7 +853,7 @@
 <body>
 
   <div class="demo-bar">
-    <div><strong>מוצ׳ילר CMS - תצוגה מקדימה של פאנל הניהול</strong> | ניתן לערוך את מדריך פרו ולראות את התצוגה במובייל מתעדכנת בזמן אמת</div>
+    <div><strong>מוצ׳ילר CMS - הדמיית זרימת העבודה של פאנל הניהול</strong> | תצוגה מקדימה בלחיצה כלולה בשלב א׳ (Live Preview צמוד למסך הוא תוספת לשלב ב׳)</div>
     <span class="demo-bar-tag">הדמיית פאנל ניהול - Payload CMS v3</span>
   </div>
 
@@ -969,7 +969,7 @@
         <div class="topbar-actions" id="topbar-actions">
           <button class="btn" onclick="switchView('guide')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            <span>עריכת מדריך פרו (בלייב)</span>
+            <span>עריכת מדריך פרו</span>
           </button>
           <button class="btn btn-primary" onclick="switchView('benefits')">
             <span>ניהול מוצ׳יקארד</span>
@@ -1073,8 +1073,8 @@
 
           <div class="activity-panel">
             <div class="panel-head">
-              <h2>עודכנו לאחרונה</h2>
-              <span style="font-size:12.5px; color:var(--muted);">רענון מיידי לאתר ולחיפוש</span>
+              <h2>עודכנו לאחרונה (המחשת זרימה)</h2>
+              <span style="font-size:12.5px; color:var(--muted);">האתר והחיפוש מתעדכנים תוך שניות</span>
             </div>
             <div class="activity-row" onclick="switchView('guide')">
               <div>
@@ -1093,7 +1093,7 @@
             <div class="activity-row" onclick="switchView('applications')">
               <div>
                 <div class="activity-title">הרשמת מוצ׳יקארד חדשה: Noam Cohen</div>
-                <div class="activity-meta">הרשמות מוצ׳יקארד · תשלום Grow אושר לפני 12 דקות</div>
+                <div class="activity-meta">הרשמות מוצ׳יקארד · נקלטה לפני 12 דקות (ממתינה להצלבה מול Grow)</div>
               </div>
               <span class="status-pill status-draft"><span class="status-dot"></span>ממתין לאישור</span>
             </div>
@@ -1113,7 +1113,7 @@
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <button class="btn btn-toggle active" id="toggle-preview-btn" onclick="toggleLivePreview()">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                <span>תצוגה חיה במובייל</span>
+                <span>הדמיית Live Preview (שלב ב׳)</span>
               </button>
               <button class="btn" onclick="setDocStatus('draft')">שמור כטיוטה</button>
               <button class="btn btn-primary" onclick="setDocStatus('pub')">פרסם שינויים</button>
@@ -1170,7 +1170,7 @@
                       </div>
                     </div>
                   </div>
-                  <div class="field-help">הקלד ישירות בתוך העורך או לחץ על "+ תיבת אזהרה" וראה את התצוגה במובייל מתעדכנת מיד.</div>
+                  <div class="field-help">הקלד ישירות בתוך העורך או לחץ על "+ תיבת אזהרה". בשלב א׳ כלולה תצוגה מקדימה בלחיצה (בטאב חדש); חלונית Live Preview צמודה מוצגת כאן להמחשה (תוספת שלב ב׳).</div>
                 </div>
               </div>
 
@@ -1221,7 +1221,7 @@
 
               <!-- Subtab: Versions -->
               <div class="doc-panel subtab" id="tab-versions">
-                <p style="color:var(--muted); margin-bottom:14px;">כל שמירה נשמרת אוטומטית בהיסטוריה. תמיד אפשר לחזור לגרסה קודמת בלחיצה אחת.</p>
+                <p style="color:var(--muted); margin-bottom:14px;">במדריכים, במאמרים ובעסקי מוצ׳יקארד נשמרות 10 הגרסאות האחרונות (לצד סל מחזור למניעת מחיקה בטעות) וניתן לשחזר כל גרסה בלחיצה אחת.</p>
                 <div class="table-card" style="box-shadow:none;">
                   <table>
                     <thead>
@@ -1262,7 +1262,7 @@
               <div class="phone-frame">
                 <div class="phone-screen">
                   <div class="phone-status">
-                    <strong>תצוגה חיה · מוצ׳ילר</strong>
+                    <strong>הדמיית Live Preview · שלב ב׳</strong>
                     <span class="tabular">390px</span>
                   </div>
                   <div class="phone-scroll">
@@ -1292,7 +1292,7 @@
                   </div>
                 </div>
               </div>
-              <div class="preview-caption">העיצוב נעול אוטומטית למובייל - מתעדכן בזמן אמת תוך כדי הקלדה</div>
+              <div class="preview-caption">העיצוב נעול אוטומטית למובייל — בשלב א׳ תצוגה מקדימה בלחיצה (טאב חדש); Live Preview צמוד הוא שדרוג לשלב ב׳</div>
             </aside>
           </div>
         </section>
@@ -1419,21 +1419,21 @@
               <tbody>
                 <tr>
                   <td style="font-weight:700;"><bdi class="ltr">Noam Cohen</bdi></td>
-                  <td><span class="status-pill status-pub"><span class="status-dot"></span>שולם</span></td>
+                  <td><span class="status-pill status-draft"><span class="status-dot"></span>להצלבה ב-Grow (ידני)</span></td>
                   <td id="selfie-1">מאובטח בדלי פרטי</td>
                   <td id="app-st-1"><span class="status-pill status-draft"><span class="status-dot"></span>ממתין לאישור</span></td>
                   <td><button class="btn btn-nature" onclick="approveApplication(1)">סמן כטופל ונשלח</button></td>
                 </tr>
                 <tr>
                   <td style="font-weight:700;"><bdi class="ltr">Maya Levi</bdi></td>
-                  <td><span class="status-pill status-pub"><span class="status-dot"></span>שולם</span></td>
+                  <td><span class="status-pill status-draft"><span class="status-dot"></span>להצלבה ב-Grow (ידני)</span></td>
                   <td id="selfie-2">מאובטח בדלי פרטי</td>
                   <td id="app-st-2"><span class="status-pill status-draft"><span class="status-dot"></span>ממתין לאישור</span></td>
                   <td><button class="btn btn-nature" onclick="approveApplication(2)">סמן כטופל ונשלח</button></td>
                 </tr>
                 <tr>
                   <td style="font-weight:700;"><bdi class="ltr">Omer Mizrahi</bdi></td>
-                  <td><span class="status-pill status-pub"><span class="status-dot"></span>שולם</span></td>
+                  <td><span class="status-pill status-pub"><span class="status-dot"></span>אומת מול Grow</span></td>
                   <td style="color:var(--muted);">נמחק אוטומטית (תיקון 13)</td>
                   <td><span class="status-pill status-pub"><span class="status-dot"></span>אושר ונשלח</span></td>
                   <td style="color:var(--muted);">הושלם</td>
@@ -1448,7 +1448,7 @@
           <div class="view-head">
             <div>
               <h1>ספריית תמונות ומדיה</h1>
-              <p>כל תמונה שמועלית מהמחשב (אפילו עם שם קובץ בעברית) מומרת אוטומטית ל-WebP בשלושה גדלים למובייל ומקבלת שם קובץ תקין.</p>
+              <p>כל תמונה שמועלית מהמחשב (אפילו עם שם קובץ בעברית) מומרת אוטומטית ל-WebP בשלושה גדלים למובייל ומקבלת שם קובץ תקני באנגלית/מספרים (התיאור בעברית נשמר בשדה Alt).</p>
             </div>
           </div>
 
@@ -1623,7 +1623,7 @@
       if (mode === 'pub') {
         pill.className = 'status-pill status-pub';
         pill.innerHTML = '<span class="status-dot"></span>מפורסם';
-        toast('המדריך פורסם והאתר התעדכן מיד');
+        toast('המדריך פורסם והאתר מתעדכן תוך שניות');
       } else {
         pill.className = 'status-pill status-draft';
         pill.innerHTML = '<span class="status-dot"></span>טיוטה';
@@ -1771,7 +1771,7 @@
         if (b) { b.name = name; b.disc = disc; b.country = (loc[0] || b.country).trim(); b.city = (loc[1] || b.city).trim(); b.cat = cat; b.phone = phone; b.pub = true; }
       }
       renderBizTable();
-      toast('העסק נשמר והתעדכן מיד באתר ובחיפוש');
+      toast('העסק נשמר והאתר והחיפוש מתעדכנים תוך שניות');
     }
 
     function approveApplication(n) {
@@ -1789,13 +1789,13 @@
       card.innerHTML = `
         <div class="media-thumb" style="background:linear-gradient(155deg,#0e5a8a,#1b5e3f);">תמונה מקוסקו (${uploadCounter})</div>
         <div class="media-meta">
-          <div class="media-file">cusco-upload-${uploadCounter}.webp</div>
+          <div class="media-file">media-upload-${uploadCounter}.webp</div>
           <div style="color:var(--nature); font-weight:600;">הומר אוטומטית ל-WebP (88KB)</div>
         </div>
       `;
       grid.prepend(card);
       uploadCounter++;
-      toast('הקובץ "תמונה מקוסקו.jpg" הומר ל-WebP וקיבל שם תקין אוטומטית');
+      toast('הקובץ "תמונה מקוסקו.jpg" הומר ל-WebP וקיבל שם קובץ תקני (התיאור בעברית נשמר ב-Alt)');
     }
 
     function escapeHtml(s) {
