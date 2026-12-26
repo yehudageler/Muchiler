@@ -33,7 +33,8 @@
 ### אבן דרך `M3` — מוצ׳יקארד מוקשח, `GA4`/תיקון 13, `Vercel Pro` ו-Cutover
 
 4. **הרשמת `MuchiCard` בפרודקשן (אבטחה והמרות):**
-   - [ ] **ביטול זיוף כרטיס VIP בחינם:** הסרת `downloadVipCardPng()` (`✓ VERIFIED`) מה-bundle הציבורי בפרודקשן (ייצור כרטיס סופי בשרת בלבד אחרי אימות תשלום) + הפיכת `SHOW_DEMO_FILL` ל-opt-in קשיח (`=== "true" && NODE_ENV !== "production"`).
+   - [x] **ביטול מחולל כרטיס VIP בצד לקוח (`downloadVipCardPng`):** הוסר מ-POC (`2026-12-26`) והוחלף במסך אישור נקי עם חובת סלפי וזרימת הארכת תוקף חודשית (`15 ₪` לחודש).
+   - [ ] **הקשחת ייצור כרטיס ודמו לפרודקשן:** הפיכת `SHOW_DEMO_FILL` ל-opt-in קשיח (`=== "true" && NODE_ENV !== "production"`) וייצור/שליחת הכרטיס הסופי בשרת בלבד אחרי אימות תשלום.
    - [ ] העלאת סלפי **`required`** דרך Server Action מוגן Turnstile + Rate Limit (דחיסת לקוח `<400KB`, טיפול ב-`HEIC`) + **אימות magic bytes וקידוד מחדש ב-`sharp` (מוחק EXIF/GPS — ללא Signed Upload URL ישיר!)**.
    - [ ] בדיקת **prefill + Return URL (`/muchicard/thank-you`)** ב-`Grow` (אם אינם קיימים — **שקילת הקדמת `Grow Light API` ל-Phase 1** למניעת צניחת המרות של `25–45%`!), התראה מיידית על `wantsInsurance: true`, **`unique: true` על `growTransactionId`**, ומחיקה אוטומטית כפולה (מאושרים X ימים + `pending_payment` נטושים אחרי `48–72` שעות + סריקת אובייקטים יתומים).
 5. **אנליטיקס, תיקון 13, וניקיון קוד:**
