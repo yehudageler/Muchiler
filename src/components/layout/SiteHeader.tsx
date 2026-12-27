@@ -180,7 +180,7 @@ export function SiteHeader() {
           <nav
             ref={navRef}
             aria-label="ניווט ראשי"
-            className="hidden md:flex items-center gap-1"
+            className="hidden lg:flex items-center gap-1"
           >
             {NAV_PILLARS.map((pillar) => {
               const isOpen = openMenu === pillar.id;
@@ -340,7 +340,7 @@ export function SiteHeader() {
             <Link
               href={ABOUT_NAV_ITEM.href}
               onClick={() => setOpenMenu(null)}
-              className={`hidden lg:inline-flex min-h-9 items-center whitespace-nowrap rounded-lg px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+              className={`hidden xl:inline-flex min-h-9 items-center whitespace-nowrap rounded-lg px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                 pathname === ABOUT_NAV_ITEM.href
                   ? "bg-primary-soft font-bold text-primary"
                   : "font-medium text-muted-foreground hover:bg-surface hover:text-heading"
@@ -362,8 +362,8 @@ export function SiteHeader() {
               tabIndex={showHeaderSearch ? undefined : -1}
               className={`h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-card-edge bg-muted/70 text-sm font-medium text-muted-foreground hover:bg-surface hover:text-heading transition-[opacity,transform,background-color,color] duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                 hideMobileHeaderSearch
-                  ? "hidden md:inline-flex md:px-3"
-                  : "inline-flex w-10 md:w-auto md:px-3"
+                  ? "hidden lg:inline-flex lg:w-10 xl:w-auto xl:px-3"
+                  : "inline-flex w-10 xl:w-auto xl:px-3"
               } ${
                 showHeaderSearch
                   ? "opacity-100 translate-y-0"
@@ -374,13 +374,13 @@ export function SiteHeader() {
                 className="h-4 w-4 shrink-0 text-primary"
                 aria-hidden="true"
               />
-              <span className="hidden md:inline">חיפוש...</span>
+              <span className="hidden xl:inline">חיפוש...</span>
             </button>
 
             <Link
               href="/muchicard?join=1"
               scroll={pathname !== "/muchicard"}
-              className="hidden md:inline-flex h-10 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg bg-vip-surface px-4 text-sm font-bold text-vip-gold hover:opacity-95 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="hidden lg:inline-flex h-10 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg bg-vip-surface px-4 text-sm font-bold text-vip-gold hover:opacity-95 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
               <span>הצטרפות למוצ׳יקארד</span>
@@ -392,7 +392,7 @@ export function SiteHeader() {
               aria-expanded={mobileMenuOpen}
               aria-haspopup="dialog"
               aria-label="פתיחת תפריט ניווט"
-              className="inline-flex md:hidden h-10 w-10 items-center justify-center rounded-lg border border-card-edge bg-muted/60 text-heading hover:bg-surface transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-lg border border-card-edge bg-muted/60 text-heading hover:bg-surface transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
