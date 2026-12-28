@@ -37,9 +37,10 @@
    - [ ] **הקשחת ייצור כרטיס ודמו לפרודקשן:** הפיכת `SHOW_DEMO_FILL` ל-opt-in קשיח (`=== "true" && NODE_ENV !== "production"`) וייצור/שליחת הכרטיס הסופי בשרת בלבד אחרי אימות תשלום.
    - [ ] העלאת סלפי **`required`** דרך Server Action מוגן Turnstile + Rate Limit (דחיסת לקוח `<400KB`, טיפול ב-`HEIC`) + **אימות magic bytes וקידוד מחדש ב-`sharp` (מוחק EXIF/GPS — ללא Signed Upload URL ישיר!)** + נתיב הורדה מאומת `/api/admin/selfie/[id]` עם `audit-logs` ו-Signed URL ל-60 שניות.
    - [ ] **חיבור `Grow` (`149 ₪` / הארכה `15 ₪` לחודש):** לקישורי `pay.grow.link` סטטיים **אין** `prefill` ב-URL — בשלב א׳ מחברים את שני הקישורים (`NEXT_PUBLIC_GROW_PAYMENT_URL` + `NEXT_PUBLIC_GROW_RENEW_URL`) + Return URL (`/muchicard/thank-you`) ו/או Webhook בסיסי דרך תמיכת `Grow`, **או** מקדימים **`Grow Light API`** (`CreatePaymentProcess` / `CreatePaymentLink`) ל-`pageField` prefill מלא + `cField1` למניעת מילוי כפול. בנוסף: התראה מיידית על `wantsInsurance: true`, **`unique: true` על `growTransactionId`**, ו-`Vercel Cron` (`CRON_SECRET`) למחיקה אוטומטית כפולה (מאושרים X ימים + `pending_payment` נטושים אחרי `48–72` שעות + סריקת אובייקטים יתומים).
-5. **אנליטיקס, תיקון 13, וניקיון קוד:**
+5. **אנליטיקס, ניטור שגיאות, תיקון 13, וניקיון קוד:**
    - [ ] **הסרת `NEXT_PUBLIC_CLARITY_ID` ו-`PocAnalytics.tsx`**, יישור **`src/app/privacy/page.tsx`** (תיקון הצהרת שמירת הסלפי + פרטים סטטוטוריים של תיקון 13).
    - [ ] חיבור **`GA4` ישיר (`gtag.js`)** או GTM נעול (אירוע `partner_click` להחלפת `jos_banner.clicks`) + **Cookie Consent Banner / Consent Mode v2** במצב **`denied` כברירת מחדל** עד אישור עו״ד הלקוח.
+   - [ ] חיבור **`Sentry` לניטור שגיאות בפרודקשן** (`@sentry/nextjs` עם סינון PII מלא בהתאם לתיקון 13 — ללא שליחת פרטי הרשמה או סלפי, והתראות בזמן אמת על שגיאות צד לקוח/שרת). *אופציונלי בהמשך: הפעלת פלאגין `Sentry` ב-Antigravity לחקירת תקלות חיות.*
    - [ ] **הסרת `src/app/design-lab` ו-`src/components/design-lab`** לפני Cutover; עדכון מדיניות בוטי AI ב-`src/app/robots.ts`.
    - [ ] פיצול קבצים גדולים *(רק מה שנדרש לחיווט Payload לפני השקה; השאר ניתן לדחייה אחרי Cutover)*: `PeruGuideInteractive.tsx` (`1,111` שורות), `SearchOverlay.tsx`, `MuchicardSignupModal.tsx`, `MuchicardCountryClient.tsx`, ו-`src/app/countries/[slug]/page.tsx`.
 6. **`Vercel Pro`, פרוטוקול SEO ו-Cutover:**
@@ -47,7 +48,8 @@
    - [ ] מפת O(1) מאוחדת ב-`src/proxy.ts` (כיסוי `/media/k2/:path*`, `*.pdf`, `/Page-\d+\.html`, `/itemlist/*`, `/index.php`, `410`, `/:path+/`, `/muchicard-il/equipment.html` → `/muchicard/israel`, וסינון פרמטרי זבל של Joomla ב-1-hop).
    - [ ] הרצת `scripts/audit-site.mjs` המורחב (100% מ-`sitemap.xml` + `url_master.csv` + מוטציות `?Itemid=99`/עברית/אותיות גדולות + בדיקת `canonical` מלא + דומיין Supabase Storage CDN ל-`og:image`), Playwright (`390x844` + דסקטופ), ו-`2–3` שעות Security Review.
    - [ ] הגדרת `NEXT_PUBLIC_SITE_URL` + `ALLOW_INDEXING=true` + **Redeploy** + אימות בו-זמני של `<meta name="robots">`, `X-Robots-Tag`, ו-`/robots.txt`.
-   - [ ] החלפת DNS (`A`/`CNAME` בלבד, ללא שינוי MX/SPF/DKIM), הרצת `pnpm audit:seo --expect-indexable`, מחיקת Dump מקומי עם שאריות PII, ולוגר `404` ל-30 ימים.
+   - [ ] החלפת DNS (`A`/`CNAME` בלבד, ללא שינוי MX/SPF/DKIM), הרצת `pnpm audit:seo --expect-indexable`, אימות קליטת אירועי `Sentry` תקינים בפרודקשן, מחיקת Dump מקומי עם שאריות PII, ולוגר `404` ל-30 ימים.
+   - [ ] **הרצה חד-פעמית של פלאגין `Why Won't AI` לאחר העלייה לאוויר** (`ALLOW_INDEXING=true`): בדיקה מה `GPTBot`, `ClaudeBot` ו-`PerplexityBot` מקבלים בפועל מ-`/robots.txt` ומהעמודים הראשיים ואימות מדיניות בוטי AI — ולאחר מכן כיבוי/הסרה של הפלאגין.
 
 ## שלב ב׳ / תוספות עתידיות (Add-ons)
 - `Grow Light API + Webhooks (ApproveTransaction)` עם `prefill` מלא (מניעת מילוי כפול) *(במידה ולא הוקדם ל-Phase 1)* + הנפקה ושליחה אוטומטית של כרטיס VIP בשרת במייל (`Resend`) + אופציה למספר חבר ייחודי ו-`QR Code` לאימות מול עסקים (עדיין עובד אופליין בגלריה).
