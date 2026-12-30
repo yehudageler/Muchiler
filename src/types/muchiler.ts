@@ -310,7 +310,7 @@ export interface MuchicardApplication {
   email: string;
   wantsInsuranceQuote: boolean;
   growPaymentStatus: "paid" | "pending";
-  growTransactionId: string;
+  growTransactionId?: string;
   submittedAt: string;
   createdAtIso?: string;
   status: "pending_review" | "approved" | "rejected" | "pending_payment";
