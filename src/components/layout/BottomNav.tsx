@@ -135,10 +135,10 @@ export function BottomNav() {
         className="relative mx-auto grid max-w-lg grid-cols-4 gap-1 px-2 py-1.5"
       >
         {/* Physical left: 0 pairs with getBoundingClientRect().left offset in RTL */}
-        <span
+        <li
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute z-0 rounded-lg bg-primary-soft motion-reduce:transition-none",
+            "pointer-events-none absolute z-0 list-none rounded-lg bg-primary-soft motion-reduce:transition-none",
             indicator.animate &&
               "transition-[transform,width] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]"
           )}
