@@ -20,7 +20,7 @@ import type {
   MuchicardCountrySummary,
 } from "@/types/muchiler";
 import type { MuchicardFaqItem } from "@/data/muchicard";
-import { HERO_ANDES_IMAGE } from "@/lib/country-images";
+import { MUCHICARD_TRAVELER_IMAGE } from "@/lib/country-images";
 import { Bdi, renderBidiText } from "@/components/ui/bdi";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionBand, SectionHeading } from "@/components/ui/section-band";
@@ -256,17 +256,17 @@ export function MuchicardHubClient({
         <div
           key={country.slug}
           aria-disabled="true"
-          className="bg-card/70 rounded-xl border border-card-edge/80 p-3 sm:px-4 sm:py-4 flex items-center justify-between gap-2 opacity-75 select-none"
+          className="bg-muted/70 rounded-xl border border-border p-3 sm:px-4 sm:py-4 flex items-center justify-between gap-2 select-none"
         >
           <div className="min-w-0 text-start">
             <div className="flex items-center gap-2">
               <CountryFlag slug={country.slug} label={country.nameHe} />
-              <span className="font-heading text-sm sm:text-[15px] font-bold text-heading truncate">
+              <span className="font-heading text-sm sm:text-[15px] font-bold text-muted-foreground truncate">
                 {country.nameHe}
               </span>
             </div>
-            <div className="text-xs text-muted-foreground mt-1">
-              <span className="font-semibold text-primary">זמין בקרוב</span>
+            <div className="text-sm font-medium text-muted-foreground mt-1">
+              זמין בקרוב
             </div>
           </div>
         </div>
@@ -286,7 +286,7 @@ export function MuchicardHubClient({
               {country.nameHe}
             </span>
           </div>
-          <div className="text-xs sm:text-[13px] text-muted-foreground mt-1">
+          <div className="text-sm text-muted-foreground mt-1">
             {country.slug === "peru" && country.count < 20 ? (
               <>
                 <Bdi>{country.count}</Bdi> לדוגמה (מתוך <Bdi>85+</Bdi>)
@@ -476,7 +476,7 @@ export function MuchicardHubClient({
                   className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
                 >
                   <span>
-                    לכל <Bdi>27</Bdi> המדינות
+                    לכל <Bdi>27</Bdi> היעדים
                   </span>
                   <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </Link>
@@ -492,9 +492,10 @@ export function MuchicardHubClient({
           <div className="md:col-span-6 md:order-2">
             <div className="relative aspect-[2/1] md:aspect-[16/10] w-full overflow-hidden rounded-xl bg-surface">
               <Image
-                src={HERO_ANDES_IMAGE.src}
-                alt="מטיילים בשביל הרים שטוף שמש באנדים בדרום אמריקה"
+                src={MUCHICARD_TRAVELER_IMAGE.src}
+                alt={MUCHICARD_TRAVELER_IMAGE.alt}
                 fill
+                placeholder="blur"
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover"
               />
@@ -525,7 +526,7 @@ export function MuchicardHubClient({
                   aria-hidden="true"
                 />
                 <span>
-                  תקף לשנה מלאה ב-<Bdi>27</Bdi> מדינות בדרום ומרכז אמריקה
+                  תקף לשנה מלאה ב-<Bdi>27</Bdi> יעדים בדרום ומרכז אמריקה
                 </span>
               </li>
             </ul>

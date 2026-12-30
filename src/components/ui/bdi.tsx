@@ -18,7 +18,7 @@ export function Bdi({
 }
 
 const BIDI_TOKEN_RE =
-  /([A-Za-z][A-Za-z0-9.-]*(?:\s+[A-Za-z0-9.-]+)*|\d+(?:[.,/:-]\d+)*(?:%-?\d*%?|[%$₪]|(?:\s*₪))?)/g;
+  /([A-Za-z][A-Za-z0-9]*(?:[.-][A-Za-z0-9]+)*(?:\s+[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*[%$₪°+]?)*|\d+(?:[.,/:-]\d+)*(?:[A-Za-z]+|%-?\d*%?|[%$₪°+]|(?:\s*₪))?)/g;
 
 /**
  * Splits mixed Hebrew + LTR/numeric prose and wraps Latin/numeric runs in `<Bdi>`.

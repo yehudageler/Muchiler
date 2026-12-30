@@ -84,7 +84,7 @@ export const NAV_PILLARS: NavPillarConfig[] = [
         ],
       },
     ],
-    footerLink: { href: "/countries", label: "לכל 27 המדינות ומדריכי ההכנה" },
+    footerLink: { href: "/countries", label: "לכל 27 היעדים ומדריכי ההכנה" },
   },
   {
     id: "tools",

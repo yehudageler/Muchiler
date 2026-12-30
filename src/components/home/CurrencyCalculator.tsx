@@ -296,7 +296,7 @@ function CurrencySelect({
                   <Bdi className="shrink-0 font-bold text-heading">
                     {c.code}
                   </Bdi>
-                  <span className="truncate text-xs text-muted-foreground">
+                  <span className="truncate text-sm text-muted-foreground">
                     {c.nameHe}
                   </span>
                 </span>
@@ -334,13 +334,13 @@ export function CurrencyCalculator({
     [rates]
   );
 
-  const defaultToCode = React.useMemo(
+  const defaultFromCode = React.useMemo(
     () => rates.find((r) => r.code === "PEN")?.code ?? rates[0]?.code ?? "USD",
     [rates]
   );
 
-  const [fromCode, setFromCode] = React.useState("ILS");
-  const [toCode, setToCode] = React.useState(defaultToCode);
+  const [fromCode, setFromCode] = React.useState(defaultFromCode);
+  const [toCode, setToCode] = React.useState("ILS");
   const [amountStr, setAmountStr] = React.useState("100");
   const [swapCount, setSwapCount] = React.useState(0);
 
@@ -365,7 +365,7 @@ export function CurrencyCalculator({
 
   const formattedCrossRate = new Intl.NumberFormat("he-IL", {
     minimumFractionDigits: 2,
-    maximumFractionDigits: crossRate >= 1 ? 2 : 4,
+    maximumFractionDigits: crossRate >= 0.1 ? 2 : 4,
   }).format(crossRate);
 
   const handleFromChange = (nextCode: string) => {
@@ -407,7 +407,7 @@ export function CurrencyCalculator({
         </div>
 
         {isLive ? (
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-nature-soft px-2.5 py-0.5 text-xs font-semibold text-nature-soft-foreground">
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-nature-soft px-2.5 py-0.5 text-sm font-semibold text-nature-soft-foreground">
             <span
               className="h-1.5 w-1.5 rounded-full bg-nature"
               aria-hidden="true"
@@ -415,7 +415,7 @@ export function CurrencyCalculator({
             <span>{updatedLabel}</span>
           </span>
         ) : (
-          <span className="text-xs font-medium text-muted-foreground">
+          <span className="text-sm font-medium text-muted-foreground">
             {updatedLabel}
           </span>
         )}
@@ -428,11 +428,11 @@ export function CurrencyCalculator({
           <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="fx-amount-input"
-              className="text-xs font-semibold text-muted-foreground"
+              className="text-sm font-semibold text-muted-foreground"
             >
               סכום
             </label>
-            <span className="truncate text-xs font-medium text-muted-foreground">
+            <span className="truncate text-sm font-medium text-muted-foreground">
               {fromCurrency.nameHe}
             </span>
           </div>
@@ -471,10 +471,10 @@ export function CurrencyCalculator({
         {/* Target Row */}
         <div className="flex flex-1 flex-col justify-center gap-1.5 rounded-b-[11px] bg-muted/50 px-4 pt-6 pb-3.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-muted-foreground">
+            <span className="text-sm font-semibold text-muted-foreground">
               מקבלים בערך
             </span>
-            <span className="truncate text-xs font-medium text-muted-foreground">
+            <span className="truncate text-sm font-medium text-muted-foreground">
               {toCurrency.nameHe}
             </span>
           </div>
@@ -526,7 +526,7 @@ export function CurrencyCalculator({
       </div>
 
       {/* Sharp Cross-Rate Line */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <Bdi className="font-bold text-heading tabular-nums">
           1 {fromCurrency.code} = {formattedCrossRate} {toCurrency.code}
         </Bdi>
@@ -534,7 +534,7 @@ export function CurrencyCalculator({
       </div>
 
       {/* Tip Footer */}
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3 text-xs">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3 text-sm">
         <span className="text-muted-foreground">
           טיפ לחיסכון בשטח: שלבו משיכות בכספומטים ללא עמלה וכרטיס{" "}
           <Bdi className="font-semibold text-heading">Max 1%</Bdi>

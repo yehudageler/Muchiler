@@ -363,7 +363,7 @@ export function PageHeader(props: PageHeaderProps) {
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-vip-surface/90 via-vip-surface/35 to-vip-surface/15"
+            className="hero-scrim absolute inset-0"
           />
 
           <div className="relative z-10 h-full max-w-6xl mx-auto px-4 md:px-6 pb-4 md:pb-10 flex items-end justify-between gap-10">

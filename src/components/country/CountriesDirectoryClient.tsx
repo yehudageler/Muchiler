@@ -3,9 +3,10 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, MapPin, Search, X } from "lucide-react";
+import { ChevronLeft, Search, X } from "lucide-react";
 import type { CountrySummary, UnseededCountryMeta } from "@/types/muchiler";
 import { Bdi } from "@/components/motion/MotionPrimitives";
+import { FeaturedCountryCard } from "@/components/country/FeaturedCountryCard";
 import { getCountryImage } from "@/lib/country-images";
 import { SectionBand, SectionHeading } from "@/components/ui/section-band";
 import { CountryFlag } from "@/components/ui/country-flag";
@@ -62,7 +63,13 @@ function CountryPhotoCard({ country }: { country: CountrySummary }) {
         <p className="line-clamp-1 text-sm text-muted-foreground">
           {seasonLabel}
         </p>
-        <p className="text-sm font-semibold text-primary">
+        <p
+          className={`text-sm ${
+            country.isMuchiCardLive
+              ? "font-semibold text-primary"
+              : "font-medium text-muted-foreground"
+          }`}
+        >
           מעל <Bdi>{country.benefitsCount}</Bdi> הטבות
         </p>
       </div>
@@ -192,8 +199,8 @@ export function CountriesDirectoryClient({
                       <Bdi
                         className={
                           isActive
-                            ? "text-xs text-primary/80"
-                            : "text-xs text-muted-foreground"
+                            ? "text-sm text-primary/85"
+                            : "text-sm text-muted-foreground"
                         }
                       >
                         ({tab.count})
@@ -291,97 +298,19 @@ export function CountriesDirectoryClient({
               >
                 דרום אמריקה
               </h2>
-              <span className="text-xs font-medium text-muted-foreground sm:text-sm">
+              <span className="text-sm font-medium text-muted-foreground">
                 יעדים מרכזיים
               </span>
             </div>
 
-            {peruFlagship && (() => {
-              const peruPhoto = getCountryImage(
-                peruFlagship.slug,
-                peruFlagship.nameHe
-              );
-              return (
-                <article className="group grid grid-cols-1 items-center gap-3.5 sm:gap-6 lg:grid-cols-12 lg:gap-8">
-                  <Link
-                    href={`/countries/${peruFlagship.slug}`}
-                    className="relative block aspect-[16/9] overflow-hidden rounded-xl bg-surface sm:aspect-[21/10] lg:col-span-7 lg:aspect-[16/10]"
-                  >
-                    <Image
-                      src={peruPhoto.src}
-                      alt={peruPhoto.alt}
-                      fill
-                      preload
-                      placeholder="blur"
-                      quality={75}
-                      sizes="(max-width: 1024px) 100vw, 660px"
-                      className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                    />
-                  </Link>
-
-                  <div className="flex flex-col justify-center space-y-2.5 text-start sm:space-y-3.5 lg:col-span-5">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
-                      <span className="font-semibold text-nature">
-                        מדריך מלא פעיל
-                      </span>
-                      <span aria-hidden="true" className="text-muted-foreground">
-                        ·
-                      </span>
-                      <span className="text-muted-foreground">
-                        {getSeasonLabel(peruFlagship)}
-                      </span>
-                    </div>
-
-                    <div className="space-y-1 sm:space-y-1.5">
-                      <h3 className="font-heading text-xl font-extrabold leading-tight text-heading sm:text-3xl">
-                        <Link
-                          href={`/countries/${peruFlagship.slug}`}
-                          className="transition-colors group-hover:text-primary"
-                        >
-                          {peruFlagship.nameHe}
-                        </Link>
-                      </h3>
-                      <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
-                        {peruFlagship.tagline}
-                      </p>
-                    </div>
-
-                    <ul className="hidden lg:grid lg:grid-cols-2 lg:gap-1.5">
-                      {peruFlagship.highlights.slice(0, 4).map((item) => (
-                        <li
-                          key={item}
-                          className="flex items-center gap-1.5 text-xs font-medium text-heading"
-                        >
-                          <MapPin
-                            className="h-3.5 w-3.5 shrink-0 text-primary"
-                            aria-hidden="true"
-                          />
-                          <span className="truncate">{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-0.5">
-                      <Link
-                        href={`/countries/${peruFlagship.slug}`}
-                        className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground transition hover:bg-primary-hover"
-                      >
-                        <span>למדריך המלא</span>
-                        <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      </Link>
-                      <Link
-                        href={`/muchicard/${peruFlagship.slug}`}
-                        className="inline-flex min-h-10 items-center text-sm font-semibold text-primary hover:underline"
-                      >
-                        <span>
-                          מעל <Bdi>{peruFlagship.benefitsCount}</Bdi> הטבות מוצ׳יקארד
-                        </span>
-                      </Link>
-                    </div>
-                  </div>
-                </article>
-              );
-            })()}
+            {peruFlagship && (
+              <FeaturedCountryCard
+                country={peruFlagship}
+                metaLine={getSeasonLabel(peruFlagship)}
+                showHighlights
+                preloadImage
+              />
+            )}
 
             {otherSouthAmerica.length > 0 && (
               <div
@@ -414,7 +343,7 @@ export function CountriesDirectoryClient({
               >
                 מרכז אמריקה
               </h2>
-              <span className="text-xs font-medium text-muted-foreground sm:text-sm">
+              <span className="text-sm font-medium text-muted-foreground">
                 יעדים מרכזיים
               </span>
             </div>
@@ -458,7 +387,7 @@ export function CountriesDirectoryClient({
                       <h3 className="font-heading text-sm font-bold text-heading sm:text-base">
                         {group.heading}
                       </h3>
-                      <span className="text-xs font-medium text-muted-foreground">
+                      <span className="text-sm font-medium text-muted-foreground">
                         <Bdi>{group.items.length}</Bdi> יעדים
                       </span>
                     </div>
@@ -477,7 +406,7 @@ export function CountriesDirectoryClient({
                             </span>
                           </div>
                           <ChevronLeft
-                            className="h-4 w-4 shrink-0 text-primary transition-transform group-hover:-translate-x-0.5"
+                            className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5 group-hover:text-primary"
                             aria-hidden="true"
                           />
                         </Link>

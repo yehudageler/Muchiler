@@ -18,13 +18,48 @@ import { SITE_URL } from "@/lib/site";
 import { serializeJsonLd } from "@/lib/utils";
 import { HomeSearchTrigger } from "@/components/home/HomeSearchTrigger";
 import { HomeServicesSection } from "@/components/home/HomeServicesSection";
-import { Bdi } from "@/components/ui/bdi";
+import { Bdi, renderBidiText } from "@/components/ui/bdi";
+import { FeaturedCountryCard } from "@/components/country/FeaturedCountryCard";
 import {
   FadeInSection,
   VipSheenTrigger,
 } from "@/components/motion/MotionPrimitives";
 import { HERO_ANDES_IMAGE, getCountryImage } from "@/lib/country-images";
 import { SectionBand } from "@/components/ui/section-band";
+import type { HotUpdate } from "@/types/muchiler";
+
+const HEBREW_MONTHS = [
+  "ינואר",
+  "פברואר",
+  "מרץ",
+  "אפריל",
+  "מאי",
+  "יוני",
+  "יולי",
+  "אוגוסט",
+  "ספטמבר",
+  "אוקטובר",
+  "נובמבר",
+  "דצמבר",
+] as const;
+
+function formatUpdateDateLabel(dateLabel: string): string {
+  const match = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(dateLabel.trim());
+  if (!match) return dateLabel;
+  const monthIdx = Number.parseInt(match[2], 10) - 1;
+  const monthName = HEBREW_MONTHS[monthIdx];
+  return monthName ? `${monthName} ${match[3]}` : dateLabel;
+}
+
+function getUpdateTagBadgeClass(tag: HotUpdate["tag"]): string {
+  if (tag === "חירום ובטיחות") {
+    return "border-danger-soft-border bg-danger-soft text-danger-foreground";
+  }
+  if (tag === "קרנבל 2027") {
+    return "border-accent-soft-border bg-accent-soft text-accent-soft-foreground";
+  }
+  return "border-primary-soft-border bg-primary-soft text-primary-soft-foreground";
+}
 
 export const revalidate = 3600;
 
@@ -73,7 +108,10 @@ export default async function HomePage() {
       />
 
       {/* Band 1 — Tightened Minimalist Hero */}
-      <section className="hero-parallax-section relative -mt-[57px] sm:-mt-[65px] flex min-h-[340px] sm:min-h-[460px] lg:min-h-[500px] items-center justify-center bg-vip-surface">
+      <section
+        id="home-hero"
+        className="hero-parallax-section relative -mt-[57px] sm:-mt-[65px] flex min-h-[340px] sm:min-h-[460px] lg:min-h-[500px] items-center justify-center bg-vip-surface"
+      >
         <div className="absolute inset-0 overflow-clip">
           <Image
             src={HERO_ANDES_IMAGE.src}
@@ -86,20 +124,18 @@ export default async function HomePage() {
             sizes="100vw"
             className="hero-parallax-img object-cover object-center"
           />
-          <div
-            className="absolute inset-0 bg-gradient-to-t from-vip-surface/85 via-vip-surface/45 to-vip-surface/20"
-            aria-hidden="true"
-          />
+          <div className="hero-scrim absolute inset-0" aria-hidden="true" />
         </div>
 
         <div className="relative z-20 mx-auto w-full max-w-6xl px-4 pt-20 pb-8 sm:px-6 sm:pt-28 sm:pb-12">
           <div className="mx-auto max-w-3xl space-y-4 text-center sm:space-y-5">
-            <h1 className="font-heading text-3xl font-extrabold leading-[1.08] text-white sm:text-5xl lg:text-[3.5rem] text-balance">
-              המדריך המלא לדרום ומרכז אמריקה
+            <h1 className="font-heading text-3xl font-extrabold leading-[1.12] text-white sm:text-5xl lg:text-[3.5rem]">
+              <span className="block">המדריך המלא</span>
+              <span className="block">לדרום ומרכז אמריקה</span>
             </h1>
 
             <p className="mx-auto max-w-2xl text-sm font-medium text-white/95 sm:text-lg">
-              מדריכים ל-<Bdi>27</Bdi> מדינות, מעל <Bdi>800</Bdi> הנחות מוצ׳יקארד, אוטובוסים ואזהרות מהשטח.
+              מדריכים ל-<Bdi>27</Bdi> יעדים, מעל <Bdi>800</Bdi> הנחות מוצ׳יקארד, אוטובוסים ואזהרות מהשטח.
             </p>
 
             <div className="pt-1 sm:pt-2">
@@ -150,23 +186,27 @@ export default async function HomePage() {
                 href={upd.href}
                 className="group flex items-center justify-between gap-3 py-2.5 first:pt-1 last:pb-1 lg:px-5 lg:py-1 lg:first:ps-0 lg:first:pt-1 lg:last:pe-0 lg:last:pb-1 transition"
               >
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex items-center gap-2">
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                     <span
-                      className={`inline-flex shrink-0 items-center text-xs font-semibold ${
-                        upd.tag === "חירום ובטיחות"
-                          ? "rounded-md bg-danger-soft px-2 py-0.5 text-danger-foreground"
-                          : "text-heading"
-                      }`}
+                      className={`inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 text-sm font-semibold leading-tight ${getUpdateTagBadgeClass(
+                        upd.tag
+                      )}`}
                     >
+                      {renderBidiText(upd.tag)}
+                    </span>
+                    <span className="font-semibold text-heading">
                       {upd.countryNameHe}
                     </span>
-                    <span className="truncate text-xs text-muted-foreground">
-                      {upd.dateLabel}
+                    <span aria-hidden="true" className="text-muted-foreground">
+                      ·
+                    </span>
+                    <span className="truncate text-muted-foreground">
+                      {renderBidiText(formatUpdateDateLabel(upd.dateLabel))}
                     </span>
                   </div>
                   <span className="block text-sm font-bold text-heading transition group-hover:text-primary line-clamp-1">
-                    {upd.title}
+                    {renderBidiText(upd.title)}
                   </span>
                 </div>
                 <ChevronLeft
@@ -201,7 +241,7 @@ export default async function HomePage() {
                 className="group inline-flex min-h-10 shrink-0 items-center gap-1 whitespace-nowrap text-sm font-bold text-primary hover:underline"
               >
                 <span>
-                  לכל <Bdi>27</Bdi> המדינות
+                  לכל <Bdi>27</Bdi> היעדים
                 </span>
                 <ChevronLeft
                   className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
@@ -210,66 +250,21 @@ export default async function HomePage() {
               </Link>
             </div>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              המדריך המלא לפרו כבר באוויר · לשאר המדינות יש מידע שימושי והטבות
-              מוצ׳יקארד
+              מדריכי שטח, עונות מומלצות והטבות מוצ׳יקארד ברחבי היבשת
             </p>
           </div>
 
-          {/* Flagship Spotlight: Peru (Borderless photo + bare sharp typography) */}
-          {peru && (() => {
-            const peruImg = getCountryImage(peru.slug, peru.nameHe);
-            return (
-              <Link
-                href={`/countries/${peru.slug}`}
-                className="group grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-center lg:gap-8"
-              >
-                <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-surface sm:aspect-[21/10] lg:col-span-7 lg:aspect-[16/10]">
-                  <Image
-                    src={peruImg.src}
-                    alt={peruImg.alt}
-                    fill
-                    placeholder="blur"
-                    quality={75}
-                    sizes="(max-width: 1024px) 100vw, 58vw"
-                    className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                  />
-                </div>
-
-                <div className="space-y-2.5 text-start lg:col-span-5">
-                  <p className="text-sm font-semibold text-nature">
-                    מדריך מלא · <Bdi>6</Bdi> פרקים · <Bdi>20</Bdi> נושאים
-                  </p>
-
-                  <h3 className="font-heading text-2xl font-bold leading-tight text-heading transition group-hover:text-primary sm:text-3xl">
-                    {peru.nameHe}
-                  </h3>
-
-                  <p className="text-sm leading-relaxed text-muted-foreground line-clamp-2 sm:text-base">
-                    {peru.tagline}
-                  </p>
-
-                  <p className="text-sm font-medium text-muted-foreground">
-                    עונה מומלצת:{" "}
-                    {peru.shortSeason ?? peru.bestSeason.split("•")[0].trim()} ·
-                    מטבע: <Bdi>{peru.currencyCode}</Bdi>
-                  </p>
-
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-sm">
-                    <span className="font-medium text-muted-foreground">
-                      מעל <Bdi>{peru.benefitsCount}</Bdi> הטבות מוצ׳יקארד
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-bold text-primary group-hover:underline">
-                      <span>למדריך המלא</span>
-                      <ChevronLeft
-                        className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
-                        aria-hidden="true"
-                      />
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            );
-          })()}
+          {/* Flagship Spotlight: Peru */}
+          {peru && (
+            <FeaturedCountryCard
+              country={peru}
+              metaLine={
+                <>
+                  <Bdi>6</Bdi> פרקים · <Bdi>20</Bdi> נושאים
+                </>
+              }
+            />
+          )}
 
           {/* Other Top Countries: Borderless photo + 2-3 tight bare typography lines */}
           <div className="-mx-4 flex snap-x snap-proximity gap-4 overflow-x-auto no-scrollbar scroll-fade-end scroll-fade-end-mobile-only px-4 scroll-px-4 pb-1 sm:mx-0 sm:px-0 sm:scroll-px-0 lg:grid lg:grid-cols-5 lg:gap-5 lg:overflow-visible lg:pb-0">
@@ -299,7 +294,13 @@ export default async function HomePage() {
                     <p className="text-sm text-muted-foreground line-clamp-1">
                       {country.shortSeason ?? country.highlights[0]}
                     </p>
-                    <p className="text-sm font-semibold text-primary">
+                    <p
+                      className={`text-sm ${
+                        country.isMuchiCardLive
+                          ? "font-semibold text-primary"
+                          : "font-medium text-muted-foreground"
+                      }`}
+                    >
                       מעל <Bdi>{country.benefitsCount}</Bdi> הטבות
                     </p>
                   </div>
@@ -329,8 +330,8 @@ export default async function HomePage() {
 
             <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
               <div className="space-y-3.5 text-start sm:space-y-4">
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-vip-gold/30 bg-vip-gold/15 px-2.5 py-1 text-xs font-bold text-vip-gold">
-                  <Award className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-vip-gold/30 bg-vip-gold/15 px-2.5 py-1 text-sm font-bold text-vip-gold">
+                  <Award className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>מועדון VIP</span>
                 </span>
 
@@ -411,13 +412,13 @@ export default async function HomePage() {
                         מוצ׳יקארד
                       </span>
                     </div>
-                    <span className="rounded-lg border border-vip-gold/30 bg-vip-gold/15 px-2.5 py-0.5 text-xs font-bold text-vip-gold">
+                    <span className="rounded-lg border border-vip-gold/30 bg-vip-gold/15 px-2.5 py-0.5 text-sm font-bold text-vip-gold">
                       VIP
                     </span>
                   </div>
 
                   <div className="space-y-1 py-3 text-start">
-                    <div className="text-xs text-white/75">
+                    <div className="text-sm text-white/80">
                       כרטיס חבר דיגיטלי אישי
                     </div>
                     <div className="font-heading text-xl font-bold text-white">
@@ -425,7 +426,7 @@ export default async function HomePage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-white/10 pt-3 text-xs text-white/80">
+                  <div className="flex items-center justify-between border-t border-white/10 pt-3 text-sm text-white/85">
                     <span className="inline-flex items-center gap-1.5">
                       <WifiOff className="h-4 w-4 text-vip-gold shrink-0" />
                       <span>עובד אופליין</span>

@@ -56,6 +56,7 @@ export function HomeServicesSection({
             >
               {featuredTools.map((tool, index) => {
                 const isNature = tool.id === "doctor-insurance";
+                const isMuchibus = tool.id === "muchibus";
                 const isExternal = tool.href.startsWith("http");
                 const isLastOdd =
                   featuredTools.length % 2 === 1 &&
@@ -64,17 +65,14 @@ export function HomeServicesSection({
                 const displayTitle = isNature
                   ? title.replace(/\s*24\/7\s*/g, " ").trim()
                   : title;
-                const displayBadge = isNature
-                  ? tool.badge?.replace(/\s*24\/7\s*/g, " ").trim()
-                  : tool.badge;
                 const actionLabel =
                   tool.id === "travel-insurance"
                     ? "לפרטים והצעה"
                     : tool.id === "max-card"
                       ? "להזמנת הכרטיס"
-                      : tool.id === "muchibus"
+                      : isMuchibus
                         ? "להזמנה"
-                        : tool.id === "doctor-insurance"
+                        : isNature
                           ? "פנייה בוואטסאפ"
                           : tool.ctaLabel ?? "לפרטים";
 
@@ -82,64 +80,46 @@ export function HomeServicesSection({
                   <li
                     key={tool.id}
                     className={cn(
-                      "group/cell relative flex flex-col gap-3 bg-card p-4 transition-colors duration-200 sm:p-5",
+                      "group/cell relative flex h-full flex-col gap-3 bg-card p-4 transition-colors duration-200 sm:p-5",
                       isLastOdd && "sm:col-span-2"
                     )}
                   >
-                    <div className="space-y-2.5 text-start">
-                      <div className="flex items-center justify-between gap-2">
-                        <PartnerBrandMark
-                          toolId={tool.id}
-                          iconName={tool.iconName}
-                          tone={isNature ? "nature" : "primary"}
-                        />
-                        {tool.highlightBadge && (
-                          <span
-                            className={`inline-block rounded-md px-2 py-0.5 text-xs font-semibold ${
-                              isNature
-                                ? "bg-nature-soft text-nature-soft-foreground"
-                                : "bg-primary-soft text-primary-soft-foreground"
-                            }`}
-                          >
-                            {tool.id === "muchibus" ? (
-                              <>
-                                <Bdi>10%</Bdi> הנחה
-                              </>
-                            ) : (
-                              renderBidiText(displayBadge)
-                            )}
-                          </span>
-                        )}
-                      </div>
-                      <div className="space-y-1">
-                        <h3
-                          className={cn(
-                            "font-heading text-sm font-bold leading-snug text-heading transition-colors duration-200 sm:text-base",
-                            isNature
-                              ? "group-hover/cell:text-nature"
-                              : "group-hover/cell:text-primary"
-                          )}
-                        >
-                          {renderBidiText(displayTitle)}
-                        </h3>
-                        <p className="text-sm leading-relaxed text-foreground/85">
-                          {renderBidiText(tool.cardSummary ?? tool.tagline)}
-                        </p>
-                      </div>
+                    <div className="flex min-h-8 items-center justify-between gap-2">
+                      <PartnerBrandMark
+                        toolId={tool.id}
+                        iconName={tool.iconName}
+                        tone={isNature ? "nature" : "primary"}
+                      />
+                      {isMuchibus && (
+                        <span className="inline-flex shrink-0 items-center rounded-md border border-primary-soft-border bg-primary-soft px-2 py-0.5 text-sm font-semibold leading-tight text-primary-soft-foreground">
+                          <Bdi>10%</Bdi>&nbsp;הנחה
+                        </span>
+                      )}
                     </div>
 
-                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
-                      {tool.couponCode && (
-                        <div className="relative z-10">
-                          <CouponCopyButton code={tool.couponCode} />
-                        </div>
-                      )}
+                    <div className="space-y-1.5 text-start">
+                      <h3
+                        className={cn(
+                          "font-heading text-base font-bold leading-snug text-heading transition-colors duration-200",
+                          isNature
+                            ? "group-hover/cell:text-nature"
+                            : "group-hover/cell:text-primary"
+                        )}
+                      >
+                        {renderBidiText(displayTitle)}
+                      </h3>
+                      <p className="line-clamp-2 min-h-[2.85rem] text-sm leading-relaxed text-muted-foreground">
+                        {renderBidiText(tool.cardSummary ?? tool.tagline)}
+                      </p>
+                    </div>
+
+                    <div className="mt-auto flex items-center justify-between gap-2 border-t border-border/70 pt-3">
                       {tool.opensDetailSheet ? (
                         <PartnerToolAction
                           tool={tool}
                           label={actionLabel}
                           variant="outline"
-                          className={`h-auto min-h-8 border-0 bg-transparent px-0 py-0 text-sm font-bold text-primary hover:bg-transparent hover:underline group-hover/cell:underline [&>svg]:transition-transform [&>svg]:duration-200 group-hover/cell:[&>svg]:-translate-x-1 motion-reduce:[&>svg]:transform-none ${STRETCHED_LINK}`}
+                          className={`h-auto min-h-9 border-0 bg-transparent px-0 py-0 text-sm font-bold text-primary hover:bg-transparent hover:underline group-hover/cell:underline [&>svg]:transition-transform [&>svg]:duration-200 group-hover/cell:[&>svg]:-translate-x-1 motion-reduce:[&>svg]:transform-none ${STRETCHED_LINK}`}
                         />
                       ) : isExternal ? (
                         <a
@@ -147,7 +127,7 @@ export function HomeServicesSection({
                           target="_blank"
                           rel="noopener noreferrer"
                           className={cn(
-                            "inline-flex min-h-8 items-center gap-1 text-sm font-bold hover:underline group-hover/cell:underline",
+                            "inline-flex min-h-9 items-center gap-1 whitespace-nowrap text-sm font-bold hover:underline group-hover/cell:underline",
                             isNature ? "text-nature" : "text-primary",
                             STRETCHED_LINK
                           )}
@@ -163,7 +143,7 @@ export function HomeServicesSection({
                         <Link
                           href={tool.href}
                           className={cn(
-                            "inline-flex min-h-8 items-center gap-1 text-sm font-bold text-primary hover:underline group-hover/cell:underline",
+                            "inline-flex min-h-9 items-center gap-1 whitespace-nowrap text-sm font-bold text-primary hover:underline group-hover/cell:underline",
                             STRETCHED_LINK
                           )}
                         >
@@ -173,6 +153,11 @@ export function HomeServicesSection({
                             aria-hidden="true"
                           />
                         </Link>
+                      )}
+                      {tool.couponCode && (
+                        <div className="relative z-10 shrink-0">
+                          <CouponCopyButton code={tool.couponCode} />
+                        </div>
                       )}
                     </div>
                   </li>

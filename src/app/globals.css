@@ -12,7 +12,7 @@
   --card: #ffffff;
   --card-foreground: #14191f;
   --muted: #f4f7fa;
-  --muted-foreground: #525e6b;
+  --muted-foreground: #47515e;
   --border: #e2e8f0;
   --surface: #f6f5f1;
   --surface-chip: #eef2f6;
@@ -37,7 +37,7 @@
   --nature-soft-foreground: #154b32;
   --nature-soft-border: #cde3d7;
   --nature-deep: #123524;
-  --nature-muted: #4a6356;
+  --nature-muted: #3d5448;
 
   /* MuchiCard VIP Surface — Calm Deep Navy + Refined Gold */
   --vip-surface: #0e2436;
@@ -139,6 +139,10 @@
 
   --font-heading: var(--font-rubik), var(--font-heebo), Arial, Helvetica, sans-serif;
   --font-sans: var(--font-heebo), Arial, Helvetica, sans-serif;
+
+  /* Metadata typography floor (14px) */
+  --text-meta: 0.875rem;
+  --text-meta--line-height: 1.45;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -187,6 +191,25 @@
     -webkit-appearance: none;
     appearance: none;
   }
+}
+
+/* Dark scrims for accessible text contrast over photography */
+.hero-scrim {
+  background: linear-gradient(
+    to top,
+    rgba(14, 36, 54, 0.88) 0%,
+    rgba(14, 36, 54, 0.62) 48%,
+    rgba(14, 36, 54, 0.34) 100%
+  );
+}
+
+.image-scrim {
+  background: linear-gradient(
+    to top,
+    rgba(14, 36, 54, 0.82) 0%,
+    rgba(14, 36, 54, 0.36) 52%,
+    rgba(14, 36, 54, 0.14) 100%
+  );
 }
 
 /* Hide horizontal scrollbar on pill bars while preserving touch scroll */

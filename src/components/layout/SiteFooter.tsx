@@ -115,7 +115,7 @@ export function SiteFooter() {
                   href="/countries"
                   className="inline-block py-0.5 font-semibold text-vip-gold/90 hover:text-vip-gold transition-colors"
                 >
-                  לכל <Bdi>27</Bdi> המדינות
+                  לכל <Bdi>27</Bdi> היעדים
                 </Link>
               </li>
             </ul>
@@ -262,7 +262,7 @@ export function SiteFooter() {
         </div>
 
         {/* Bottom Legal Bar */}
-        <div className="mt-10 border-t border-white/10 pt-6 text-center text-xs text-white/75">
+        <div className="mt-10 border-t border-white/10 pt-6 text-center text-sm text-white/75">
           © <Bdi>2011-2026</Bdi> מוצ׳ילר (<Bdi>Muchiler</Bdi>) · כל הזכויות שמורות
         </div>
       </div>

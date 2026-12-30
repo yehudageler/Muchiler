@@ -15,7 +15,12 @@ export function SiteHeader() {
   const pathname = usePathname();
   const { openSearch, prefetchSearchIndex } = useSearch();
   const [scrolled, setScrolled] = React.useState(false);
-  const [heroSearchVisible, setHeroSearchVisible] = React.useState(true);
+  const [heroVisibility, setHeroVisibility] = React.useState<{
+    path: string;
+    visible: boolean;
+  }>({ path: pathname, visible: pathname === "/" });
+  const isHomeHeroVisible =
+    heroVisibility.path === pathname ? heroVisibility.visible : pathname === "/";
 
   const [openState, setOpenState] = React.useState<{
     menu: NavPillarId;
@@ -72,21 +77,33 @@ export function SiteHeader() {
 
   React.useEffect(() => {
     if (pathname !== "/") return;
-    const target = document.getElementById("hero-search-trigger");
+    const target =
+      document.getElementById("home-hero") ??
+      document.getElementById("hero-search-trigger");
     if (!target || typeof IntersectionObserver === "undefined") {
-      const rafId = requestAnimationFrame(() => setHeroSearchVisible(false));
+      const rafId = requestAnimationFrame(() =>
+        setHeroVisibility({ path: pathname, visible: false })
+      );
       return () => cancelAnimationFrame(rafId);
     }
 
+    const initialRaf = requestAnimationFrame(() => {
+      const rect = target.getBoundingClientRect();
+      setHeroVisibility({ path: pathname, visible: rect.bottom > 64 });
+    });
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setHeroSearchVisible(entry.isIntersecting);
+        setHeroVisibility({ path: pathname, visible: entry.isIntersecting });
       },
       { rootMargin: "-64px 0px 0px 0px", threshold: 0 }
     );
 
     observer.observe(target);
-    return () => observer.disconnect();
+    return () => {
+      cancelAnimationFrame(initialRaf);
+      observer.disconnect();
+    };
   }, [pathname]);
 
   React.useEffect(() => {
@@ -147,7 +164,7 @@ export function SiteHeader() {
   const isMuchicardCountryRoute = pathname.startsWith("/muchicard/");
   const hideMobileHeaderSearch =
     isMuchicardRoute || pathname === "/countries";
-  const showHeaderSearch = pathname !== "/" || !heroSearchVisible;
+  const showHeaderSearch = pathname !== "/" || !isHomeHeroVisible;
 
   return (
     <>
@@ -285,7 +302,7 @@ export function SiteHeader() {
                                 }
                               >
                                 {group.heading && (
-                                  <div className="px-2 mb-1.5 text-xs font-bold text-muted-foreground">
+                                  <div className="px-2 mb-1.5 text-sm font-bold text-muted-foreground">
                                     {group.heading}
                                   </div>
                                 )}
@@ -305,7 +322,7 @@ export function SiteHeader() {
                                       >
                                         <span>{link.label}</span>
                                         {link.badgeText && (
-                                          <span className="text-xs font-semibold text-nature shrink-0">
+                                          <span className="text-sm font-semibold text-nature shrink-0">
                                             {link.badgeText}
                                           </span>
                                         )}
@@ -351,31 +368,27 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-2">
-            {/* Search button: hidden on mobile inside /muchicard* and /countries to avoid duplicate search */}
-            <button
-              type="button"
-              onClick={openSearch}
-              onMouseEnter={prefetchSearchIndex}
-              onPointerDown={prefetchSearchIndex}
-              aria-label="חיפוש מהיר באתר"
-              aria-hidden={!showHeaderSearch}
-              tabIndex={showHeaderSearch ? undefined : -1}
-              className={`h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-card-edge bg-muted/70 text-sm font-medium text-muted-foreground hover:bg-surface hover:text-heading transition-[opacity,transform,background-color,color] duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                hideMobileHeaderSearch
-                  ? "hidden lg:inline-flex lg:w-10 xl:w-auto xl:px-3"
-                  : "inline-flex w-10 xl:w-auto xl:px-3"
-              } ${
-                showHeaderSearch
-                  ? "opacity-100 translate-y-0"
-                  : "opacity-0 translate-y-1 pointer-events-none"
-              }`}
-            >
-              <Search
-                className="h-4 w-4 shrink-0 text-primary"
-                aria-hidden="true"
-              />
-              <span className="hidden xl:inline">חיפוש...</span>
-            </button>
+            {/* Search button: not rendered on homepage while hero is visible, and hidden on mobile inside /muchicard* and /countries */}
+            {showHeaderSearch && (
+              <button
+                type="button"
+                onClick={openSearch}
+                onMouseEnter={prefetchSearchIndex}
+                onPointerDown={prefetchSearchIndex}
+                aria-label="חיפוש מהיר באתר"
+                className={`h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-card-edge bg-muted/70 text-sm font-medium text-muted-foreground hover:bg-surface hover:text-heading transition-[opacity,transform,background-color,color] duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                  hideMobileHeaderSearch
+                    ? "hidden lg:inline-flex lg:w-10 xl:w-auto xl:px-3"
+                    : "inline-flex w-10 xl:w-auto xl:px-3"
+                }`}
+              >
+                <Search
+                  className="h-4 w-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+                <span className="hidden xl:inline">חיפוש...</span>
+              </button>
+            )}
 
             <Link
               href="/muchicard?join=1"

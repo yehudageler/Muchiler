@@ -25,6 +25,11 @@ export const HERO_ANDES_IMAGE: CountryImageAsset = {
   alt: "נוף הרי האנדים בדרום אמריקה",
 };
 
+export const MUCHICARD_TRAVELER_IMAGE: CountryImageAsset = {
+  src: guideGearSafety,
+  alt: "תרמילאי עם תיק גב בשביל הרים שטוף שמש מול פסגות האנדים",
+};
+
 export const COUNTRY_IMAGES: Record<string, CountryImageAsset> = {
   peru: {
     src: countryPeru,
