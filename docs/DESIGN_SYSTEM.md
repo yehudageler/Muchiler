@@ -9,10 +9,10 @@ Zero AI-generic blue/purple gradients, zero bubbly card-soup, zero emoji badges 
 
 All color, surface, border, and elevation tokens are defined once in `src/app/globals.css` (`:root` + `@theme inline`). **Never hardcode hex colors inside components — read exact token names from `globals.css`.**
 
-- **Page Canvas vs Surface Bands:** Alternate `bg-background` (headers, borderless photo grids, editorial prose, `divide-y` lists) with `bg-surface` (card bands separated by `1px` `border-border` / `border-card-edge`). White cards (`bg-card` + `border-card-edge` + `shadow-card`) must **always** sit on `bg-surface`, never directly on `bg-background`. Use `bg-surface-chip` for subtle inline chips and `text-heading` / `text-foreground` / `text-muted-foreground` for ink hierarchy.
-- **Brand Primary (`primary`, `primary-soft`):** Muchiler Blue — primary CTAs, active nav indicators, links, and section accents.
+- **Page Canvas vs Surface Bands:** Alternate `bg-background` (headers, borderless photo grids, editorial prose, `divide-y` lists) with `bg-surface` (card bands separated by `1px` `border-border` / `border-card-edge`). White cards (`bg-card` + `border-card-edge` + `shadow-card`) must **always** sit on `bg-surface`, never directly on `bg-background`. Use `bg-surface-chip` for subtle inline chips and `text-heading` / `text-foreground` / `text-muted-foreground` (`#47515e` contrast floor; `--nature-muted: #3d5448`) for ink hierarchy. Use `.hero-scrim` / `.image-scrim` behind text over photography.
+- **Brand Primary (`primary`, `primary-soft`):** Muchiler Blue — primary CTAs, active nav indicators (`aria-current="page"`), links, and section accents.
 - **Field & Nature (`nature`, `nature-soft`, `whatsapp`):** Andes Green — strictly for field-verified signals: **recommended travel season**, **active guide status**, **`מענה בעברית`**, **country cheat-sheet blocks**, and **WhatsApp / field contact CTAs**.
-- **MuchiCard VIP (`vip-surface`, `vip-gold`):** Calm solid deep navy + refined gold — reserved strictly for **MuchiCard headers/banners, VIP card previews, and the global dark footer**. Never use bright multi-stop blue gradients. (Prefer `bg-vip-surface` over legacy `--banner-*` aliases.)
+- **MuchiCard Surface (`vip-surface`, `vip-gold`):** Calm solid deep navy + refined gold — reserved strictly for **MuchiCard headers/banners, card previews, and the global dark footer** (always dark `#0e2436` ink on gold `#e8bc4a` buttons, never white on gold; avoid the word `"VIP"` in Hebrew user-facing copy in favor of `"מועדון ההטבות של מוצ׳ילר"` / `"מועדון מוצ׳יקארד"`). Never use bright multi-stop blue gradients.
 - **Semantic Status:** `accent` / `accent-soft` (highlights, caution icon), `success` / `success-soft`, and `danger` / `danger-soft` (critical safety warnings / `דיס-המלצה`).
 
 ---
@@ -27,8 +27,11 @@ Loaded via `next/font/google` in `src/app/layout.tsx`: **`Rubik`** (`600/700/800
 | Page H1 | `text-2xl sm:text-4xl font-extrabold leading-tight` | Country / MuchiCard / Tools headers |
 | Section H2 | `text-xl sm:text-2xl font-bold leading-snug` | Pair with short subtitle or inline action link |
 | Card / Subhead H3 | `text-base sm:text-lg font-bold leading-snug` | Bare typography below photos |
+| Guide Prose | `max-w-[68ch] text-base sm:text-[17px] leading-[1.75]` | Comfortable reading measure without altering verbatim guide text |
 | Body & Card Descriptions | `text-sm sm:text-base leading-relaxed text-foreground` | **`14px` (`text-sm`) floor** for all card copy, perks, nav, CTAs |
-| Metadata / Captions | `text-xs font-medium text-muted-foreground` | **`12px` (`text-xs`) hard floor** — strictly dates, breadcrumbs, kept badges |
+| Metadata / Labels (`--text-meta`) | `text-sm font-medium text-muted-foreground` | **`14px` (`0.875rem`) floor** for functional metadata/labels; `text-xs` (`12px`) only for compact mobile bottom-nav tabs |
+
+> **Copy Hygiene:** Never use em-dashes (`—`) or en-dashes (`–`) in Hebrew user-facing copy (use regular hyphens `-`, commas, or periods). Use `"27 יעדים"` consistently (includes Antarctica). Keep all `27/27` destination SVG flags defined in `src/components/ui/country-flag.tsx`.
 
 > **Production Font Upgrade:** Swap `--font-heading` from Google `Rubik` to a licensed **AlefAlefAlef** display typeface (`Ploni` / `Almoni Neue`) via `next/font/local` with zero component CSS changes.
 

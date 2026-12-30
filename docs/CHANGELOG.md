@@ -1,6 +1,19 @@
 # יומן שינויים היסטורי — פרויקט מוצ׳ילר (`Muchiler`)
 
-מסמך זה מתעד את פירוט העבודה ההיסטורית שהושלמה בשלב ה-POC (`POC v4.5`: Stages 1–4.20 + Stage 3 Stitch + Editorial Anti-AI Polish). למצב הנוכחי ולשלבים הבאים, ראו `docs/PROJECT_ROADMAP.md`.
+מסמך זה מתעד את פירוט העבודה ההיסטורית שהושלמה בשלב ה-POC (`POC v4.6`: Stages 1–4.20 + Stage 3 Stitch + Editorial Anti-AI Polish + Desktop UX/UI 3-Phase Audit). למצב הנוכחי ולשלבים הבאים, ראו `docs/PROJECT_ROADMAP.md`.
+
+## POC v4.6 — סבב ביקורת UX/UI חיצונית וליטוש דסקטופ ב-3 פעימות (`2026-12-30`)
+- [x] **פעימה 1 (טיפוגרפיה מערכתית, דף הבית, הדר, שירותים וחיפוש):**
+  - הכהיית `--muted-foreground` ל-`#47515e` ו-`--nature-muted` ל-`#3d5448`, הגדרת רצפת `14px` (`--text-meta`) למטא-דאטה ותוויות, והוספת `.hero-scrim` / `.image-scrim` מאחורי טקסט על תמונות (`globals.css`, `page-header.tsx`).
+  - הסתרת כפתור החיפוש בהדר בדף הבית כל עוד ההירו גלוי (`SiteHeader.tsx`), שבירת כותרת ההירו לשתי שורות, איחוד ניסוח `"27 יעדים"` רוחבי, חילוץ `FeaturedCountryCard` אחיד לפרו בין `/` ו-`/countries`, צביעת כרטיסי `"בקרוב"` באפור ניטרלי, איחוד תאריכים ותגיות ברצועת `"עדכונים מהשטח"`, והחלפת התמונה הכפולה ב-`MuchicardHubClient` בתמונת התרמילאי (`guide-gear-safety.webp`).
+  - איחוד עיצוב 4 כרטיסי השירות בדף הבית (`HomeServicesSection.tsx`), תיקון `BIDI_TOKEN_RE` ב-`bdi.tsx` (`180°`, `MuchiBus -`), הפיכת ברירת המחדל ב-`CurrencyCalculator.tsx` ל-`PEN -> ILS`, ושדרוג כותרות תוצאות החיפוש ל-2 שורות ללא תגיות כפולות (`SearchOverlay.tsx`).
+- [x] **פעימה 2 (מדריך פרו ועמודי מוצ׳יקארד — ללא נגיעה ב-`peru-guide-verbatim.ts`):**
+  - ביטול `line-clamp-2` בכרטיס העובדות (`page-header.tsx`), החלפת אייקון `ExternalLink` בחץ פנימי (`ChevronLeft`) לקישורי `muchiler.co.il` פנימיים (`photo-card.tsx`), קיצור הסיידבר ה-sticky במדריך פרו ל-`411px` עם שתי שורות קומפקטיות לוואטסאפ ולהטבות, תיקון `scroll-spy` (`rAF` + `IntersectionObserver`), שיפור קריאות ב-CSS (`max-w-[68ch]`, `16px-17px`, `leading-[1.75]`), הוצאת קישורי Markdown מכותרות אקורדיון הערים אל תוך הפאנל הפתוח, והגדלת תוויות הערים ב-`PeruRouteMap.tsx`.
+  - הסרת המילה `"VIP"` לטובת ניסוח מוצ׳ילרי ודוגמת חיסכון בשקלים, העלאת `"למה בכלל מוצ׳יקארד?"` מעל רשימת המדינות, סידור מחדש של ה-FAQ (כולל JSON-LD: `"איך מממשים?"` ראשונה, שאלת העסקים אחרונה), המרת `"מענה בעברית"` ל-`role="switch"` אמיתי, וליטוש `MuchicardSignupModal.tsx` (שמירת סלפי בשלב 1, stepper פסיבי, `"תשלום מאובטח"` במקום `"Grow"`, כפתור `"לתשלום ₪149"`).
+- [x] **פעימה 3 (השלמות מביקורת נוספת ותיקוני QA חיים):**
+  - הסרת כל המקפים הארוכים/בינוניים (`—`, `–`) מטקסטים גלויים וניסוח חיסכון טבעי למוצ׳יקארד; תיקון הרווח בתגית `"קרנבל 2027"` (`inline-block` מעל `renderBidiText` ב-`page.tsx`, `community/page.tsx`, `SearchOverlay.tsx`).
+  - סידור RTL מלא ב-`CurrencyCalculator.tsx` (בחירת מטבע בימין, סכום ותוצאה מוגדלת בשמאל), ניקוי שורת הוויזה בפרו (`30-90 יום בכניסה ללא עלות` + `"נדרש כרטיס יציאה"` בטקסט רגיל ללא קישור FlyOut שבור), והבלטת `"עודכן לאחרונה"` בראש מדריכי המדינה גם במובייל.
+  - פתרון באג הגלילה בסיידבר הדסקטופ ב-`MuchicardCountryClient.tsx` (צ׳יפי עיר אופקיים מעל התוצאות גם בדסקטופ + התאמה מלאה לגובה המסך ב-`scrollY=0`), הוספת שורת פילטרים פעילים + `"נקה הכל"`, הגדלת הלוגו בהדר ב-~20% + `aria-current="page"` Active state, השלמת כל `27/27` דגלי ה-SVG ב-`country-flag.tsx`, ואימות ניווט מקלדת/`focus-visible` ב-`SearchOverlay.tsx`.
 
 ## ביקורת יכולות Payload CMS v3 ויישור חומרי הפגישה (`2026-12-26`)
 - [x] **ביקורת טכנית וארכיטקטונית (`docs/CMS_ARCHITECTURE.md` כמקור אמת יחיד):** נעילת גרסת `Payload CMS v3` ל-`v3.97.0+`, הפרדה לשני מופעי `s3Storage()` נפרדים (`media` ציבורי מול `private-selfies` עם `clientUploads: false` חובה לשמירת ניקוי `EXIF/GPS`), נעילת `users.access.unlock: isAdmin`, החלפת `afterRead` בנתיב הורדת סלפי מאומת (`/api/admin/selfie/[id]` + `audit-logs` + Signed URL), `Vercel Cron` למחיקה כפולה, הרצת `src/lib/search/engine.ts` בצד השרת ב-`/api/search?q=...`, הוספת `trash: true`, `lastVerifiedAt`, `expiresAt`, `privacyConsentAt`, `embassy`, ושדות חנויות ציוד בישראל (`/muchicard/israel`), ואישור `Google My Maps` (`/maps/d/embed`) ב-`frame-src`.
