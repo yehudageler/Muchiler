@@ -144,7 +144,7 @@ export function BusinessBenefitCard({
       type="button"
       onClick={() => onSelect(benefit)}
       className={cn(
-        "group w-full text-start bg-card rounded-xl border border-card-edge p-3 shadow-card flex flex-col justify-between gap-2.5 cursor-pointer hover:border-primary/45 hover:shadow-card-hover active:scale-[0.99] transition-[border-color,box-shadow,transform] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+        "group w-full text-start bg-card rounded-xl border border-card-edge p-3 shadow-card flex flex-col justify-between gap-2.5 cursor-pointer hover:border-primary/60 hover:shadow-card-hover active:scale-[0.99] transition-[border-color,box-shadow,transform] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
         className
       )}
     >
@@ -189,14 +189,14 @@ export function BusinessBenefitCard({
               </>
             )}
           </div>
-          <h3 className="font-heading text-[15px] font-bold leading-snug text-heading line-clamp-2">
+          <h3 className="font-heading text-[15px] font-bold leading-snug text-heading line-clamp-2 transition-colors group-hover:text-primary">
             {benefit.nameHe}
           </h3>
         </div>
 
         <span
           aria-hidden="true"
-          className="w-9 h-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0"
+          className="w-9 h-9 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0 transition-colors group-hover:bg-primary group-hover:text-primary-foreground"
         >
           <ChevronLeft
             className="h-5 w-5 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
@@ -204,7 +204,7 @@ export function BusinessBenefitCard({
         </span>
       </div>
 
-      <div className="w-full bg-accent-soft border border-accent-soft-border text-accent-soft-foreground text-sm font-bold px-3 py-2 rounded-lg flex items-center gap-2 text-start leading-snug">
+      <div className="w-full bg-accent-soft border border-accent-soft-border text-accent-soft-foreground text-sm sm:text-[15px] font-extrabold px-3 py-2 rounded-lg flex items-center gap-2 text-start leading-snug">
         <Tag
           className="h-4 w-4 text-accent-soft-foreground shrink-0"
           aria-hidden="true"

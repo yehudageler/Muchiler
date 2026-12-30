@@ -266,7 +266,7 @@ function CurrencySelect({
           role="listbox"
           aria-label={ariaLabel}
           className={cn(
-            "absolute end-0 z-30 w-60 max-w-[calc(100vw-3rem)] max-h-72 overflow-y-auto rounded-xl border border-card-edge bg-card p-1.5 shadow-lg",
+            "absolute start-0 z-30 w-60 max-w-[calc(100vw-3rem)] max-h-72 overflow-y-auto rounded-xl border border-card-edge bg-card p-1.5 shadow-lg",
             placement === "up" ? "bottom-full mb-1.5" : "top-full mt-1.5"
           )}
         >
@@ -426,20 +426,32 @@ export function CurrencyCalculator({
         {/* Source Row */}
         <div className="flex flex-1 flex-col justify-center gap-1.5 rounded-t-[11px] bg-card px-4 pt-3.5 pb-6">
           <div className="flex items-center justify-between gap-2">
+            <span className="truncate text-sm font-medium text-muted-foreground">
+              {fromCurrency.nameHe}
+            </span>
             <label
               htmlFor="fx-amount-input"
               className="text-sm font-semibold text-muted-foreground"
             >
               סכום
             </label>
-            <span className="truncate text-sm font-medium text-muted-foreground">
-              {fromCurrency.nameHe}
-            </span>
           </div>
 
           <div className="flex items-center justify-between gap-3">
-            <div dir="ltr" className="flex min-w-0 flex-1 items-baseline gap-1.5">
-              <span className="shrink-0 text-xl font-bold text-muted-foreground select-none sm:text-2xl">
+            <CurrencySelect
+              currencies={allCurrencies}
+              value={fromCurrency.code}
+              onChange={handleFromChange}
+              ariaLabel="בחירת מטבע מקור"
+              buttonClassName="bg-muted/70"
+              placement="down"
+            />
+
+            <div
+              dir="ltr"
+              className="flex min-w-0 flex-1 items-baseline justify-start gap-1.5"
+            >
+              <span className="shrink-0 text-lg font-bold text-muted-foreground select-none sm:text-xl">
                 {fromCurrency.symbol}
               </span>
               <input
@@ -453,46 +465,24 @@ export function CurrencyCalculator({
                   if (next.startsWith("-")) return;
                   setAmountStr(next);
                 }}
-                className="w-full min-w-0 bg-transparent text-2xl font-extrabold tabular-nums text-heading focus:outline-none sm:text-3xl [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-full min-w-0 bg-transparent text-left text-2xl font-bold tabular-nums text-heading focus:outline-none sm:text-[26px] [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
             </div>
-
-            <CurrencySelect
-              currencies={allCurrencies}
-              value={fromCurrency.code}
-              onChange={handleFromChange}
-              ariaLabel="בחירת מטבע מקור"
-              buttonClassName="bg-muted/70"
-              placement="down"
-            />
           </div>
         </div>
 
         {/* Target Row */}
         <div className="flex flex-1 flex-col justify-center gap-1.5 rounded-b-[11px] bg-muted/50 px-4 pt-6 pb-3.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-semibold text-muted-foreground">
-              מקבלים בערך
-            </span>
             <span className="truncate text-sm font-medium text-muted-foreground">
               {toCurrency.nameHe}
+            </span>
+            <span className="text-sm font-semibold text-muted-foreground">
+              מקבלים בערך
             </span>
           </div>
 
           <div className="flex items-center justify-between gap-3">
-            <div
-              dir="ltr"
-              aria-live="polite"
-              className="flex min-w-0 flex-1 items-baseline gap-1.5"
-            >
-              <span className="shrink-0 text-xl font-bold text-primary sm:text-2xl">
-                {toCurrency.symbol}
-              </span>
-              <span className="min-w-0 truncate text-2xl font-extrabold tabular-nums text-heading sm:text-3xl">
-                {formattedResult}
-              </span>
-            </div>
-
             <CurrencySelect
               currencies={allCurrencies}
               value={toCurrency.code}
@@ -501,6 +491,19 @@ export function CurrencyCalculator({
               buttonClassName="bg-card"
               placement="up"
             />
+
+            <div
+              dir="ltr"
+              aria-live="polite"
+              className="flex min-w-0 flex-1 items-baseline justify-start gap-1.5"
+            >
+              <span className="shrink-0 text-2xl font-bold text-primary/80 sm:text-3xl">
+                {toCurrency.symbol}
+              </span>
+              <span className="min-w-0 truncate text-3xl font-extrabold tracking-tight tabular-nums text-primary sm:text-4xl">
+                {formattedResult}
+              </span>
+            </div>
           </div>
         </div>
 

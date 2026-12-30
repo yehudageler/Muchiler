@@ -389,6 +389,24 @@ export function SearchOverlay({
     }
   };
 
+  const handleResultKeyDown = (
+    idx: number,
+    e: React.KeyboardEvent<HTMLAnchorElement>
+  ) => {
+    if (displayedResults.length === 0) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      const nextIdx = idx < displayedResults.length - 1 ? idx + 1 : 0;
+      setActiveIndex(nextIdx);
+      itemRefs.current[nextIdx]?.focus();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      const nextIdx = idx > 0 ? idx - 1 : displayedResults.length - 1;
+      setActiveIndex(nextIdx);
+      itemRefs.current[nextIdx]?.focus();
+    }
+  };
+
   const applyQuickQuery = (term: string) => {
     setQuery(term);
     setActiveIndex(-1);
@@ -477,7 +495,7 @@ export function SearchOverlay({
                     inputRef.current?.focus();
                   }}
                   aria-label="נקה חיפוש"
-                  className="absolute end-1.5 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
+                  className="absolute end-1.5 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -510,7 +528,7 @@ export function SearchOverlay({
                   }}
                   aria-pressed={isActive}
                   className={cn(
-                    "inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-colors duration-150 cursor-pointer sm:gap-1.5 sm:px-3",
+                    "inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-colors duration-150 cursor-pointer sm:gap-1.5 sm:px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                     isActive
                       ? "bg-primary text-primary-foreground"
                       : "bg-muted text-muted-foreground hover:text-foreground"
@@ -542,7 +560,7 @@ export function SearchOverlay({
                 }}
                 aria-pressed={onlyCurrentCountry}
                 className={cn(
-                  "ms-auto inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-bold transition-colors duration-150 cursor-pointer",
+                  "ms-auto inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-bold transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                   onlyCurrentCountry
                     ? "border-primary bg-primary-soft text-primary-soft-foreground"
                     : "border-border bg-background text-muted-foreground hover:text-foreground"
@@ -613,7 +631,7 @@ export function SearchOverlay({
                         key={term}
                         type="button"
                         onClick={() => applyQuickQuery(term)}
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground hover:border-primary/50 hover:text-primary transition-colors cursor-pointer"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground hover:border-primary/50 hover:text-primary transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                       >
                         <History
                           className="h-3.5 w-3.5 text-muted-foreground"
@@ -640,7 +658,7 @@ export function SearchOverlay({
                         key={chip.query}
                         type="button"
                         onClick={() => applyQuickQuery(chip.query)}
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-semibold text-foreground hover:border-primary/50 hover:text-primary transition-colors cursor-pointer"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-semibold text-foreground hover:border-primary/50 hover:text-primary transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                       >
                         <Icon
                           className="h-3.5 w-3.5 text-primary"
@@ -681,6 +699,8 @@ export function SearchOverlay({
                           itemRefs.current[idx] = el;
                         }}
                         onHover={() => setActiveIndex(idx)}
+                        onFocus={() => setActiveIndex(idx)}
+                        onKeyDown={(e) => handleResultKeyDown(idx, e)}
                         onSelect={(e) => handleSelectItem(item, e)}
                       />
                     ))}
@@ -763,6 +783,8 @@ export function SearchOverlay({
                       itemRefs.current[idx] = el;
                     }}
                     onHover={() => setActiveIndex(idx)}
+                    onFocus={() => setActiveIndex(idx)}
+                    onKeyDown={(e) => handleResultKeyDown(idx, e)}
                     onSelect={(e) => handleSelectItem(item, e)}
                   />
                 ))}
@@ -789,6 +811,8 @@ interface SearchResultRowProps {
   isSelected: boolean;
   linkRef: (el: HTMLAnchorElement | null) => void;
   onHover: () => void;
+  onFocus: () => void;
+  onKeyDown: (e: React.KeyboardEvent<HTMLAnchorElement>) => void;
   onSelect: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
@@ -799,6 +823,8 @@ function SearchResultRow({
   isSelected,
   linkRef,
   onHover,
+  onFocus,
+  onKeyDown,
   onSelect,
 }: SearchResultRowProps) {
   const meta = getKindMeta(item);
@@ -821,10 +847,12 @@ function SearchResultRow({
       aria-selected={isSelected}
       onClick={onSelect}
       onMouseEnter={onHover}
+      onFocus={onFocus}
+      onKeyDown={onKeyDown}
       className={cn(
-        "group flex items-start justify-between gap-3 rounded-xl border bg-card px-3.5 py-3 shadow-2xs transition-colors",
+        "group flex items-start justify-between gap-3 rounded-xl border bg-card px-3.5 py-3 shadow-2xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
         isSelected
-          ? "border-primary bg-primary-soft/35 ring-1 ring-primary/25"
+          ? "border-primary bg-primary-soft/45 ring-2 ring-primary/30"
           : "border-border hover:border-primary/50"
       )}
     >
@@ -874,7 +902,7 @@ function SearchResultRow({
         {showSideBadge && (
           <span
             className={cn(
-              "inline-flex shrink-0 whitespace-nowrap items-center rounded-md px-2 py-0.5 text-sm font-semibold",
+              "inline-block shrink-0 whitespace-nowrap rounded-md px-2 py-0.5 text-sm font-semibold",
               meta.badgeClass
             )}
           >

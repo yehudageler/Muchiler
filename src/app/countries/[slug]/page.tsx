@@ -534,15 +534,12 @@ export default async function CountryPage({ params }: CountryPageProps) {
       icon: <FileCheck2 className="h-[18px] w-[18px] md:h-5 md:w-5" aria-hidden="true" />,
       label: "ויזה לישראלים",
       value: visaParts.secondary?.includes("כרטיס יציאה") ? (
-        <span>
-          {renderBidiText(visaParts.primary)}{" "}
-          <Link
-            href="/tools#flyout"
-            className="text-primary underline decoration-primary/40 underline-offset-2 hover:text-primary-hover"
-          >
-            (+ כרטיס יציאה <Bdi>FlyOut</Bdi>)
-          </Link>
-        </span>
+        <div>
+          <div>{renderBidiText(visaParts.primary)}</div>
+          <div className="mt-0.5 text-xs font-medium text-nature-muted">
+            נדרש כרטיס יציאה
+          </div>
+        </div>
       ) : (
         renderBidiText(visaParts.primary)
       ),

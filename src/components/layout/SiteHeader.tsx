@@ -180,7 +180,7 @@ export function SiteHeader() {
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6">
           <Link
             href="/"
-            className="inline-flex shrink-0 items-center rounded-lg py-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="inline-flex shrink-0 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -190,7 +190,7 @@ export function SiteHeader() {
               height={126}
               fetchPriority="low"
               decoding="async"
-              className="h-10 sm:h-12 w-auto"
+              className="h-12 sm:h-[58px] w-auto"
             />
           </Link>
 
@@ -214,13 +214,16 @@ export function SiteHeader() {
                 >
                   <div
                     className={`inline-flex items-center whitespace-nowrap rounded-lg transition-colors ${
-                      isActive || isOpen
-                        ? "bg-primary-soft font-bold text-primary"
-                        : "font-medium text-muted-foreground hover:bg-surface hover:text-heading"
+                      isActive
+                        ? "relative bg-primary-soft font-bold text-primary ring-1 ring-primary/25 after:pointer-events-none after:absolute after:inset-x-2.5 after:bottom-0 after:h-[2.5px] after:rounded-full after:bg-primary"
+                        : isOpen
+                          ? "bg-surface font-semibold text-heading"
+                          : "font-medium text-muted-foreground hover:bg-surface hover:text-heading"
                     }`}
                   >
                     <Link
                       href={pillar.href}
+                      aria-current={isActive ? "page" : undefined}
                       onClick={() => setOpenMenu(null)}
                       className="inline-flex min-h-9 items-center rounded-s-lg py-2 ps-3 pe-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
@@ -356,10 +359,11 @@ export function SiteHeader() {
 
             <Link
               href={ABOUT_NAV_ITEM.href}
+              aria-current={pathname === ABOUT_NAV_ITEM.href ? "page" : undefined}
               onClick={() => setOpenMenu(null)}
               className={`hidden xl:inline-flex min-h-9 items-center whitespace-nowrap rounded-lg px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                 pathname === ABOUT_NAV_ITEM.href
-                  ? "bg-primary-soft font-bold text-primary"
+                  ? "relative bg-primary-soft font-bold text-primary ring-1 ring-primary/25 after:pointer-events-none after:absolute after:inset-x-2.5 after:bottom-0 after:h-[2.5px] after:rounded-full after:bg-primary"
                   : "font-medium text-muted-foreground hover:bg-surface hover:text-heading"
               }`}
             >

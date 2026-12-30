@@ -189,7 +189,7 @@ export default async function HomePage() {
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                     <span
-                      className={`inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 text-sm font-semibold leading-tight ${getUpdateTagBadgeClass(
+                      className={`inline-block shrink-0 rounded-md border px-2 py-0.5 text-sm font-semibold leading-tight ${getUpdateTagBadgeClass(
                         upd.tag
                       )}`}
                     >
@@ -346,8 +346,9 @@ export default async function HomePage() {
                     <Bdi>149</Bdi>{"\u00A0"}₪ לשנה
                   </p>
                   <p className="text-sm text-white/85">
-                    מחזיר את עצמו מהר — למשל <Bdi>60–150 ₪</Bdi> חיסכון בטרק או
-                    אטרקציה אחת ו-<Bdi>10%–15%</Bdi> בהוסטלים.
+                    מחזיר את עצמו כבר בשבוע הראשון: <Bdi>10%-15%</Bdi> הנחה בהוסטלים,{" "}
+                    <Bdi>60-150 ₪</Bdi> חיסכון בטרקים ובאטרקציות וכרטיסי יציאה{" "}
+                    <Bdi>FlyOut</Bdi> חינם.
                   </p>
                 </div>
 

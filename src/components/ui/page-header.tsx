@@ -7,6 +7,7 @@ import {
   ArrowDown,
   ArrowRight,
   Award,
+  CalendarCheck,
   Compass,
   PlaneTakeoff,
   RefreshCw,
@@ -16,7 +17,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { VipSheenTrigger } from "@/components/motion/MotionPrimitives";
-import { Bdi } from "@/components/ui/bdi";
+import { Bdi, renderBidiText } from "@/components/ui/bdi";
 import { CountryFlag } from "@/components/ui/country-flag";
 
 interface CheatSheetItem {
@@ -180,9 +181,9 @@ export function PageHeader(props: PageHeaderProps) {
                   <span className="inline-flex items-center gap-1.5">
                     <PlaneTakeoff className="h-3.5 w-3.5 text-vip-gold shrink-0" aria-hidden="true" />
                     <span>
-                      כולל <Bdi>FlyOut</Bdi> חינם (<Bdi>29 ₪</Bdi>) · למשל{" "}
-                      <Bdi>60–150 ₪</Bdi> חיסכון בטרק או טיול אחד ו-
-                      <Bdi>10%–15%</Bdi> בהוסטלים
+                      כולל כרטיסי יציאה <Bdi>FlyOut</Bdi> חינם (<Bdi>29 ₪</Bdi>),{" "}
+                      <Bdi>10%-15%</Bdi> הנחה בהוסטלים ו-<Bdi>60-150 ₪</Bdi> חיסכון בטרקים
+                      ובאטרקציות
                     </span>
                   </span>
                 </div>
@@ -348,7 +349,7 @@ export function PageHeader(props: PageHeaderProps) {
       {props.heroImage ? (
         <section
           aria-label={props.title}
-          className="relative w-full h-[190px] md:h-[340px] overflow-hidden bg-vip-surface"
+          className="relative w-full min-h-[205px] h-[205px] md:h-[340px] overflow-hidden bg-vip-surface"
         >
           <Image
             src={props.heroImage.src}
@@ -389,22 +390,18 @@ export function PageHeader(props: PageHeaderProps) {
                       )}
                     </React.Fragment>
                   ))}
-                  {props.lastUpdated && (
-                    <>
-                      <span aria-hidden="true" className="text-white/40">
-                        ·
-                      </span>
-                      <span className="text-white/75">
-                        עודכן: {props.lastUpdated}
-                      </span>
-                    </>
-                  )}
                 </div>
               )}
               <h1 className="font-heading text-[26px] md:text-5xl font-bold leading-tight">
                 {props.title}
               </h1>
               <p className="text-sm md:text-lg text-white/90">{props.subtitle}</p>
+              {props.lastUpdated && (
+                <div className="mt-1 inline-flex items-center gap-1.5 rounded-md border border-white/20 bg-white/15 px-2.5 py-0.5 text-xs font-semibold text-white/95 backdrop-blur-xs">
+                  <CalendarCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>עודכן לאחרונה: {renderBidiText(props.lastUpdated)}</span>
+                </div>
+              )}
             </div>
 
             {hasCheatSheet && (
@@ -441,22 +438,18 @@ export function PageHeader(props: PageHeaderProps) {
                     )}
                   </React.Fragment>
                 ))}
-                {props.lastUpdated && (
-                  <>
-                    <span aria-hidden="true" className="text-border">
-                      ·
-                    </span>
-                    <span className="text-muted-foreground">
-                      עודכן: {props.lastUpdated}
-                    </span>
-                  </>
-                )}
               </div>
             )}
             <h1 className="font-heading text-3xl md:text-5xl font-bold leading-tight text-heading">
               {props.title}
             </h1>
             <p className="text-sm md:text-lg text-muted-foreground">{props.subtitle}</p>
+            {props.lastUpdated && (
+              <div className="mt-1 inline-flex items-center gap-1.5 rounded-md border border-card-edge bg-background px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
+                <CalendarCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                <span>עודכן לאחרונה: {renderBidiText(props.lastUpdated)}</span>
+              </div>
+            )}
           </div>
         </section>
       )}

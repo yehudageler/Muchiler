@@ -285,7 +285,7 @@ export default async function CommunityPage() {
                         <span>{upd.countryNameHe}</span>
                       </span>
                       <span
-                        className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold ${getUpdateTagClass(
+                        className={`inline-block rounded-md border px-2 py-0.5 text-xs font-semibold ${getUpdateTagClass(
                           upd.tag
                         )}`}
                       >
