@@ -61,7 +61,7 @@ const HOW_IT_WORKS_STEPS = [
   },
   {
     num: 2,
-    title: "מקבלים כרטיס VIP דיגיטלי",
+    title: "מקבלים כרטיס חבר דיגיטלי",
     description: "נשמר בטלפון ועובד גם ללא קליטה בהרים.",
   },
   {
@@ -349,11 +349,11 @@ export function MuchicardHubClient({
         <MuchicardHubSearchParamsSync onSync={setQueryString} />
       </React.Suspense>
 
-      {/* 1. Navy VIP Hero (Mobile Card / Desktop Full-Bleed with VIP Pass Preview) */}
+      {/* 1. Navy Hero (Mobile Card / Desktop Full-Bleed with Member Card Preview) */}
       <PageHeader
         variant="muchicard-hub"
         title="מוצ׳יקארד"
-        badgeLabel="כרטיס ההנחות של מוצ׳ילר"
+        badgeLabel="מועדון ההטבות של מוצ׳ילר"
         subtitle={
           <>
             כרטיס חבר דיגיטלי עם מעל <Bdi>800</Bdi> הנחות בהוסטלים, אטרקציות
@@ -364,7 +364,56 @@ export function MuchicardHubClient({
         onRenewClick={() => setManualModalMode("renew")}
       />
 
-      {/* 2. Countries Grid (or Live Search Results) on Surface */}
+      {/* 2. Editorial Value Band on White Surface (above countries grid) */}
+      <SectionBand surface="white" ariaLabel="למה בכלל מוצ׳יקארד?">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-12 items-center">
+          <div className="md:col-span-6 md:order-2">
+            <div className="relative aspect-[2/1] md:aspect-[16/10] w-full overflow-hidden rounded-xl bg-surface">
+              <Image
+                src={MUCHICARD_TRAVELER_IMAGE.src}
+                alt={MUCHICARD_TRAVELER_IMAGE.alt}
+                fill
+                placeholder="blur"
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover"
+              />
+            </div>
+          </div>
+
+          <div className="md:col-span-6 md:order-1 space-y-3 md:space-y-4 text-start">
+            <h2 className="font-heading text-lg md:text-[28px] font-bold text-heading">
+              למה בכלל מוצ׳יקארד?
+            </h2>
+            <p className="text-sm md:text-base text-foreground leading-relaxed">
+              במקום לחפש קופונים או להתמקח בכל עיר מחדש, מראים את הכרטיס
+              בהוסטלים, סוכנויות טרקים ואוטובוסים ברחבי היבשת ומקבלים את ההנחה
+              ישר. לדוגמה: חיסכון של <Bdi>60–150 ₪</Bdi> בטרק או טיול ג׳ונגל
+              אחד ועוד <Bdi>10%–15%</Bdi> בכל לילה בהוסטל — כך שרוב המטיילים
+              מחזירים את ה-<Bdi>149 ₪</Bdi> כבר בשבוע הראשון.
+            </p>
+            <ul className="hidden md:block space-y-2.5 pt-1">
+              <li className="flex items-center gap-2 text-sm font-medium text-heading">
+                <CheckCircle2
+                  className="h-[18px] w-[18px] text-nature shrink-0"
+                  aria-hidden="true"
+                />
+                <span>עובד גם אופליין בלי קליטה בטרקים</span>
+              </li>
+              <li className="flex items-center gap-2 text-sm font-medium text-heading">
+                <CheckCircle2
+                  className="h-[18px] w-[18px] text-nature shrink-0"
+                  aria-hidden="true"
+                />
+                <span>
+                  תקף לשנה מלאה ב-<Bdi>27</Bdi> יעדים בדרום ומרכז אמריקה
+                </span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </SectionBand>
+
+      {/* 3. Countries Grid (or Live Search Results) on Surface */}
       <SectionBand surface="slate" ariaLabel="הנחות לפי מדינה">
         <div className="space-y-5 sm:space-y-8">
           <SectionHeading title="הנחות לפי מדינה" endSlot={unifiedSearchBar} />
@@ -486,58 +535,10 @@ export function MuchicardHubClient({
         </div>
       </SectionBand>
 
-      {/* 3. Editorial Value Band on White Surface */}
-      <SectionBand surface="white" ariaLabel="למה בכלל מוצ׳יקארד?">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-12 items-center">
-          <div className="md:col-span-6 md:order-2">
-            <div className="relative aspect-[2/1] md:aspect-[16/10] w-full overflow-hidden rounded-xl bg-surface">
-              <Image
-                src={MUCHICARD_TRAVELER_IMAGE.src}
-                alt={MUCHICARD_TRAVELER_IMAGE.alt}
-                fill
-                placeholder="blur"
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover"
-              />
-            </div>
-          </div>
-
-          <div className="md:col-span-6 md:order-1 space-y-3 md:space-y-4 text-start">
-            <h2 className="font-heading text-lg md:text-[28px] font-bold text-heading">
-              למה בכלל מוצ׳יקארד?
-            </h2>
-            <p className="text-sm md:text-base text-foreground leading-relaxed">
-              במקום לחפש קופונים או להתמקח בכל עיר מחדש, מראים את הכרטיס
-              בהוסטלים, סוכנויות טרקים ואוטובוסים ברחבי היבשת ומקבלים את ההנחה
-              ישר. רוב המטיילים מחזירים את ה-<Bdi>149 ₪</Bdi> כבר בטרק הראשון או
-              בשבוע הראשון בטיול.
-            </p>
-            <ul className="hidden md:block space-y-2.5 pt-1">
-              <li className="flex items-center gap-2 text-sm font-medium text-heading">
-                <CheckCircle2
-                  className="h-[18px] w-[18px] text-nature shrink-0"
-                  aria-hidden="true"
-                />
-                <span>עובד גם אופליין בלי קליטה בטרקים</span>
-              </li>
-              <li className="flex items-center gap-2 text-sm font-medium text-heading">
-                <CheckCircle2
-                  className="h-[18px] w-[18px] text-nature shrink-0"
-                  aria-hidden="true"
-                />
-                <span>
-                  תקף לשנה מלאה ב-<Bdi>27</Bdi> יעדים בדרום ומרכז אמריקה
-                </span>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </SectionBand>
-
       {/* 4. How It Works */}
       <SectionBand
         id="how-it-works"
-        surface="slate"
+        surface="white"
         ariaLabel="איך מממשים את ההנחות?"
         className="scroll-mt-20"
       >
@@ -586,8 +587,8 @@ export function MuchicardHubClient({
         </div>
       </SectionBand>
 
-      {/* 5. FAQ + Bottom VIP ActionBanner */}
-      <SectionBand surface="white" ariaLabel="שאלות נפוצות">
+      {/* 5. FAQ + Bottom ActionBanner */}
+      <SectionBand surface="slate" ariaLabel="שאלות נפוצות">
         <div className="space-y-5 md:space-y-6">
           <SectionHeading id="muchicard-faq-heading" title="שאלות נפוצות" />
 

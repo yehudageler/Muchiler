@@ -792,18 +792,18 @@ export function PeruRouteMap({
                       y={labelProps.dy}
                       textAnchor={labelProps.textAnchor}
                       unicodeBidi="plaintext"
-                      fontSize={isSelected ? 15.5 : stop.isAnchor ? 14.5 : 13.5}
-                      fontWeight={isSelected || stop.isAnchor ? 700 : 600}
+                      fontSize={isSelected ? 18 : stop.isAnchor ? 17 : 15.5}
+                      fontWeight={isSelected || stop.isAnchor ? 800 : 700}
                       fill={
                         isSelected
                           ? isAmazonStop
                             ? "var(--nature)"
-                            : "var(--primary-soft-foreground)"
-                          : "var(--foreground)"
+                            : "var(--primary)"
+                          : "var(--heading)"
                       }
                       paintOrder="stroke"
                       stroke="var(--card)"
-                      strokeWidth="3.5"
+                      strokeWidth="4.2"
                       strokeLinejoin="round"
                     >
                       {displayLabel}

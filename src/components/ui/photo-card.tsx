@@ -1,7 +1,14 @@
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
+import { ChevronLeft, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+function isMuchilerDomain(href: string): boolean {
+  return (
+    href.startsWith("/") ||
+    /^https?:\/\/(www\.)?muchiler\.co\.il(\/|$)/i.test(href)
+  );
+}
 
 interface PhotoCardProps {
   href: string;
@@ -31,6 +38,7 @@ export function PhotoCard({
   className,
 }: PhotoCardProps) {
   const isExternal = external ?? href.startsWith("http");
+  const isInternalMuchiler = isMuchilerDomain(href);
   const cardClassName = cn("group block text-start", className);
 
   const innerContent = (
@@ -47,9 +55,15 @@ export function PhotoCard({
       </div>
       <h3 className="font-heading text-sm sm:text-base font-bold text-heading mt-2 sm:mt-3 leading-snug group-hover:text-primary transition-colors">
         <span>{title}</span>
-        {isExternal && (
+        {isExternal && !isInternalMuchiler && (
           <ExternalLink
             className="inline-block h-3.5 w-3.5 ms-1.5 align-middle text-muted-foreground/70 group-hover:text-primary transition-colors"
+            aria-hidden="true"
+          />
+        )}
+        {isExternal && isInternalMuchiler && (
+          <ChevronLeft
+            className="inline-block h-4 w-4 ms-1 align-middle text-primary/75 transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:text-primary motion-reduce:transform-none"
             aria-hidden="true"
           />
         )}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useScroll, useSpring } from "motion/react";
 import * as m from "motion/react-m";
 import {
+  Award,
   BookOpen,
   ChevronDown,
   ChevronLeft,
@@ -23,7 +24,6 @@ import { Bdi } from "@/components/motion/MotionPrimitives";
 import { PeruRouteMap } from "@/components/country/PeruRouteMap";
 import { SectionBand, SectionHeading } from "@/components/ui/section-band";
 import { InfoCard } from "@/components/ui/info-card";
-import { ActionBanner } from "@/components/ui/action-banner";
 import { PhotoCard } from "@/components/ui/photo-card";
 import { getSubGuideImage } from "@/lib/country-images";
 
@@ -39,10 +39,38 @@ interface PeruGuideInteractiveProps {
 }
 
 const MARKDOWN_LINK_RE = /\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g;
+const PAREN_MARKDOWN_LINK_RE =
+  /\(\s*\[[^\]]+\]\((?:https?:\/\/[^)\s]+|\/[^)\s]*)\)\s*\)/g;
 const INVISIBLE_BIDI_RE = /[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
 
 function sanitizeHref(href: string): string {
   return href.replace(INVISIBLE_BIDI_RE, "").trim();
+}
+
+function isMuchilerUrl(href: string): boolean {
+  return (
+    href.startsWith("/") ||
+    /^https?:\/\/(www\.)?muchiler\.co\.il(\/|$)/i.test(href)
+  );
+}
+
+function extractTitleLinks(title: string): {
+  cleanTitle: string;
+  links: { label: string; href: string }[];
+} {
+  const links: { label: string; href: string }[] = [];
+  for (const match of title.matchAll(MARKDOWN_LINK_RE)) {
+    links.push({
+      label: match[1],
+      href: sanitizeHref(match[2]),
+    });
+  }
+  const cleanTitle = title
+    .replace(PAREN_MARKDOWN_LINK_RE, "")
+    .replace(MARKDOWN_LINK_RE, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return { cleanTitle, links };
 }
 
 function renderInlineLinks(text: string, keyPrefix: string): React.ReactNode[] {
@@ -206,6 +234,7 @@ function CollapsibleDestinationList({
       <div className="divide-y divide-border overflow-hidden rounded-xl border border-card-edge bg-card shadow-card">
         {items.map((item) => {
           const isOpen = openIds.has(item.id);
+          const { cleanTitle, links } = extractTitleLinks(item.title);
           return (
             <details
               key={item.id}
@@ -218,15 +247,12 @@ function CollapsibleDestinationList({
             >
               <summary
                 onClick={(e) => {
-                  if ((e.target as HTMLElement).closest("a")) return;
                   e.preventDefault();
                   onToggleItem(item.id);
                 }}
-                className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-bold text-heading transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:text-base [&::-webkit-details-marker]:hidden"
+                className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-base font-bold text-heading transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:text-[17px] [&::-webkit-details-marker]:hidden"
               >
-                <span className="leading-snug">
-                  {renderInlineLinks(item.title, `${item.id}-t`)}
-                </span>
+                <span className="leading-snug">{cleanTitle}</span>
                 <ChevronDown
                   className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 ${
                     isOpen ? "rotate-180 text-primary" : ""
@@ -234,8 +260,56 @@ function CollapsibleDestinationList({
                   aria-hidden="true"
                 />
               </summary>
-              <div className="break-words border-t border-border/60 bg-muted/25 px-4 py-3.5 text-sm leading-relaxed text-foreground sm:text-base">
-                {renderInlineLinks(item.body, `${item.id}-b`)}
+              <div className="break-words border-t border-border/60 bg-muted/25 px-4 py-3.5 text-base leading-[1.75] text-foreground sm:text-[17px] sm:leading-[1.75]">
+                <div>{renderInlineLinks(item.body, `${item.id}-b`)}</div>
+                {links.length > 0 && (
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border/50 pt-2.5 text-sm">
+                    {links.map((lnk, lnkIdx) => {
+                      const isInternalMuchiler = isMuchilerUrl(lnk.href);
+                      const isRelative = lnk.href.startsWith("/");
+                      const linkClassName =
+                        "group/lnk inline-flex min-h-9 items-center gap-1 font-bold text-primary underline decoration-primary/40 underline-offset-2 transition hover:text-primary-hover hover:decoration-primary";
+                      if (isRelative) {
+                        return (
+                          <Link
+                            key={`${item.id}-hl-${lnkIdx}`}
+                            href={lnk.href}
+                            className={linkClassName}
+                          >
+                            <span>{lnk.label}</span>
+                            <ChevronLeft
+                              className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover/lnk:-translate-x-0.5 motion-reduce:transform-none"
+                              aria-hidden="true"
+                            />
+                          </Link>
+                        );
+                      }
+                      return (
+                        <a
+                          key={`${item.id}-hl-${lnkIdx}`}
+                          href={lnk.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={linkClassName}
+                        >
+                          <span>{lnk.label}</span>
+                          {isInternalMuchiler ? (
+                            <ChevronLeft
+                              className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover/lnk:-translate-x-0.5 motion-reduce:transform-none"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <ExternalLink
+                              className="h-3.5 w-3.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span className="sr-only"> (נפתח בחלון חדש)</span>
+                        </a>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </details>
           );
@@ -306,10 +380,17 @@ function SubGuideLinksStrip({
                 {sg.subtitle}
               </p>
             </div>
-            <ExternalLink
-              className="mt-0.5 h-4 w-4 shrink-0 text-primary/70 transition-colors group-hover:text-primary"
-              aria-hidden="true"
-            />
+            {isMuchilerUrl(sg.href) ? (
+              <ChevronLeft
+                className="mt-0.5 h-4 w-4 shrink-0 text-primary/70 transition-all duration-200 group-hover:-translate-x-0.5 group-hover:text-primary motion-reduce:transform-none"
+                aria-hidden="true"
+              />
+            ) : (
+              <ExternalLink
+                className="mt-0.5 h-4 w-4 shrink-0 text-primary/70 transition-colors group-hover:text-primary"
+                aria-hidden="true"
+              />
+            )}
           </a>
         ))}
       </div>
@@ -366,6 +447,7 @@ export function PeruGuideInteractive({
   const pillTrackRef = React.useRef<HTMLDivElement>(null);
   const pillRefs = React.useRef<Record<string, HTMLAnchorElement | null>>({});
   const hasMountedRef = React.useRef(false);
+  const programmaticJumpUntilRef = React.useRef<number>(0);
   const [pillIndicator, setPillIndicator] = React.useState<{
     x: number;
     top: number;
@@ -471,7 +553,7 @@ export function PeruGuideInteractive({
     };
   }, [navTargetIds, firstChapterId]);
 
-  // Initial scrollspy lock at top of page + IntersectionObserver for chapters
+  // Deterministic reading-line scrollspy synchronized with IntersectionObserver + scroll
   React.useEffect(() => {
     const sections = navTargetIds
       .map((id) => document.getElementById(id))
@@ -479,35 +561,53 @@ export function PeruGuideInteractive({
 
     if (sections.length === 0) return;
 
-    const onScrollTopGuard = () => {
+    const ACTIVATION_OFFSET = 168;
+    let rafId = 0;
+
+    const updateActiveChapter = () => {
+      if (Date.now() < programmaticJumpUntilRef.current) return;
       if (window.scrollY < 100 && firstChapterId) {
-        setActiveChapterId(firstChapterId);
+        setActiveChapterId((prev) =>
+          prev === firstChapterId ? prev : firstChapterId
+        );
+        return;
       }
+
+      let currentId = firstChapterId || sections[0].id;
+      for (const sec of sections) {
+        if (sec.getBoundingClientRect().top <= ACTIVATION_OFFSET) {
+          currentId = sec.id;
+        } else {
+          break;
+        }
+      }
+
+      setActiveChapterId((prev) => (prev === currentId ? prev : currentId));
     };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (window.scrollY < 100 && firstChapterId) {
-          setActiveChapterId(firstChapterId);
-          return;
-        }
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveChapterId(entry.target.id);
-          }
-        }
-      },
-      { rootMargin: "-25% 0px -60% 0px", threshold: 0 }
-    );
+    const scheduleUpdate = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        updateActiveChapter();
+      });
+    };
+
+    const observer = new IntersectionObserver(scheduleUpdate, {
+      rootMargin: "-144px 0px -60% 0px",
+      threshold: [0, 0.1],
+    });
 
     for (const sec of sections) {
       observer.observe(sec);
     }
 
-    window.addEventListener("scroll", onScrollTopGuard, { passive: true });
+    scheduleUpdate();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
     return () => {
       observer.disconnect();
-      window.removeEventListener("scroll", onScrollTopGuard);
+      window.removeEventListener("scroll", scheduleUpdate);
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, [navTargetIds, firstChapterId]);
 
@@ -590,6 +690,7 @@ export function PeruGuideInteractive({
   ) => {
     e.preventDefault();
     if (updateActive) {
+      programmaticJumpUntilRef.current = Date.now() + 650;
       setActiveChapterId(targetId);
     }
 
@@ -830,11 +931,11 @@ export function PeruGuideInteractive({
                         </div>
 
                         {sub.paragraphs && sub.paragraphs.length > 0 && (
-                          <div className="space-y-2.5">
+                          <div className="space-y-3.5">
                             {sub.paragraphs.map((para, pIdx) => (
                               <p
                                 key={pIdx}
-                                className="break-words text-sm leading-relaxed text-foreground sm:text-base"
+                                className="break-words text-base leading-[1.75] text-foreground sm:text-[17px] sm:leading-[1.75]"
                               >
                                 {renderFormattedText(
                                   para,
@@ -847,14 +948,14 @@ export function PeruGuideInteractive({
                         )}
 
                         {sub.bullets.length > 0 && (
-                          <ul className="space-y-2.5">
+                          <ul className="space-y-3.5">
                             {sub.bullets.map((bullet, idx) => (
                               <li
                                 key={idx}
-                                className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground sm:text-base"
+                                className="flex items-start gap-2.5 text-base leading-[1.75] text-foreground sm:text-[17px] sm:leading-[1.75]"
                               >
                                 <span
-                                  className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                                  className="mt-[0.7rem] h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
                                   aria-hidden="true"
                                 />
                                 <span className="min-w-0 break-words">
@@ -1003,12 +1104,12 @@ export function PeruGuideInteractive({
             aria-label={`תוכן עניינים ופעולות מהירות למדריך ${countryNameHe}`}
             className="hidden lg:col-span-4 lg:block"
           >
-            <div className="sticky top-24 space-y-4">
+            <div className="sticky top-24 space-y-3">
               <nav
                 aria-label="פרקי המדריך"
-                className="space-y-2.5 rounded-xl border border-card-edge bg-card p-4 shadow-card"
+                className="space-y-2 rounded-xl border border-card-edge bg-card p-3.5 shadow-card"
               >
-                <div className="flex items-center justify-between border-b border-card-edge pb-2.5">
+                <div className="flex items-center justify-between border-b border-card-edge pb-2">
                   <h2 className="text-sm font-bold text-heading">
                     תוכן המדריך
                   </h2>
@@ -1026,7 +1127,7 @@ export function PeruGuideInteractive({
                           activeChapterId === "sub-guides" ? "true" : undefined
                         }
                         onClick={(e) => handleAnchorJump(e, "sub-guides")}
-                        className={`relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
+                        className={`relative flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm transition-colors ${
                           activeChapterId === "sub-guides"
                             ? "bg-primary-soft font-bold text-primary"
                             : "font-medium text-muted-foreground hover:bg-surface hover:text-heading"
@@ -1053,7 +1154,7 @@ export function PeruGuideInteractive({
                           href={`#${ch.id}`}
                           aria-current={isCurrent ? "true" : undefined}
                           onClick={(e) => handleAnchorJump(e, ch.id)}
-                          className={`relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
+                          className={`relative flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm transition-colors ${
                             isCurrent
                               ? "bg-primary-soft font-bold text-primary"
                               : "font-medium text-muted-foreground hover:bg-surface hover:text-heading"
@@ -1077,31 +1178,47 @@ export function PeruGuideInteractive({
                 </ol>
               </nav>
 
-              <ActionBanner
-                variant="community"
-                headingLevel="h3"
-                title={`קבוצת הוואטסאפ של ${countryNameHe}`}
-                subtitle={`עדכוני שטח, שותפים לטרקים והמלצות בזמן אמת ממטיילים שנמצאים עכשיו ב${countryNameHe}.`}
-                ctaLabel="להצטרפות לקבוצה"
-                href={whatsappGroupUrl}
-              />
+              <div className="space-y-2">
+                <a
+                  href={whatsappGroupUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex min-h-11 items-center justify-between gap-2.5 rounded-xl border border-nature-soft-border bg-nature-soft px-3.5 py-2.5 text-sm font-bold text-nature-deep shadow-card transition-colors hover:bg-nature-soft/80"
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <MessageCircle
+                      className="h-4 w-4 shrink-0 text-nature"
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">
+                      {`קבוצת הוואטסאפ של ${countryNameHe}`}
+                    </span>
+                  </span>
+                  <ChevronLeft
+                    className="h-4 w-4 shrink-0 text-nature transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
+                    aria-hidden="true"
+                  />
+                </a>
 
-              <ActionBanner
-                variant="vip"
-                layout="stacked"
-                headingLevel="h3"
-                title={`הנחות מוצ׳יקארד ב${countryNameHe}`}
-                subtitle={
-                  <>
-                    מעל <Bdi>{benefitsCount}</Bdi> הטבות מאומתות בהוסטלים,
-                    טרקים ואטרקציות.
-                  </>
-                }
-                primaryAction={{
-                  label: `לכל ההטבות ב${countryNameHe}`,
-                  href: muchicardHref,
-                }}
-              />
+                <Link
+                  href={muchicardHref}
+                  className="group flex min-h-11 items-center justify-between gap-2.5 rounded-xl border border-vip-gold/35 bg-vip-surface px-3.5 py-2.5 text-sm font-bold text-white shadow-card transition-opacity hover:opacity-95"
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <Award
+                      className="h-4 w-4 shrink-0 text-vip-gold"
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">
+                      מעל <Bdi>{benefitsCount}</Bdi> הטבות ב{countryNameHe}
+                    </span>
+                  </span>
+                  <ChevronLeft
+                    className="h-4 w-4 shrink-0 text-vip-gold transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transform-none"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
             </div>
           </aside>
         </div>

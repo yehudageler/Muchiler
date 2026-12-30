@@ -8,7 +8,6 @@ import {
   ArrowRight,
   Award,
   BookOpen,
-  ChevronDown,
   ChevronLeft,
   Search,
   Sparkles,
@@ -360,37 +359,6 @@ export function MuchicardCountryClient({
             </div>
           )}
 
-          {/* Mobile Category Chips Row (Desktop uses the sticky 280px sidebar) */}
-          <div
-            role="group"
-            aria-label="סינון לפי קטגוריה"
-            className="flex lg:hidden items-center gap-2 overflow-x-auto no-scrollbar pb-3"
-          >
-            {categories.map((cat) => {
-              const active = activeCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() =>
-                    updateSearchParams({
-                      cat: cat.id === "all" ? null : cat.id,
-                      category: null,
-                    })
-                  }
-                  className={cn(
-                    "h-10 px-3 sm:px-3.5 rounded-lg border text-sm whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
-                    active
-                      ? "bg-primary border-primary text-primary-foreground font-bold"
-                      : "bg-background border-card-edge text-muted-foreground font-medium hover:bg-surface hover:text-heading"
-                  )}
-                >
-                  {cat.label}
-                </button>
-              );
-            })}
-          </div>
         </div>
       </header>
 
@@ -436,91 +404,7 @@ export function MuchicardCountryClient({
                 </div>
               </div>
 
-              {/* Quick Switches — directly below search so users don't scroll down */}
-              <div className="space-y-2 border-t border-border/70 pt-4">
-                <p className="text-xs font-bold text-muted-foreground">
-                  מאפייני שירות
-                </p>
-                <div className="space-y-2">
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={hebrewOnly}
-                    onClick={() =>
-                      updateSearchParams({ he: hebrewOnly ? null : "1" })
-                    }
-                    className={cn(
-                      "flex w-full items-center justify-between rounded-lg border px-3 py-2 text-sm font-semibold transition-colors cursor-pointer",
-                      hebrewOnly
-                        ? "bg-nature border-nature text-nature-foreground"
-                        : "bg-background border-card-edge text-heading hover:bg-nature-soft"
-                    )}
-                  >
-                    <span>✓ מענה בעברית</span>
-                  </button>
-
-                  {hasKosher && (
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={kosherOnly}
-                      onClick={() =>
-                        updateSearchParams({ kosher: kosherOnly ? null : "1" })
-                      }
-                      className={cn(
-                        "flex w-full items-center justify-between rounded-lg border px-3 py-2 text-sm font-semibold transition-colors cursor-pointer",
-                        kosherOnly
-                          ? "bg-primary border-primary text-primary-foreground"
-                          : "bg-background border-card-edge text-heading hover:bg-primary-soft"
-                      )}
-                    >
-                      <span className="inline-flex items-center gap-1.5">
-                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>כשר / שבת</span>
-                      </span>
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Categories */}
-              <div className="space-y-2 border-t border-border/70 pt-4">
-                <p className="text-xs font-bold text-muted-foreground">קטגוריה</p>
-                <div className="space-y-1">
-                  {categories.map((cat) => {
-                    const active = activeCategory === cat.id;
-                    const catCount =
-                      cat.id === "all"
-                        ? benefits.length
-                        : benefits.filter((b) => b.category === cat.id).length;
-                    return (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        onClick={() =>
-                          updateSearchParams({
-                            cat: cat.id === "all" ? null : cat.id,
-                            category: null,
-                          })
-                        }
-                        className={cn(
-                          "flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors cursor-pointer",
-                          active
-                            ? "bg-primary-soft font-bold text-primary"
-                            : "font-medium text-heading hover:bg-muted"
-                        )}
-                      >
-                        <span>{cat.label}</span>
-                        <Bdi className="text-xs text-muted-foreground">
-                          {catCount}
-                        </Bdi>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Cities with counts */}
+              {/* Cities with counts — first filter below search */}
               {cityCounts.length > 1 && (
                 <div className="space-y-2 border-t border-border/70 pt-4">
                   <p className="text-xs font-bold text-muted-foreground">עיר</p>
@@ -569,6 +453,122 @@ export function MuchicardCountryClient({
                 </div>
               )}
 
+              {/* Categories */}
+              <div className="space-y-2 border-t border-border/70 pt-4">
+                <p className="text-xs font-bold text-muted-foreground">קטגוריה</p>
+                <div className="space-y-1">
+                  {categories.map((cat) => {
+                    const active = activeCategory === cat.id;
+                    const catCount =
+                      cat.id === "all"
+                        ? benefits.length
+                        : benefits.filter((b) => b.category === cat.id).length;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() =>
+                          updateSearchParams({
+                            cat: cat.id === "all" ? null : cat.id,
+                            category: null,
+                          })
+                        }
+                        className={cn(
+                          "flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors cursor-pointer",
+                          active
+                            ? "bg-primary-soft font-bold text-primary"
+                            : "font-medium text-heading hover:bg-muted"
+                        )}
+                      >
+                        <span>{cat.label}</span>
+                        <Bdi className="text-xs text-muted-foreground">
+                          {catCount}
+                        </Bdi>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Service Switches */}
+              <div className="space-y-2 border-t border-border/70 pt-4">
+                <p className="text-xs font-bold text-muted-foreground">
+                  מאפייני שירות
+                </p>
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={hebrewOnly}
+                    onClick={() =>
+                      updateSearchParams({ he: hebrewOnly ? null : "1" })
+                    }
+                    className={cn(
+                      "flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors cursor-pointer",
+                      hebrewOnly
+                        ? "bg-nature-soft border-nature/45 text-nature-deep"
+                        : "bg-card border-card-edge text-heading hover:bg-muted/60"
+                    )}
+                  >
+                    <span>מענה בעברית</span>
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors",
+                        hebrewOnly ? "bg-nature" : "bg-muted-foreground/30"
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "h-4 w-4 rounded-full bg-background shadow-xs transition-transform",
+                          hebrewOnly
+                            ? "rtl:-translate-x-4 ltr:translate-x-4"
+                            : "translate-x-0"
+                        )}
+                      />
+                    </span>
+                  </button>
+
+                  {hasKosher && (
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={kosherOnly}
+                      onClick={() =>
+                        updateSearchParams({ kosher: kosherOnly ? null : "1" })
+                      }
+                      className={cn(
+                        "flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors cursor-pointer",
+                        kosherOnly
+                          ? "bg-primary-soft border-primary/45 text-primary-soft-foreground"
+                          : "bg-card border-card-edge text-heading hover:bg-muted/60"
+                      )}
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>כשר / שבת</span>
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors",
+                          kosherOnly ? "bg-primary" : "bg-muted-foreground/30"
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "h-4 w-4 rounded-full bg-background shadow-xs transition-transform",
+                            kosherOnly
+                              ? "rtl:-translate-x-4 ltr:translate-x-4"
+                              : "translate-x-0"
+                          )}
+                        />
+                      </span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
               {hasActiveFilters && (
                 <button
                   type="button"
@@ -601,8 +601,107 @@ export function MuchicardCountryClient({
           </aside>
 
           {/* Main Directory Column */}
-          <div className="space-y-5 lg:min-h-[680px]">
-            {/* Top Results Bar + Mobile Secondary Controls */}
+          <div className="space-y-4 sm:space-y-5 lg:min-h-[680px]">
+            {/* Mobile Filter Stack: 1. City chips, 2. Category chips */}
+            <div className="lg:hidden space-y-2.5">
+              {cityCounts.length > 1 && (
+                <div
+                  role="group"
+                  aria-label="סינון לפי עיר"
+                  className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={selectedCity === "all"}
+                    onClick={() => updateSearchParams({ city: null })}
+                    className={cn(
+                      "inline-flex h-10 items-center gap-1.5 px-3 rounded-lg border text-sm whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
+                      selectedCity === "all"
+                        ? "bg-primary border-primary text-primary-foreground font-bold"
+                        : "bg-card border-card-edge text-heading font-medium hover:bg-surface-chip"
+                    )}
+                  >
+                    <span>כל הערים</span>
+                    <Bdi
+                      className={cn(
+                        "text-xs",
+                        selectedCity === "all"
+                          ? "text-primary-foreground/80"
+                          : "text-muted-foreground"
+                      )}
+                    >
+                      {benefits.length}
+                    </Bdi>
+                  </button>
+                  {cityCounts.map((item) => {
+                    const active = selectedCity === item.city;
+                    return (
+                      <button
+                        key={item.city}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() =>
+                          updateSearchParams({
+                            city: active ? null : item.city,
+                          })
+                        }
+                        className={cn(
+                          "inline-flex h-10 items-center gap-1.5 px-3 rounded-lg border text-sm whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
+                          active
+                            ? "bg-primary border-primary text-primary-foreground font-bold"
+                            : "bg-card border-card-edge text-heading font-medium hover:bg-surface-chip"
+                        )}
+                      >
+                        <span>{item.city}</span>
+                        <Bdi
+                          className={cn(
+                            "text-xs",
+                            active
+                              ? "text-primary-foreground/80"
+                              : "text-muted-foreground"
+                          )}
+                        >
+                          {item.count}
+                        </Bdi>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div
+                role="group"
+                aria-label="סינון לפי קטגוריה"
+                className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"
+              >
+                {categories.map((cat) => {
+                  const active = activeCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() =>
+                        updateSearchParams({
+                          cat: cat.id === "all" ? null : cat.id,
+                          category: null,
+                        })
+                      }
+                      className={cn(
+                        "h-10 px-3 sm:px-3.5 rounded-lg border text-sm whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
+                        active
+                          ? "bg-primary-soft border-primary/45 text-primary-soft-foreground font-bold"
+                          : "bg-card border-card-edge text-muted-foreground font-medium hover:bg-surface-chip hover:text-heading"
+                      )}
+                    >
+                      {cat.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Top Results Bar + Mobile Service Switches */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-heading text-base sm:text-lg font-bold text-heading whitespace-nowrap">
                 <Bdi>{filteredBenefits.length}</Bdi> הטבות
@@ -629,37 +728,6 @@ export function MuchicardCountryClient({
               </h2>
 
               <div className="flex lg:hidden flex-wrap items-center gap-2 shrink-0">
-                {availableCities.length > 1 && (
-                  <div className="relative">
-                    <select
-                      aria-label="בחירת עיר"
-                      value={selectedCity}
-                      onChange={(e) =>
-                        updateSearchParams({
-                          city: e.target.value === "all" ? null : e.target.value,
-                        })
-                      }
-                      className={cn(
-                        "h-10 appearance-none [-webkit-appearance:none] bg-none rounded-lg border bg-card ps-2.5 pe-7 text-xs sm:text-sm font-semibold text-heading transition-colors cursor-pointer focus:border-primary focus:outline-none",
-                        selectedCity !== "all"
-                          ? "border-primary bg-primary-soft text-primary-soft-foreground"
-                          : "border-card-edge hover:bg-surface-chip"
-                      )}
-                    >
-                      <option value="all">כל הערים</option>
-                      {availableCities.map((city) => (
-                        <option key={city} value={city}>
-                          {city}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown
-                      aria-hidden="true"
-                      className="pointer-events-none absolute end-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
-                    />
-                  </div>
-                )}
-
                 <button
                   type="button"
                   role="switch"
@@ -668,14 +736,29 @@ export function MuchicardCountryClient({
                     updateSearchParams({ he: hebrewOnly ? null : "1" })
                   }
                   className={cn(
-                    "h-10 px-2.5 sm:px-3 rounded-lg border text-xs sm:text-sm font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
+                    "h-10 px-2.5 sm:px-3 rounded-lg border text-xs sm:text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
                     hebrewOnly
-                      ? "bg-nature border-nature text-nature-foreground"
-                      : "bg-card border-nature text-nature hover:bg-nature-soft"
+                      ? "bg-nature-soft border-nature/45 text-nature-deep"
+                      : "bg-card border-card-edge text-heading hover:bg-muted/60"
                   )}
                 >
-                  <span aria-hidden="true">✓</span>
                   <span>מענה בעברית</span>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "inline-flex h-4 w-7 shrink-0 items-center rounded-full p-0.5 transition-colors",
+                      hebrewOnly ? "bg-nature" : "bg-muted-foreground/30"
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "h-3 w-3 rounded-full bg-background shadow-xs transition-transform",
+                        hebrewOnly
+                          ? "rtl:-translate-x-3 ltr:translate-x-3"
+                          : "translate-x-0"
+                      )}
+                    />
+                  </span>
                 </button>
 
                 {hasKosher && (
@@ -687,13 +770,29 @@ export function MuchicardCountryClient({
                       updateSearchParams({ kosher: kosherOnly ? null : "1" })
                     }
                     className={cn(
-                      "h-10 px-2.5 sm:px-3 rounded-lg border text-xs sm:text-sm font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
+                      "h-10 px-2.5 sm:px-3 rounded-lg border text-xs sm:text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 active:scale-95 transition-all cursor-pointer",
                       kosherOnly
-                        ? "bg-primary border-primary text-primary-foreground"
-                        : "bg-card border-card-edge text-heading hover:bg-primary-soft"
+                        ? "bg-primary-soft border-primary/45 text-primary-soft-foreground"
+                        : "bg-card border-card-edge text-heading hover:bg-muted/60"
                     )}
                   >
                     <span>כשר / שבת</span>
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "inline-flex h-4 w-7 shrink-0 items-center rounded-full p-0.5 transition-colors",
+                        kosherOnly ? "bg-primary" : "bg-muted-foreground/30"
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "h-3 w-3 rounded-full bg-background shadow-xs transition-transform",
+                          kosherOnly
+                            ? "rtl:-translate-x-3 ltr:translate-x-3"
+                            : "translate-x-0"
+                        )}
+                      />
+                    </span>
                   </button>
                 )}
               </div>

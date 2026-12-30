@@ -332,7 +332,7 @@ export default async function HomePage() {
               <div className="space-y-3.5 text-start sm:space-y-4">
                 <span className="inline-flex items-center gap-1.5 rounded-lg border border-vip-gold/30 bg-vip-gold/15 px-2.5 py-1 text-sm font-bold text-vip-gold">
                   <Award className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>מועדון VIP</span>
+                  <span>מועדון ההטבות של מוצ׳ילר</span>
                 </span>
 
                 <div className="space-y-1.5">
@@ -344,6 +344,10 @@ export default async function HomePage() {
                   </h2>
                   <p className="text-base font-bold text-vip-gold sm:text-lg">
                     <Bdi>149</Bdi>{"\u00A0"}₪ לשנה
+                  </p>
+                  <p className="text-sm text-white/85">
+                    מחזיר את עצמו מהר — למשל <Bdi>60–150 ₪</Bdi> חיסכון בטרק או
+                    אטרקציה אחת ו-<Bdi>10%–15%</Bdi> בהוסטלים.
                   </p>
                 </div>
 
@@ -413,7 +417,7 @@ export default async function HomePage() {
                       </span>
                     </div>
                     <span className="rounded-lg border border-vip-gold/30 bg-vip-gold/15 px-2.5 py-0.5 text-sm font-bold text-vip-gold">
-                      VIP
+                      חבר מועדון
                     </span>
                   </div>
 

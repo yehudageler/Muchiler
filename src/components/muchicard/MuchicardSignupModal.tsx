@@ -35,15 +35,15 @@ const ALLOWED_SELFIE_TYPES = new Set([
 const MAX_SELFIE_BYTES = 5 * 1024 * 1024; // 5MB
 
 const NEW_SIGNUP_STEPS = [
-  { num: 1 as const, label: "פרטים וסלפי", hasBrand: false },
-  { num: 2 as const, label: "מעבר ל-", brand: "Grow", hasBrand: true },
-  { num: 3 as const, label: "אישור בקשה", hasBrand: false },
+  { num: 1 as const, label: "פרטים וסלפי" },
+  { num: 2 as const, label: "תשלום מאובטח" },
+  { num: 3 as const, label: "אישור בקשה" },
 ];
 
 const RENEW_SIGNUP_STEPS = [
-  { num: 1 as const, label: "אימייל והנחיות", hasBrand: false },
-  { num: 2 as const, label: "מעבר ל-", brand: "Grow", hasBrand: true },
-  { num: 3 as const, label: "אישור בקשה", hasBrand: false },
+  { num: 1 as const, label: "אימייל והנחיות" },
+  { num: 2 as const, label: "תשלום מאובטח" },
+  { num: 3 as const, label: "אישור בקשה" },
 ];
 
 const SUPPORTED_PAYMENT_METHODS = [
@@ -216,38 +216,58 @@ export function MuchicardSignupModal({
     : "מעל 800 הנחות בהוסטלים, טרקים, השכרת רכב וכרטיסי יציאה חינם";
 
   const stepProgressBar = (
-    <div
+    <ol
       aria-label="שלבי ההרשמה"
-      className="grid grid-cols-3 gap-1.5 text-center text-xs font-bold"
+      className="pointer-events-none flex select-none items-center justify-between gap-2 text-xs"
     >
-      {signupSteps.map((s) => {
+      {signupSteps.map((s, idx) => {
         const isActive = step === s.num;
         const isDone = step > s.num;
         return (
-          <div
-            key={s.num}
-            aria-current={isActive ? "step" : undefined}
-            className={`inline-flex min-h-8 items-center justify-center gap-1 rounded-lg border px-1.5 py-1 leading-tight transition-colors ${
-              isActive
-                ? "border-primary bg-primary text-primary-foreground"
-                : isDone
-                  ? "border-nature/30 bg-nature-soft text-nature-soft-foreground"
-                  : "border-border bg-card text-muted-foreground"
-            }`}
-          >
-            {isDone ? (
-              <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            ) : (
-              <span className="shrink-0 tabular-nums">{s.num}.</span>
+          <React.Fragment key={s.num}>
+            <li
+              aria-current={isActive ? "step" : undefined}
+              className="flex min-w-0 items-center gap-1.5"
+            >
+              <span
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums transition-colors ${
+                  isActive
+                    ? "bg-primary text-primary-foreground"
+                    : isDone
+                      ? "bg-nature text-nature-foreground"
+                      : "bg-muted text-muted-foreground"
+                }`}
+              >
+                {isDone ? (
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  s.num
+                )}
+              </span>
+              <span
+                className={`truncate leading-tight ${
+                  isActive
+                    ? "font-bold text-foreground"
+                    : isDone
+                      ? "font-semibold text-nature-soft-foreground"
+                      : "font-medium text-muted-foreground"
+                }`}
+              >
+                {s.label}
+              </span>
+            </li>
+            {idx < signupSteps.length - 1 && (
+              <span
+                aria-hidden="true"
+                className={`h-px min-w-3 flex-1 transition-colors ${
+                  step > s.num ? "bg-nature/45" : "bg-border"
+                }`}
+              />
             )}
-            <span>
-              {s.label}
-              {s.hasBrand && <Bdi>{s.brand}</Bdi>}
-            </span>
-          </div>
+          </React.Fragment>
         );
       })}
-    </div>
+    </ol>
   );
 
   const stickyFooter =
@@ -262,11 +282,11 @@ export function MuchicardSignupModal({
         <span>
           {isRenew ? (
             <>
-              המשך למעבר לתשלום (מ-<Bdi>30</Bdi>{"\u00A0"}₪)
+              לתשלום (מ-<Bdi>₪30</Bdi>)
             </>
           ) : (
             <>
-              המשך למעבר לתשלום (<Bdi>149</Bdi>{"\u00A0"}₪)
+              לתשלום <Bdi>₪149</Bdi>
             </>
           )}
         </span>
@@ -292,12 +312,10 @@ export function MuchicardSignupModal({
           <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
             {isRenew ? (
-              <>
-                מעבר לתשלום מאובטח ב-<Bdi>Grow</Bdi>
-              </>
+              "מעבר לתשלום מאובטח"
             ) : (
               <>
-                מעבר לתשלום מאובטח ב-<Bdi>Grow</Bdi> (<Bdi>149</Bdi>{"\u00A0"}₪)
+                מעבר לתשלום מאובטח (<Bdi>₪149</Bdi>)
               </>
             )}
           </span>
@@ -440,7 +458,7 @@ export function MuchicardSignupModal({
                       קיים *
                     </strong>{" "}
                     - הפרטים משמשים לאיתור הכרטיס והארכת תוקפו בלבד, והתשלום
-                    מועבר לעמוד הסליקה המאובטח של <Bdi>Grow</Bdi>, בהתאם ל
+                    מועבר לעמוד תשלום מאובטח, בהתאם ל
                     <Link
                       href="/privacy"
                       onClick={handleClose}
@@ -552,9 +570,6 @@ export function MuchicardSignupModal({
                     <span className="text-xs font-extrabold text-foreground">
                       העלאת תמונת סלפי לכרטיס *
                     </span>
-                    <span className="text-xs font-semibold text-primary-soft-foreground">
-                      פנים ברורות ללא כובע וללא משקפיים
-                    </span>
                   </div>
 
                   <div className="flex items-center gap-3">
@@ -646,8 +661,7 @@ export function MuchicardSignupModal({
                       מוצ׳יקארד *
                     </strong>{" "}
                     - הפרטים והסלפי נשמרים באחסון פרטי ומאובטח (ניתן לבקש מחיקה
-                    בכל עת), והתשלום מועבר לעמוד הסליקה המאובטח של{" "}
-                    <Bdi>Grow</Bdi>, בהתאם ל
+                    בכל עת), והתשלום מתבצע בעמוד תשלום מאובטח, בהתאם ל
                     <Link
                       href="/privacy"
                       onClick={handleClose}
@@ -712,7 +726,7 @@ export function MuchicardSignupModal({
                     {isRenew ? (
                       <>
                         <Bdi>15 ₪</Bdi> לחודש · מינימום <Bdi>30 ₪</Bdi> · בחירת
-                        חודשים בעמוד <Bdi>Grow</Bdi>
+                        חודשים בעמוד התשלום המאובטח
                       </>
                     ) : (
                       "תשלום חד-פעמי · ללא חידוש אוטומטי"
@@ -770,7 +784,7 @@ export function MuchicardSignupModal({
               {/* Informational Supported Payment Badges */}
               <div className="space-y-1.5 border-t border-border pt-3">
                 <div className="text-xs font-semibold text-muted-foreground">
-                  אמצעי תשלום נתמכים בעמוד <Bdi>Grow</Bdi>:
+                  אמצעי תשלום נתמכים בתשלום המאובטח:
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {SUPPORTED_PAYMENT_METHODS.map((method) => (
@@ -790,8 +804,7 @@ export function MuchicardSignupModal({
             <div className="flex items-start gap-2.5 rounded-xl border border-nature/25 bg-nature-soft p-3 text-xs leading-relaxed text-nature-soft-foreground">
               <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <p className="font-medium">
-                התשלום מתבצע בעמוד הסליקה המאובטח של <Bdi>Grow</Bdi>. האתר אינו
-                שומר פרטי אשראי.
+                התשלום מתבצע בעמוד תשלום מאובטח. האתר אינו שומר פרטי אשראי.
               </p>
             </div>
           </m.div>
@@ -820,15 +833,15 @@ export function MuchicardSignupModal({
               <p className="text-xs leading-relaxed text-foreground/85 sm:text-sm">
                 {isRenew ? (
                   <>
-                    לאחר אימות התשלום ב-<Bdi>Grow</Bdi> והתאמת המייל לכרטיס
-                    הקיים, הכרטיס המעודכן יישלח למייל שלכם תוך עד{" "}
-                    <Bdi>2</Bdi> ימי עסקים.
+                    לאחר אימות התשלום המאובטח והתאמת המייל לכרטיס הקיים,
+                    הכרטיס המעודכן יישלח למייל שלכם תוך עד <Bdi>2</Bdi> ימי
+                    עסקים.
                   </>
                 ) : (
                   <>
-                    לאחר אימות התשלום ב-<Bdi>Grow</Bdi> ותמונת הסלפי על ידי צוות
-                    מוצ׳ילר, הכרטיס הדיגיטלי הרשמי יישלח למייל שלכם תוך עד{" "}
-                    <Bdi>2</Bdi> ימי עסקים (לרוב באותו היום).
+                    לאחר אימות התשלום המאובטח ותמונת הסלפי על ידי צוות מוצ׳ילר,
+                    הכרטיס הדיגיטלי הרשמי יישלח למייל שלכם תוך עד <Bdi>2</Bdi>{" "}
+                    ימי עסקים (לרוב באותו היום).
                   </>
                 )}
               </p>
@@ -911,8 +924,8 @@ export function MuchicardSignupModal({
                     aria-hidden="true"
                   />
                   <span>
-                    צוות מוצ׳ילר עובר על הפרטים והתשלום ב-<Bdi>Grow</Bdi> ומנפיק את
-                    הכרטיס האישי שלכם.
+                    צוות מוצ׳ילר עובר על הפרטים והתשלום המאובטח ומנפיק את הכרטיס
+                    האישי שלכם.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5 leading-relaxed">
@@ -944,9 +957,8 @@ export function MuchicardSignupModal({
                 <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <p>
                   מצב תצוגת <Bdi>POC</Bdi>: לא בוצע חיוב אמיתי ולא נשלחה בקשה.
-                  בפרודקשן שלב <Bdi>2</Bdi> מפנה לעמוד הסליקה המאובטח של{" "}
-                  <Bdi>Grow</Bdi>, והכרטיס נשלח למייל על ידי צוות מוצ׳ילר לאחר
-                  התשלום.
+                  בפרודקשן שלב <Bdi>2</Bdi> מפנה לעמוד תשלום מאובטח, והכרטיס
+                  נשלח למייל על ידי צוות מוצ׳ילר לאחר התשלום.
                 </p>
               </div>
             )}

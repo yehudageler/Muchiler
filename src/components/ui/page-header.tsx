@@ -91,7 +91,7 @@ function CheatSheetCard({
             </div>
             <div className="min-w-0">
               <div className="text-xs text-nature-muted leading-tight">{item.label}</div>
-              <div className="font-heading text-sm md:text-[15px] font-bold text-nature-deep leading-snug mt-0.5 line-clamp-2">
+              <div className="font-heading text-sm md:text-[15px] font-bold text-nature-deep leading-snug mt-0.5">
                 {item.value}
               </div>
             </div>
@@ -135,7 +135,7 @@ export function PageHeader(props: PageHeaderProps) {
               <div className="space-y-2 md:space-y-3.5">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 md:px-3 rounded-lg bg-vip-gold/15 border border-vip-gold/30 text-vip-gold text-xs md:text-[13px] font-bold">
                   <Award className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{props.badgeLabel ?? "מועדון VIP"}</span>
+                  <span>{props.badgeLabel ?? "מועדון ההטבות של מוצ׳ילר"}</span>
                 </span>
 
                 <div className="space-y-1 md:space-y-2.5">
@@ -180,7 +180,9 @@ export function PageHeader(props: PageHeaderProps) {
                   <span className="inline-flex items-center gap-1.5">
                     <PlaneTakeoff className="h-3.5 w-3.5 text-vip-gold shrink-0" aria-hidden="true" />
                     <span>
-                      כולל <Bdi>FlyOut</Bdi> חינם (<Bdi>29 ₪</Bdi>) · מחזיר את עצמו בטרק הראשון
+                      כולל <Bdi>FlyOut</Bdi> חינם (<Bdi>29 ₪</Bdi>) · למשל{" "}
+                      <Bdi>60–150 ₪</Bdi> חיסכון בטרק או טיול אחד ו-
+                      <Bdi>10%–15%</Bdi> בהוסטלים
                     </span>
                   </span>
                 </div>
@@ -196,7 +198,7 @@ export function PageHeader(props: PageHeaderProps) {
                     <span className="font-heading text-lg font-bold">מוצ׳יקארד</span>
                   </div>
                   <span className="px-2.5 py-0.5 rounded-lg bg-vip-gold/15 border border-vip-gold/30 text-vip-gold text-xs font-bold">
-                    <Bdi>VIP</Bdi>
+                    חבר מועדון
                   </span>
                 </div>
 

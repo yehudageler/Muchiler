@@ -383,7 +383,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                   <div className="flex items-center gap-1.5">
                     <Award className="h-4 w-4 text-vip-gold shrink-0" aria-hidden="true" />
                     <span className="font-heading text-[15px] font-bold text-white leading-tight">
-                      מוצ׳יקארד VIP
+                      מועדון מוצ׳יקארד
                     </span>
                   </div>
                   <p className="mt-0.5 text-xs text-white/80 leading-snug">
