@@ -70,7 +70,7 @@ export default async function CountriesIndexPage() {
         id="prep-guides"
         surface="white"
         ariaLabelledBy="prep-guides-heading"
-        className="scroll-mt-24"
+        className="scroll-mt-32 md:scroll-mt-36"
       >
         <div className="space-y-6">
           <SectionHeading
@@ -79,7 +79,7 @@ export default async function CountriesIndexPage() {
             subtitle="ציוד, תקציב וכספומטים, בטיחות בטרקים וקרנבל - כל מה שצריך לדעת לפני הטיסה ובדרך."
           />
 
-          <div className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4 lg:gap-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-6 lg:grid-cols-4 lg:gap-6">
             {prepGuides.map((guide) => {
               const guideImage = GUIDE_IMAGES[guide.id] ?? HERO_ANDES_IMAGE;
               return (
@@ -89,6 +89,7 @@ export default async function CountriesIndexPage() {
                   image={guideImage}
                   title={guide.title}
                   subtitle={guide.subtitle}
+                  mobileHorizontal
                 />
               );
             })}

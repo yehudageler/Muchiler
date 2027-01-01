@@ -54,7 +54,7 @@ const HOW_IT_WORKS_STEPS = [
     num: 1,
     title: (
       <>
-        מצטרפים ב-<Bdi>149 ₪</Bdi> לשנה
+        מצטרפים ב-<Bdi>149</Bdi>{"\u00A0"}₪ לשנה
       </>
     ),
     description: "הרשמה קצרה ומהירה ללא התחייבות.",
@@ -137,6 +137,53 @@ export function MuchicardHubClient({
         ? "new"
         : null;
   const activeModalMode = manualModalMode ?? urlModalMode;
+
+  const heroRef = React.useRef<HTMLDivElement>(null);
+  const bottomBannerRef = React.useRef<HTMLDivElement>(null);
+  const [heroVisible, setHeroVisible] = React.useState(true);
+  const [bottomBannerVisible, setBottomBannerVisible] = React.useState(false);
+
+  React.useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+
+    const observers: IntersectionObserver[] = [];
+
+    const heroEl = heroRef.current;
+    if (heroEl) {
+      const heroObserver = new IntersectionObserver(
+        ([entry]) => {
+          setHeroVisible(entry.isIntersecting);
+        },
+        { rootMargin: "-64px 0px 0px 0px", threshold: 0 }
+      );
+      heroObserver.observe(heroEl);
+      observers.push(heroObserver);
+    }
+
+    const bannerEl = bottomBannerRef.current;
+    if (bannerEl) {
+      const bannerObserver = new IntersectionObserver(
+        ([entry]) => {
+          setBottomBannerVisible(entry.isIntersecting);
+        },
+        { threshold: 0.15 }
+      );
+      bannerObserver.observe(bannerEl);
+      observers.push(bannerObserver);
+    }
+
+    return () => {
+      for (const observer of observers) {
+        observer.disconnect();
+      }
+    };
+  }, []);
+
+  const showStickyCta =
+    !heroVisible &&
+    !bottomBannerVisible &&
+    !activeModalMode &&
+    !selectedBenefit;
 
   const updateSearchParams = React.useCallback(
     (updates: Record<string, string | null>) => {
@@ -256,7 +303,7 @@ export function MuchicardHubClient({
         <div
           key={country.slug}
           aria-disabled="true"
-          className="bg-muted/70 rounded-xl border border-border p-3 sm:px-4 sm:py-4 flex items-center justify-between gap-2 select-none"
+          className="bg-muted/70 rounded-xl border border-border px-3 py-2.5 sm:px-4 sm:py-4 flex items-center justify-between gap-2 select-none"
         >
           <div className="min-w-0 text-start">
             <div className="flex items-center gap-2">
@@ -265,8 +312,8 @@ export function MuchicardHubClient({
                 {country.nameHe}
               </span>
             </div>
-            <div className="text-sm font-medium text-muted-foreground mt-1">
-              זמין בקרוב
+            <div className="hidden lg:block text-sm font-medium text-muted-foreground mt-1">
+              הרשימה באתר בקרוב
             </div>
           </div>
         </div>
@@ -277,7 +324,7 @@ export function MuchicardHubClient({
       <Link
         key={country.slug}
         href={`/muchicard/${country.slug}`}
-        className="bg-card rounded-xl border border-card-edge p-3 sm:px-4 sm:py-4 shadow-card flex items-center justify-between gap-2 hover:border-primary/50 active:scale-[0.98] transition-all"
+        className="col-span-2 lg:col-span-1 bg-card rounded-xl border border-card-edge p-3 sm:px-4 sm:py-4 shadow-card flex items-center justify-between gap-2 hover:border-primary/50 active:scale-[0.98] transition-all"
       >
         <div className="min-w-0 text-start">
           <div className="flex items-center gap-2">
@@ -328,7 +375,7 @@ export function MuchicardHubClient({
             type="button"
             onClick={handleClearSearch}
             aria-label="ניקוי חיפוש"
-            className="rounded-md p-1 text-muted-foreground hover:text-heading cursor-pointer"
+            className="flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-md text-muted-foreground hover:text-heading cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -350,19 +397,47 @@ export function MuchicardHubClient({
       </React.Suspense>
 
       {/* 1. Navy Hero (Mobile Card / Desktop Full-Bleed with Member Card Preview) */}
-      <PageHeader
-        variant="muchicard-hub"
-        title="מוצ׳יקארד"
-        badgeLabel="מועדון ההטבות של מוצ׳ילר"
-        subtitle={
-          <>
-            כרטיס חבר דיגיטלי עם מעל <Bdi>800</Bdi> הנחות בהוסטלים, אטרקציות
-            וטרקים ביבשת.
-          </>
-        }
-        onJoinClick={() => setManualModalMode("new")}
-        onRenewClick={() => setManualModalMode("renew")}
-      />
+      <div ref={heroRef}>
+        <PageHeader
+          variant="muchicard-hub"
+          title="מוצ׳יקארד"
+          badgeLabel="מועדון ההטבות של מוצ׳ילר"
+          subtitle={
+            <>
+              כרטיס חבר דיגיטלי עם מעל <Bdi>800</Bdi> הנחות בהוסטלים, אטרקציות
+              וטרקים ביבשת.
+            </>
+          }
+          onJoinClick={() => setManualModalMode("new")}
+          onRenewClick={() => setManualModalMode("renew")}
+        />
+      </div>
+
+      {showStickyCta && (
+        <div
+          role="region"
+          aria-label="הצטרפות מהירה למוצ׳יקארד"
+          className="fixed inset-x-0 top-14 sm:top-16 z-30 border-b border-white/10 bg-vip-surface/[0.98] text-vip-foreground shadow-md backdrop-blur-md lg:hidden"
+        >
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
+            <div className="min-w-0 text-start">
+              <p className="font-heading text-sm font-bold leading-tight text-white">
+                מוצ׳יקארד · <Bdi>149</Bdi>{"\u00A0"}₪ לשנה
+              </p>
+              <p className="text-xs text-white/80 leading-snug">
+                מעל <Bdi>800</Bdi> הנחות ביבשת
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setManualModalMode("new")}
+              className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-vip-gold px-4 text-sm font-bold text-vip-gold-foreground transition-all hover:bg-vip-gold-hover active:scale-[0.98]"
+            >
+              הצטרפות
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* 2. Editorial Value Band on White Surface (above countries grid) */}
       <SectionBand surface="white" ariaLabel="למה בכלל מוצ׳יקארד?">
@@ -387,8 +462,8 @@ export function MuchicardHubClient({
             <p className="text-sm md:text-base text-foreground leading-relaxed">
               במקום לחפש קופונים או להתמקח בכל עיר מחדש, מציגים את הכרטיס בהוסטלים,
               בסוכנויות טרקים ובאוטובוסים ומקבלים את ההנחה ישר. כרטיס חבר שנתי ב-
-              <Bdi>149 ₪</Bdi> שמחזיר את עצמו כבר בשבוע הראשון: <Bdi>10%-15%</Bdi>{" "}
-              הנחה בהוסטלים, <Bdi>60-150 ₪</Bdi> חיסכון בטרקים ובאטרקציות וכרטיסי
+              <Bdi>149</Bdi>{"\u00A0"}₪ שמחזיר את עצמו כבר בשבוע הראשון: <Bdi>10%-15%</Bdi>{" "}
+              הנחה בהוסטלים, <Bdi>60-150</Bdi>{"\u00A0"}₪ חיסכון בטרקים ובאטרקציות וכרטיסי
               יציאה <Bdi>FlyOut</Bdi> חינם.
             </p>
             <ul className="hidden md:block space-y-2.5 pt-1">
@@ -435,7 +510,7 @@ export function MuchicardHubClient({
                 <button
                   type="button"
                   onClick={handleClearSearch}
-                  className="inline-flex items-center gap-1 rounded-lg border border-card-edge bg-card px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary-soft transition-colors cursor-pointer"
+                  className="inline-flex min-h-11 sm:min-h-9 items-center gap-1 rounded-lg border border-card-edge bg-card px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary-soft transition-colors cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>חזרה לכל המדינות</span>
@@ -519,10 +594,15 @@ export function MuchicardHubClient({
                 </div>
               </div>
 
+              <p className="lg:hidden text-sm text-muted-foreground text-start rounded-lg bg-background/70 border border-card-edge px-3.5 py-2.5 leading-relaxed">
+                הכרטיס תקף במעל <Bdi>800</Bdi> הטבות ברחבי היבשת · הרשימה המלאה
+                למדינות הנוספות תעלה לאתר בקרוב.
+              </p>
+
               <div className="pt-1 text-center">
                 <Link
                   href="/countries"
-                  className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
+                  className="inline-flex min-h-11 sm:min-h-9 items-center gap-1 text-sm font-bold text-primary hover:underline"
                 >
                   <span>
                     לכל <Bdi>27</Bdi> היעדים
@@ -540,7 +620,7 @@ export function MuchicardHubClient({
         id="how-it-works"
         surface="white"
         ariaLabel="איך מממשים את ההנחות?"
-        className="scroll-mt-20"
+        className="scroll-mt-32 md:scroll-mt-36 lg:scroll-mt-24"
       >
         <div className="space-y-5 md:space-y-7">
           <SectionHeading title="איך מממשים את ההנחות?" />
@@ -618,7 +698,7 @@ export function MuchicardHubClient({
               </div>
             </div>
 
-            <div className="lg:col-span-5">
+            <div ref={bottomBannerRef} className="lg:col-span-5">
               <ActionBanner
                 variant="vip"
                 layout="stacked"

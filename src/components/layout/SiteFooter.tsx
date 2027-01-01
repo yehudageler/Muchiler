@@ -8,7 +8,7 @@ const FACEBOOK_GROUP_URL =
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-white/10 bg-vip-surface pt-10 pb-20 text-vip-foreground md:pt-14 md:pb-10">
+    <footer className="border-t border-white/10 bg-vip-surface pt-10 pb-[calc(5.5rem+env(safe-area-inset-bottom))] text-vip-foreground md:pt-14 md:pb-10">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4 lg:grid-cols-12 lg:gap-8 text-start">
           {/* Brand, Description & Social Icons */}
@@ -38,7 +38,7 @@ export function SiteFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="ערוץ הוואטסאפ של מוצ׳ילר"
-                className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/15 transition-colors"
+                className="flex h-11 w-11 md:h-10 md:w-10 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/15 transition-colors"
               >
                 <svg
                   aria-hidden="true"
@@ -53,7 +53,7 @@ export function SiteFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="קהילת הפייסבוק של מוצ׳ילר"
-                className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/15 transition-colors"
+                className="flex h-11 w-11 md:h-10 md:w-10 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/15 transition-colors"
               >
                 <svg
                   aria-hidden="true"
@@ -69,11 +69,11 @@ export function SiteFooter() {
           {/* Column 1: Countries (using <p> for headings to preserve single-page SEO hierarchy) */}
           <div className="col-span-1 md:col-span-1 lg:col-span-2 space-y-3">
             <p className="font-heading text-sm font-bold text-white">מדינות</p>
-            <ul className="space-y-2 text-sm text-white/80">
+            <ul className="space-y-0.5 md:space-y-2 text-sm text-white/80">
               <li>
                 <Link
                   href="/countries/peru"
-                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                  className="inline-block py-1.5 md:py-0.5 hover:text-vip-gold transition-colors"
                 >
                   פרו
                 </Link>
@@ -81,7 +81,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/countries/brazil"
-                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                  className="inline-block py-1.5 md:py-0.5 hover:text-vip-gold transition-colors"
                 >
                   ברזיל
                 </Link>
@@ -89,7 +89,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/countries/argentina"
-                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                  className="inline-block py-1.5 md:py-0.5 hover:text-vip-gold transition-colors"
                 >
                   ארגנטינה
                 </Link>
@@ -97,7 +97,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/countries/colombia"
-                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                  className="inline-block py-1.5 md:py-0.5 hover:text-vip-gold transition-colors"
                 >
                   קולומביה
                 </Link>
@@ -105,7 +105,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/countries/mexico"
-                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                  className="inline-block py-1.5 md:py-0.5 hover:text-vip-gold transition-colors"
                 >
                   מקסיקו
                 </Link>
@@ -113,7 +113,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/countries"
-                  className="inline-block py-0.5 font-semibold text-vip-gold/90 hover:text-vip-gold transition-colors"
+                  className="inline-block py-1.5 md:py-0.5 font-semibold text-vip-gold/90 hover:text-vip-gold transition-colors"
                 >
                   לכל <Bdi>27</Bdi> היעדים
                 </Link>
@@ -126,11 +126,11 @@ export function SiteFooter() {
             <p className="font-heading text-sm font-bold text-white">
               מוצ׳יקארד
             </p>
-            <ul className="space-y-2 text-sm text-white/80">
+            <ul className="space-y-0.5 md:space-y-2 text-sm text-white/80">
               <li>
                 <Link
                   href="/muchicard"
-                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                  className="inline-block py-1.5 md:py-0.5 hover:text-vip-gold transition-colors"
                 >
                   כל ההנחות
                 </Link>
@@ -138,7 +138,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/muchicard?join=1"
-                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                  className="inline-block py-1.5 md:py-0.5 hover:text-vip-gold transition-colors"
                 >
                   הצטרפות למוצ׳יקארד
                 </Link>
@@ -146,7 +146,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/muchicard?renew=1"
-                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                  className="inline-block py-1.5 md:py-0.5 hover:text-vip-gold transition-colors"
                 >
                   הארכת תוקף
                 </Link>
@@ -154,7 +154,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/muchicard#how-it-works"
-                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                  className="inline-block py-1.5 md:py-0.5 hover:text-vip-gold transition-colors"
                 >
                   איך מממשים?
                 </Link>
@@ -167,11 +167,11 @@ export function SiteFooter() {
             <p className="font-heading text-sm font-bold text-white">
               שירותים לדרך
             </p>
-            <ul className="space-y-2 text-sm text-white/80">
+            <ul className="space-y-0.5 md:space-y-2 text-sm text-white/80">
               <li>
                 <Link
                   href="/tools"
-                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                  className="inline-block py-1.5 md:py-0.5 hover:text-vip-gold transition-colors"
                 >
                   כל השירותים והקופונים
                 </Link>
@@ -179,7 +179,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/tools#travel-insurance"
-                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                  className="inline-block py-1.5 md:py-0.5 hover:text-vip-gold transition-colors"
                 >
                   ביטוח נסיעות
                 </Link>
@@ -187,7 +187,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/tools#doctor-insurance"
-                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                  className="inline-block py-1.5 md:py-0.5 hover:text-vip-gold transition-colors"
                 >
                   רופא <Bdi>24/7</Bdi>
                 </Link>
@@ -195,7 +195,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/tools#currency-calculator"
-                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                  className="inline-block py-1.5 md:py-0.5 hover:text-vip-gold transition-colors"
                 >
                   מחשבון מט״ח
                 </Link>
@@ -208,11 +208,11 @@ export function SiteFooter() {
             <p className="font-heading text-sm font-bold text-white">
               קהילה ומידע
             </p>
-            <ul className="space-y-2 text-sm text-white/80">
+            <ul className="space-y-0.5 md:space-y-2 text-sm text-white/80">
               <li>
                 <Link
                   href="/community"
-                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                  className="inline-block py-1.5 md:py-0.5 hover:text-vip-gold transition-colors"
                 >
                   קבוצות ומבזקי שטח
                 </Link>
@@ -220,7 +220,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/community#warnings"
-                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                  className="inline-block py-1.5 md:py-0.5 hover:text-vip-gold transition-colors"
                 >
                   אזהרות ודיס-המלצות
                 </Link>
@@ -228,7 +228,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/countries#prep-guides"
-                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                  className="inline-block py-1.5 md:py-0.5 hover:text-vip-gold transition-colors"
                 >
                   מדריכי הכנה לטיול
                 </Link>
@@ -236,7 +236,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/about"
-                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                  className="inline-block py-1.5 md:py-0.5 hover:text-vip-gold transition-colors"
                 >
                   אודות וצור קשר
                 </Link>
@@ -244,7 +244,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/accessibility"
-                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                  className="inline-block py-1.5 md:py-0.5 hover:text-vip-gold transition-colors"
                 >
                   הצהרת נגישות
                 </Link>
@@ -252,7 +252,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/privacy"
-                  className="inline-block py-0.5 hover:text-vip-gold transition-colors"
+                  className="inline-block py-1.5 md:py-0.5 hover:text-vip-gold transition-colors"
                 >
                   מדיניות פרטיות
                 </Link>

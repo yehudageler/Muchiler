@@ -15,7 +15,7 @@ import {
 } from "@/lib/data";
 import { getLiveCurrencyRates } from "@/lib/rates";
 import { SITE_URL } from "@/lib/site";
-import { serializeJsonLd } from "@/lib/utils";
+import { formatHebrewUpdateDate, serializeJsonLd } from "@/lib/utils";
 import { HomeSearchTrigger } from "@/components/home/HomeSearchTrigger";
 import { HomeServicesSection } from "@/components/home/HomeServicesSection";
 import { Bdi, renderBidiText } from "@/components/ui/bdi";
@@ -27,29 +27,6 @@ import {
 import { HERO_ANDES_IMAGE, getCountryImage } from "@/lib/country-images";
 import { SectionBand } from "@/components/ui/section-band";
 import type { HotUpdate } from "@/types/muchiler";
-
-const HEBREW_MONTHS = [
-  "ינואר",
-  "פברואר",
-  "מרץ",
-  "אפריל",
-  "מאי",
-  "יוני",
-  "יולי",
-  "אוגוסט",
-  "ספטמבר",
-  "אוקטובר",
-  "נובמבר",
-  "דצמבר",
-] as const;
-
-function formatUpdateDateLabel(dateLabel: string): string {
-  const match = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(dateLabel.trim());
-  if (!match) return dateLabel;
-  const monthIdx = Number.parseInt(match[2], 10) - 1;
-  const monthName = HEBREW_MONTHS[monthIdx];
-  return monthName ? `${monthName} ${match[3]}` : dateLabel;
-}
 
 function getUpdateTagBadgeClass(tag: HotUpdate["tag"]): string {
   if (tag === "חירום ובטיחות") {
@@ -110,7 +87,7 @@ export default async function HomePage() {
       {/* Band 1 — Tightened Minimalist Hero */}
       <section
         id="home-hero"
-        className="hero-parallax-section relative -mt-[57px] sm:-mt-[65px] flex min-h-[340px] sm:min-h-[460px] lg:min-h-[500px] items-center justify-center bg-vip-surface"
+        className="hero-parallax-section relative -mt-[57px] sm:-mt-[65px] flex min-h-[300px] sm:min-h-[460px] lg:min-h-[500px] items-center justify-center bg-vip-surface"
       >
         <div className="absolute inset-0 overflow-clip">
           <Image
@@ -127,8 +104,8 @@ export default async function HomePage() {
           <div className="hero-scrim absolute inset-0" aria-hidden="true" />
         </div>
 
-        <div className="relative z-20 mx-auto w-full max-w-6xl px-4 pt-20 pb-8 sm:px-6 sm:pt-28 sm:pb-12">
-          <div className="mx-auto max-w-3xl space-y-4 text-center sm:space-y-5">
+        <div className="relative z-20 mx-auto w-full max-w-6xl px-4 pt-[72px] pb-6 sm:px-6 sm:pt-28 sm:pb-12">
+          <div className="mx-auto max-w-3xl space-y-3 text-center sm:space-y-5">
             <h1 className="font-heading text-3xl font-extrabold leading-[1.12] text-white sm:text-5xl lg:text-[3.5rem]">
               <span className="block">המדריך המלא</span>
               <span className="block">לדרום ומרכז אמריקה</span>
@@ -169,7 +146,7 @@ export default async function HomePage() {
 
             <Link
               href="/community"
-              className="group inline-flex min-h-10 shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
+              className="group inline-flex min-h-11 sm:min-h-10 shrink-0 items-center gap-1 text-sm font-bold text-primary hover:underline"
             >
               <span>קהילה ואזהרות</span>
               <ChevronLeft
@@ -180,11 +157,13 @@ export default async function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 divide-y divide-card-edge lg:grid-cols-3 lg:divide-y-0 lg:divide-x lg:divide-card-edge">
-            {hotUpdates.slice(0, 3).map((upd) => (
+            {hotUpdates.slice(0, 3).map((upd, idx) => (
               <Link
                 key={upd.id}
                 href={upd.href}
-                className="group flex items-center justify-between gap-3 py-2.5 first:pt-1 last:pb-1 lg:px-5 lg:py-1 lg:first:ps-0 lg:first:pt-1 lg:last:pe-0 lg:last:pb-1 transition"
+                className={`group ${
+                  idx === 2 ? "hidden lg:flex" : "flex"
+                } items-center justify-between gap-3 py-2 first:pt-0.5 last:pb-0.5 lg:px-5 lg:py-1 lg:first:ps-0 lg:first:pt-1 lg:last:pe-0 lg:last:pb-1 transition`}
               >
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
@@ -202,7 +181,7 @@ export default async function HomePage() {
                       ·
                     </span>
                     <span className="truncate text-muted-foreground">
-                      {renderBidiText(formatUpdateDateLabel(upd.dateLabel))}
+                      {renderBidiText(formatHebrewUpdateDate(upd.dateLabel))}
                     </span>
                   </div>
                   <span className="block text-sm font-bold text-heading transition group-hover:text-primary line-clamp-1">
@@ -238,7 +217,7 @@ export default async function HomePage() {
               </h2>
               <Link
                 href="/countries"
-                className="group inline-flex min-h-10 shrink-0 items-center gap-1 whitespace-nowrap text-sm font-bold text-primary hover:underline"
+                className="group inline-flex min-h-11 sm:min-h-10 shrink-0 items-center gap-1 whitespace-nowrap text-sm font-bold text-primary hover:underline"
               >
                 <span>
                   לכל <Bdi>27</Bdi> היעדים
@@ -301,7 +280,15 @@ export default async function HomePage() {
                           : "font-medium text-muted-foreground"
                       }`}
                     >
-                      מעל <Bdi>{country.benefitsCount}</Bdi> הטבות
+                      {country.isMuchiCardLive ? (
+                        <>
+                          מעל <Bdi>{country.benefitsCount}</Bdi> הטבות
+                        </>
+                      ) : (
+                        <>
+                          מעל <Bdi>{country.benefitsCount}</Bdi> במועדון
+                        </>
+                      )}
                     </p>
                   </div>
                 </Link>
@@ -347,7 +334,7 @@ export default async function HomePage() {
                   </p>
                   <p className="text-sm text-white/85">
                     מחזיר את עצמו כבר בשבוע הראשון: <Bdi>10%-15%</Bdi> הנחה בהוסטלים,{" "}
-                    <Bdi>60-150 ₪</Bdi> חיסכון בטרקים ובאטרקציות וכרטיסי יציאה{" "}
+                    <Bdi>60-150</Bdi>{"\u00A0"}₪ חיסכון בטרקים ובאטרקציות וכרטיסי יציאה{" "}
                     <Bdi>FlyOut</Bdi> חינם.
                   </p>
                 </div>

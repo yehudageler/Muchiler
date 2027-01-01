@@ -109,7 +109,9 @@ export function HomeServicesSection({
                         {renderBidiText(displayTitle)}
                       </h3>
                       <p className="line-clamp-2 min-h-[2.85rem] text-sm leading-relaxed text-muted-foreground">
-                        {renderBidiText(tool.cardSummary ?? tool.tagline)}
+                        {renderBidiText(
+                          tool.homeSummary ?? tool.cardSummary ?? tool.tagline
+                        )}
                       </p>
                     </div>
 

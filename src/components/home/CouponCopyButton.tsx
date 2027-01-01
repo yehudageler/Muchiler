@@ -76,7 +76,7 @@ export function CouponCopyButton({
       data-copied={copied ? "true" : "false"}
       title="העתק קוד קופון"
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 min-h-10 sm:min-h-8 text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 min-h-11 sm:min-h-8 text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
         copied
           ? "border-nature/30 bg-nature-soft text-nature-soft-foreground"
           : "border-dashed border-border bg-background text-foreground hover:border-primary/45 hover:bg-primary-soft/50 hover:text-primary-soft-foreground",

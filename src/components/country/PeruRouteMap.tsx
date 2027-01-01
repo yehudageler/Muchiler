@@ -35,6 +35,23 @@ interface ProjectedPoint {
   y: number;
 }
 
+interface ViewBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+const MOBILE_OVERVIEW_LABEL_IDS = new Set([
+  "huaraz",
+  "lima",
+  "arequipa",
+  "cusco",
+  "puno",
+  "mancora",
+  "iquitos",
+]);
+
 function createProjector(mapData: CountryMapData) {
   const { viewBoxWidth, viewBoxHeight, bounds } = mapData;
   const { lonMin, lonMax, latMin, latMax, cosLat, padX, padY } = bounds;
@@ -164,6 +181,9 @@ export function PeruRouteMap({
   );
   const prefersReducedMotion = useReducedMotion();
   const mapCanvasRef = React.useRef<HTMLDivElement>(null);
+  const stopScrollerRef = React.useRef<HTMLDivElement>(null);
+  const stopChipRefs = React.useRef(new Map<string, HTMLButtonElement>());
+  const hasStopMountedRef = React.useRef(false);
   const [hasEnteredView, setHasEnteredView] = React.useState(false);
 
   const isMapRevealed = hasEnteredView || Boolean(prefersReducedMotion);
@@ -340,6 +360,144 @@ export function PeruRouteMap({
     setSelectedStopId(filteredStops[nextIdx].id);
   };
 
+  const fullViewBox = React.useMemo<ViewBox>(
+    () => ({ x: 0, y: 0, w: mapData.viewBoxWidth, h: mapData.viewBoxHeight }),
+    [mapData.viewBoxWidth, mapData.viewBoxHeight]
+  );
+
+  const targetViewBox = React.useMemo<ViewBox>(() => {
+    if (routeFilter === "all" || filteredStops.length === 0) {
+      return fullViewBox;
+    }
+
+    const pts = filteredStops
+      .map((s) => projectedStops.get(s.id))
+      .filter((p): p is ProjectedPoint => Boolean(p));
+    if (pts.length === 0) return fullViewBox;
+
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (const pt of pts) {
+      if (pt.x < minX) minX = pt.x;
+      if (pt.x > maxX) maxX = pt.x;
+      if (pt.y < minY) minY = pt.y;
+      if (pt.y > maxY) maxY = pt.y;
+    }
+
+    const padX = 62;
+    const padY = 54;
+    let w = Math.max(190, maxX - minX + padX * 2);
+    let h = Math.max(220, maxY - minY + padY * 2);
+
+    const ratio = w / h;
+    if (ratio < 0.72) {
+      w = h * 0.72;
+    } else if (ratio > 1.15) {
+      h = w / 1.15;
+    }
+
+    w = Math.min(w, mapData.viewBoxWidth);
+    h = Math.min(h, mapData.viewBoxHeight);
+
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    const x = Math.max(0, Math.min(mapData.viewBoxWidth - w, cx - w / 2));
+    const y = Math.max(0, Math.min(mapData.viewBoxHeight - h, cy - h / 2));
+
+    return { x, y, w, h };
+  }, [
+    filteredStops,
+    fullViewBox,
+    mapData.viewBoxHeight,
+    mapData.viewBoxWidth,
+    projectedStops,
+    routeFilter,
+  ]);
+
+  const [viewBox, setViewBox] = React.useState<ViewBox>(fullViewBox);
+  const viewBoxRef = React.useRef<ViewBox>(fullViewBox);
+
+  React.useEffect(() => {
+    const start = viewBoxRef.current;
+    const end = targetViewBox;
+
+    if (
+      Math.abs(start.x - end.x) < 0.2 &&
+      Math.abs(start.y - end.y) < 0.2 &&
+      Math.abs(start.w - end.w) < 0.2 &&
+      Math.abs(start.h - end.h) < 0.2
+    ) {
+      return;
+    }
+
+    let rafId = 0;
+
+    if (prefersReducedMotion) {
+      rafId = window.requestAnimationFrame(() => {
+        viewBoxRef.current = end;
+        setViewBox(end);
+      });
+      return () => window.cancelAnimationFrame(rafId);
+    }
+
+    const duration = 280;
+    const startTime = performance.now();
+
+    const step = (now: number) => {
+      const t = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const next: ViewBox = {
+        x: start.x + (end.x - start.x) * eased,
+        y: start.y + (end.y - start.y) * eased,
+        w: start.w + (end.w - start.w) * eased,
+        h: start.h + (end.h - start.h) * eased,
+      };
+      viewBoxRef.current = next;
+      setViewBox(next);
+      if (t < 1) {
+        rafId = window.requestAnimationFrame(step);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [prefersReducedMotion, targetViewBox]);
+
+  const zoomScale = mapData.viewBoxWidth / Math.max(1, viewBox.w);
+  const labelScale = 1 / Math.pow(zoomScale, 0.45);
+
+  // Horizontally scroll selected stop chip into view on mobile without scrolling the page vertically
+  React.useEffect(() => {
+    if (!hasStopMountedRef.current) {
+      hasStopMountedRef.current = true;
+      return;
+    }
+    const scroller = stopScrollerRef.current;
+    const chip = stopChipRefs.current.get(selectedStop.id);
+    if (!scroller || !chip) return;
+    if (scroller.scrollWidth <= scroller.clientWidth) return;
+
+    const scrollerRect = scroller.getBoundingClientRect();
+    const chipRect = chip.getBoundingClientRect();
+    const padding = 16;
+
+    let delta = 0;
+    if (chipRect.left < scrollerRect.left + padding) {
+      delta = chipRect.left - (scrollerRect.left + padding);
+    } else if (chipRect.right > scrollerRect.right - padding) {
+      delta = chipRect.right - (scrollerRect.right - padding);
+    }
+
+    if (delta !== 0) {
+      scroller.scrollTo({
+        left: scroller.scrollLeft + delta,
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+      });
+    }
+  }, [prefersReducedMotion, selectedStop.id]);
+
   return (
     <section
       aria-labelledby="peru-route-map-heading"
@@ -368,13 +526,13 @@ export function PeruRouteMap({
         <div
           role="group"
           aria-label="סינון מסלולים במפה"
-          className="flex flex-wrap items-center gap-1.5 py-0.5"
+          className="flex flex-wrap items-center gap-2 py-0.5"
         >
           <button
             type="button"
             aria-pressed={routeFilter === "all"}
             onClick={() => handleSelectFilter("all")}
-            className={`inline-flex min-h-10 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold transition-colors sm:px-3.5 sm:text-sm ${
+            className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold transition-colors sm:min-h-10 sm:px-3.5 sm:text-sm ${
               routeFilter === "all"
                 ? "bg-primary text-primary-foreground"
                 : "border border-border bg-card text-foreground hover:bg-background"
@@ -394,7 +552,7 @@ export function PeruRouteMap({
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => handleSelectFilter(route.id)}
-                className={`inline-flex min-h-10 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold transition-colors sm:px-3.5 sm:text-sm ${
+                className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold transition-colors sm:min-h-10 sm:px-3.5 sm:text-sm ${
                   isActive
                     ? activeClass
                     : "border border-border bg-card text-foreground hover:bg-background"
@@ -407,22 +565,23 @@ export function PeruRouteMap({
         </div>
       </div>
 
-      {/* Main Split: Interactive SVG Map + Selected Stop Detail Panel */}
+      {/* Main Split: Interactive SVG Map + Mobile Stop Chips + Selected Stop Detail Panel */}
       <div className="grid grid-cols-1 sm:grid-cols-12">
         {/* SVG Map Canvas */}
         <div
           ref={mapCanvasRef}
-          className="flex flex-col justify-center bg-primary-soft/75 p-2 sm:col-span-7 sm:p-4"
+          className="order-1 flex flex-col justify-center bg-primary-soft/75 p-2 sm:col-span-7 sm:p-4"
         >
           <div
             dir="ltr"
             className="mx-auto w-full overflow-hidden rounded-lg border border-border/70 bg-primary-soft sm:max-w-[370px]"
           >
             <svg
-              viewBox={`0 0 ${mapData.viewBoxWidth} ${mapData.viewBoxHeight}`}
+              viewBox={`${viewBox.x.toFixed(1)} ${viewBox.y.toFixed(1)} ${viewBox.w.toFixed(1)} ${viewBox.h.toFixed(1)}`}
+              preserveAspectRatio="xMidYMid meet"
               role="img"
               aria-label={mapData.title}
-              className="block h-auto w-full select-none"
+              className="block h-auto max-h-[42svh] w-full select-none sm:max-h-none"
             >
             <defs>
               <filter
@@ -750,7 +909,7 @@ export function PeruRouteMap({
                   className="cursor-pointer transition-opacity duration-200 focus:outline-none"
                 >
                   {/* Generous mobile tap area */}
-                  <circle r="15" fill="transparent" />
+                  <circle r="20" fill="transparent" />
 
                   {/* Active selection halo (compositor-only scale on fixed radius) */}
                   {isSelected && (
@@ -785,30 +944,42 @@ export function PeruRouteMap({
                     <circle r="2.2" fill="var(--vip-gold)" />
                   )}
 
-                  {/* City label (shown when route matches or stop is selected) */}
-                  {(isMatched || isSelected) && (
-                    <text
-                      x={labelProps.dx}
-                      y={labelProps.dy}
-                      textAnchor={labelProps.textAnchor}
-                      unicodeBidi="plaintext"
-                      fontSize={isSelected ? 18 : stop.isAnchor ? 17 : 15.5}
-                      fontWeight={isSelected || stop.isAnchor ? 800 : 700}
-                      fill={
-                        isSelected
-                          ? isAmazonStop
-                            ? "var(--nature)"
-                            : "var(--primary)"
-                          : "var(--heading)"
-                      }
-                      paintOrder="stroke"
-                      stroke="var(--card)"
-                      strokeWidth="4.2"
-                      strokeLinejoin="round"
-                    >
-                      {displayLabel}
-                    </text>
-                  )}
+                  {/* City label (decluttered on mobile overview; all shown when zoomed or selected) */}
+                  {(isMatched || isSelected) && (() => {
+                    const hideOnMobileOverview =
+                      routeFilter === "all" &&
+                      !isSelected &&
+                      !MOBILE_OVERVIEW_LABEL_IDS.has(stop.id);
+                    const baseFontSize = isSelected
+                      ? 18
+                      : stop.isAnchor
+                        ? 17
+                        : 15.5;
+                    return (
+                      <text
+                        x={labelProps.dx}
+                        y={labelProps.dy}
+                        textAnchor={labelProps.textAnchor}
+                        unicodeBidi="plaintext"
+                        fontSize={Number((baseFontSize * labelScale).toFixed(1))}
+                        fontWeight={isSelected || stop.isAnchor ? 800 : 700}
+                        fill={
+                          isSelected
+                            ? isAmazonStop
+                              ? "var(--nature)"
+                              : "var(--primary)"
+                            : "var(--heading)"
+                        }
+                        paintOrder="stroke"
+                        stroke="var(--card)"
+                        strokeWidth={Number((4.2 * labelScale).toFixed(2))}
+                        strokeLinejoin="round"
+                        className={hideOnMobileOverview ? "hidden sm:block" : undefined}
+                      >
+                        {displayLabel}
+                      </text>
+                    );
+                  })()}
                 </g>
               );
             })}
@@ -849,7 +1020,7 @@ export function PeruRouteMap({
         </div>
 
         {/* Selected Stop Details */}
-        <div className="flex flex-col justify-center border-t border-border bg-card p-4 sm:col-span-5 sm:border-s sm:border-t-0 sm:p-5">
+        <div className="order-3 flex flex-col justify-center border-t border-border bg-card p-4 sm:order-2 sm:col-span-5 sm:border-s sm:border-t-0 sm:p-5">
           <AnimatePresence mode="wait" initial={false}>
             <m.div
               key={selectedStop.id}
@@ -944,7 +1115,7 @@ export function PeruRouteMap({
                           selectedStop.secondaryGuideItem!.guideItemId
                         )
                       }
-                      className="inline-flex min-h-9 cursor-pointer items-center gap-1 text-sm font-bold text-primary hover:underline"
+                      className="inline-flex min-h-11 cursor-pointer items-center gap-1 text-sm font-bold text-primary hover:underline sm:min-h-9"
                     >
                       <span>{selectedStop.secondaryGuideItem.label}</span>
                       <ArrowDown
@@ -957,7 +1128,7 @@ export function PeruRouteMap({
                   {selectedStop.muchicardCityQuery && (
                     <Link
                       href={`${muchicardHref}?q=${encodeURIComponent(selectedStop.muchicardCityQuery)}`}
-                      className="inline-flex min-h-9 items-center gap-1 text-sm font-bold text-primary hover:underline"
+                      className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-primary hover:underline sm:min-h-9"
                     >
                       <span>
                         {`הטבות מוצ׳יקארד ב${selectedStop.muchicardCityQuery}`}
@@ -974,58 +1145,68 @@ export function PeruRouteMap({
             </m.div>
           </AnimatePresence>
         </div>
-      </div>
 
-      {/* Full-Width Footer Strip: Accessible Stop Chips + Prev/Next Route Stepper */}
-      <div className="space-y-2.5 border-t border-border bg-muted/40 px-4 py-3.5 sm:px-5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="text-xs font-semibold text-muted-foreground">
-            תחנות במסלול (<Bdi>{filteredStops.length}</Bdi>)
-          </div>
-          {filteredStops.length > 1 && (
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                aria-label="התחנה הקודמת במסלול"
-                onClick={() => handleStepStop(-1)}
-                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted sm:h-8 sm:w-8"
-              >
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                aria-label="התחנה הבאה במסלול"
-                onClick={() => handleStepStop(1)}
-                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted sm:h-8 sm:w-8"
-              >
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-              </button>
+        {/* Accessible Stop Chips + Prev/Next Route Stepper (below map on mobile, footer strip on sm+) */}
+        <div className="order-2 space-y-2.5 border-t border-border bg-muted/40 px-4 py-3 sm:order-3 sm:col-span-12 sm:px-5 sm:py-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="text-xs font-semibold text-muted-foreground">
+              תחנות במסלול (<Bdi>{filteredStops.length}</Bdi>)
             </div>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {filteredStops.map((stop) => {
-            const isSelected = stop.id === selectedStop.id;
-            const isAmazonOnly =
-              stop.routes.length === 1 && stop.routes[0] === "amazon";
-            return (
-              <button
-                key={stop.id}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() => setSelectedStopId(stop.id)}
-                className={`cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-                  isSelected
-                    ? isAmazonOnly
-                      ? "border-nature/40 bg-nature-soft text-nature-soft-foreground"
-                      : "border-primary/40 bg-primary-soft text-primary-soft-foreground"
-                    : "border-border bg-card text-foreground hover:bg-muted"
-                }`}
-              >
-                {stop.shortLabel ?? stop.nameHe}
-              </button>
-            );
-          })}
+            {filteredStops.length > 1 && (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-label="התחנה הקודמת במסלול"
+                  onClick={() => handleStepStop(-1)}
+                  className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted sm:h-8 sm:w-8"
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="התחנה הבאה במסלול"
+                  onClick={() => handleStepStop(1)}
+                  className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted sm:h-8 sm:w-8"
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </div>
+          <div
+            ref={stopScrollerRef}
+            className="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-fade-end sm:[mask-image:none] sm:[-webkit-mask-image:none] pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0"
+          >
+            {filteredStops.map((stop) => {
+              const isSelected = stop.id === selectedStop.id;
+              const isAmazonOnly =
+                stop.routes.length === 1 && stop.routes[0] === "amazon";
+              return (
+                <button
+                  key={stop.id}
+                  ref={(node) => {
+                    if (node) {
+                      stopChipRefs.current.set(stop.id, node);
+                    } else {
+                      stopChipRefs.current.delete(stop.id);
+                    }
+                  }}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setSelectedStopId(stop.id)}
+                  className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border px-3 text-sm font-semibold transition-colors sm:min-h-8 sm:px-2.5 sm:py-1.5 sm:text-xs ${
+                    isSelected
+                      ? isAmazonOnly
+                        ? "border-nature/40 bg-nature-soft text-nature-soft-foreground"
+                        : "border-primary/40 bg-primary-soft text-primary-soft-foreground"
+                      : "border-border bg-card text-foreground hover:bg-muted"
+                  }`}
+                >
+                  {stop.shortLabel ?? stop.nameHe}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

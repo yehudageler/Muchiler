@@ -184,7 +184,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                 type="button"
                 onClick={handleClose}
                 aria-label="סגירת תפריט"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-muted text-heading hover:bg-surface-chip active:scale-95 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-muted text-heading hover:bg-surface-chip active:scale-95 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -290,7 +290,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                                     key={`${item.href}-${item.label}`}
                                     href={item.href}
                                     onClick={handleClose}
-                                    className="flex items-center gap-2.5 rounded-lg border border-card-edge bg-background px-3 py-2.5 text-sm font-semibold text-heading hover:border-primary hover:bg-primary-soft/50 transition-colors"
+                                    className="flex min-h-11 items-center gap-2.5 rounded-lg border border-card-edge bg-background px-3 py-2.5 text-sm font-semibold text-heading hover:border-primary hover:bg-primary-soft/50 transition-colors"
                                   >
                                     {item.countrySlug && (
                                       <CountryFlag slug={item.countrySlug} />
@@ -313,7 +313,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                                       <Link
                                         href={item.href}
                                         onClick={handleClose}
-                                        className="flex min-h-10 items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-heading hover:bg-surface transition-colors"
+                                        className="flex min-h-11 items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-heading hover:bg-surface transition-colors"
                                       >
                                         {item.countrySlug && (
                                           <CountryFlag slug={item.countrySlug} />
@@ -331,7 +331,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                             <Link
                               href={pillar.footerLink.href}
                               onClick={handleClose}
-                              className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline pt-0.5"
+                              className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-primary hover:underline pt-0.5"
                             >
                               <span>{pillar.footerLink.label}</span>
                               <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -345,11 +345,11 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
               </nav>
 
               {/* Quiet Utility Footer Links */}
-              <div className="px-4 py-3 mt-1 flex items-center justify-center gap-3 text-sm text-muted-foreground">
+              <div className="px-4 py-2 mt-1 flex items-center justify-center gap-2 text-sm text-muted-foreground">
                 <Link
                   href="/about"
                   onClick={handleClose}
-                  className="hover:text-primary transition-colors"
+                  className="inline-flex min-h-11 items-center px-1 hover:text-primary transition-colors"
                 >
                   אודות
                 </Link>
@@ -359,7 +359,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                 <Link
                   href="/about#contact"
                   onClick={handleClose}
-                  className="hover:text-primary transition-colors"
+                  className="inline-flex min-h-11 items-center px-1 hover:text-primary transition-colors"
                 >
                   צור קשר
                 </Link>
@@ -369,7 +369,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                 <Link
                   href="/community#whatsapp"
                   onClick={handleClose}
-                  className="hover:text-primary transition-colors"
+                  className="inline-flex min-h-11 items-center px-1 hover:text-primary transition-colors"
                 >
                   קבוצות וואטסאפ
                 </Link>
@@ -394,7 +394,7 @@ export function MobileMenuDrawer({ open, onClose }: MobileMenuDrawerProps) {
                 <Link
                   href="/muchicard?join=1"
                   onClick={handleClose}
-                  className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-vip-gold px-4 font-heading text-sm font-bold text-vip-gold-foreground hover:bg-vip-gold-hover active:scale-[0.98] transition-all"
+                  className="inline-flex h-11 shrink-0 items-center justify-center rounded-lg bg-vip-gold px-4 font-heading text-sm font-bold text-vip-gold-foreground hover:bg-vip-gold-hover active:scale-[0.98] transition-all"
                 >
                   הצטרפות
                 </Link>

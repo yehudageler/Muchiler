@@ -260,6 +260,7 @@ export interface PartnerTool {
   cardTitle?: string;
   tagline: string;
   cardSummary?: string;
+  homeSummary?: string;
   cardNote?: string;
   badge: string;
   highlightBadge?: boolean;

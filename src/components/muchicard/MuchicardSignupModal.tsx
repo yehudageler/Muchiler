@@ -203,11 +203,11 @@ export function MuchicardSignupModal({
 
   const modalTitle = isRenew ? (
     <>
-      הארכת תוקף מוצ׳יקארד (<Bdi>15 ₪</Bdi> לחודש)
+      הארכת תוקף מוצ׳יקארד (<Bdi>15</Bdi>{"\u00A0"}₪ לחודש)
     </>
   ) : (
     <>
-      הצטרפות למועדון מוצ׳יקארד (<Bdi>149 ₪</Bdi> לשנה)
+      הצטרפות למועדון מוצ׳יקארד (<Bdi>149</Bdi>{"\u00A0"}₪ לשנה)
     </>
   );
 
@@ -282,11 +282,11 @@ export function MuchicardSignupModal({
         <span>
           {isRenew ? (
             <>
-              לתשלום (מ-<Bdi>₪30</Bdi>)
+              לתשלום (מ-<Bdi>30</Bdi>{"\u00A0"}₪)
             </>
           ) : (
             <>
-              לתשלום <Bdi>₪149</Bdi>
+              לתשלום <Bdi>149</Bdi>{"\u00A0"}₪
             </>
           )}
         </span>
@@ -315,7 +315,7 @@ export function MuchicardSignupModal({
               "מעבר לתשלום מאובטח"
             ) : (
               <>
-                מעבר לתשלום מאובטח (<Bdi>₪149</Bdi>)
+                מעבר לתשלום מאובטח (<Bdi>149</Bdi>{"\u00A0"}₪)
               </>
             )}
           </span>
@@ -393,8 +393,8 @@ export function MuchicardSignupModal({
                   </div>
                   <ul className="list-disc space-y-1 ps-4 text-muted-foreground">
                     <li>
-                      עלות ההארכה: <Bdi>15 ₪</Bdi> לחודש (מינימום{" "}
-                      <Bdi>30 ₪</Bdi> לחודשיים).
+                      עלות ההארכה: <Bdi>15</Bdi>{"\u00A0"}₪ לחודש (מינימום{" "}
+                      <Bdi>30</Bdi>{"\u00A0"}₪ לחודשיים).
                     </li>
                     <li>
                       ניתן להאריך כרטיס שעדיין בתוקף בלבד (לא ניתן להאריך כרטיס
@@ -725,7 +725,7 @@ export function MuchicardSignupModal({
                   <div className="text-xs font-medium text-muted-foreground">
                     {isRenew ? (
                       <>
-                        <Bdi>15 ₪</Bdi> לחודש · מינימום <Bdi>30 ₪</Bdi> · בחירת
+                        <Bdi>15</Bdi>{"\u00A0"}₪ לחודש · מינימום <Bdi>30</Bdi>{"\u00A0"}₪ · בחירת
                         חודשים בעמוד התשלום המאובטח
                       </>
                     ) : (
@@ -736,7 +736,7 @@ export function MuchicardSignupModal({
                 <span className="shrink-0 whitespace-nowrap text-xl font-extrabold text-primary tabular-nums sm:text-2xl">
                   {isRenew ? (
                     <>
-                      <Bdi>15 ₪</Bdi>/חודש
+                      <Bdi>15</Bdi>{"\u00A0"}₪/חודש
                     </>
                   ) : (
                     <>
@@ -864,7 +864,7 @@ export function MuchicardSignupModal({
                       מסלול:
                     </span>
                     <span className="font-bold text-foreground">
-                      <Bdi>15 ₪</Bdi> לחודש · מינימום <Bdi>30 ₪</Bdi>
+                      <Bdi>15</Bdi>{"\u00A0"}₪ לחודש · מינימום <Bdi>30</Bdi>{"\u00A0"}₪
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2 border-t border-border pt-2">

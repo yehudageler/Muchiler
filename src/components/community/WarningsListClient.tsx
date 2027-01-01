@@ -14,6 +14,7 @@ export interface WarningItem {
   location: string;
   title: string;
   details: string;
+  severity: "critical" | "warning";
 }
 
 const INITIAL_VISIBLE_COUNT = 4;
@@ -47,9 +48,10 @@ function WarningsDeepLinkSync({
 }
 
 /**
- * Progressive-disclosure grid for standard field warnings / dis-recommendations:
+ * Progressive-disclosure grid for field warnings & critical advisories:
  * - Renders ALL warnings in SSR DOM with `#warn-id` anchors so search/deep links never fail.
- * - Filters cleanly by country and auto-expands when navigated via `?warn=` or `#warn-...`.
+ * - Filters both critical and standard warnings by country, placing the filter strip at top.
+ * - Auto-expands and reveals the target warning when navigated via `?warn=` or `#warn-...`.
  */
 export function WarningsListClient({
   warnings,
@@ -73,6 +75,16 @@ export function WarningsListClient({
     }));
   }, [warnings]);
 
+  const criticalWarnings = React.useMemo(
+    () => warnings.filter((w) => w.severity === "critical"),
+    [warnings]
+  );
+
+  const standardWarnings = React.useMemo(
+    () => warnings.filter((w) => w.severity !== "critical"),
+    [warnings]
+  );
+
   const handleDeepLinkMatch = React.useCallback((warnId: string | null) => {
     if (!warnId) return;
     setExpanded(true);
@@ -80,13 +92,12 @@ export function WarningsListClient({
     setHighlightedId(warnId);
   }, []);
 
-  const filteredWarnings = React.useMemo(() => {
-    if (selectedCountry === "all") return warnings;
-    return warnings.filter((w) => w.countrySlug === selectedCountry);
-  }, [selectedCountry, warnings]);
-
   const isCollapsed = !expanded && selectedCountry === "all";
-  const remainingCount = filteredWarnings.length - INITIAL_VISIBLE_COUNT;
+  const remainingCount = standardWarnings.length - INITIAL_VISIBLE_COUNT;
+  const visibleStandardCount =
+    selectedCountry === "all"
+      ? standardWarnings.length
+      : standardWarnings.filter((w) => w.countrySlug === selectedCountry).length;
 
   return (
     <div className="space-y-4">
@@ -98,20 +109,20 @@ export function WarningsListClient({
         <div
           role="group"
           aria-label="סינון אזהרות לפי מדינה"
-          className="flex flex-wrap items-center gap-2"
+          className="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-fade-end pb-0.5 sm:flex-wrap sm:overflow-visible sm:[mask-image:none] sm:[-webkit-mask-image:none] sm:pb-0"
         >
           <button
             type="button"
             aria-pressed={selectedCountry === "all"}
             onClick={() => setSelectedCountry("all")}
             className={cn(
-              "h-9 rounded-lg border px-3 text-xs sm:text-sm font-semibold transition-colors cursor-pointer",
+              "inline-flex min-h-11 sm:min-h-9 shrink-0 items-center whitespace-nowrap rounded-lg border px-3 text-sm font-semibold transition-colors cursor-pointer",
               selectedCountry === "all"
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-card-edge bg-card text-heading hover:bg-primary-soft"
             )}
           >
-            כל המדינות <Bdi>({warnings.length})</Bdi>
+            כל המדינות <Bdi className="ms-1">({warnings.length})</Bdi>
           </button>
           {countries.map((c) => {
             const active = selectedCountry === c.slug;
@@ -122,7 +133,7 @@ export function WarningsListClient({
                 aria-pressed={active}
                 onClick={() => setSelectedCountry(c.slug)}
                 className={cn(
-                  "h-9 rounded-lg border px-3 text-xs sm:text-sm font-semibold transition-colors cursor-pointer",
+                  "inline-flex min-h-11 sm:min-h-9 shrink-0 items-center whitespace-nowrap rounded-lg border px-3 text-sm font-semibold transition-colors cursor-pointer",
                   active
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-card-edge bg-card text-heading hover:bg-primary-soft"
@@ -135,35 +146,70 @@ export function WarningsListClient({
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {filteredWarnings.map((warn, idx) => {
-          const isHiddenWhileCollapsed =
-            isCollapsed && idx >= INITIAL_VISIBLE_COUNT;
-          const isHighlighted = highlightedId === warn.id;
+      {criticalWarnings.length > 0 && (
+        <div className="space-y-4">
+          {criticalWarnings.map((warn) => {
+            const isHiddenByFilter =
+              selectedCountry !== "all" && warn.countrySlug !== selectedCountry;
+            const isHighlighted = highlightedId === warn.id;
 
-          return (
-            <div
-              key={warn.id}
-              id={warn.id}
-              className={cn(
-                "scroll-mt-24 rounded-xl transition-shadow",
-                isHiddenWhileCollapsed && "hidden",
-                isHighlighted && "ring-2 ring-primary ring-offset-2"
-              )}
-            >
-              <InfoCard
-                tier="caution"
-                eyebrow="שימו לב · דיס-המלצה"
-                location={warn.location}
-                title={warn.title}
-                className="h-full"
+            return (
+              <div
+                key={warn.id}
+                id={warn.id}
+                className={cn(
+                  "scroll-mt-32 md:scroll-mt-36 lg:scroll-mt-24 rounded-xl transition-shadow",
+                  isHiddenByFilter && "hidden",
+                  isHighlighted && "ring-2 ring-primary ring-offset-2"
+                )}
               >
-                <p>{renderBidiText(warn.details)}</p>
-              </InfoCard>
-            </div>
-          );
-        })}
-      </div>
+                <InfoCard
+                  tier="danger"
+                  eyebrow="סכנת חיים · אזהרה קריטית"
+                  location={warn.location}
+                  title={warn.title}
+                >
+                  <p className="max-w-prose">{renderBidiText(warn.details)}</p>
+                </InfoCard>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {visibleStandardCount > 0 && (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {standardWarnings.map((warn, idx) => {
+            const isHiddenByFilter =
+              selectedCountry !== "all" && warn.countrySlug !== selectedCountry;
+            const isHiddenWhileCollapsed =
+              isCollapsed && idx >= INITIAL_VISIBLE_COUNT;
+            const isHighlighted = highlightedId === warn.id;
+
+            return (
+              <div
+                key={warn.id}
+                id={warn.id}
+                className={cn(
+                  "scroll-mt-32 md:scroll-mt-36 lg:scroll-mt-24 rounded-xl transition-shadow",
+                  (isHiddenByFilter || isHiddenWhileCollapsed) && "hidden",
+                  isHighlighted && "ring-2 ring-primary ring-offset-2"
+                )}
+              >
+                <InfoCard
+                  tier="caution"
+                  eyebrow="שימו לב · דיס-המלצה"
+                  location={warn.location}
+                  title={warn.title}
+                  className="h-full"
+                >
+                  <p>{renderBidiText(warn.details)}</p>
+                </InfoCard>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {selectedCountry === "all" && remainingCount > 0 && (
         <div className="flex justify-center pt-1">
@@ -171,7 +217,7 @@ export function WarningsListClient({
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
             aria-expanded={expanded}
-            className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-card-edge bg-card px-4 text-sm font-bold text-primary shadow-card transition hover:border-primary/50 hover:bg-primary-soft"
+            className="inline-flex min-h-11 sm:min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-card-edge bg-card px-4 text-sm font-bold text-primary shadow-card transition hover:border-primary/50 hover:bg-primary-soft"
           >
             <span>
               {expanded ? (

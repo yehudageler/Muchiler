@@ -173,8 +173,8 @@ export function SiteHeader() {
           isHomeTop
             ? "sticky top-0 z-40 border-b border-transparent bg-white/75 backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-200"
             : isMuchicardCountryRoute
-              ? "relative lg:sticky lg:top-0 z-40 border-b border-card-edge bg-background/95 backdrop-blur transition-[background-color,border-color,box-shadow] duration-200"
-              : "sticky top-0 z-40 border-b border-card-edge bg-background/95 backdrop-blur transition-[background-color,border-color,box-shadow] duration-200"
+              ? "relative lg:sticky lg:top-0 z-40 border-b border-card-edge bg-background/[0.98] backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-200"
+              : "sticky top-0 z-40 border-b border-card-edge bg-background/[0.98] backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-200"
         }
       >
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6">
@@ -380,10 +380,10 @@ export function SiteHeader() {
                 onMouseEnter={prefetchSearchIndex}
                 onPointerDown={prefetchSearchIndex}
                 aria-label="חיפוש מהיר באתר"
-                className={`h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-card-edge bg-muted/70 text-sm font-medium text-muted-foreground hover:bg-surface hover:text-heading transition-[opacity,transform,background-color,color] duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                className={`h-11 lg:h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-card-edge bg-muted/70 text-sm font-medium text-muted-foreground hover:bg-surface hover:text-heading transition-[opacity,transform,background-color,color] duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                   hideMobileHeaderSearch
                     ? "hidden lg:inline-flex lg:w-10 xl:w-auto xl:px-3"
-                    : "inline-flex w-10 xl:w-auto xl:px-3"
+                    : "inline-flex w-11 lg:w-10 xl:w-auto xl:px-3"
                 }`}
               >
                 <Search
@@ -409,7 +409,7 @@ export function SiteHeader() {
               aria-expanded={mobileMenuOpen}
               aria-haspopup="dialog"
               aria-label="פתיחת תפריט ניווט"
-              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-lg border border-card-edge bg-muted/60 text-heading hover:bg-surface transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-lg border border-card-edge bg-muted/60 text-heading hover:bg-surface transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>

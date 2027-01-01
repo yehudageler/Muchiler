@@ -20,6 +20,7 @@ interface PhotoCardProps {
   subtitle?: string;
   priority?: boolean;
   external?: boolean;
+  mobileHorizontal?: boolean;
   className?: string;
 }
 
@@ -35,44 +36,70 @@ export function PhotoCard({
   subtitle,
   priority = false,
   external,
+  mobileHorizontal = false,
   className,
 }: PhotoCardProps) {
   const isExternal = external ?? href.startsWith("http");
   const isInternalMuchiler = isMuchilerDomain(href);
-  const cardClassName = cn("group block text-start", className);
+  const cardClassName = cn(
+    "group text-start",
+    mobileHorizontal ? "flex items-start gap-3.5 sm:block" : "block",
+    className
+  );
 
   const innerContent = (
     <>
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-surface">
+      <div
+        className={cn(
+          "relative aspect-[4/3] overflow-hidden rounded-xl bg-surface",
+          mobileHorizontal ? "w-24 shrink-0 sm:w-full" : "w-full"
+        )}
+      >
         <Image
           src={image.src}
           alt={image.alt}
           fill
           priority={priority}
-          sizes="(max-width: 768px) 50vw, 25vw"
+          sizes={
+            mobileHorizontal
+              ? "(max-width: 640px) 96px, (max-width: 1024px) 50vw, 25vw"
+              : "(max-width: 768px) 50vw, 25vw"
+          }
           className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
       </div>
-      <h3 className="font-heading text-sm sm:text-base font-bold text-heading mt-2 sm:mt-3 leading-snug group-hover:text-primary transition-colors">
-        <span>{title}</span>
-        {isExternal && !isInternalMuchiler && (
-          <ExternalLink
-            className="inline-block h-3.5 w-3.5 ms-1.5 align-middle text-muted-foreground/70 group-hover:text-primary transition-colors"
-            aria-hidden="true"
-          />
+      <div className={mobileHorizontal ? "min-w-0 flex-1 sm:mt-3" : undefined}>
+        <h3
+          className={cn(
+            "font-heading text-sm sm:text-base font-bold text-heading leading-snug group-hover:text-primary transition-colors",
+            mobileHorizontal ? "mt-0" : "mt-2 sm:mt-3"
+          )}
+        >
+          <span>{title}</span>
+          {isExternal && !isInternalMuchiler && (
+            <ExternalLink
+              className="inline-block h-3.5 w-3.5 ms-1.5 align-middle text-muted-foreground/70 group-hover:text-primary transition-colors"
+              aria-hidden="true"
+            />
+          )}
+          {isExternal && isInternalMuchiler && (
+            <ChevronLeft
+              className="inline-block h-4 w-4 ms-1 align-middle text-primary/75 transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:text-primary motion-reduce:transform-none"
+              aria-hidden="true"
+            />
+          )}
+        </h3>
+        {subtitle && (
+          <p
+            className={cn(
+              "text-sm text-muted-foreground mt-0.5 sm:mt-1 leading-snug",
+              mobileHorizontal && "line-clamp-2 sm:line-clamp-none"
+            )}
+          >
+            {subtitle}
+          </p>
         )}
-        {isExternal && isInternalMuchiler && (
-          <ChevronLeft
-            className="inline-block h-4 w-4 ms-1 align-middle text-primary/75 transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:text-primary motion-reduce:transform-none"
-            aria-hidden="true"
-          />
-        )}
-      </h3>
-      {subtitle && (
-        <p className="text-sm text-muted-foreground mt-0.5 sm:mt-1 leading-snug">
-          {subtitle}
-        </p>
-      )}
+      </div>
     </>
   );
 

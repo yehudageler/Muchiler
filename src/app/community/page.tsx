@@ -7,13 +7,12 @@ import {
   getSafetyWarnings,
 } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
-import { serializeJsonLd } from "@/lib/utils";
+import { formatHebrewUpdateDate, serializeJsonLd } from "@/lib/utils";
 import { renderBidiText } from "@/components/ui/bdi";
 import { FadeInSection } from "@/components/motion/MotionPrimitives";
 import { SectionBand, SectionHeading } from "@/components/ui/section-band";
 import { ActionBanner } from "@/components/ui/action-banner";
 import { CountryFlag } from "@/components/ui/country-flag";
-import { InfoCard } from "@/components/ui/info-card";
 import { StickySectionTabs } from "@/components/ui/sticky-section-tabs";
 import { WarningsListClient } from "@/components/community/WarningsListClient";
 
@@ -93,19 +92,16 @@ export default async function CommunityPage() {
     whatsappChannel?.href ??
     "https://whatsapp.com/channel/0029VaJj0X7Fi8xk9SazhZ04";
 
-  const criticalWarnings = safetyWarnings.filter(
-    (w) => w.severity === "critical"
-  );
-  const standardWarnings = safetyWarnings
-    .filter((w) => w.severity !== "critical")
-    .map((w) => ({
-      id: w.id,
-      countrySlug: w.countrySlug,
-      countryNameHe: w.countryNameHe,
-      location: formatWarningLocation(w.countryNameHe, w.city),
-      title: formatWarningTitle(w.title),
-      details: w.details,
-    }));
+  const mappedWarnings = safetyWarnings.map((w) => ({
+    id: w.id,
+    countrySlug: w.countrySlug,
+    countryNameHe: w.countryNameHe,
+    location: formatWarningLocation(w.countryNameHe, w.city),
+    title: formatWarningTitle(w.title),
+    details: w.details,
+    severity:
+      w.severity === "critical" ? ("critical" as const) : ("warning" as const),
+  }));
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -190,7 +186,7 @@ export default async function CommunityPage() {
         bordered={false}
         padding="compact"
         ariaLabelledBy="whatsapp-heading"
-        className="scroll-mt-24 sm:py-10"
+        className="scroll-mt-32 md:scroll-mt-36 lg:scroll-mt-24 sm:py-10"
       >
         <div className="space-y-4 sm:space-y-5">
           <SectionHeading
@@ -249,7 +245,7 @@ export default async function CommunityPage() {
         surface="white"
         bordered={true}
         ariaLabelledBy="updates-heading"
-        className="scroll-mt-24"
+        className="scroll-mt-32 md:scroll-mt-36 lg:scroll-mt-24"
       >
         <div className="space-y-5">
           <SectionHeading
@@ -292,7 +288,7 @@ export default async function CommunityPage() {
                         {renderBidiText(upd.tag)}
                       </span>
                       <span className="text-muted-foreground tabular-nums">
-                        {renderBidiText(upd.dateLabel)}
+                        {renderBidiText(formatHebrewUpdateDate(upd.dateLabel))}
                       </span>
                     </div>
                     <h3 className="font-heading text-sm font-bold text-heading transition-colors group-hover:text-primary sm:text-base">
@@ -319,7 +315,7 @@ export default async function CommunityPage() {
         id="warnings"
         surface="slate"
         ariaLabelledBy="warnings-heading"
-        className="scroll-mt-24"
+        className="scroll-mt-32 md:scroll-mt-36 lg:scroll-mt-24"
       >
         <FadeInSection className="space-y-6">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -337,27 +333,7 @@ export default async function CommunityPage() {
             </Link>
           </div>
 
-          {criticalWarnings.length > 0 && (
-            <div className="space-y-4">
-              {criticalWarnings.map((warn) => (
-                <div key={warn.id} id={warn.id} className="scroll-mt-24">
-                  <InfoCard
-                    tier="danger"
-                    eyebrow="סכנת חיים · אזהרה קריטית"
-                    location={formatWarningLocation(
-                      warn.countryNameHe,
-                      warn.city
-                    )}
-                    title={formatWarningTitle(warn.title)}
-                  >
-                    <p className="max-w-prose">{renderBidiText(warn.details)}</p>
-                  </InfoCard>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <WarningsListClient warnings={standardWarnings} />
+          <WarningsListClient warnings={mappedWarnings} />
         </FadeInSection>
       </SectionBand>
     </div>

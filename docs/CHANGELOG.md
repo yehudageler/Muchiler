@@ -1,6 +1,23 @@
 # יומן שינויים היסטורי — פרויקט מוצ׳ילר (`Muchiler`)
 
-מסמך זה מתעד את פירוט העבודה ההיסטורית שהושלמה בשלב ה-POC (`POC v4.6`: Stages 1–4.20 + Stage 3 Stitch + Editorial Anti-AI Polish + Desktop UX/UI 3-Phase Audit). למצב הנוכחי ולשלבים הבאים, ראו `docs/PROJECT_ROADMAP.md`.
+מסמך זה מתעד את פירוט העבודה ההיסטורית שהושלמה בשלב ה-POC (`POC v4.7`: Stages 1–4.20 + Stage 3 Stitch + Editorial Anti-AI Polish + Desktop & Mobile UX/UI 3-Wave Audits). למצב הנוכחי ולשלבים הבאים, ראו `docs/PROJECT_ROADMAP.md`.
+
+## POC v4.7 — ביקורת מובייל (390px) וליטוש ב-3 פעימות (`2027-01-01`)
+- [x] **פעימה 1 (P0 — מפת פרו, מסנני מוצ׳יקארד, עוגנים, Bidi ואמון במספרים):**
+  - תיקון `scroll-margin-top` (`--header-h`, `--tabs-h`) ו-`rootMargin` ב-`StickySectionTabs`; תיקון רווח `"10% הנחה"` ב-`MuchiBus` ובידוד `₪` מחוץ ל-`<Bdi>` (`bdi.tsx` ורכיבי המחיר).
+  - בנייה מחדש של אזור הסינון במובייל ב-`MuchicardCountryClient.tsx` (2 שורות דביקות, `CityPickerSheet` נגלל, העברת באנר ההצטרפות אחרי הכרטיס ה-3 והגדלת פילטרים ל-`44px`).
+  - שדרוג `PeruRouteMap.tsx` במובייל (`max-h-[42svh]`, אזורי מגע `r=20`, זום דינמי ב-`viewBox`, סינון תוויות סקירה ורצועת צ׳יפי תחנות `44px` מיד מתחת למפה).
+  - יישור מספרי ההטבות מול `"הרשימה באתר בקרוב"` ב-`/`, `/countries` ו-`/muchicard` (`מעל X במועדון`, כרטיס פרו ברוחב מלא והערת הסבר אחידה במובייל).
+- [x] **פעימה 2 (P1 — דף הבית, מחשבון, חיפוש, אזהרות, קריאות פרו ויעדי מגע `44px`):**
+  - צמצום גובה ה-Hero בדף הבית במובייל והצגת 2 מבזקים קומפקטיים; הדגשת שדה הסכום ב-`CurrencyCalculator.tsx` עם סימון אוטומטי בפוקוס וכפתור החלפה `44px`.
+  - התאמת `SearchOverlay.tsx` למקלדת מובייל (`visualViewport`), קיצור placeholder לשורה אחת ושורת צ׳יפים פופולריים נגללת; מעבר מדריכי ההכנה לתצוגת שורה אופקית במובייל (`PhotoCard` `mobileHorizontal`).
+  - פיצול אזהרת צ׳ילה לשני כרטיסים קריטיים (`warn-cl-1`, `warn-cl-2`) והעלאת מסנן המדינות לראש `#warnings` ב-`WarningsListClient.tsx`; פיצול `who-is-peru` + `splitLongBodyParagraphs` והעברת פס ההתקדמות לקצה העליון ב-`PeruGuideInteractive.tsx`.
+  - הרחבת יעדי לחיצה ל-`44px` במובייל ב-`SiteHeader`, `MobileMenuDrawer`, `SiteFooter`, `CouponCopyButton`, `/tools`, `CountriesDirectoryClient`, `PageHeader` ו-`BusinessDetailSheet` (כולל שורת קופון לחיצה מלאה ו-fallback ל-`execCommand`).
+- [x] **פעימה 3 (P2 — אטימות, safe-area, סדר מבזקים, נרמול גרש ו-CTA דביק ב-`/muchicard`):**
+  - העלאת אטימות `SiteHeader`, `BottomNav` וסרגל מדריך פרו ל-`bg-background/[0.98] backdrop-blur-md`, והוספת `pb-[calc(5.5rem+env(safe-area-inset-bottom))]` ב-`SiteFooter.tsx`.
+  - פרישת כרטיס מדינה יתום אחרון לרוחב מלא במובייל (`col-span-2 md:col-span-1`, `aspect-[16/9]`) ועדכון `"עוד X יעדים"` ב-`CountriesDirectoryClient.tsx`.
+  - מיון `HOT_UPDATES_DATA` מהחדש לישן ואיחוד תאריכים עבריים (`formatHebrewUpdateDate`) בדף הבית, בקהילה ובחיפוש; הוספת `homeSummary` קצר ל-`Max` והבהרת הקשר בין `PassportCard` ל-`Safe4You` + הרחבת יעדי `PartnerDetailSheet`.
+  - הוספת `normalizeSearchText` (`utils.ts`) לנרמול גרש/גרשיים בחיפושי `/countries`, `/api/muchicard` ו-`/muchicard/[country]`, והוספת פס הצטרפות דביק במובייל/טאבלט ב-`MuchicardHubClient.tsx` אחרי יציאת ה-Hero מהמסך.
 
 ## POC v4.6 — סבב ביקורת UX/UI חיצונית וליטוש דסקטופ ב-3 פעימות (`2026-12-30`)
 - [x] **פעימה 1 (טיפוגרפיה מערכתית, דף הבית, הדר, שירותים וחיפוש):**

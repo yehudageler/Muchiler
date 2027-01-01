@@ -70,7 +70,7 @@ function FlagshipToolCard({
   return (
     <article
       id={tool.id}
-      className="scroll-mt-24 flex flex-col justify-between gap-4 bg-card p-5 sm:p-6"
+      className="scroll-mt-32 md:scroll-mt-36 lg:scroll-mt-24 flex flex-col justify-between gap-4 bg-card p-5 sm:p-6"
     >
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-3">
@@ -88,13 +88,15 @@ function FlagshipToolCard({
                   : "border border-accent-soft-border bg-accent-soft text-accent-soft-foreground"
               }`}
             >
-              {isMuchibus ? (
-                <>
-                  <Bdi>10%</Bdi> הנחה
-                </>
-              ) : (
-                renderBidiText(displayBadge)
-              )}
+              <span>
+                {isMuchibus ? (
+                  <>
+                    <Bdi>10%</Bdi>{"\u00A0"}הנחה
+                  </>
+                ) : (
+                  renderBidiText(displayBadge)
+                )}
+              </span>
             </span>
           )}
         </div>
@@ -187,7 +189,7 @@ function AiryToolRow({ tool }: { tool: PartnerTool }) {
   return (
     <div
       id={tool.id}
-      className="scroll-mt-24 flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:py-5"
+      className="scroll-mt-32 md:scroll-mt-36 lg:scroll-mt-24 flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:py-5"
     >
       <div className="min-w-0 flex-1 space-y-1.5 text-start">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -224,14 +226,14 @@ function AiryToolRow({ tool }: { tool: PartnerTool }) {
             tool={tool}
             label={ctaLabel}
             variant="outline"
-            className="h-auto min-h-10 sm:min-h-8 border-0 bg-transparent px-0 py-0 text-sm font-bold text-primary hover:bg-transparent hover:underline [&>svg]:transition-transform [&>svg]:duration-200 hover:[&>svg]:-translate-x-0.5 motion-reduce:[&>svg]:transform-none"
+            className="h-auto min-h-11 sm:min-h-8 border-0 bg-transparent px-0 py-0 text-sm font-bold text-primary hover:bg-transparent hover:underline [&>svg]:transition-transform [&>svg]:duration-200 hover:[&>svg]:-translate-x-0.5 motion-reduce:[&>svg]:transform-none"
           />
         ) : isExternal ? (
           <a
             href={tool.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex min-h-10 sm:min-h-8 items-center gap-1 whitespace-nowrap text-sm font-bold text-primary hover:underline"
+            className="group inline-flex min-h-11 sm:min-h-8 items-center gap-1 whitespace-nowrap text-sm font-bold text-primary hover:underline"
           >
             <span>{ctaLabel}</span>
             <ChevronLeft
@@ -243,7 +245,7 @@ function AiryToolRow({ tool }: { tool: PartnerTool }) {
         ) : (
           <Link
             href={tool.href}
-            className="group inline-flex min-h-10 sm:min-h-8 items-center gap-1 whitespace-nowrap text-sm font-bold text-primary hover:underline"
+            className="group inline-flex min-h-11 sm:min-h-8 items-center gap-1 whitespace-nowrap text-sm font-bold text-primary hover:underline"
           >
             <span>{ctaLabel}</span>
             <ChevronLeft
@@ -322,7 +324,7 @@ export default async function ToolsPage() {
             <section
               id="before-flight"
               aria-labelledby="before-flight-heading"
-              className="scroll-mt-24 space-y-5"
+              className="scroll-mt-32 md:scroll-mt-36 lg:scroll-mt-24 space-y-5"
             >
               <div className="space-y-1">
                 <SectionHeading id="before-flight-heading" title="לפני הטיסה" />
@@ -350,7 +352,7 @@ export default async function ToolsPage() {
             <section
               id="on-the-road"
               aria-labelledby="on-the-road-heading"
-              className="scroll-mt-24 space-y-5 pt-2 border-t border-card-edge"
+              className="scroll-mt-32 md:scroll-mt-36 lg:scroll-mt-24 space-y-5 pt-2 border-t border-card-edge"
             >
               <div className="space-y-5">
                 <div className="space-y-1">
@@ -384,7 +386,7 @@ export default async function ToolsPage() {
           <aside
             id="currency-calculator"
             aria-label="מחשבון מט״ח"
-            className="scroll-mt-24 lg:col-span-5 lg:sticky lg:top-20 lg:mt-[85px]"
+            className="scroll-mt-32 md:scroll-mt-36 lg:scroll-mt-24 lg:col-span-5 lg:sticky lg:top-20 lg:mt-[85px]"
           >
             <CurrencyCalculator
               rates={liveRates.rates}

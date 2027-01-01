@@ -14,6 +14,7 @@ import {
   PARTNER_TOOLS_DATA,
 } from "@/data/partners-and-updates";
 import { CACHE_REVALIDATE_SECONDS, CACHE_TAGS } from "@/lib/cache";
+import { formatHebrewUpdateDate } from "@/lib/utils";
 import type {
   CommunityGuideLink,
   Country,
@@ -340,7 +341,7 @@ export const getQuickSearchIndex = unstable_cache(
         id: `update-${u.id}`,
         kind: "guide",
         title: u.title,
-        subtitle: `מבזק שטח • ${u.countryNameHe} • ${u.dateLabel}`,
+        subtitle: `מבזק שטח • ${u.countryNameHe} • ${formatHebrewUpdateDate(u.dateLabel)}`,
         badge: u.tag,
         href: u.href,
         keywords: `${u.title} ${u.summary} ${u.countryNameHe} ${u.tag} מבזק עדכון`,

@@ -449,7 +449,7 @@ export function CurrencyCalculator({
 
             <div
               dir="ltr"
-              className="flex min-w-0 flex-1 items-baseline justify-start gap-1.5"
+              className="flex min-h-12 min-w-0 flex-1 items-baseline justify-start gap-1.5 rounded-lg border border-card-edge bg-surface/60 px-3 py-1.5 transition-colors focus-within:border-primary focus-within:bg-background focus-within:ring-2 focus-within:ring-primary/15"
             >
               <span className="shrink-0 text-lg font-bold text-muted-foreground select-none sm:text-xl">
                 {fromCurrency.symbol}
@@ -460,6 +460,7 @@ export function CurrencyCalculator({
                 min="0"
                 inputMode="decimal"
                 value={amountStr}
+                onFocus={(e) => e.currentTarget.select()}
                 onChange={(e) => {
                   const next = e.target.value;
                   if (next.startsWith("-")) return;
@@ -515,7 +516,7 @@ export function CurrencyCalculator({
             whileTap={{ scale: 0.92 }}
             aria-label="החלף כיוון המרה"
             title="החלף כיוון המרה"
-            className="pointer-events-auto inline-flex h-10 w-10 items-center justify-center rounded-full border border-card-edge bg-card text-primary shadow-card transition-colors hover:border-primary/50 hover:bg-primary-soft cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="pointer-events-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-card-edge bg-card text-primary shadow-card transition-colors hover:border-primary/50 hover:bg-primary-soft cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <m.span
               animate={{ rotate: swapCount * 180 }}

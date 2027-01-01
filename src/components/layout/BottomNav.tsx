@@ -126,7 +126,7 @@ export function BottomNav() {
     <nav
       aria-label="ניווט מובייל תחתון"
       className={cn(
-        "fixed inset-x-0 bottom-0 z-40 border-t border-card-edge bg-background/95 backdrop-blur transition-transform duration-200 motion-reduce:transition-none md:hidden pb-[env(safe-area-inset-bottom)]",
+        "fixed inset-x-0 bottom-0 z-40 border-t border-card-edge bg-background/[0.98] backdrop-blur-md transition-transform duration-200 motion-reduce:transition-none md:hidden pb-[env(safe-area-inset-bottom)]",
         hidden ? "translate-y-full pointer-events-none" : "translate-y-0"
       )}
     >

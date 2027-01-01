@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getCountries, getMuchicardBenefits } from "@/lib/data";
+import { normalizeSearchText } from "@/lib/utils";
 
 const MAX_QUERY_LENGTH = 100;
 const CACHE_HEADERS = {
@@ -7,10 +8,9 @@ const CACHE_HEADERS = {
 };
 
 export async function GET(request: NextRequest) {
-  const q = (request.nextUrl.searchParams.get("q") ?? "")
-    .trim()
-    .slice(0, MAX_QUERY_LENGTH)
-    .toLowerCase();
+  const q = normalizeSearchText(
+    (request.nextUrl.searchParams.get("q") ?? "").slice(0, MAX_QUERY_LENGTH)
+  );
   if (!q) {
     return NextResponse.json({ benefits: [] }, { headers: CACHE_HEADERS });
   }
@@ -29,12 +29,12 @@ export async function GET(request: NextRequest) {
       b.isKosherFriendly && (q.includes("כשר") || q.includes("שבת"));
     return (
       kosherMatch ||
-      b.nameHe.toLowerCase().includes(q) ||
-      b.nameEn.toLowerCase().includes(q) ||
-      b.city.toLowerCase().includes(q) ||
-      b.countryNameHe.toLowerCase().includes(q) ||
-      b.categoryLabel.toLowerCase().includes(q) ||
-      b.description.toLowerCase().includes(q)
+      normalizeSearchText(b.nameHe).includes(q) ||
+      normalizeSearchText(b.nameEn).includes(q) ||
+      normalizeSearchText(b.city).includes(q) ||
+      normalizeSearchText(b.countryNameHe).includes(q) ||
+      normalizeSearchText(b.categoryLabel).includes(q) ||
+      normalizeSearchText(b.description).includes(q)
     );
   });
 

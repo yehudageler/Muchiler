@@ -8,6 +8,7 @@ import type { CountrySummary, UnseededCountryMeta } from "@/types/muchiler";
 import { Bdi } from "@/components/motion/MotionPrimitives";
 import { FeaturedCountryCard } from "@/components/country/FeaturedCountryCard";
 import { getCountryImage } from "@/lib/country-images";
+import { cn, normalizeSearchText } from "@/lib/utils";
 import { SectionBand, SectionHeading } from "@/components/ui/section-band";
 import { CountryFlag } from "@/components/ui/country-flag";
 
@@ -26,32 +27,52 @@ function matchesQuery(
   query: string,
   fields: Array<string | string[] | undefined>
 ): boolean {
-  if (!query) return true;
-  const q = query.trim().toLowerCase();
+  const q = normalizeSearchText(query);
   if (!q) return true;
   return fields.some((field) => {
     if (!field) return false;
     if (Array.isArray(field)) {
-      return field.some((item) => item.toLowerCase().includes(q));
+      return field.some((item) => normalizeSearchText(item).includes(q));
     }
-    return field.toLowerCase().includes(q);
+    return normalizeSearchText(field).includes(q);
   });
 }
 
-function CountryPhotoCard({ country }: { country: CountrySummary }) {
+function CountryPhotoCard({
+  country,
+  fullWidthMobile = false,
+}: {
+  country: CountrySummary;
+  fullWidthMobile?: boolean;
+}) {
   const seasonLabel = getSeasonLabel(country);
   const photo = getCountryImage(country.slug, country.nameHe);
 
   return (
-    <Link href={`/countries/${country.slug}`} className="group block text-start">
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-surface">
+    <Link
+      href={`/countries/${country.slug}`}
+      className={cn(
+        "group block text-start",
+        fullWidthMobile && "col-span-2 md:col-span-1"
+      )}
+    >
+      <div
+        className={cn(
+          "relative w-full overflow-hidden rounded-xl bg-surface",
+          fullWidthMobile ? "aspect-[16/9] md:aspect-[4/3]" : "aspect-[4/3]"
+        )}
+      >
         <Image
           src={photo.src}
           alt={photo.alt}
           fill
           placeholder="blur"
           quality={75}
-          sizes="(max-width: 768px) 50vw, 33vw"
+          sizes={
+            fullWidthMobile
+              ? "(max-width: 767px) 100vw, 33vw"
+              : "(max-width: 768px) 50vw, 33vw"
+          }
           className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
       </div>
@@ -70,7 +91,15 @@ function CountryPhotoCard({ country }: { country: CountrySummary }) {
               : "font-medium text-muted-foreground"
           }`}
         >
-          מעל <Bdi>{country.benefitsCount}</Bdi> הטבות
+          {country.isMuchiCardLive ? (
+            <>
+              מעל <Bdi>{country.benefitsCount}</Bdi> הטבות
+            </>
+          ) : (
+            <>
+              מעל <Bdi>{country.benefitsCount}</Bdi> במועדון
+            </>
+          )}
         </p>
       </div>
     </Link>
@@ -219,7 +248,7 @@ export function CountriesDirectoryClient({
                 isMobileSearchVisible ? "סגירת חיפוש" : "חיפוש מדינה או יעד"
               }
               aria-expanded={isMobileSearchVisible}
-              className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors md:hidden ${
+              className={`flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors md:hidden ${
                 isMobileSearchVisible
                   ? "bg-primary-soft text-primary"
                   : "text-heading hover:bg-surface"
@@ -236,7 +265,7 @@ export function CountriesDirectoryClient({
                   : "hidden md:block shrink-0"
               }
             >
-              <div className="relative flex h-10 w-full items-center rounded-lg border border-card-edge bg-muted/60 transition-colors focus-within:border-primary focus-within:bg-background md:h-9 md:w-64 lg:w-72">
+              <div className="relative flex h-11 w-full items-center rounded-lg border border-card-edge bg-muted/60 transition-colors focus-within:border-primary focus-within:bg-background md:h-9 md:w-64 lg:w-72">
                 <Search
                   className="pointer-events-none absolute start-3 h-4 w-4 text-primary"
                   aria-hidden="true"
@@ -248,14 +277,14 @@ export function CountriesDirectoryClient({
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="חיפוש מדינה או יעד..."
                   aria-label="חיפוש מדינה או יעד"
-                  className="h-full w-full appearance-none bg-transparent ps-9 pe-8 text-start text-sm text-heading placeholder:text-muted-foreground focus:outline-none"
+                  className="h-full w-full appearance-none bg-transparent ps-9 pe-11 md:pe-8 text-start text-sm text-heading placeholder:text-muted-foreground focus:outline-none"
                 />
                 {query && (
                   <button
                     type="button"
                     onClick={() => setQuery("")}
                     aria-label="ניקוי חיפוש"
-                    className="absolute end-1.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface hover:text-heading md:h-6 md:w-6"
+                    className="absolute end-0.5 md:end-1.5 flex h-10 w-10 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface hover:text-heading md:h-6 md:w-6"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -320,8 +349,15 @@ export function CountriesDirectoryClient({
                     : "md:grid-cols-3"
                 }`}
               >
-                {otherSouthAmerica.map((country) => (
-                  <CountryPhotoCard key={country.slug} country={country} />
+                {otherSouthAmerica.map((country, idx) => (
+                  <CountryPhotoCard
+                    key={country.slug}
+                    country={country}
+                    fullWidthMobile={
+                      otherSouthAmerica.length % 2 === 1 &&
+                      idx === otherSouthAmerica.length - 1
+                    }
+                  />
                 ))}
               </div>
             )}
@@ -349,8 +385,15 @@ export function CountriesDirectoryClient({
             </div>
 
             <div className="grid grid-cols-2 gap-x-3.5 gap-y-5 sm:gap-x-6 sm:gap-y-7">
-              {centralAmericaMain.map((country) => (
-                <CountryPhotoCard key={country.slug} country={country} />
+              {centralAmericaMain.map((country, idx) => (
+                <CountryPhotoCard
+                  key={country.slug}
+                  country={country}
+                  fullWidthMobile={
+                    centralAmericaMain.length % 2 === 1 &&
+                    idx === centralAmericaMain.length - 1
+                  }
+                />
               ))}
             </div>
           </section>
@@ -388,7 +431,13 @@ export function CountriesDirectoryClient({
                         {group.heading}
                       </h3>
                       <span className="text-sm font-medium text-muted-foreground">
-                        <Bdi>{group.items.length}</Bdi> יעדים
+                        {group.items.length === 1 ? (
+                          "יעד נוסף אחד"
+                        ) : (
+                          <>
+                            עוד <Bdi>{group.items.length}</Bdi> יעדים
+                          </>
+                        )}
                       </span>
                     </div>
 

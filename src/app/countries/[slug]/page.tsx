@@ -159,7 +159,7 @@ function SafetyWarningsBand({
       id="country-warnings"
       surface="slate"
       ariaLabel="חשוב לדעת לפני שיוצאים"
-      className="scroll-mt-28"
+      className="scroll-mt-32 md:scroll-mt-36 lg:scroll-mt-24"
     >
       <div className="space-y-5 sm:space-y-7">
         <SectionHeading
@@ -744,7 +744,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
             </ul>
 
             {c.slug === "brazil" && (
-              <div id="carnival" className="scroll-mt-24">
+              <div id="carnival" className="scroll-mt-28">
                 <InfoCard
                   tier="caution"
                   eyebrow="ספיישל פברואר 2027"

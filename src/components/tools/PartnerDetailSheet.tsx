@@ -82,7 +82,7 @@ export function PartnerDetailSheet({ tool, onClose }: PartnerDetailSheetProps) {
       className="muchiler-sheet mt-auto mb-0 mx-0 w-full max-w-none overflow-hidden rounded-t-2xl rounded-b-none border-t border-card-edge bg-background p-0 text-foreground shadow-[0_-8px_28px_rgba(14,36,54,0.18)] open:flex open:flex-col max-h-[90dvh] sm:m-auto sm:w-[calc(100dvw-2rem)] sm:max-w-lg sm:rounded-xl sm:border sm:shadow-2xl sm:max-h-[88dvh]"
     >
       {/* Top Drag Handle + Close Button */}
-      <div className="relative shrink-0 px-4 pt-3 pb-3 min-h-[52px] flex items-center justify-center border-b border-border/60">
+      <div className="relative shrink-0 px-4 pt-3 pb-3 min-h-[56px] sm:min-h-[52px] flex items-center justify-center border-b border-border/60">
         <div aria-hidden="true" className="w-10 h-1 rounded-sm bg-border sm:hidden" />
         <button
           type="button"
@@ -92,7 +92,7 @@ export function PartnerDetailSheet({ tool, onClose }: PartnerDetailSheetProps) {
             }
           }}
           aria-label="סגירת פרטי השירות"
-          className="absolute end-3 top-2 min-h-10 min-w-10 w-10 h-10 rounded-lg bg-surface-chip text-heading flex items-center justify-center hover:bg-border/70 active:scale-95 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="absolute end-3 top-2 min-h-11 min-w-11 w-11 h-11 sm:min-h-10 sm:min-w-10 sm:w-10 sm:h-10 rounded-lg bg-surface-chip text-heading flex items-center justify-center hover:bg-border/70 active:scale-95 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -176,7 +176,7 @@ export function PartnerDetailSheet({ tool, onClose }: PartnerDetailSheetProps) {
                         href={offer.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-primary hover:underline"
+                        className="inline-flex min-h-11 sm:min-h-8 items-center gap-1 text-xs sm:text-sm font-bold text-primary hover:underline"
                       >
                         <span>מעבר להצעה</span>
                         <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />

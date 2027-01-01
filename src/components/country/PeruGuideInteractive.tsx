@@ -189,6 +189,50 @@ function renderFormattedText(
   return renderInlineLinks(text, keyPrefix);
 }
 
+function splitLongBodyParagraphs(body: string): string[] {
+  if (body.includes("\n\n")) {
+    return body
+      .split(/\n\n+/)
+      .map((part) => part.trim())
+      .filter(Boolean);
+  }
+  if (body.length <= 420) return [body];
+
+  const paragraphs: string[] = [];
+  let parenDepth = 0;
+  let bracketDepth = 0;
+  let chunkStart = 0;
+
+  for (let i = 0; i < body.length; i += 1) {
+    const ch = body[i];
+    if (ch === "(") {
+      parenDepth += 1;
+    } else if (ch === ")" && parenDepth > 0) {
+      parenDepth -= 1;
+    } else if (ch === "[") {
+      bracketDepth += 1;
+    } else if (ch === "]" && bracketDepth > 0) {
+      bracketDepth -= 1;
+    } else if (
+      parenDepth === 0 &&
+      bracketDepth === 0 &&
+      ch === "." &&
+      body[i + 1] === " " &&
+      i + 1 - chunkStart > 260
+    ) {
+      paragraphs.push(body.slice(chunkStart, i + 1));
+      chunkStart = i + 2;
+      i += 1;
+    }
+  }
+
+  const tail = body.slice(chunkStart);
+  if (tail.trim()) {
+    paragraphs.push(tail);
+  }
+  return paragraphs.length > 0 ? paragraphs : [body];
+}
+
 function CollapsibleDestinationList({
   items,
   label,
@@ -235,6 +279,7 @@ function CollapsibleDestinationList({
         {items.map((item) => {
           const isOpen = openIds.has(item.id);
           const { cleanTitle, links } = extractTitleLinks(item.title);
+          const bodyParagraphs = splitLongBodyParagraphs(item.body);
           return (
             <details
               key={item.id}
@@ -261,14 +306,20 @@ function CollapsibleDestinationList({
                 />
               </summary>
               <div className="break-words border-t border-border/60 bg-muted/25 px-4 py-3.5 text-base leading-[1.75] text-foreground sm:text-[17px] sm:leading-[1.75]">
-                <div>{renderInlineLinks(item.body, `${item.id}-b`)}</div>
+                <div className="space-y-3">
+                  {bodyParagraphs.map((para, pIdx) => (
+                    <p key={pIdx}>
+                      {renderInlineLinks(para, `${item.id}-b-${pIdx}`)}
+                    </p>
+                  ))}
+                </div>
                 {links.length > 0 && (
                   <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border/50 pt-2.5 text-sm">
                     {links.map((lnk, lnkIdx) => {
                       const isInternalMuchiler = isMuchilerUrl(lnk.href);
                       const isRelative = lnk.href.startsWith("/");
                       const linkClassName =
-                        "group/lnk inline-flex min-h-9 items-center gap-1 font-bold text-primary underline decoration-primary/40 underline-offset-2 transition hover:text-primary-hover hover:decoration-primary";
+                        "group/lnk inline-flex min-h-11 sm:min-h-9 items-center gap-1 font-bold text-primary underline decoration-primary/40 underline-offset-2 transition hover:text-primary-hover hover:decoration-primary";
                       if (isRelative) {
                         return (
                           <Link
@@ -714,7 +765,7 @@ export function PeruGuideInteractive({
   return (
     <div>
       {/* Mobile-only Sticky Anchor Pills + 3px Reading Progress Bar (Desktop lg+ has the sticky TOC sidebar) */}
-      <div className="sticky top-14 md:top-16 z-30 w-full bg-background/95 backdrop-blur border-b border-card-edge lg:hidden">
+      <div className="sticky top-14 md:top-16 z-30 w-full bg-background/[0.98] backdrop-blur-md border-b border-card-edge lg:hidden">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <nav
             ref={navRef}
@@ -751,7 +802,7 @@ export function PeruGuideInteractive({
                   href="#sub-guides"
                   aria-current={activeChapterId === "sub-guides" ? "true" : undefined}
                   onClick={(e) => handleAnchorJump(e, "sub-guides")}
-                  className={`relative z-10 inline-flex min-h-10 items-center rounded-lg px-2.5 py-1.5 text-sm whitespace-nowrap md:min-h-0 shrink-0 transition-colors ${
+                  className={`relative z-10 inline-flex min-h-11 items-center rounded-lg px-2.5 py-1.5 text-sm whitespace-nowrap md:min-h-0 shrink-0 transition-colors ${
                     activeChapterId === "sub-guides"
                       ? pillIndicator.ready
                         ? "font-bold text-primary"
@@ -774,7 +825,7 @@ export function PeruGuideInteractive({
                     href={`#${ch.id}`}
                     aria-current={isCurrent ? "true" : undefined}
                     onClick={(e) => handleAnchorJump(e, ch.id)}
-                    className={`relative z-10 inline-flex min-h-10 items-center rounded-lg px-2.5 py-1.5 text-sm whitespace-nowrap md:min-h-0 shrink-0 transition-colors ${
+                    className={`relative z-10 inline-flex min-h-11 items-center rounded-lg px-2.5 py-1.5 text-sm whitespace-nowrap md:min-h-0 shrink-0 transition-colors ${
                       isCurrent
                         ? pillIndicator.ready
                           ? "font-bold text-primary"
@@ -790,7 +841,7 @@ export function PeruGuideInteractive({
               {hasWarnings && (
                 <a
                   href="#country-warnings"
-                  className="relative z-10 inline-flex min-h-10 items-center rounded-lg px-2.5 py-1.5 text-sm md:min-h-0 font-medium text-muted-foreground whitespace-nowrap shrink-0 hover:bg-surface hover:text-heading transition-colors"
+                  className="relative z-10 inline-flex min-h-11 items-center rounded-lg px-2.5 py-1.5 text-sm md:min-h-0 font-medium text-muted-foreground whitespace-nowrap shrink-0 hover:bg-surface hover:text-heading transition-colors"
                 >
                   אזהרות שטח
                 </a>
@@ -798,7 +849,7 @@ export function PeruGuideInteractive({
 
               <Link
                 href={muchicardHref}
-                className="relative z-10 inline-flex min-h-10 items-center rounded-lg px-2.5 py-1.5 text-sm md:min-h-0 font-semibold text-primary whitespace-nowrap shrink-0 hover:bg-primary-soft/60 transition-colors"
+                className="relative z-10 inline-flex min-h-11 items-center rounded-lg px-2.5 py-1.5 text-sm md:min-h-0 font-semibold text-primary whitespace-nowrap shrink-0 hover:bg-primary-soft/60 transition-colors"
               >
                 הטבות מוצ׳יקארד
               </Link>
@@ -808,7 +859,7 @@ export function PeruGuideInteractive({
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-primary/10"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-primary/10"
         >
           <m.div
             style={{ scaleX: progressScaleX, transformOrigin: "right center" }}
@@ -825,7 +876,7 @@ export function PeruGuideInteractive({
           bordered={false}
           padding="compact"
           ariaLabelledBy="sub-guides-heading"
-          className="scroll-mt-28 pt-5 sm:pt-8 pb-6 sm:pb-8 border-b border-card-edge"
+          className="scroll-mt-32 md:scroll-mt-36 lg:scroll-mt-24 pt-5 sm:pt-8 pb-6 sm:pb-8 border-b border-card-edge"
         >
           <SectionHeading
             id="sub-guides-heading"
@@ -992,8 +1043,8 @@ export function PeruGuideInteractive({
                                 rel="noopener noreferrer"
                                 className={
                                   ql.isWhatsApp
-                                    ? "inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-nature px-3.5 py-2 text-sm font-bold text-nature-foreground transition hover:bg-nature-hover"
-                                    : "inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-card-edge bg-card px-3.5 py-2 text-sm font-semibold text-heading transition hover:bg-surface"
+                                    ? "inline-flex min-h-11 sm:min-h-10 items-center gap-1.5 rounded-lg bg-nature px-3.5 py-2 text-sm font-bold text-nature-foreground transition hover:bg-nature-hover"
+                                    : "inline-flex min-h-11 sm:min-h-10 items-center gap-1.5 rounded-lg border border-card-edge bg-card px-3.5 py-2 text-sm font-semibold text-heading transition hover:bg-surface"
                                 }
                               >
                                 {ql.isWhatsApp && (

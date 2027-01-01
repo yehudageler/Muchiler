@@ -156,12 +156,12 @@ export function PageHeader(props: PageHeaderProps) {
                     onClick={props.onJoinClick}
                     className="w-full sm:w-auto h-11 md:h-12 md:px-7 rounded-lg bg-vip-gold text-vip-gold-foreground text-[15px] font-bold hover:bg-vip-gold-hover active:scale-[0.98] transition-all text-center whitespace-nowrap cursor-pointer"
                   >
-                    להצטרפות - <Bdi>149 ₪</Bdi> לשנה
+                    להצטרפות - <Bdi>149</Bdi>{"\u00A0"}₪ לשנה
                   </button>
 
                   <a
                     href={props.howItWorksHref ?? "#how-it-works"}
-                    className="w-full sm:w-auto h-10 md:h-12 px-4 rounded-lg bg-white/10 border border-white/20 text-white text-sm font-semibold flex items-center justify-center gap-1.5 hover:bg-white/15 active:scale-[0.98] transition-all whitespace-nowrap"
+                    className="w-full sm:w-auto h-11 md:h-12 px-4 rounded-lg bg-white/10 border border-white/20 text-white text-sm font-semibold flex items-center justify-center gap-1.5 hover:bg-white/15 active:scale-[0.98] transition-all whitespace-nowrap"
                   >
                     <span>איך מממשים?</span>
                     <ArrowDown className="h-4 w-4 text-white/90 shrink-0" aria-hidden="true" />
@@ -170,7 +170,7 @@ export function PageHeader(props: PageHeaderProps) {
                   <button
                     type="button"
                     onClick={props.onRenewClick}
-                    className="w-full sm:w-auto h-10 md:h-12 px-3.5 rounded-lg text-sm font-semibold text-white/90 hover:text-white hover:bg-white/10 inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+                    className="w-full sm:w-auto h-11 md:h-12 px-3.5 rounded-lg text-sm font-semibold text-white/90 hover:text-white hover:bg-white/10 inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
                   >
                     <RefreshCw className="h-3.5 w-3.5 text-vip-gold shrink-0" aria-hidden="true" />
                     <span>הארכת תוקף</span>
@@ -181,8 +181,8 @@ export function PageHeader(props: PageHeaderProps) {
                   <span className="inline-flex items-center gap-1.5">
                     <PlaneTakeoff className="h-3.5 w-3.5 text-vip-gold shrink-0" aria-hidden="true" />
                     <span>
-                      כולל כרטיסי יציאה <Bdi>FlyOut</Bdi> חינם (<Bdi>29 ₪</Bdi>),{" "}
-                      <Bdi>10%-15%</Bdi> הנחה בהוסטלים ו-<Bdi>60-150 ₪</Bdi> חיסכון בטרקים
+                      כולל כרטיסי יציאה <Bdi>FlyOut</Bdi> חינם (<Bdi>29</Bdi>{"\u00A0"}₪),{" "}
+                      <Bdi>10%-15%</Bdi> הנחה בהוסטלים ו-<Bdi>60-150</Bdi>{"\u00A0"}₪ חיסכון בטרקים
                       ובאטרקציות
                     </span>
                   </span>

@@ -176,6 +176,10 @@ export function SearchOverlay({
   const [recentSearches, setRecentSearches] = React.useState<string[]>(() =>
     loadRecentSearches()
   );
+  const [mobileViewport, setMobileViewport] = React.useState<{
+    height: number;
+    offsetTop: number;
+  } | null>(null);
 
   const dialogRef = React.useRef<HTMLDivElement>(null);
   const itemRefs = React.useRef<Array<HTMLAnchorElement | null>>([]);
@@ -186,6 +190,34 @@ export function SearchOverlay({
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = prevOverflow;
+    };
+  }, []);
+
+  // Track visualViewport on mobile so results scroll cleanly above the iOS keyboard
+  React.useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+
+    const updateViewport = () => {
+      if (window.innerWidth >= 768) {
+        setMobileViewport(null);
+        return;
+      }
+      setMobileViewport({
+        height: Math.round(vv.height),
+        offsetTop: Math.max(0, Math.round(vv.offsetTop)),
+      });
+    };
+
+    const rafId = requestAnimationFrame(updateViewport);
+    vv.addEventListener("resize", updateViewport);
+    vv.addEventListener("scroll", updateViewport);
+    window.addEventListener("resize", updateViewport);
+    return () => {
+      cancelAnimationFrame(rafId);
+      vv.removeEventListener("resize", updateViewport);
+      vv.removeEventListener("scroll", updateViewport);
+      window.removeEventListener("resize", updateViewport);
     };
   }, []);
 
@@ -440,7 +472,16 @@ export function SearchOverlay({
           onClose({ restoreFocus: true });
         }
       }}
-      className="fixed inset-0 z-50 flex flex-col md:items-center md:justify-start md:pt-16 md:px-4 md:bg-heading/45 md:backdrop-blur-[2px]"
+      style={
+        mobileViewport
+          ? {
+              height: `${mobileViewport.height}px`,
+              top: `${mobileViewport.offsetTop}px`,
+              bottom: "auto",
+            }
+          : undefined
+      }
+      className="fixed inset-0 z-50 flex h-dvh flex-col md:h-auto md:items-center md:justify-start md:pt-16 md:px-4 md:bg-heading/45 md:backdrop-blur-[2px]"
     >
       <m.div
         ref={dialogRef}
@@ -451,7 +492,7 @@ export function SearchOverlay({
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -8 }}
         transition={{ duration: 0.22, ease: EASE_OUT }}
-        className="flex h-dvh w-full flex-col bg-muted md:h-auto md:max-h-[78dvh] md:max-w-2xl md:rounded-2xl md:border md:border-card-edge md:shadow-2xl md:overflow-hidden"
+        className="flex h-full w-full flex-col bg-muted md:h-auto md:max-h-[78dvh] md:max-w-2xl md:rounded-2xl md:border md:border-card-edge md:shadow-2xl md:overflow-hidden"
       >
         {/* Top Sticky Search Area — Clean White Canvas */}
         <div className="shrink-0 border-b border-border bg-background shadow-sm">
@@ -477,14 +518,14 @@ export function SearchOverlay({
                   setActiveIndex(-1);
                 }}
                 onKeyDown={handleInputKeyDown}
-                placeholder="חיפוש מדינה, טרק, כספומט, מוצ׳יקארד או כלי..."
+                placeholder="מדינה, טרק, כלי או הטבה..."
                 aria-label="שורת חיפוש"
                 role="combobox"
                 aria-autocomplete="list"
                 aria-expanded={isListboxVisible}
                 aria-controls={SEARCH_LISTBOX_ID}
                 aria-activedescendant={activeDescendantId}
-                className="h-14 w-full rounded-xl border border-primary bg-background ps-11 pe-11 text-base font-medium text-foreground shadow-xs ring-2 ring-primary/15 placeholder:text-muted-foreground focus:outline-none focus:ring-primary/25"
+                className="h-14 w-full rounded-xl border border-primary bg-background ps-11 pe-12 sm:pe-11 text-base font-medium text-foreground shadow-xs ring-2 ring-primary/15 placeholder:text-muted-foreground focus:outline-none focus:ring-primary/25"
               />
               {query.length > 0 && (
                 <button
@@ -495,7 +536,7 @@ export function SearchOverlay({
                     inputRef.current?.focus();
                   }}
                   aria-label="נקה חיפוש"
-                  className="absolute end-1.5 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  className="absolute end-1 top-1/2 inline-flex h-11 w-11 sm:h-10 sm:w-10 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -528,7 +569,7 @@ export function SearchOverlay({
                   }}
                   aria-pressed={isActive}
                   className={cn(
-                    "inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-colors duration-150 cursor-pointer sm:gap-1.5 sm:px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                    "inline-flex min-h-11 sm:min-h-9 shrink-0 items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors duration-150 cursor-pointer sm:gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                     isActive
                       ? "bg-primary text-primary-foreground"
                       : "bg-muted text-muted-foreground hover:text-foreground"
@@ -560,7 +601,7 @@ export function SearchOverlay({
                 }}
                 aria-pressed={onlyCurrentCountry}
                 className={cn(
-                  "ms-auto inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-bold transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                  "ms-auto inline-flex min-h-11 sm:min-h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-bold transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                   onlyCurrentCountry
                     ? "border-primary bg-primary-soft text-primary-soft-foreground"
                     : "border-border bg-background text-muted-foreground hover:text-foreground"
@@ -579,7 +620,7 @@ export function SearchOverlay({
         onTouchMove={handleResultsTouchMove}
         className="flex-1 overflow-y-auto bg-muted overscroll-contain"
       >
-        <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-6">
+        <div className="mx-auto w-full max-w-3xl space-y-5 sm:space-y-6 px-4 py-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-6">
           {/* Loading / Error states for first-time index fetch */}
           {isLoading && items.length === 0 ? (
             <div className="space-y-2.5" aria-live="polite" aria-busy="true">
@@ -601,7 +642,7 @@ export function SearchOverlay({
               <button
                 type="button"
                 onClick={onRetry}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground hover:bg-primary-hover transition-colors cursor-pointer"
+                className="inline-flex min-h-11 sm:min-h-10 items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground hover:bg-primary-hover transition-colors cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 <span>נסו שוב</span>
@@ -620,7 +661,7 @@ export function SearchOverlay({
                     <button
                       type="button"
                       onClick={clearRecentSearches}
-                      className="text-sm font-semibold text-muted-foreground hover:text-primary transition-colors cursor-pointer"
+                      className="inline-flex min-h-11 sm:min-h-8 items-center px-1 text-sm font-semibold text-muted-foreground hover:text-primary transition-colors cursor-pointer"
                     >
                       נקה
                     </button>
@@ -631,7 +672,7 @@ export function SearchOverlay({
                         key={term}
                         type="button"
                         onClick={() => applyQuickQuery(term)}
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground hover:border-primary/50 hover:text-primary transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                        className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground hover:border-primary/50 hover:text-primary transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                       >
                         <History
                           className="h-3.5 w-3.5 text-muted-foreground"
@@ -650,7 +691,7 @@ export function SearchOverlay({
                   <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                   <span>חיפושים פופולריים</span>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-nowrap gap-2 overflow-x-auto no-scrollbar scroll-fade-end pb-0.5 sm:flex-wrap sm:overflow-visible sm:[mask-image:none] sm:[-webkit-mask-image:none] sm:pb-0">
                   {POPULAR_SEARCHES.map((chip) => {
                     const Icon = chip.icon;
                     return (
@@ -658,7 +699,7 @@ export function SearchOverlay({
                         key={chip.query}
                         type="button"
                         onClick={() => applyQuickQuery(chip.query)}
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-semibold text-foreground hover:border-primary/50 hover:text-primary transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                        className="inline-flex min-h-11 sm:min-h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-semibold text-foreground hover:border-primary/50 hover:text-primary transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                       >
                         <Icon
                           className="h-3.5 w-3.5 text-primary"
@@ -726,7 +767,7 @@ export function SearchOverlay({
                     key={term}
                     type="button"
                     onClick={() => applyQuickQuery(term)}
-                    className="inline-flex min-h-9 items-center rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-sm font-semibold text-foreground hover:border-primary/50 hover:text-primary transition-colors cursor-pointer"
+                    className="inline-flex min-h-11 sm:min-h-9 items-center rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-sm font-semibold text-foreground hover:border-primary/50 hover:text-primary transition-colors cursor-pointer"
                   >
                     {term}
                   </button>
@@ -737,7 +778,7 @@ export function SearchOverlay({
                 <Link
                   href="/countries"
                   onClick={() => onClose({ restoreFocus: false })}
-                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground hover:bg-primary-hover transition-colors"
+                  className="inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground hover:bg-primary-hover transition-colors"
                 >
                   <Globe2 className="h-4 w-4" aria-hidden="true" />
                   <span>
@@ -747,7 +788,7 @@ export function SearchOverlay({
                 <Link
                   href="/muchicard"
                   onClick={() => onClose({ restoreFocus: false })}
-                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-4 py-2 text-sm font-bold text-foreground hover:border-primary/50 hover:text-primary transition-colors"
+                  className="inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-4 py-2 text-sm font-bold text-foreground hover:border-primary/50 hover:text-primary transition-colors"
                 >
                   <CreditCard className="h-4 w-4 text-primary" aria-hidden="true" />
                   <span>לאינדקס מוצ׳יקארד</span>

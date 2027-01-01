@@ -53,7 +53,7 @@ export function StickySectionTabs({
             }
           }
         },
-        { rootMargin: "-120px 0px -55% 0px", threshold: 0 }
+        { rootMargin: "-140px 0px -55% 0px", threshold: 0 }
       );
 
       for (const el of elements) {
