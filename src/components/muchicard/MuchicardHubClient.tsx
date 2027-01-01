@@ -375,7 +375,7 @@ export function MuchicardHubClient({
             type="button"
             onClick={handleClearSearch}
             aria-label="ניקוי חיפוש"
-            className="flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-md text-muted-foreground hover:text-heading cursor-pointer"
+            className="flex h-11 w-11 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-heading cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

@@ -11,7 +11,7 @@
 - [x] **פעימה 2 (P1 — דף הבית, מחשבון, חיפוש, אזהרות, קריאות פרו ויעדי מגע `44px`):**
   - צמצום גובה ה-Hero בדף הבית במובייל והצגת 2 מבזקים קומפקטיים; הדגשת שדה הסכום ב-`CurrencyCalculator.tsx` עם סימון אוטומטי בפוקוס וכפתור החלפה `44px`.
   - התאמת `SearchOverlay.tsx` למקלדת מובייל (`visualViewport`), קיצור placeholder לשורה אחת ושורת צ׳יפים פופולריים נגללת; מעבר מדריכי ההכנה לתצוגת שורה אופקית במובייל (`PhotoCard` `mobileHorizontal`).
-  - פיצול אזהרת צ׳ילה לשני כרטיסים קריטיים (`warn-cl-1`, `warn-cl-2`) והעלאת מסנן המדינות לראש `#warnings` ב-`WarningsListClient.tsx`; פיצול `who-is-peru` + `splitLongBodyParagraphs` והעברת פס ההתקדמות לקצה העליון ב-`PeruGuideInteractive.tsx`.
+  - פיצול אזהרת צ׳ילה לשני כרטיסים קריטיים (`warn-cl-1`, `warn-cl-idf`) והעלאת מסנן המדינות לראש `#warnings` ב-`WarningsListClient.tsx`; פיצול `who-is-peru` + `splitLongBodyParagraphs` והעברת פס ההתקדמות לקצה העליון ב-`PeruGuideInteractive.tsx`.
   - הרחבת יעדי לחיצה ל-`44px` במובייל ב-`SiteHeader`, `MobileMenuDrawer`, `SiteFooter`, `CouponCopyButton`, `/tools`, `CountriesDirectoryClient`, `PageHeader` ו-`BusinessDetailSheet` (כולל שורת קופון לחיצה מלאה ו-fallback ל-`execCommand`).
 - [x] **פעימה 3 (P2 — אטימות, safe-area, סדר מבזקים, נרמול גרש ו-CTA דביק ב-`/muchicard`):**
   - העלאת אטימות `SiteHeader`, `BottomNav` וסרגל מדריך פרו ל-`bg-background/[0.98] backdrop-blur-md`, והוספת `pb-[calc(5.5rem+env(safe-area-inset-bottom))]` ב-`SiteFooter.tsx`.

@@ -635,7 +635,7 @@ export const SAFETY_WARNINGS_DATA: SafetyWarning[] = [
       "בשמורות הטבע (ובפרט בטורס דל פיינה) חל איסור מוחלט להדליק אש, להשתמש בגזיות או לעשן מחוץ לאזורים מורשים, עם גל הרחקות, קנסות של מיליון פסו (מעל 1,000$) ועד 3 שנות מאסר.",
   },
   {
-    id: "warn-cl-2",
+    id: "warn-cl-idf",
     countrySlug: "chile",
     countryNameHe: "צ׳ילה",
     city: "כללי",
